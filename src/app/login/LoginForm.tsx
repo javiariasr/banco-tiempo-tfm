@@ -1,0 +1,263 @@
+'use client';
+
+import { useState, useEffect, useMemo } from 'react';
+import { login, signup } from './actions';
+
+export interface UniversityOption {
+    id: string;
+    name: string;
+    acronym: string | null;
+}
+
+interface CampusCenterOption {
+    id: string;
+    name: string;
+    centerType: string;
+    municipality: string;
+}
+
+export default function LoginForm({
+    universities,
+    initialMode = 'login',
+    errorMessage,
+}: {
+    universities: UniversityOption[];
+    initialMode?: 'login' | 'signup';
+    errorMessage?: string;
+}) {
+    const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
+    const [uniFilter, setUniFilter] = useState('');
+    const [selectedUniversityId, setSelectedUniversityId] = useState('');
+    const [centers, setCenters] = useState<CampusCenterOption[]>([]);
+    const [selectedCenterId, setSelectedCenterId] = useState('');
+    const [loadingCenters, setLoadingCenters] = useState(false);
+
+    const filteredUniversities = useMemo(() => {
+        const q = uniFilter.trim().toLowerCase();
+        if (!q) return universities;
+        return universities.filter(
+            (u) =>
+                u.name.toLowerCase().includes(q) ||
+                (u.acronym && u.acronym.toLowerCase().includes(q))
+        );
+    }, [universities, uniFilter]);
+
+    useEffect(() => {
+        setSelectedCenterId('');
+        if (!selectedUniversityId) {
+            setCenters([]);
+            return;
+        }
+
+        let cancelled = false;
+        setLoadingCenters(true);
+
+        fetch(`/api/universities/${selectedUniversityId}/centers`)
+            .then((res) => res.json())
+            .then((data) => {
+                if (!cancelled) {
+                    setCenters(Array.isArray(data.centers) ? data.centers : []);
+                }
+            })
+            .catch(() => {
+                if (!cancelled) setCenters([]);
+            })
+            .finally(() => {
+                if (!cancelled) setLoadingCenters(false);
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [selectedUniversityId]);
+
+    return (
+        <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+            <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl text-sm font-medium">
+                <button
+                    type="button"
+                    onClick={() => setMode('login')}
+                    className={`py-2 rounded-lg transition cursor-pointer ${mode === 'login'
+                            ? 'bg-white text-slate-900 shadow-2xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                >
+                    Iniciar sesión
+                </button>
+                <button
+                    type="button"
+                    onClick={() => setMode('signup')}
+                    className={`py-2 rounded-lg transition cursor-pointer ${mode === 'signup'
+                            ? 'bg-white text-slate-900 shadow-2xs'
+                            : 'text-slate-600 hover:text-slate-900'
+                        }`}
+                >
+                    Crear cuenta (+5h)
+                </button>
+            </div>
+
+            {errorMessage && (
+                <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                    {errorMessage}
+                </div>
+            )}
+
+            {mode === 'login' ? (
+                <form action={login} className="space-y-4">
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                            Correo electrónico
+                        </label>
+                        <input
+                            name="email"
+                            type="email"
+                            required
+                            placeholder="tu.correo@universidad.es"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                            Contraseña
+                        </label>
+                        <input
+                            name="password"
+                            type="password"
+                            required
+                            placeholder="••••••••"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                        />
+                    </div>
+
+                    <button
+                        type="submit"
+                        className="w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                    >
+                        Entrar en ChronoShare
+                    </button>
+                </form>
+            ) : (
+                <form action={signup} className="space-y-4">
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                            Nombre completo *
+                        </label>
+                        <input
+                            name="name"
+                            type="text"
+                            required
+                            placeholder="Ej. Laura García"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                            Correo electrónico *
+                        </label>
+                        <input
+                            name="email"
+                            type="email"
+                            required
+                            placeholder="laura@alumno.uned.es"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                        />
+                    </div>
+
+                    <div>
+                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                            Contraseña (mín. 6 caracteres) *
+                        </label>
+                        <input
+                            name="password"
+                            type="password"
+                            required
+                            minLength={6}
+                            placeholder="••••••••"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                        />
+                    </div>
+
+                    <div className="pt-2 border-t border-slate-100 space-y-3">
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">
+                                Universidad <span className="text-xs font-normal text-slate-400">(opcional)</span>
+                            </label>
+                            <input
+                                type="text"
+                                value={uniFilter}
+                                onChange={(e) => setUniFilter(e.target.value)}
+                                placeholder="🔍 Filtrar universidad por nombre o siglas (ej. UCM, UNED)..."
+                                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs mb-1.5 focus:bg-white focus:border-indigo-500 focus:outline-none"
+                            />
+                            <select
+                                name="universityId"
+                                value={selectedUniversityId}
+                                onChange={(e) => setSelectedUniversityId(e.target.value)}
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                            >
+                                <option value="">
+                                    — Selecciona una universidad ({filteredUniversities.length}) —
+                                </option>
+                                {filteredUniversities.map((u) => (
+                                    <option key={u.id} value={u.id}>
+                                        {u.acronym ? `${u.acronym} — ${u.name}` : u.name}
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div>
+                            <label className="block text-sm font-medium text-slate-700 mb-1">
+                                Centro / Facultad / Campus{' '}
+                                <span className="text-xs font-normal text-slate-400">(opcional)</span>
+                            </label>
+                            <select
+                                name="campusCenterId"
+                                value={selectedCenterId}
+                                onChange={(e) => setSelectedCenterId(e.target.value)}
+                                disabled={!selectedUniversityId || loadingCenters}
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                            >
+                                <option value="">
+                                    {!selectedUniversityId
+                                        ? 'Primero elige una universidad'
+                                        : loadingCenters
+                                            ? 'Cargando centros oficiales...'
+                                            : `— Selecciona un centro (${centers.length} disponibles) —`}
+                                </option>
+                                {centers.map((c) => (
+                                    <option key={c.id} value={c.id}>
+                                        {c.name} ({c.municipality})
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        {!selectedUniversityId && (
+                            <div>
+                                <label className="block text-xs font-medium text-slate-600 mb-1">
+                                    ¿No perteneces a una universidad? Indica tu barrio, asociación o centro
+                                </label>
+                                <input
+                                    name="universityOrArea"
+                                    type="text"
+                                    placeholder="Ej. Asociación Vecinal Centro, Escuela de Idiomas..."
+                                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                                />
+                            </div>
+                        )}
+                    </div>
+
+                    <button
+                        type="submit"
+                        className="w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                    >
+                        Registrarse y recibir 5.0 horas
+                    </button>
+                </form>
+            )}
+        </div>
+    );
+}

@@ -22,6 +22,18 @@ async function ServiceDetailContent({
         include: {
             provider: {
                 include: {
+                    university: {
+                        select: {
+                            name: true,
+                            acronym: true,
+                        },
+                    },
+                    campusCenter: {
+                        select: {
+                            name: true,
+                            municipality: true,
+                        },
+                    },
                     reviewsReceived: {
                         include: {
                             author: { select: { name: true } },
@@ -144,8 +156,8 @@ async function ServiceDetailContent({
                                     <button
                                         type="submit"
                                         className={`w-full py-2.5 px-4 rounded-lg text-sm font-medium transition cursor-pointer ${service.status === ServiceStatus.ACTIVE
-                                                ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
-                                                : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                                            ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
+                                            : 'bg-emerald-600 text-white hover:bg-emerald-700'
                                             }`}
                                     >
                                         {service.status === ServiceStatus.ACTIVE
@@ -193,14 +205,38 @@ async function ServiceDetailContent({
                         <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
                             Ofrecido por
                         </h3>
-                        <div>
+                        <div className="space-y-1.5">
                             <p className="font-bold text-slate-900">{service.provider.name}</p>
-                            {service.provider.universityOrArea && (
-                                <p className="text-xs text-slate-500 mt-0.5">
-                                    📍 {service.provider.universityOrArea}
-                                </p>
+
+                            {service.provider.university ? (
+                                <div className="space-y-1 pt-0.5">
+                                    <p className="text-xs font-medium text-indigo-700 flex items-start gap-1.5">
+                                        <span>🎓</span>
+                                        <span>
+                                            {service.provider.university.name}
+                                            {service.provider.university.acronym
+                                                ? ` (${service.provider.university.acronym})`
+                                                : ''}
+                                        </span>
+                                    </p>
+                                    {service.provider.campusCenter && (
+                                        <p className="text-xs text-slate-500 flex items-start gap-1.5">
+                                            <span>🏛️</span>
+                                            <span>
+                                                {service.provider.campusCenter.name} ({service.provider.campusCenter.municipality})
+                                            </span>
+                                        </p>
+                                    )}
+                                </div>
+                            ) : (
+                                service.provider.universityOrArea && (
+                                    <p className="text-xs text-slate-500">
+                                        📍 {service.provider.universityOrArea}
+                                    </p>
+                                )
                             )}
-                            <p className="text-xs text-slate-600 mt-1">
+
+                            <p className="text-xs text-slate-600 pt-1">
                                 {service.provider.ratingCount > 0
                                     ? `⭐ ${service.provider.ratingAvg.toFixed(1)} (${service.provider.ratingCount} valoraciones)`
                                     : 'Sin valoraciones todavía'}

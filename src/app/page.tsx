@@ -35,6 +35,17 @@ async function ServicesGrid({
           universityOrArea: true,
           ratingAvg: true,
           ratingCount: true,
+          university: {
+            select: {
+              name: true,
+              acronym: true,
+            },
+          },
+          campusCenter: {
+            select: {
+              name: true,
+            },
+          },
         },
       },
     },
@@ -94,50 +105,58 @@ async function ServicesGrid({
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {services.map((service) => (
-            <div
-              key={service.id}
-              className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between shadow-2xs hover:shadow-md transition"
-            >
-              <div className="space-y-3">
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700">
-                    {service.category}
-                  </span>
-                  <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
-                    {service.modality === ServiceModality.ONLINE ? '💻 Online' : '📍 Presencial'}
-                  </span>
-                </div>
+          {services.map((service) => {
+            const affiliationLabel = service.provider.university
+              ? service.provider.university.acronym || service.provider.university.name
+              : service.provider.universityOrArea;
 
-                <h2 className="text-lg font-bold text-slate-900 line-clamp-2">
-                  {service.title}
-                </h2>
+            return (
+              <div
+                key={service.id}
+                className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between shadow-2xs hover:shadow-md transition"
+              >
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700">
+                      {service.category}
+                    </span>
+                    <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
+                      {service.modality === ServiceModality.ONLINE ? '💻 Online' : '📍 Presencial'}
+                    </span>
+                  </div>
 
-                <p className="text-sm text-slate-600 line-clamp-3">
-                  {service.description}
-                </p>
-              </div>
+                  <h2 className="text-lg font-bold text-slate-900 line-clamp-2">
+                    {service.title}
+                  </h2>
 
-              <div className="pt-5 mt-5 border-t border-slate-100 flex items-center justify-between">
-                <div>
-                  <p className="text-sm font-semibold text-slate-800">{service.provider.name}</p>
-                  <p className="text-xs text-slate-500">
-                    {service.provider.ratingCount > 0
-                      ? `⭐ ${service.provider.ratingAvg.toFixed(1)} (${service.provider.ratingCount})`
-                      : 'Nuevo miembro'}
-                    {service.provider.universityOrArea ? ` · ${service.provider.universityOrArea}` : ''}
+                  <p className="text-sm text-slate-600 line-clamp-3">
+                    {service.description}
                   </p>
                 </div>
 
-                <Link
-                  href={`/services/${service.id}`}
-                  className="bg-slate-900 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-600 transition"
-                >
-                  {service.hoursCost}h · Ver
-                </Link>
+                <div className="pt-5 mt-5 border-t border-slate-100 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-slate-800 truncate">
+                      {service.provider.name}
+                    </p>
+                    <p className="text-xs text-slate-500 truncate">
+                      {service.provider.ratingCount > 0
+                        ? `⭐ ${service.provider.ratingAvg.toFixed(1)} (${service.provider.ratingCount})`
+                        : 'Nuevo miembro'}
+                      {affiliationLabel ? ` · 🎓 ${affiliationLabel}` : ''}
+                    </p>
+                  </div>
+
+                  <Link
+                    href={`/services/${service.id}`}
+                    className="shrink-0 bg-slate-900 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-600 transition"
+                  >
+                    {service.hoursCost}h · Ver
+                  </Link>
+                </div>
               </div>
-            </div>
-          ))}
+            );
+          })}
         </div>
       )}
     </div>
