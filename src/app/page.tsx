@@ -3,94 +3,119 @@ import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
 import { ServiceStatus, ServiceModality } from '@prisma/client';
 import Navbar from '@/components/Navbar';
+import MarketplaceFilters from '@/components/MarketplaceFilters';
+import { createClient } from '@/utils/supabase/server';
 import { connection } from 'next/server';
-
-const CATEGORIES = ['Todas', 'Académico', 'Idiomas', 'Tecnología', 'Hogar', 'Otros'];
 
 async function ServicesGrid({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    category?: string;
+    modality?: string;
+    universityId?: string;
+  }>;
 }) {
   await connection();
-  const { q, category } = await searchParams;
+  const { q, category, modality, universityId } = await searchParams;
+
   const activeCategory = category && category !== 'Todas' ? category : undefined;
-  const services = await prisma.service.findMany({
-    where: {
-      status: ServiceStatus.ACTIVE,
-      ...(activeCategory ? { category: activeCategory } : {}),
-      ...(q
-        ? {
-          OR: [
-            { title: { contains: q, mode: 'insensitive' } },
-            { description: { contains: q, mode: 'insensitive' } },
-          ],
-        }
-        : {}),
-    },
-    include: {
-      provider: {
+  const activeModality =
+    modality === ServiceModality.ONLINE || modality === ServiceModality.IN_PERSON
+      ? modality
+      : undefined;
+  const activeUniversityId = universityId?.trim() || undefined;
+
+  // Obtener usuario autenticado (si existe) para el botón rápido "Solo mi universidad"
+  const supabase = await createClient();
+  const {
+    data: { user: authUser },
+  } = await supabase.auth.getUser();
+
+  const [services, universities, currentUser] = await Promise.all([
+    prisma.service.findMany({
+      where: {
+        status: ServiceStatus.ACTIVE,
+        ...(activeCategory ? { category: activeCategory } : {}),
+        ...(activeModality ? { modality: activeModality } : {}),
+        ...(activeUniversityId
+          ? { provider: { universityId: activeUniversityId } }
+          : {}),
+        ...(q
+          ? {
+            OR: [
+              { title: { contains: q, mode: 'insensitive' } },
+              { description: { contains: q, mode: 'insensitive' } },
+            ],
+          }
+          : {}),
+      },
+      include: {
+        provider: {
+          select: {
+            name: true,
+            universityOrArea: true,
+            ratingAvg: true,
+            ratingCount: true,
+            university: {
+              select: {
+                name: true,
+                acronym: true,
+              },
+            },
+            campusCenter: {
+              select: {
+                name: true,
+              },
+            },
+          },
+        },
+      },
+      orderBy: { createdAt: 'desc' },
+    }),
+    prisma.university.findMany({
+      select: {
+        id: true,
+        name: true,
+        acronym: true,
+      },
+      orderBy: { name: 'asc' },
+    }),
+    authUser
+      ? prisma.user.findUnique({
+        where: { id: authUser.id },
         select: {
-          name: true,
-          universityOrArea: true,
-          ratingAvg: true,
-          ratingCount: true,
+          universityId: true,
           university: {
             select: {
               name: true,
               acronym: true,
             },
           },
-          campusCenter: {
-            select: {
-              name: true,
-            },
-          },
         },
-      },
-    },
-    orderBy: { createdAt: 'desc' },
-  });
+      })
+      : Promise.resolve(null),
+  ]);
+
+  const userUniversityLabel = currentUser?.university
+    ? currentUser.university.acronym || currentUser.university.name
+    : null;
 
   return (
     <div className="space-y-6">
-      {/* Barra de búsqueda y filtros por categoría */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex flex-wrap gap-2">
-          {CATEGORIES.map((cat) => {
-            const isSelected = (category || 'Todas') === cat;
-            const href = cat === 'Todas' ? '/' : `/?category=${encodeURIComponent(cat)}`;
-            return (
-              <Link
-                key={cat}
-                href={href}
-                className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition ${isSelected
-                  ? 'bg-indigo-600 text-white shadow-xs'
-                  : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-100'
-                  }`}
-              >
-                {cat}
-              </Link>
-            );
-          })}
-        </div>
+      <MarketplaceFilters
+        universities={universities}
+        userUniversityId={currentUser?.universityId}
+        userUniversityLabel={userUniversityLabel}
+      />
 
-        <form action="/" method="GET" className="flex gap-2 w-full md:w-80">
-          {activeCategory && <input type="hidden" name="category" value={activeCategory} />}
-          <input
-            type="text"
-            name="q"
-            defaultValue={q || ''}
-            placeholder="Buscar clases, Excel, inglés..."
-            className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-          />
-          <button
-            type="submit"
-            className="bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition"
-          >
-            Buscar
-          </button>
-        </form>
+      {/* Contador de resultados */}
+      <div className="flex items-center justify-between text-xs text-slate-500 px-1">
+        <span>
+          Mostrando <strong className="text-slate-700">{services.length}</strong>{' '}
+          {services.length === 1 ? 'servicio disponible' : 'servicios disponibles'}
+        </span>
       </div>
 
       {/* Listado de tarjetas */}
@@ -99,7 +124,10 @@ async function ServicesGrid({
           <p className="text-slate-500 text-base">
             No se encontraron servicios con esos filtros.
           </p>
-          <Link href="/" className="text-indigo-600 text-sm font-medium hover:underline mt-2 inline-block">
+          <Link
+            href="/"
+            className="text-indigo-600 text-sm font-medium hover:underline mt-2 inline-block"
+          >
             Ver todos los servicios
           </Link>
         </div>
@@ -166,7 +194,12 @@ async function ServicesGrid({
 export default function HomePage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string; category?: string }>;
+  searchParams: Promise<{
+    q?: string;
+    category?: string;
+    modality?: string;
+    universityId?: string;
+  }>;
 }) {
   return (
     <div className="min-h-screen bg-slate-50">
