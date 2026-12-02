@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useMemo } from 'react';
 import { login, signup } from './actions';
+import GoogleSignInButton from '@/components/GoogleSignInButton';
 
 export interface UniversityOption {
     id: string;
@@ -78,8 +79,8 @@ export default function LoginForm({
                     type="button"
                     onClick={() => setMode('login')}
                     className={`py-2 rounded-lg transition cursor-pointer ${mode === 'login'
-                            ? 'bg-white text-slate-900 shadow-2xs'
-                            : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
                         }`}
                 >
                     Iniciar sesión
@@ -88,8 +89,8 @@ export default function LoginForm({
                     type="button"
                     onClick={() => setMode('signup')}
                     className={`py-2 rounded-lg transition cursor-pointer ${mode === 'signup'
-                            ? 'bg-white text-slate-900 shadow-2xs'
-                            : 'text-slate-600 hover:text-slate-900'
+                        ? 'bg-white text-slate-900 shadow-2xs'
+                        : 'text-slate-600 hover:text-slate-900'
                         }`}
                 >
                     Crear cuenta (+5h)
@@ -101,6 +102,24 @@ export default function LoginForm({
                     {errorMessage}
                 </div>
             )}
+
+            <div className="space-y-4">
+                <GoogleSignInButton
+                    label={
+                        mode === 'signup'
+                            ? 'Registrarse con Google (+5h)'
+                            : 'Continuar con Google'
+                    }
+                />
+
+                <div className="relative flex items-center justify-center">
+                    <div className="border-t border-slate-200 w-full" />
+                    <span className="bg-white px-3 text-xs text-slate-400 uppercase tracking-wider">
+                        o con correo
+                    </span>
+                    <div className="border-t border-slate-200 w-full" />
+                </div>
+            </div>
 
             {mode === 'login' ? (
                 <form action={login} className="space-y-4">
