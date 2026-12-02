@@ -50,10 +50,14 @@ export default async function Navbar() {
                                 + Publicar servicio
                             </Link>
 
-                            <span className="hidden md:inline text-sm text-slate-600 font-medium">
-                                {dbUser.name}
-                            </span>
-
+                            <Link
+                                href="/profile"
+                                title="Editar mi perfil"
+                                className="flex items-center gap-1.5 text-sm text-slate-700 hover:text-indigo-600 font-medium px-2 py-1 rounded-lg hover:bg-slate-50 transition"
+                            >
+                                <span>👤</span>
+                                <span className="hidden md:inline">{dbUser.name}</span>
+                            </Link>
                             <form action={signout}>
                                 <button
                                     type="submit"
