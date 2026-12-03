@@ -6,14 +6,15 @@ import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import Navbar from '@/components/Navbar';
 import ProfileForm from './ProfileForm';
+import TransactionHistory from './TransactionHistory';
 
 async function ProfileContent({
     searchParams,
 }: {
-    searchParams: Promise<{ saved?: string; error?: string }>;
+    searchParams: Promise<{ saved?: string; error?: string; welcome?: string }>;
 }) {
     await connection();
-    const { saved, error } = await searchParams;
+    const { saved, error, welcome } = await searchParams;
 
     const supabase = await createClient();
     const {
@@ -24,7 +25,7 @@ async function ProfileContent({
         redirect('/login');
     }
 
-    const [dbUser, universities] = await Promise.all([
+    const [dbUser, universities, transactions] = await Promise.all([
         prisma.user.findUnique({
             where: { id: authUser.id },
             select: {
@@ -48,6 +49,17 @@ async function ProfileContent({
             },
             orderBy: { name: 'asc' },
         }),
+        prisma.transaction.findMany({
+            where: { userId: authUser.id },
+            select: {
+                id: true,
+                amount: true,
+                type: true,
+                description: true,
+                createdAt: true,
+            },
+            orderBy: { createdAt: 'desc' },
+        }),
     ]);
 
     if (!dbUser) {
@@ -68,31 +80,41 @@ async function ProfileContent({
         : [];
 
     return (
-        <ProfileForm
-            profile={{
-                email: dbUser.email,
-                name: dbUser.name,
-                bio: dbUser.bio || '',
-                universityId: dbUser.universityId || '',
-                campusCenterId: dbUser.campusCenterId || '',
-                universityOrArea: !dbUser.universityId ? dbUser.universityOrArea || '' : '',
-                availableHours: dbUser.availableHours,
-                heldHours: dbUser.heldHours,
-                ratingAvg: dbUser.ratingAvg,
-                ratingCount: dbUser.ratingCount,
-            }}
-            universities={universities}
-            initialCenters={initialCenters}
-            saved={saved === '1'}
-            errorMessage={error}
-        />
+        <div className="space-y-6">
+            {welcome === '1' && (
+                <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-sm text-indigo-900">
+                    🎉 <strong>¡Bienvenido a ChronoShare!</strong> Ya tienes <strong>5.0 horas</strong> en tu cuenta. Completa tu universidad y centro para conectar con estudiantes de tu campus.
+                </div>
+            )}
+
+            <ProfileForm
+                profile={{
+                    email: dbUser.email,
+                    name: dbUser.name,
+                    bio: dbUser.bio || '',
+                    universityId: dbUser.universityId || '',
+                    campusCenterId: dbUser.campusCenterId || '',
+                    universityOrArea: !dbUser.universityId ? dbUser.universityOrArea || '' : '',
+                    availableHours: dbUser.availableHours,
+                    heldHours: dbUser.heldHours,
+                    ratingAvg: dbUser.ratingAvg,
+                    ratingCount: dbUser.ratingCount,
+                }}
+                universities={universities}
+                initialCenters={initialCenters}
+                saved={saved === '1'}
+                errorMessage={error}
+            />
+
+            <TransactionHistory transactions={transactions} />
+        </div>
     );
 }
 
 export default function ProfilePage({
     searchParams,
 }: {
-    searchParams: Promise<{ saved?: string; error?: string }>;
+    searchParams: Promise<{ saved?: string; error?: string; welcome?: string }>;
 }) {
     return (
         <div className="min-h-screen bg-slate-50">
@@ -105,7 +127,7 @@ export default function ProfilePage({
                     <div>
                         <h1 className="text-2xl font-bold text-slate-900">Mi Perfil</h1>
                         <p className="text-sm text-slate-500">
-                            Gestiona tu información pública y tu centro universitario
+                            Gestiona tu información pública, centro universitario e historial de horas
                         </p>
                     </div>
                     <Link href="/" className="text-sm text-indigo-600 hover:underline">
