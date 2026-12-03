@@ -36,7 +36,7 @@ async function ServiceDetailContent({
                     },
                     reviewsReceived: {
                         include: {
-                            author: { select: { name: true } },
+                            author: { select: { id: true, name: true } },
                         },
                         orderBy: { createdAt: 'desc' },
                         take: 5,
@@ -126,7 +126,12 @@ async function ServiceDetailContent({
                                         className="p-4 rounded-xl bg-slate-50 border border-slate-100 space-y-1"
                                     >
                                         <div className="flex items-center justify-between text-xs">
-                                            <span className="font-semibold text-slate-800">{review.author.name}</span>
+                                            <Link
+                                                href={`/users/${review.author.id}`}
+                                                className="font-semibold text-slate-800 hover:text-indigo-600 transition"
+                                            >
+                                                {review.author.name}
+                                            </Link>
                                             <span className="text-amber-600 font-medium">{'⭐'.repeat(review.rating)}</span>
                                         </div>
                                         {review.comment && (
@@ -206,7 +211,12 @@ async function ServiceDetailContent({
                             Ofrecido por
                         </h3>
                         <div className="space-y-1.5">
-                            <p className="font-bold text-slate-900">{service.provider.name}</p>
+                            <Link
+                                href={`/users/${service.provider.id}`}
+                                className="font-bold text-slate-900 hover:text-indigo-600 transition inline-block"
+                            >
+                                {service.provider.name}
+                            </Link>
 
                             {service.provider.university ? (
                                 <div className="space-y-1 pt-0.5">
@@ -247,6 +257,14 @@ async function ServiceDetailContent({
                                 {service.provider.bio}
                             </p>
                         )}
+                        <div className="pt-2 border-t border-slate-100">
+                            <Link
+                                href={`/users/${service.provider.id}`}
+                                className="text-xs font-semibold text-indigo-600 hover:underline"
+                            >
+                                Ver perfil completo y reseñas →
+                            </Link>
+                        </div>
                     </div>
                 </div>
             </div>
