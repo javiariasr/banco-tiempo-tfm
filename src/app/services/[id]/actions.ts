@@ -4,7 +4,71 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
-import { ServiceStatus, ExchangeStatus, TransactionType } from '@prisma/client';
+import { ServiceStatus, ServiceModality, ExchangeStatus, TransactionType } from '@prisma/client';
+
+const ALLOWED_CATEGORIES = ['Académico', 'Idiomas', 'Tecnología', 'Hogar', 'Otros'];
+
+export async function updateService(serviceId: string, formData: FormData) {
+    const supabase = await createClient();
+    const {
+        data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) {
+        redirect('/login');
+    }
+
+    const existing = await prisma.service.findUnique({
+        where: { id: serviceId },
+        select: { providerId: true },
+    });
+
+    if (!existing || existing.providerId !== user.id) {
+        redirect('/');
+    }
+
+    const title = String(formData.get('title') || '').trim();
+    const description = String(formData.get('description') || '').trim();
+    const category = String(formData.get('category') || '').trim();
+    const modalityRaw = String(formData.get('modality') || '');
+    const hoursCostRaw = Number(formData.get('hoursCost'));
+
+    if (title.length < 5 || title.length > 100) {
+        redirect(`/services/${serviceId}/edit?error=${encodeURIComponent('El título debe tener entre 5 y 100 caracteres.')}`);
+    }
+
+    if (description.length < 15 || description.length > 1500) {
+        redirect(`/services/${serviceId}/edit?error=${encodeURIComponent('La descripción debe tener entre 15 y 1500 caracteres.')}`);
+    }
+
+    if (!ALLOWED_CATEGORIES.includes(category)) {
+        redirect(`/services/${serviceId}/edit?error=${encodeURIComponent('Selecciona una categoría válida.')}`);
+    }
+
+    if (modalityRaw !== ServiceModality.ONLINE && modalityRaw !== ServiceModality.IN_PERSON) {
+        redirect(`/services/${serviceId}/edit?error=${encodeURIComponent('Selecciona una modalidad válida.')}`);
+    }
+
+    if (Number.isNaN(hoursCostRaw) || hoursCostRaw < 0.5 || hoursCostRaw > 10) {
+        redirect(`/services/${serviceId}/edit?error=${encodeURIComponent('El coste debe estar entre 0.5 y 10 horas.')}`);
+    }
+
+    await prisma.service.update({
+        where: { id: serviceId },
+        data: {
+            title,
+            description,
+            category,
+            modality: modalityRaw,
+            hoursCost: Math.round(hoursCostRaw * 2) / 2,
+        },
+    });
+
+    revalidatePath('/');
+    revalidatePath(`/services/${serviceId}`);
+    revalidatePath(`/users/${user.id}`);
+    redirect(`/services/${serviceId}?updated=1`);
+}
 
 export async function toggleServiceStatus(serviceId: string) {
     const supabase = await createClient();
@@ -37,6 +101,7 @@ export async function toggleServiceStatus(serviceId: string) {
 
     revalidatePath('/');
     revalidatePath(`/services/${serviceId}`);
+    revalidatePath(`/users/${user.id}`);
 }
 
 export async function requestExchange(serviceId: string) {

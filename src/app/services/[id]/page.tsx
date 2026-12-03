@@ -11,11 +11,14 @@ import { toggleServiceStatus, requestExchange } from './actions';
 
 async function ServiceDetailContent({
     params,
+    searchParams,
 }: {
     params: Promise<{ id: string }>;
+    searchParams: Promise<{ updated?: string }>;
 }) {
     await connection();
     const { id } = await params;
+    const { updated } = await searchParams;
 
     const service = await prisma.service.findUnique({
         where: { id },
@@ -74,6 +77,12 @@ async function ServiceDetailContent({
                     ← Volver al Marketplace
                 </Link>
             </div>
+
+            {updated === '1' && (
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
+                    ✓ Los cambios del servicio se han guardado correctamente.
+                </div>
+            )}
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Columna principal: Detalle del servicio */}
@@ -155,8 +164,14 @@ async function ServiceDetailContent({
                         </div>
 
                         {isOwner ? (
-                            <div className="space-y-3 pt-2 border-t border-slate-100">
+                            <div className="space-y-2.5 pt-2 border-t border-slate-100">
                                 <p className="text-xs text-slate-500">Este servicio es tuyo.</p>
+                                <Link
+                                    href={`/services/${service.id}/edit`}
+                                    className="block w-full text-center py-2.5 px-4 rounded-lg text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
+                                >
+                                    ✏️ Editar anuncio
+                                </Link>
                                 <form action={toggleAction}>
                                     <button
                                         type="submit"
@@ -274,8 +289,10 @@ async function ServiceDetailContent({
 
 export default function ServiceDetailPage({
     params,
+    searchParams,
 }: {
     params: Promise<{ id: string }>;
+    searchParams: Promise<{ updated?: string }>;
 }) {
     return (
         <div className="min-h-screen bg-slate-50">
@@ -285,7 +302,7 @@ export default function ServiceDetailPage({
 
             <main className="px-4 py-8">
                 <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando ficha del servicio...</div>}>
-                    <ServiceDetailContent params={params} />
+                    <ServiceDetailContent params={params} searchParams={searchParams} />
                 </Suspense>
             </main>
         </div>
