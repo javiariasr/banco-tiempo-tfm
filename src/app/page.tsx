@@ -15,10 +15,11 @@ async function ServicesGrid({
     category?: string;
     modality?: string;
     universityId?: string;
+    campusCenterId?: string;
   }>;
 }) {
   await connection();
-  const { q, category, modality, universityId } = await searchParams;
+  const { q, category, modality, universityId, campusCenterId } = await searchParams;
 
   const activeCategory = category && category !== 'Todas' ? category : undefined;
   const activeModality =
@@ -26,8 +27,8 @@ async function ServicesGrid({
       ? modality
       : undefined;
   const activeUniversityId = universityId?.trim() || undefined;
+  const activeCampusCenterId = campusCenterId?.trim() || undefined;
 
-  // Obtener usuario autenticado (si existe) para el botón rápido "Solo mi universidad"
   const supabase = await createClient();
   const {
     data: { user: authUser },
@@ -39,8 +40,13 @@ async function ServicesGrid({
         status: ServiceStatus.ACTIVE,
         ...(activeCategory ? { category: activeCategory } : {}),
         ...(activeModality ? { modality: activeModality } : {}),
-        ...(activeUniversityId
-          ? { provider: { universityId: activeUniversityId } }
+        ...(activeUniversityId || activeCampusCenterId
+          ? {
+            provider: {
+              ...(activeUniversityId ? { universityId: activeUniversityId } : {}),
+              ...(activeCampusCenterId ? { campusCenterId: activeCampusCenterId } : {}),
+            },
+          }
           : {}),
         ...(q
           ? {
@@ -54,6 +60,7 @@ async function ServicesGrid({
       include: {
         provider: {
           select: {
+            id: true,
             name: true,
             universityOrArea: true,
             ratingAvg: true,
@@ -87,10 +94,16 @@ async function ServicesGrid({
         where: { id: authUser.id },
         select: {
           universityId: true,
+          campusCenterId: true,
           university: {
             select: {
               name: true,
               acronym: true,
+            },
+          },
+          campusCenter: {
+            select: {
+              name: true,
             },
           },
         },
@@ -102,12 +115,20 @@ async function ServicesGrid({
     ? currentUser.university.acronym || currentUser.university.name
     : null;
 
+  const userCampusCenterLabel = currentUser?.campusCenter?.name
+    ? currentUser.campusCenter.name.length > 26
+      ? `${currentUser.campusCenter.name.slice(0, 26)}…`
+      : currentUser.campusCenter.name
+    : null;
+
   return (
     <div className="space-y-6">
       <MarketplaceFilters
         universities={universities}
         userUniversityId={currentUser?.universityId}
         userUniversityLabel={userUniversityLabel}
+        userCampusCenterId={currentUser?.campusCenterId}
+        userCampusCenterLabel={userCampusCenterLabel}
       />
 
       {/* Contador de resultados */}
@@ -164,15 +185,23 @@ async function ServicesGrid({
 
                 <div className="pt-5 mt-5 border-t border-slate-100 flex items-center justify-between gap-3">
                   <div className="min-w-0">
-                    <p className="text-sm font-semibold text-slate-800 truncate">
+                    <Link
+                      href={`/users/${service.provider.id}`}
+                      className="text-sm font-semibold text-slate-800 hover:text-indigo-600 transition truncate block"
+                    >
                       {service.provider.name}
-                    </p>
+                    </Link>
                     <p className="text-xs text-slate-500 truncate">
                       {service.provider.ratingCount > 0
                         ? `⭐ ${service.provider.ratingAvg.toFixed(1)} (${service.provider.ratingCount})`
                         : 'Nuevo miembro'}
                       {affiliationLabel ? ` · 🎓 ${affiliationLabel}` : ''}
                     </p>
+                    {service.provider.campusCenter && (
+                      <p className="text-[11px] text-slate-400 truncate mt-0.5">
+                        🏛️ {service.provider.campusCenter.name}
+                      </p>
+                    )}
                   </div>
 
                   <Link
@@ -199,6 +228,7 @@ export default function HomePage({
     category?: string;
     modality?: string;
     universityId?: string;
+    campusCenterId?: string;
   }>;
 }) {
   return (

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useTransition } from 'react';
+import { useState, useEffect, useTransition } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 export interface UniversityFilterOption {
@@ -9,16 +9,26 @@ export interface UniversityFilterOption {
     acronym: string | null;
 }
 
+interface CampusCenterFilterOption {
+    id: string;
+    name: string;
+    municipality: string;
+}
+
 const CATEGORIES = ['Todas', 'Académico', 'Idiomas', 'Tecnología', 'Hogar', 'Otros'];
 
 export default function MarketplaceFilters({
     universities,
     userUniversityId,
     userUniversityLabel,
+    userCampusCenterId,
+    userCampusCenterLabel,
 }: {
     universities: UniversityFilterOption[];
     userUniversityId?: string | null;
     userUniversityLabel?: string | null;
+    userCampusCenterId?: string | null;
+    userCampusCenterLabel?: string | null;
 }) {
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -27,11 +37,41 @@ export default function MarketplaceFilters({
     const currentCategory = searchParams.get('category') || 'Todas';
     const currentModality = searchParams.get('modality') || 'ALL';
     const currentUniversityId = searchParams.get('universityId') || '';
+    const currentCampusCenterId = searchParams.get('campusCenterId') || '';
     const currentQuery = searchParams.get('q') || '';
 
     const [searchText, setSearchText] = useState(currentQuery);
+    const [centers, setCenters] = useState<CampusCenterFilterOption[]>([]);
+    const [loadingCenters, setLoadingCenters] = useState(false);
 
-    // Actualiza los parámetros de la URL manteniendo los demás filtros activos
+    useEffect(() => {
+        if (!currentUniversityId) {
+            setCenters([]);
+            return;
+        }
+
+        let cancelled = false;
+        setLoadingCenters(true);
+
+        fetch(`/api/universities/${currentUniversityId}/centers`)
+            .then((res) => res.json())
+            .then((data) => {
+                if (!cancelled) {
+                    setCenters(Array.isArray(data.centers) ? data.centers : []);
+                }
+            })
+            .catch(() => {
+                if (!cancelled) setCenters([]);
+            })
+            .finally(() => {
+                if (!cancelled) setLoadingCenters(false);
+            });
+
+        return () => {
+            cancelled = true;
+        };
+    }, [currentUniversityId]);
+
     const updateFilters = (updates: Record<string, string | null>) => {
         const params = new URLSearchParams(searchParams.toString());
 
@@ -65,10 +105,16 @@ export default function MarketplaceFilters({
         currentCategory !== 'Todas' ||
         currentModality !== 'ALL' ||
         Boolean(currentUniversityId) ||
+        Boolean(currentCampusCenterId) ||
         Boolean(currentQuery);
 
     const isMyUniversityActive =
-        Boolean(userUniversityId) && currentUniversityId === userUniversityId;
+        Boolean(userUniversityId) &&
+        currentUniversityId === userUniversityId &&
+        !currentCampusCenterId;
+
+    const isMyCampusActive =
+        Boolean(userCampusCenterId) && currentCampusCenterId === userCampusCenterId;
 
     return (
         <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
@@ -110,9 +156,9 @@ export default function MarketplaceFilters({
                 </form>
             </div>
 
-            {/* Fila 2: Modalidad + Universidad + Botón rápido "Mi universidad" */}
+            {/* Fila 2: Modalidad + Universidad + Centro + Accesos rápidos */}
             <div className="pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2.5">
                     {/* Selector de Modalidad */}
                     <div className="inline-flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
                         {[
@@ -138,7 +184,12 @@ export default function MarketplaceFilters({
                     <select
                         aria-label="Filtrar por universidad"
                         value={currentUniversityId}
-                        onChange={(e) => updateFilters({ universityId: e.target.value || null })}
+                        onChange={(e) =>
+                            updateFilters({
+                                universityId: e.target.value || null,
+                                campusCenterId: null,
+                            })
+                        }
                         className="max-w-xs sm:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
                     >
                         <option value="">🎓 Todas las universidades ({universities.length})</option>
@@ -149,6 +200,30 @@ export default function MarketplaceFilters({
                         ))}
                     </select>
 
+                    {/* Selector en cascada de Centro / Campus */}
+                    {currentUniversityId && (
+                        <select
+                            aria-label="Filtrar por centro o facultad"
+                            value={currentCampusCenterId}
+                            disabled={loadingCenters}
+                            onChange={(e) =>
+                                updateFilters({ campusCenterId: e.target.value || null })
+                            }
+                            className="max-w-xs sm:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                        >
+                            <option value="">
+                                {loadingCenters
+                                    ? 'Cargando centros...'
+                                    : `🏛️ Todos los centros (${centers.length})`}
+                            </option>
+                            {centers.map((c) => (
+                                <option key={c.id} value={c.id}>
+                                    {c.name} ({c.municipality})
+                                </option>
+                            ))}
+                        </select>
+                    )}
+
                     {/* Acceso rápido a la universidad del usuario logueado */}
                     {userUniversityId && (
                         <button
@@ -156,6 +231,7 @@ export default function MarketplaceFilters({
                             onClick={() =>
                                 updateFilters({
                                     universityId: isMyUniversityActive ? null : userUniversityId,
+                                    campusCenterId: null,
                                 })
                             }
                             className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyUniversityActive
@@ -164,8 +240,33 @@ export default function MarketplaceFilters({
                                 }`}
                         >
                             {isMyUniversityActive
-                                ? `✓ Filtrando por ${userUniversityLabel || 'mi universidad'}`
-                                : `🎓 Solo mi universidad (${userUniversityLabel || 'ver'})`}
+                                ? `✓ ${userUniversityLabel || 'Mi universidad'}`
+                                : `🎓 Mi universidad (${userUniversityLabel || 'ver'})`}
+                        </button>
+                    )}
+
+                    {/* Acceso rápido al campus/facultad concreto del usuario */}
+                    {userUniversityId && userCampusCenterId && (
+                        <button
+                            type="button"
+                            onClick={() =>
+                                updateFilters(
+                                    isMyCampusActive
+                                        ? { campusCenterId: null }
+                                        : {
+                                            universityId: userUniversityId,
+                                            campusCenterId: userCampusCenterId,
+                                        }
+                                )
+                            }
+                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyCampusActive
+                                    ? 'bg-indigo-600 border-indigo-600 text-white'
+                                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                                }`}
+                        >
+                            {isMyCampusActive
+                                ? `✓ Mi campus`
+                                : `📍 Mi campus${userCampusCenterLabel ? ` (${userCampusCenterLabel})` : ''}`}
                         </button>
                     )}
                 </div>
