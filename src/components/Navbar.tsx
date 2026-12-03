@@ -11,12 +11,33 @@ export default async function Navbar() {
         data: { user: authUser },
     } = await supabase.auth.getUser();
 
-    const dbUser = authUser
-        ? await prisma.user.findUnique({
-            where: { id: authUser.id },
-            select: { name: true, availableHours: true, heldHours: true },
-        })
-        : null;
+    const [dbUser, pendingActionsCount] = authUser
+        ? await Promise.all([
+            prisma.user.findUnique({
+                where: { id: authUser.id },
+                select: { name: true, availableHours: true, heldHours: true },
+            }),
+            prisma.exchange.count({
+                where: {
+                    OR: [
+                        // 1. Solicitudes recibidas pendientes de aceptar/rechazar
+                        { providerId: authUser.id, status: 'PENDING' },
+                        // 2. Intercambios activos en curso
+                        {
+                            status: 'ACCEPTED',
+                            OR: [{ requesterId: authUser.id }, { providerId: authUser.id }],
+                        },
+                        // 3. Intercambios completados pendientes de valorar por el usuario
+                        {
+                            status: 'COMPLETED',
+                            OR: [{ requesterId: authUser.id }, { providerId: authUser.id }],
+                            reviews: { none: { authorId: authUser.id } },
+                        },
+                    ],
+                },
+            }),
+        ])
+        : [null, 0];
 
     return (
         <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
@@ -38,9 +59,17 @@ export default async function Navbar() {
 
                             <Link
                                 href="/exchanges"
-                                className="text-sm font-medium text-slate-700 hover:text-indigo-600 transition px-2 py-1"
+                                className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-indigo-600 transition px-2 py-1"
                             >
-                                Mis intercambios
+                                <span>Mis intercambios</span>
+                                {pendingActionsCount > 0 && (
+                                    <span
+                                        title={`${pendingActionsCount} ${pendingActionsCount === 1 ? 'acción pendiente' : 'acciones pendientes'}`}
+                                        className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-amber-500 text-white text-[11px] font-bold leading-none"
+                                    >
+                                        {pendingActionsCount}
+                                    </span>
+                                )}
                             </Link>
 
                             <Link

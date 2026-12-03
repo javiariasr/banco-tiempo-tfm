@@ -17,12 +17,12 @@ const TYPE_CONFIG: Record<
         badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
         fallbackDesc: 'Horas iniciales de bienvenida a ChronoShare',
     },
-    SERVICE_EARNED: {
+    INCOME: {
         label: 'Horas ganadas',
         badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
         fallbackDesc: 'Cobro por servicio prestado',
     },
-    SERVICE_SPENT: {
+    EXPENSE: {
         label: 'Horas invertidas',
         badgeClass: 'bg-slate-100 text-slate-700 border-slate-200',
         fallbackDesc: 'Pago por servicio recibido',
@@ -35,12 +35,7 @@ const TYPE_CONFIG: Record<
     ESCROW_RELEASE: {
         label: 'Liberación Escrow',
         badgeClass: 'bg-teal-50 text-teal-700 border-teal-200',
-        fallbackDesc: 'Liberación de horas retenidas',
-    },
-    REFUND: {
-        label: 'Reembolso',
-        badgeClass: 'bg-blue-50 text-blue-700 border-blue-200',
-        fallbackDesc: 'Devolución de horas por cancelación o rechazo',
+        fallbackDesc: 'Devolución o liberación de horas retenidas',
     },
 };
 
