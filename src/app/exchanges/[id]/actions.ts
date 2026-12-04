@@ -222,6 +222,7 @@ export async function submitReview(exchangeId: string, formData: FormData) {
         );
     });
 
-    revalidatePath('/');
+    revalidatePath('/', 'layout');
+    revalidatePath('/exchanges');
     revalidatePath(`/exchanges/${exchangeId}`);
 }

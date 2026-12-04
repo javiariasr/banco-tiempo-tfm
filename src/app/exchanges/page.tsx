@@ -46,6 +46,10 @@ async function ExchangesDashboard() {
                 service: { select: { title: true, modality: true } },
                 requester: { select: { id: true, name: true } },
                 provider: { select: { id: true, name: true } },
+                reviews: {
+                    where: { authorId: user.id },
+                    select: { id: true },
+                },
             },
             orderBy: { createdAt: 'desc' },
         }),
@@ -106,6 +110,9 @@ async function ExchangesDashboard() {
                                 const isActive =
                                     ex.status === ExchangeStatus.PENDING ||
                                     ex.status === ExchangeStatus.ACCEPTED;
+                                const needsMyReview =
+                                    ex.status === ExchangeStatus.COMPLETED &&
+                                    ex.reviews.length === 0;
 
                                 return (
                                     <div
@@ -114,11 +121,18 @@ async function ExchangesDashboard() {
                                     >
                                         <div className="flex flex-wrap items-start justify-between gap-2">
                                             <div>
-                                                <span
-                                                    className={`text-xs font-semibold px-2.5 py-1 rounded-md ${badge.style}`}
-                                                >
-                                                    {badge.label}
-                                                </span>
+                                                <div className="flex flex-wrap items-center gap-1.5">
+                                                    <span
+                                                        className={`text-xs font-semibold px-2.5 py-1 rounded-md ${badge.style}`}
+                                                    >
+                                                        {badge.label}
+                                                    </span>
+                                                    {needsMyReview && (
+                                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
+                                                            ⭐ Pendiente de valorar
+                                                        </span>
+                                                    )}
+                                                </div>
                                                 <h3 className="text-base font-bold text-slate-900 mt-2">
                                                     {ex.service.title}
                                                 </h3>
@@ -135,9 +149,15 @@ async function ExchangesDashboard() {
 
                                             <Link
                                                 href={`/exchanges/${ex.id}`}
-                                                className="text-xs font-semibold bg-slate-100 text-slate-800 px-3 py-1.5 rounded-lg hover:bg-slate-200 transition"
+                                                className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition ${
+                                                    needsMyReview
+                                                        ? 'bg-amber-500 text-white hover:bg-amber-600'
+                                                        : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
+                                                }`}
                                             >
-                                                💬 Abrir sala / Chat
+                                                {needsMyReview
+                                                    ? '⭐ Valorar / Chat'
+                                                    : '💬 Abrir sala / Chat'}
                                             </Link>
                                         </div>
 
