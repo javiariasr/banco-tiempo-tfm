@@ -3,6 +3,7 @@ import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { signout } from '@/app/login/actions';
+import NotificationBell from '@/components/NotificationBell';
 
 export default async function Navbar() {
     await connection();
@@ -11,7 +12,7 @@ export default async function Navbar() {
         data: { user: authUser },
     } = await supabase.auth.getUser();
 
-    const [dbUser, pendingActionsCount] = authUser
+    const [dbUser, pendingActionsCount, notifications, unreadNotificationsCount] = authUser
         ? await Promise.all([
             prisma.user.findUnique({
                 where: { id: authUser.id },
@@ -36,8 +37,16 @@ export default async function Navbar() {
                     ],
                 },
             }),
+            prisma.notification.findMany({
+                where: { userId: authUser.id },
+                orderBy: { createdAt: 'desc' },
+                take: 15,
+            }),
+            prisma.notification.count({
+                where: { userId: authUser.id, isRead: false },
+            }),
         ])
-        : [null, 0];
+        : [null, 0, [], 0];
 
     return (
         <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
@@ -71,6 +80,15 @@ export default async function Navbar() {
                                     </span>
                                 )}
                             </Link>
+
+                            <NotificationBell
+                                userId={authUser!.id}
+                                initialNotifications={notifications.map((n) => ({
+                                    ...n,
+                                    createdAt: n.createdAt.toISOString(),
+                                }))}
+                                initialUnreadCount={unreadNotificationsCount}
+                            />
 
                             <Link
                                 href="/services/new"

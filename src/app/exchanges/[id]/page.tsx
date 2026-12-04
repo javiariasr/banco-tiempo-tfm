@@ -1,12 +1,15 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { ExchangeStatus } from '@prisma/client';
 import Navbar from '@/components/Navbar';
+import { buildGoogleCalendarUrl } from '@/lib/calendar';
 import { acceptExchange, completeExchange, cancelExchange } from '../actions';
 import { sendMessage, submitReview } from './actions';
+import ScheduleForm from './ScheduleForm';
 
 const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
     PENDING: { label: '⏳ Pendiente (Horas retenidas)', style: 'bg-amber-100 text-amber-800' },
@@ -21,6 +24,7 @@ async function ExchangeRoomContent({
 }: {
     params: Promise<{ id: string }>;
 }) {
+    await connection();
     const { id } = await params;
 
     const supabase = await createClient();
@@ -61,6 +65,24 @@ async function ExchangeRoomContent({
 
     const myReview = exchange.reviews.find((r) => r.authorId === user.id);
     const otherUserName = isRequester ? exchange.provider.name : exchange.requester.name;
+    const formattedScheduledAt = exchange.scheduledAt
+        ? new Intl.DateTimeFormat('es-ES', {
+              dateStyle: 'full',
+              timeStyle: 'short',
+              timeZone: 'Europe/Madrid',
+          }).format(exchange.scheduledAt)
+        : null;
+    const googleCalendarUrl =
+        exchange.status === ExchangeStatus.ACCEPTED && exchange.scheduledAt
+            ? buildGoogleCalendarUrl({
+                  exchangeId: exchange.id,
+                  serviceTitle: exchange.service.title,
+                  modality: exchange.service.modality,
+                  hoursAmount: exchange.hoursAmount,
+                  scheduledAt: exchange.scheduledAt,
+                  otherUserName,
+              })
+            : null;
 
     return (
         <div className="max-w-4xl mx-auto space-y-6">
@@ -127,6 +149,67 @@ async function ExchangeRoomContent({
                     )}
                 </div>
             </div>
+
+            {/* Agenda y exportación a calendario */}
+            {(isActive || exchange.scheduledAt) && (
+                <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                            <h2 className="text-base font-bold text-slate-900">
+                                📅 Agenda de la sesión
+                            </h2>
+                            <p className="text-sm text-slate-600 mt-0.5">
+                                {formattedScheduledAt ? (
+                                    <>
+                                        Programada para:{' '}
+                                        <span className="font-semibold text-slate-900 capitalize">
+                                            {formattedScheduledAt}
+                                        </span>{' '}
+                                        ({exchange.hoursAmount.toFixed(1)} h)
+                                    </>
+                                ) : (
+                                    'Aún no habéis fijado fecha y hora para esta sesión.'
+                                )}
+                            </p>
+                        </div>
+
+                        {exchange.status === ExchangeStatus.ACCEPTED &&
+                            exchange.scheduledAt &&
+                            googleCalendarUrl && (
+                                <div className="flex flex-wrap gap-2">
+                                    <a
+                                        href={googleCalendarUrl}
+                                        target="_blank"
+                                        rel="noopener noreferrer"
+                                        className="inline-flex items-center gap-1.5 bg-white border border-slate-300 text-slate-700 text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition"
+                                    >
+                                        <span>📅</span>
+                                        <span>Añadir a Google Calendar</span>
+                                    </a>
+                                    <a
+                                        href={`/api/exchanges/${exchange.id}/calendar.ics`}
+                                        className="inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-indigo-600 transition"
+                                    >
+                                        <span>⬇️</span>
+                                        <span>Descargar .ics</span>
+                                    </a>
+                                </div>
+                            )}
+                    </div>
+
+                    {isActive && (
+                        <div className="pt-3 border-t border-slate-100">
+                            <ScheduleForm
+                                key={exchange.scheduledAt?.toISOString() ?? 'unscheduled'}
+                                exchangeId={exchange.id}
+                                initialScheduledAt={
+                                    exchange.scheduledAt?.toISOString() ?? null
+                                }
+                            />
+                        </div>
+                    )}
+                </div>
+            )}
 
             {/* Bloque de Valoración (solo visible cuando el intercambio está COMPLETED) */}
             {exchange.status === ExchangeStatus.COMPLETED && (

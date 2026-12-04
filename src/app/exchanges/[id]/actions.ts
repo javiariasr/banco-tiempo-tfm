@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
-import { ExchangeStatus } from '@prisma/client';
+import { ExchangeStatus, NotificationType } from '@prisma/client';
+import { createNotification } from '@/lib/notifications';
 
 export async function sendMessage(exchangeId: string, formData: FormData) {
     const supabase = await createClient();
@@ -19,7 +20,12 @@ export async function sendMessage(exchangeId: string, formData: FormData) {
 
     const exchange = await prisma.exchange.findUnique({
         where: { id: exchangeId },
-        select: { requesterId: true, providerId: true },
+        select: {
+            requesterId: true,
+            providerId: true,
+            requester: { select: { name: true } },
+            provider: { select: { name: true } },
+        },
     });
 
     if (
@@ -29,14 +35,102 @@ export async function sendMessage(exchangeId: string, formData: FormData) {
         redirect('/exchanges');
     }
 
-    await prisma.message.create({
-        data: {
-            exchangeId,
-            senderId: user.id,
-            content,
+    const isRequester = exchange.requesterId === user.id;
+    const recipientId = isRequester ? exchange.providerId : exchange.requesterId;
+    const senderName = isRequester ? exchange.requester.name : exchange.provider.name;
+    const preview = content.length > 90 ? `${content.slice(0, 87)}...` : content;
+
+    await prisma.$transaction(async (tx) => {
+        await tx.message.create({
+            data: {
+                exchangeId,
+                senderId: user.id,
+                content,
+            },
+        });
+
+        await createNotification(
+            {
+                userId: recipientId,
+                type: NotificationType.NEW_MESSAGE,
+                title: `Nuevo mensaje de ${senderName}`,
+                body: preview,
+                link: `/exchanges/${exchangeId}`,
+            },
+            tx
+        );
+    });
+
+    revalidatePath(`/exchanges/${exchangeId}`);
+}
+
+export async function scheduleExchange(exchangeId: string, formData: FormData) {
+    const supabase = await createClient();
+    const {
+        data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) redirect('/login');
+
+    const rawIso = String(formData.get('scheduledAtIso') || '').trim();
+    const rawLocal = String(formData.get('scheduledAt') || '').trim();
+    const rawValue = rawIso || rawLocal;
+
+    if (!rawValue) return;
+
+    const scheduledDate = new Date(rawValue);
+    if (Number.isNaN(scheduledDate.getTime())) return;
+
+    const exchange = await prisma.exchange.findUnique({
+        where: { id: exchangeId },
+        select: {
+            status: true,
+            requesterId: true,
+            providerId: true,
+            service: { select: { title: true } },
+            requester: { select: { name: true } },
+            provider: { select: { name: true } },
         },
     });
 
+    if (
+        !exchange ||
+        (exchange.requesterId !== user.id && exchange.providerId !== user.id) ||
+        (exchange.status !== ExchangeStatus.PENDING &&
+            exchange.status !== ExchangeStatus.ACCEPTED)
+    ) {
+        redirect('/exchanges');
+    }
+
+    const isRequester = exchange.requesterId === user.id;
+    const recipientId = isRequester ? exchange.providerId : exchange.requesterId;
+    const actorName = isRequester ? exchange.requester.name : exchange.provider.name;
+
+    const formattedDate = new Intl.DateTimeFormat('es-ES', {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+        timeZone: 'Europe/Madrid',
+    }).format(scheduledDate);
+
+    await prisma.$transaction(async (tx) => {
+        await tx.exchange.update({
+            where: { id: exchangeId },
+            data: { scheduledAt: scheduledDate },
+        });
+
+        await createNotification(
+            {
+                userId: recipientId,
+                type: NotificationType.EXCHANGE_SCHEDULED,
+                title: 'Sesión programada',
+                body: `${actorName} ha fijado fecha para «${exchange.service.title}»: ${formattedDate}.`,
+                link: `/exchanges/${exchangeId}`,
+            },
+            tx
+        );
+    });
+
+    revalidatePath('/exchanges');
     revalidatePath(`/exchanges/${exchangeId}`);
 }
 
@@ -56,7 +150,12 @@ export async function submitReview(exchangeId: string, formData: FormData) {
     await prisma.$transaction(async (tx) => {
         const exchange = await tx.exchange.findUnique({
             where: { id: exchangeId },
-            include: { reviews: true },
+            include: {
+                reviews: true,
+                service: { select: { title: true } },
+                requester: { select: { name: true } },
+                provider: { select: { name: true } },
+            },
         });
 
         if (
@@ -104,6 +203,23 @@ export async function submitReview(exchangeId: string, formData: FormData) {
                 },
             });
         }
+
+        // 3. Notificar al usuario valorado
+        const authorName =
+            exchange.requesterId === user.id
+                ? exchange.requester.name
+                : exchange.provider.name;
+
+        await createNotification(
+            {
+                userId: targetId,
+                type: NotificationType.NEW_REVIEW,
+                title: 'Nueva valoración recibida',
+                body: `${authorName} te ha valorado con ${rating} ⭐ en «${exchange.service.title}».`,
+                link: `/exchanges/${exchangeId}`,
+            },
+            tx
+        );
     });
 
     revalidatePath('/');

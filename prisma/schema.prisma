@@ -34,6 +34,16 @@ enum TransactionType {
   EXPENSE
 }
 
+enum NotificationType {
+  EXCHANGE_REQUESTED
+  EXCHANGE_ACCEPTED
+  EXCHANGE_COMPLETED
+  EXCHANGE_CANCELLED
+  EXCHANGE_SCHEDULED
+  NEW_MESSAGE
+  NEW_REVIEW
+}
+
 model User {
   id               String         @id @default(uuid())
   email            String         @unique
@@ -60,6 +70,7 @@ model User {
   reviewsWritten   Review[]       @relation("ReviewAuthor")
   reviewsReceived  Review[]       @relation("ReviewTarget")
   transactions     Transaction[]
+  notifications    Notification[]
 
   @@index([universityId])
   @@index([campusCenterId])
@@ -189,4 +200,20 @@ model Transaction {
   exchange    Exchange?       @relation(fields: [exchangeId], references: [id], onDelete: SetNull)
 
   @@index([userId])
+}
+
+model Notification {
+  id        String           @id @default(uuid())
+  type      NotificationType
+  title     String
+  body      String
+  link      String?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  userId    String
+  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
 }

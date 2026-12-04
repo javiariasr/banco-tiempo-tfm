@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
-import { ServiceStatus, ServiceModality, ExchangeStatus, TransactionType } from '@prisma/client';
+import { ServiceStatus, ServiceModality, ExchangeStatus, TransactionType, NotificationType } from '@prisma/client';
+import { createNotification } from '@/lib/notifications';
 
 const ALLOWED_CATEGORIES = ['Académico', 'Idiomas', 'Tecnología', 'Hogar', 'Otros'];
 
@@ -126,7 +127,7 @@ export async function requestExchange(serviceId: string) {
     const exchange = await prisma.$transaction(async (tx) => {
         const requester = await tx.user.findUnique({
             where: { id: user.id },
-            select: { availableHours: true },
+            select: { name: true, availableHours: true },
         });
 
         if (!requester || requester.availableHours < service.hoursCost) {
@@ -163,6 +164,18 @@ export async function requestExchange(serviceId: string) {
                 description: `Retención Escrow por solicitud: ${service.title}`,
             },
         });
+
+        // 4. Notificar al proveedor
+        await createNotification(
+            {
+                userId: service.providerId,
+                type: NotificationType.EXCHANGE_REQUESTED,
+                title: 'Nueva solicitud de intercambio',
+                body: `${requester.name} ha solicitado «${service.title}» (${service.hoursCost.toFixed(1)} h).`,
+                link: `/exchanges/${newExchange.id}`,
+            },
+            tx
+        );
 
         return newExchange;
     });

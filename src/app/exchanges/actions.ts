@@ -4,7 +4,8 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
-import { ExchangeStatus, TransactionType } from '@prisma/client';
+import { ExchangeStatus, NotificationType, TransactionType } from '@prisma/client';
+import { createNotification } from '@/lib/notifications';
 
 // 1. El proveedor acepta la solicitud (pasa de PENDING a ACCEPTED)
 export async function acceptExchange(exchangeId: string) {
@@ -17,6 +18,10 @@ export async function acceptExchange(exchangeId: string) {
 
     const exchange = await prisma.exchange.findUnique({
         where: { id: exchangeId },
+        include: {
+            service: { select: { title: true } },
+            provider: { select: { name: true } },
+        },
     });
 
     if (
@@ -27,9 +32,22 @@ export async function acceptExchange(exchangeId: string) {
         redirect('/exchanges');
     }
 
-    await prisma.exchange.update({
-        where: { id: exchangeId },
-        data: { status: ExchangeStatus.ACCEPTED },
+    await prisma.$transaction(async (tx) => {
+        await tx.exchange.update({
+            where: { id: exchangeId },
+            data: { status: ExchangeStatus.ACCEPTED },
+        });
+
+        await createNotification(
+            {
+                userId: exchange.requesterId,
+                type: NotificationType.EXCHANGE_ACCEPTED,
+                title: 'Solicitud aceptada',
+                body: `${exchange.provider.name} ha aceptado tu solicitud para «${exchange.service.title}».`,
+                link: `/exchanges/${exchangeId}`,
+            },
+            tx
+        );
     });
 
     revalidatePath('/', 'layout');
@@ -48,7 +66,10 @@ export async function completeExchange(exchangeId: string) {
     await prisma.$transaction(async (tx) => {
         const exchange = await tx.exchange.findUnique({
             where: { id: exchangeId },
-            include: { service: { select: { title: true } } },
+            include: {
+                service: { select: { title: true } },
+                requester: { select: { name: true } },
+            },
         });
 
         if (
@@ -97,6 +118,18 @@ export async function completeExchange(exchangeId: string) {
                 },
             ],
         });
+
+        // e) Notificar al proveedor del cobro acreditado
+        await createNotification(
+            {
+                userId: exchange.providerId,
+                type: NotificationType.EXCHANGE_COMPLETED,
+                title: 'Intercambio completado',
+                body: `${exchange.requester.name} ha confirmado «${exchange.service.title}». Has recibido +${exchange.hoursAmount.toFixed(1)} h.`,
+                link: `/exchanges/${exchange.id}`,
+            },
+            tx
+        );
     });
 
     revalidatePath('/', 'layout');
@@ -115,7 +148,11 @@ export async function cancelExchange(exchangeId: string) {
     await prisma.$transaction(async (tx) => {
         const exchange = await tx.exchange.findUnique({
             where: { id: exchangeId },
-            include: { service: { select: { title: true } } },
+            include: {
+                service: { select: { title: true } },
+                requester: { select: { name: true } },
+                provider: { select: { name: true } },
+            },
         });
 
         if (
@@ -152,6 +189,22 @@ export async function cancelExchange(exchangeId: string) {
                 description: `Devolución Escrow por cancelación: ${exchange.service.title}`,
             },
         });
+
+        // d) Notificar a la contraparte
+        const isRequester = exchange.requesterId === user.id;
+        const recipientId = isRequester ? exchange.providerId : exchange.requesterId;
+        const actorName = isRequester ? exchange.requester.name : exchange.provider.name;
+
+        await createNotification(
+            {
+                userId: recipientId,
+                type: NotificationType.EXCHANGE_CANCELLED,
+                title: 'Intercambio cancelado',
+                body: `${actorName} ha cancelado el intercambio «${exchange.service.title}».`,
+                link: `/exchanges/${exchange.id}`,
+            },
+            tx
+        );
     });
 
     revalidatePath('/', 'layout');

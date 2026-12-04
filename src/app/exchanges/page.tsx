@@ -1,6 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
+import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { ExchangeStatus, TransactionType } from '@prisma/client';
@@ -24,6 +25,7 @@ const TX_LABELS: Record<TransactionType, { label: string; sign: string; color: s
 };
 
 async function ExchangesDashboard() {
+    await connection();
     const supabase = await createClient();
     const {
         data: { user },
