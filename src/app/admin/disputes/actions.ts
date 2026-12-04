@@ -1,0 +1,254 @@
+'use server';
+
+import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
+import {
+    DisputeStatus,
+    ExchangeStatus,
+    NotificationType,
+    TransactionType,
+} from '@prisma/client';
+import { requireAdminUser } from '@/lib/admin';
+import { prisma } from '@/lib/prisma';
+import { createNotification } from '@/lib/notifications';
+
+const VALID_RESOLUTIONS = new Set<DisputeStatus>([
+    DisputeStatus.RESOLVED_REFUND,
+    DisputeStatus.RESOLVED_RELEASE,
+    DisputeStatus.RESOLVED_SPLIT,
+]);
+
+const RESOLUTION_LABELS: Record<
+    Exclude<DisputeStatus, 'OPEN'>,
+    { title: string; summary: string }
+> = {
+    RESOLVED_REFUND: {
+        title: 'Disputa resuelta: reembolso al solicitante',
+        summary: 'Se ha devuelto el 100 % de las horas retenidas al solicitante.',
+    },
+    RESOLVED_RELEASE: {
+        title: 'Disputa resuelta: liberación al proveedor',
+        summary: 'Se ha liberado el 100 % de las horas retenidas al proveedor.',
+    },
+    RESOLVED_SPLIT: {
+        title: 'Disputa resuelta: reparto 50 / 50',
+        summary: 'Las horas retenidas se han repartido a partes iguales (50 % / 50 %).',
+    },
+};
+
+export async function resolveDispute(disputeId: string, formData: FormData) {
+    const admin = await requireAdminUser();
+
+    const resolutionRaw = String(formData.get('resolution') || '') as DisputeStatus;
+    const resolutionNote = String(formData.get('resolutionNote') || '').trim() || null;
+
+    if (!VALID_RESOLUTIONS.has(resolutionRaw)) {
+        redirect(
+            `/admin/disputes?error=${encodeURIComponent('Tipo de resolución no válido.')}`
+        );
+    }
+
+    if (resolutionNote && resolutionNote.length > 1000) {
+        redirect(
+            `/admin/disputes?error=${encodeURIComponent(
+                'La nota de resolución no puede superar los 1000 caracteres.'
+            )}`
+        );
+    }
+
+    const resolution = resolutionRaw as Exclude<DisputeStatus, 'OPEN'>;
+    let resolvedExchangeId: string | null = null;
+
+    try {
+        resolvedExchangeId = await prisma.$transaction(async (tx) => {
+            const dispute = await tx.dispute.findUnique({
+                where: { id: disputeId },
+                include: {
+                    exchange: {
+                        include: {
+                            service: { select: { title: true } },
+                            requester: { select: { id: true, name: true, heldHours: true } },
+                            provider: { select: { id: true, name: true } },
+                        },
+                    },
+                },
+            });
+
+            if (
+                !dispute ||
+                dispute.status !== DisputeStatus.OPEN ||
+                dispute.exchange.status !== ExchangeStatus.DISPUTED
+            ) {
+                throw new Error('La disputa ya fue resuelta o no está abierta.');
+            }
+
+            const { exchange } = dispute;
+            const hours = exchange.hoursAmount;
+
+            if (exchange.requester.heldHours + 1e-6 < hours) {
+                throw new Error(
+                    'Saldo retenido inconsistente en el solicitante para resolver esta disputa.'
+                );
+            }
+
+            if (resolution === DisputeStatus.RESOLVED_REFUND) {
+                await tx.user.update({
+                    where: { id: exchange.requesterId },
+                    data: {
+                        heldHours: { decrement: hours },
+                        availableHours: { increment: hours },
+                    },
+                });
+
+                await tx.exchange.update({
+                    where: { id: exchange.id },
+                    data: { status: ExchangeStatus.CANCELLED },
+                });
+
+                await tx.transaction.create({
+                    data: {
+                        userId: exchange.requesterId,
+                        exchangeId: exchange.id,
+                        type: TransactionType.ESCROW_RELEASE,
+                        amount: hours,
+                        description: `Reembolso 100 % por disputa: ${exchange.service.title}`,
+                    },
+                });
+            } else if (resolution === DisputeStatus.RESOLVED_RELEASE) {
+                await tx.user.update({
+                    where: { id: exchange.requesterId },
+                    data: { heldHours: { decrement: hours } },
+                });
+
+                await tx.user.update({
+                    where: { id: exchange.providerId },
+                    data: { availableHours: { increment: hours } },
+                });
+
+                await tx.exchange.update({
+                    where: { id: exchange.id },
+                    data: { status: ExchangeStatus.COMPLETED },
+                });
+
+                await tx.transaction.createMany({
+                    data: [
+                        {
+                            userId: exchange.requesterId,
+                            exchangeId: exchange.id,
+                            type: TransactionType.EXPENSE,
+                            amount: hours,
+                            description: `Pago por resolución de disputa: ${exchange.service.title}`,
+                        },
+                        {
+                            userId: exchange.providerId,
+                            exchangeId: exchange.id,
+                            type: TransactionType.INCOME,
+                            amount: hours,
+                            description: `Cobro por resolución de disputa: ${exchange.service.title}`,
+                        },
+                    ],
+                });
+            } else {
+                // Reparto 50/50 conservando exactamente la masa monetaria
+                const providerShare = Math.round(hours * 50) / 100;
+                const requesterRefund = Math.round((hours - providerShare) * 100) / 100;
+
+                await tx.user.update({
+                    where: { id: exchange.requesterId },
+                    data: {
+                        heldHours: { decrement: hours },
+                        availableHours: { increment: requesterRefund },
+                    },
+                });
+
+                await tx.user.update({
+                    where: { id: exchange.providerId },
+                    data: {
+                        availableHours: { increment: providerShare },
+                    },
+                });
+
+                await tx.exchange.update({
+                    where: { id: exchange.id },
+                    data: { status: ExchangeStatus.COMPLETED },
+                });
+
+                await tx.transaction.createMany({
+                    data: [
+                        {
+                            userId: exchange.requesterId,
+                            exchangeId: exchange.id,
+                            type: TransactionType.ESCROW_RELEASE,
+                            amount: requesterRefund,
+                            description: `Devolución 50 % por disputa: ${exchange.service.title}`,
+                        },
+                        {
+                            userId: exchange.requesterId,
+                            exchangeId: exchange.id,
+                            type: TransactionType.EXPENSE,
+                            amount: providerShare,
+                            description: `Cargo 50 % por disputa: ${exchange.service.title}`,
+                        },
+                        {
+                            userId: exchange.providerId,
+                            exchangeId: exchange.id,
+                            type: TransactionType.INCOME,
+                            amount: providerShare,
+                            description: `Cobro 50 % por disputa: ${exchange.service.title}`,
+                        },
+                    ],
+                });
+            }
+
+            await tx.dispute.update({
+                where: { id: dispute.id },
+                data: {
+                    status: resolution,
+                    resolutionNote,
+                    resolvedById: admin.id,
+                    resolvedAt: new Date(),
+                },
+            });
+
+            const meta = RESOLUTION_LABELS[resolution];
+            const body = resolutionNote
+                ? `${meta.summary} Nota: ${resolutionNote}`
+                : meta.summary;
+
+            await createNotification(
+                {
+                    userId: exchange.requesterId,
+                    type: NotificationType.DISPUTE_RESOLVED,
+                    title: meta.title,
+                    body,
+                    link: `/exchanges/${exchange.id}`,
+                },
+                tx
+            );
+
+            await createNotification(
+                {
+                    userId: exchange.providerId,
+                    type: NotificationType.DISPUTE_RESOLVED,
+                    title: meta.title,
+                    body,
+                    link: `/exchanges/${exchange.id}`,
+                },
+                tx
+            );
+
+            return exchange.id;
+        });
+    } catch (err) {
+        const message =
+            err instanceof Error ? err.message : 'No se pudo resolver la disputa.';
+        redirect(`/admin/disputes?error=${encodeURIComponent(message)}`);
+    }
+
+    revalidatePath('/', 'layout');
+    revalidatePath('/admin/disputes');
+    if (resolvedExchangeId) {
+        revalidatePath(`/exchanges/${resolvedExchangeId}`);
+    }
+    redirect('/admin/disputes?resolved=1');
+}

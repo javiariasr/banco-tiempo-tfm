@@ -40,8 +40,23 @@ enum NotificationType {
   EXCHANGE_COMPLETED
   EXCHANGE_CANCELLED
   EXCHANGE_SCHEDULED
+  EXCHANGE_DISPUTED
+  DISPUTE_RESOLVED
+  EXCHANGE_PENDING_REMINDER
   NEW_MESSAGE
   NEW_REVIEW
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum DisputeStatus {
+  OPEN
+  RESOLVED_REFUND
+  RESOLVED_RELEASE
+  RESOLVED_SPLIT
 }
 
 model User {
@@ -50,6 +65,7 @@ model User {
   name             String
   bio              String?
   universityOrArea String?
+  role             UserRole       @default(USER)
   availableHours   Float          @default(5.0)
   heldHours        Float          @default(0.0)
   ratingAvg        Float          @default(0.0)
@@ -71,6 +87,8 @@ model User {
   reviewsReceived  Review[]       @relation("ReviewTarget")
   transactions     Transaction[]
   notifications    Notification[]
+  disputesOpened   Dispute[]      @relation("DisputeOpener")
+  disputesResolved Dispute[]      @relation("DisputeResolver")
 
   @@index([universityId])
   @@index([campusCenterId])
@@ -127,13 +145,14 @@ model Service {
 }
 
 model Exchange {
-  id           String         @id @default(uuid())
-  hoursAmount  Float
-  status       ExchangeStatus @default(PENDING)
-  notes        String?
-  scheduledAt  DateTime?
-  createdAt    DateTime       @default(now())
-  updatedAt    DateTime       @updatedAt
+  id              String         @id @default(uuid())
+  hoursAmount     Float
+  status          ExchangeStatus @default(PENDING)
+  notes           String?
+  scheduledAt     DateTime?
+  staleRemindedAt DateTime?
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
 
   serviceId    String
   service      Service        @relation(fields: [serviceId], references: [id], onDelete: Cascade)
@@ -147,6 +166,7 @@ model Exchange {
   messages     Message[]
   reviews      Review[]
   transactions Transaction[]
+  dispute      Dispute?
 
   @@index([requesterId])
   @@index([providerId])
@@ -216,4 +236,26 @@ model Notification {
 
   @@index([userId, isRead])
   @@index([userId, createdAt])
+}
+
+model Dispute {
+  id             String        @id @default(uuid())
+  reason         String
+  status         DisputeStatus @default(OPEN)
+  resolutionNote String?
+  resolvedAt     DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
+
+  exchangeId     String        @unique
+  exchange       Exchange      @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
+
+  openedById     String
+  openedBy       User          @relation("DisputeOpener", fields: [openedById], references: [id], onDelete: Cascade)
+
+  resolvedById   String?
+  resolvedBy     User?         @relation("DisputeResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([openedById])
 }

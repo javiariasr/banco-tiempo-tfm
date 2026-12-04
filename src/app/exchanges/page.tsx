@@ -6,6 +6,7 @@ import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { ExchangeStatus, TransactionType } from '@prisma/client';
 import Navbar from '@/components/Navbar';
+import { getPendingReminderInfo } from '@/lib/exchange-reminders';
 import { acceptExchange, completeExchange, cancelExchange } from './actions';
 
 const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
@@ -110,6 +111,10 @@ async function ExchangesDashboard() {
                                 const isActive =
                                     ex.status === ExchangeStatus.PENDING ||
                                     ex.status === ExchangeStatus.ACCEPTED;
+                                const {
+                                    isOver72h: isStalePending,
+                                    elapsedLabel,
+                                } = getPendingReminderInfo(ex.status, ex.createdAt);
                                 const needsMyReview =
                                     ex.status === ExchangeStatus.COMPLETED &&
                                     ex.reviews.length === 0;
@@ -161,6 +166,21 @@ async function ExchangesDashboard() {
                                             </Link>
                                         </div>
 
+                                        {/* Aviso si lleva > 72h en PENDING sin cancelación automática */}
+                                        {isStalePending && (
+                                            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
+                                                <p className="font-semibold">
+                                                    ⌛ Solicitud pendiente desde hace{' '}
+                                                    {elapsedLabel} (más de 72 h)
+                                                </p>
+                                                <p className="text-amber-800">
+                                                    {isRequester
+                                                        ? `Tus ${ex.hoursAmount.toFixed(1)} h siguen retenidas de forma segura en Escrow. Si hay indisponibilidad o vacaciones y prefieres no esperar, puedes cancelarla manualmente abajo.`
+                                                        : 'Esta solicitud lleva más de 72 h esperando tu respuesta. Acéptala o recházala manualmente para liberar las horas retenidas.'}
+                                                </p>
+                                            </div>
+                                        )}
+
                                         {/* Botones de acción según el rol y estado */}
                                         {isActive && (
                                             <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
@@ -189,9 +209,17 @@ async function ExchangesDashboard() {
                                                 <form action={cancelExchange.bind(null, ex.id)}>
                                                     <button
                                                         type="submit"
-                                                        className="bg-white border border-slate-300 text-slate-700 text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-red-50 hover:text-red-700 hover:border-red-200 transition cursor-pointer"
+                                                        className={`text-xs font-medium px-3.5 py-2 rounded-lg transition cursor-pointer ${
+                                                            isStalePending
+                                                                ? 'bg-amber-600 text-white hover:bg-amber-700'
+                                                                : 'bg-white border border-slate-300 text-slate-700 hover:bg-red-50 hover:text-red-700 hover:border-red-200'
+                                                        }`}
                                                     >
-                                                        Cancelar intercambio
+                                                        {isStalePending
+                                                            ? isRequester
+                                                                ? `Cancelar y recuperar ${ex.hoursAmount.toFixed(1)} h`
+                                                                : 'Rechazar solicitud'
+                                                            : 'Cancelar intercambio'}
                                                     </button>
                                                 </form>
                                             </div>

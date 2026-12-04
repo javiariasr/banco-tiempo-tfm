@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { connection } from 'next/server';
+import { DisputeStatus, UserRole } from '@prisma/client';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { signout } from '@/app/login/actions';
@@ -16,7 +17,7 @@ export default async function Navbar() {
         ? await Promise.all([
             prisma.user.findUnique({
                 where: { id: authUser.id },
-                select: { name: true, availableHours: true, heldHours: true },
+                select: { name: true, role: true, availableHours: true, heldHours: true },
             }),
             prisma.exchange.count({
                 where: {
@@ -47,6 +48,11 @@ export default async function Navbar() {
             }),
         ])
         : [null, 0, [], 0];
+
+    const openDisputesCount =
+        dbUser?.role === UserRole.ADMIN
+            ? await prisma.dispute.count({ where: { status: DisputeStatus.OPEN } })
+            : 0;
 
     return (
         <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
@@ -89,6 +95,22 @@ export default async function Navbar() {
                                 }))}
                                 initialUnreadCount={unreadNotificationsCount}
                             />
+
+                            {dbUser.role === UserRole.ADMIN && (
+                                <Link
+                                    href="/admin/disputes"
+                                    title="Moderación de disputas"
+                                    className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-indigo-600 transition px-2 py-1"
+                                >
+                                    <span>🛡️</span>
+                                    <span className="hidden lg:inline">Disputas</span>
+                                    {openDisputesCount > 0 && (
+                                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-[11px] font-bold leading-none">
+                                            {openDisputesCount}
+                                        </span>
+                                    )}
+                                </Link>
+                            )}
 
                             <Link
                                 href="/services/new"

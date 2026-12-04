@@ -4,7 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
-import { ExchangeStatus, NotificationType } from '@prisma/client';
+import { DisputeStatus, ExchangeStatus, NotificationType, UserRole } from '@prisma/client';
 import { createNotification } from '@/lib/notifications';
 
 export async function sendMessage(exchangeId: string, formData: FormData) {
@@ -225,4 +225,108 @@ export async function submitReview(exchangeId: string, formData: FormData) {
     revalidatePath('/', 'layout');
     revalidatePath('/exchanges');
     revalidatePath(`/exchanges/${exchangeId}`);
+}
+
+export async function openDispute(exchangeId: string, formData: FormData) {
+    const supabase = await createClient();
+    const {
+        data: { user },
+    } = await supabase.auth.getUser();
+
+    if (!user) redirect('/login');
+
+    const reason = String(formData.get('reason') || '').trim();
+    if (reason.length < 10 || reason.length > 1000) {
+        redirect(
+            `/exchanges/${exchangeId}?error=${encodeURIComponent(
+                'El motivo de la disputa debe tener entre 10 y 1000 caracteres.'
+            )}`
+        );
+    }
+
+    await prisma.$transaction(async (tx) => {
+        const exchange = await tx.exchange.findUnique({
+            where: { id: exchangeId },
+            include: {
+                dispute: { select: { id: true } },
+                service: { select: { title: true } },
+                requester: { select: { name: true } },
+                provider: { select: { name: true } },
+            },
+        });
+
+        if (
+            !exchange ||
+            (exchange.requesterId !== user.id && exchange.providerId !== user.id)
+        ) {
+            redirect('/exchanges');
+        }
+
+        if (
+            exchange.dispute ||
+            (exchange.status !== ExchangeStatus.PENDING &&
+                exchange.status !== ExchangeStatus.ACCEPTED)
+        ) {
+            redirect(
+                `/exchanges/${exchangeId}?error=${encodeURIComponent(
+                    'Este intercambio ya tiene una disputa o no admite incidencias en su estado actual.'
+                )}`
+            );
+        }
+
+        await tx.exchange.update({
+            where: { id: exchangeId },
+            data: { status: ExchangeStatus.DISPUTED },
+        });
+
+        await tx.dispute.create({
+            data: {
+                exchangeId,
+                openedById: user.id,
+                reason,
+                status: DisputeStatus.OPEN,
+            },
+        });
+
+        const isRequester = exchange.requesterId === user.id;
+        const otherUserId = isRequester ? exchange.providerId : exchange.requesterId;
+        const actorName = isRequester ? exchange.requester.name : exchange.provider.name;
+
+        await createNotification(
+            {
+                userId: otherUserId,
+                type: NotificationType.EXCHANGE_DISPUTED,
+                title: 'Incidencia abierta en intercambio',
+                body: `${actorName} ha abierto una disputa en «${exchange.service.title}». El Escrow queda congelado hasta revisión.`,
+                link: `/exchanges/${exchangeId}`,
+            },
+            tx
+        );
+
+        const admins = await tx.user.findMany({
+            where: {
+                role: UserRole.ADMIN,
+                id: { notIn: [user.id, otherUserId] },
+            },
+            select: { id: true },
+        });
+
+        for (const admin of admins) {
+            await createNotification(
+                {
+                    userId: admin.id,
+                    type: NotificationType.EXCHANGE_DISPUTED,
+                    title: 'Nueva disputa pendiente de moderación',
+                    body: `${actorName} abrió una disputa en «${exchange.service.title}» (${exchange.hoursAmount.toFixed(1)} h).`,
+                    link: '/admin/disputes',
+                },
+                tx
+            );
+        }
+    });
+
+    revalidatePath('/', 'layout');
+    revalidatePath(`/exchanges/${exchangeId}`);
+    revalidatePath('/admin/disputes');
+    redirect(`/exchanges/${exchangeId}?dispute=opened`);
 }

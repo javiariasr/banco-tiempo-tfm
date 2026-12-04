@@ -25,6 +25,9 @@ const TYPE_ICONS: Record<NotificationType, string> = {
     EXCHANGE_COMPLETED: '✅',
     EXCHANGE_CANCELLED: '❌',
     EXCHANGE_SCHEDULED: '📅',
+    EXCHANGE_DISPUTED: '⚠️',
+    DISPUTE_RESOLVED: '⚖️',
+    EXCHANGE_PENDING_REMINDER: '⌛',
     NEW_MESSAGE: '💬',
     NEW_REVIEW: '⭐',
 };

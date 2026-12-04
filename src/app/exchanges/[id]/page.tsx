@@ -4,11 +4,12 @@ import { notFound, redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
-import { ExchangeStatus } from '@prisma/client';
+import { DisputeStatus, ExchangeStatus } from '@prisma/client';
 import Navbar from '@/components/Navbar';
 import { buildGoogleCalendarUrl } from '@/lib/calendar';
+import { getPendingReminderInfo } from '@/lib/exchange-reminders';
 import { acceptExchange, completeExchange, cancelExchange } from '../actions';
-import { sendMessage, submitReview } from './actions';
+import { openDispute, sendMessage, submitReview } from './actions';
 import ScheduleForm from './ScheduleForm';
 
 const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
@@ -19,13 +20,23 @@ const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = 
     DISPUTED: { label: '⚠️ En disputa', style: 'bg-red-100 text-red-800' },
 };
 
+const DISPUTE_STATUS_LABELS: Record<DisputeStatus, { label: string; style: string }> = {
+    OPEN: { label: 'En revisión por administración', style: 'bg-red-100 text-red-800' },
+    RESOLVED_REFUND: { label: 'Resuelta: Reembolso 100 % al solicitante', style: 'bg-slate-100 text-slate-800' },
+    RESOLVED_RELEASE: { label: 'Resuelta: Liberación 100 % al proveedor', style: 'bg-emerald-100 text-emerald-800' },
+    RESOLVED_SPLIT: { label: 'Resuelta: Reparto equitativo 50 / 50', style: 'bg-indigo-100 text-indigo-800' },
+};
+
 async function ExchangeRoomContent({
     params,
+    searchParams,
 }: {
     params: Promise<{ id: string }>;
+    searchParams: Promise<{ error?: string; dispute?: string }>;
 }) {
     await connection();
     const { id } = await params;
+    const { error, dispute: disputeNotice } = await searchParams;
 
     const supabase = await createClient();
     const {
@@ -47,6 +58,12 @@ async function ExchangeRoomContent({
             reviews: {
                 include: { author: { select: { name: true } } },
             },
+            dispute: {
+                include: {
+                    openedBy: { select: { id: true, name: true } },
+                    resolvedBy: { select: { name: true } },
+                },
+            },
         },
     });
 
@@ -62,6 +79,10 @@ async function ExchangeRoomContent({
     const isActive =
         exchange.status === ExchangeStatus.PENDING ||
         exchange.status === ExchangeStatus.ACCEPTED;
+    const { isOver72h: isStalePending, elapsedLabel } = getPendingReminderInfo(
+        exchange.status,
+        exchange.createdAt
+    );
 
     const myReview = exchange.reviews.find((r) => r.authorId === user.id);
     const otherUserName = isRequester ? exchange.provider.name : exchange.requester.name;
@@ -91,6 +112,56 @@ async function ExchangeRoomContent({
                     ← Volver a Mis Intercambios
                 </Link>
             </div>
+
+            {error && (
+                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
+                    ⚠️ {error}
+                </div>
+            )}
+
+            {disputeNotice === 'opened' && (
+                <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
+                    ⚠️ Se ha registrado la incidencia. Las horas en custodia (Escrow) permanecen congeladas hasta la resolución de un administrador.
+                </div>
+            )}
+
+            {isStalePending && (
+                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-950 flex flex-wrap items-center justify-between gap-4">
+                    <div className="space-y-1 flex-1 min-w-64">
+                        <p className="font-bold">
+                            ⌛ Solicitud pendiente desde hace{' '}
+                            {elapsedLabel} (más de 72 h)
+                        </p>
+                        <p className="text-xs text-amber-900">
+                            {isRequester
+                                ? `No la hemos cancelado automáticamente por si tenéis un periodo de vacaciones o indisponibilidad temporal. Tus ${exchange.hoursAmount.toFixed(1)} h siguen en custodia; puedes cancelar manualmente si deseas recuperarlas ahora.`
+                                : 'Esta solicitud lleva más de 72 h esperando respuesta. Puedes aceptarla si seguís adelante o rechazarla manualmente para devolver las horas al solicitante.'}
+                        </p>
+                    </div>
+                    <div className="flex flex-wrap gap-2">
+                        {isProvider && (
+                            <form action={acceptExchange.bind(null, exchange.id)}>
+                                <button
+                                    type="submit"
+                                    className="bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                                >
+                                    ✓ Aceptar solicitud
+                                </button>
+                            </form>
+                        )}
+                        <form action={cancelExchange.bind(null, exchange.id)}>
+                            <button
+                                type="submit"
+                                className="bg-amber-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-amber-700 transition cursor-pointer"
+                            >
+                                {isRequester
+                                    ? `Cancelar y recuperar ${exchange.hoursAmount.toFixed(1)} h`
+                                    : 'Rechazar solicitud'}
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            )}
 
             {/* Cabecera del intercambio y botones Escrow */}
             <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
@@ -325,14 +396,102 @@ async function ExchangeRoomContent({
                     </button>
                 </form>
             </div>
+
+            {/* Bloque de Incidencia / Disputa */}
+            {exchange.dispute ? (
+                <div className="bg-white rounded-2xl border border-red-200 p-6 shadow-2xs space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="text-base font-bold text-slate-900">
+                            ⚖️ Detalle de la disputa
+                        </h2>
+                        <span
+                            className={`text-xs font-semibold px-2.5 py-1 rounded-md ${DISPUTE_STATUS_LABELS[exchange.dispute.status].style}`}
+                        >
+                            {DISPUTE_STATUS_LABELS[exchange.dispute.status].label}
+                        </span>
+                    </div>
+                    <p className="text-xs text-slate-500">
+                        Abierta por{' '}
+                        <span className="font-semibold text-slate-700">
+                            {exchange.dispute.openedBy.id === user.id
+                                ? 'ti'
+                                : exchange.dispute.openedBy.name}
+                        </span>
+                    </p>
+                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 whitespace-pre-line">
+                        {exchange.dispute.reason}
+                    </div>
+                    {exchange.dispute.status !== DisputeStatus.OPEN && (
+                        <div className="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 text-sm text-slate-700 space-y-1">
+                            <p className="text-xs font-semibold text-emerald-900">
+                                Resolución administrativa
+                                {exchange.dispute.resolvedBy
+                                    ? ` (${exchange.dispute.resolvedBy.name})`
+                                    : ''}
+                            </p>
+                            {exchange.dispute.resolutionNote && (
+                                <p>{exchange.dispute.resolutionNote}</p>
+                            )}
+                        </div>
+                    )}
+                </div>
+            ) : (
+                isActive && (
+                    <details className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs group">
+                        <summary className="text-sm font-semibold text-slate-700 hover:text-red-700 cursor-pointer list-none flex items-center justify-between">
+                            <span>⚠️ ¿Hay algún problema? Abrir incidencia o disputa</span>
+                            <span className="text-xs text-slate-400 group-open:hidden">
+                                Desplegar
+                            </span>
+                        </summary>
+                        <form
+                            action={openDispute.bind(null, exchange.id)}
+                            className="mt-4 pt-4 border-t border-slate-100 space-y-3"
+                        >
+                            <p className="text-xs text-slate-600">
+                                Al abrir una disputa, el intercambio pasará a estado{' '}
+                                <strong>En disputa</strong> y las{' '}
+                                <strong>{exchange.hoursAmount.toFixed(1)} horas</strong> en
+                                custodia quedarán congeladas hasta que un administrador revise el caso.
+                            </p>
+                            <div>
+                                <label
+                                    htmlFor="dispute-reason"
+                                    className="block text-xs font-medium text-slate-700 mb-1"
+                                >
+                                    Describe el motivo de la incidencia (mínimo 10 caracteres)
+                                </label>
+                                <textarea
+                                    id="dispute-reason"
+                                    name="reason"
+                                    required
+                                    minLength={10}
+                                    maxLength={1000}
+                                    rows={3}
+                                    placeholder="Explica qué ha ocurrido (incomparecencia, servicio incompleto, desacuerdo en el alcance...)"
+                                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-500"
+                                />
+                            </div>
+                            <button
+                                type="submit"
+                                className="bg-red-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-red-700 transition cursor-pointer"
+                            >
+                                Enviar disputa y congelar Escrow
+                            </button>
+                        </form>
+                    </details>
+                )
+            )}
         </div>
     );
 }
 
 export default function ExchangeRoomPage({
     params,
+    searchParams,
 }: {
     params: Promise<{ id: string }>;
+    searchParams: Promise<{ error?: string; dispute?: string }>;
 }) {
     return (
         <div className="min-h-screen bg-slate-50">
@@ -348,7 +507,7 @@ export default function ExchangeRoomPage({
                         </div>
                     }
                 >
-                    <ExchangeRoomContent params={params} />
+                    <ExchangeRoomContent params={params} searchParams={searchParams} />
                 </Suspense>
             </main>
         </div>
