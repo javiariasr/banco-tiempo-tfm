@@ -23,6 +23,14 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Edición completa de servicios (`/services/[id]/edit`):** Modificación autenticada y validada en servidor de anuncios propios.
 * **Indicador de actividad pendiente en `Navbar`:** Contador dinámico en tiempo real de solicitudes pendientes de respuesta, intercambios en curso y valoraciones pendientes.
 
+### Hito 3 — Comunicación, Moderación y Comunidad *(en curso)*
+* **Notificaciones in-app en tiempo real:** Campana en `Navbar` con actualización instantánea mediante Supabase Realtime, emitidas en la misma transacción que la operación que las origina.
+* **Agenda de intercambios:** Programación de fecha, botón *«Añadir a Google Calendar»* y descarga de evento estándar `.ics` (RFC 5545).
+* **Sistema de disputas:** Cualquiera de las partes puede abrir una incidencia que congela el Escrow hasta la revisión de un moderador.
+* **Consola de moderación (`/admin/disputes`):** Solo para el rol `ADMIN`, con resolución atómica en tres vías: reembolso al solicitante, liberación al proveedor o reparto 50/50.
+* **Recordatorio de 72 h:** Las solicitudes pendientes más de 72 h **no caducan**; se mantienen en Escrow y se avisa una sola vez a ambas partes (decisión de diseño).
+* **Control de concurrencia:** Las operaciones con horas usan transiciones de estado condicionadas (*compare-and-set*) que impiden dobles pagos o saldos negativos ante peticiones simultáneas.
+
 ---
 
 ## 🛠️ Stack Tecnológico
@@ -31,6 +39,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Estilos:** Tailwind CSS
 * **Base de Datos y ORM:** PostgreSQL + Prisma ORM
 * **Autenticación:** Supabase Auth (Email/Password + Google OAuth 2.0 con PKCE)
+* **Tiempo real:** Supabase Realtime (notificaciones in-app)
 
 ---
 
@@ -38,22 +47,28 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 
 ```text
 ├── docs/
-│   └── HITO2.md                  # Memoria técnica detallada del Hito 2
+│   ├── HITO2.md                  # Memoria técnica detallada del Hito 2
+│   └── HITO3.md                  # Memoria técnica del Hito 3 (en curso)
 ├── prisma/
-│   ├── schema.prisma             # Esquema relacional (User, University, CampusCenter, Service, Exchange, Transaction, Review)
+│   ├── schema.prisma             # Esquema relacional (User, University, CampusCenter, Service, Exchange, Transaction, Review, Notification, Dispute)
 │   └── seed-ruct.ts              # Script de carga del catálogo oficial RUCT
 └── src/
     ├── app/
+    │   ├── admin/disputes/       # Consola de moderación de disputas (solo rol ADMIN)
+    │   ├── api/cron/             # Recordatorio de solicitudes pendientes > 72 h (protegido con CRON_SECRET)
+    │   ├── api/exchanges/        # Exportación de la sesión a calendario (.ics)
+    │   ├── api/notifications/    # Estado de notificaciones del usuario (fallback de tiempo real)
     │   ├── api/universities/     # Endpoints REST para selectores en cascada de centros RUCT
     │   ├── auth/callback/        # Gestión de callback OAuth y provisión de nuevos usuarios
     │   ├── exchanges/            # Gestión de intercambios, estados, mensajería y reseñas
     │   ├── login/                # Acceso y registro (Email + Google OAuth)
+    │   ├── notifications/        # Server Actions para marcar notificaciones como leídas
     │   ├── profile/              # Perfil editable del usuario e historial de transacciones
     │   ├── services/             # Alta, detalle, edición (/edit) y acciones transaccionales
     │   ├── users/[id]/           # Perfil público de miembros de la comunidad
     │   └── page.tsx              # Marketplace principal con filtros avanzados
-    ├── components/               # Navbar con badge de actividad, MarketplaceFilters, ReputationSummary
-    ├── lib/                      # Cliente singleton de Prisma
+    ├── components/               # Navbar con badge de actividad, NotificationBell, MarketplaceFilters, ReputationSummary
+    ├── lib/                      # Prisma, notificaciones, calendario, control de admin, transiciones de estado y recordatorios
     └── utils/supabase/           # Clientes SSR y navegador de Supabase
 ```
 
@@ -80,6 +95,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
    DIRECT_URL="postgresql://..."
    NEXT_PUBLIC_SUPABASE_URL="https://..."
    NEXT_PUBLIC_SUPABASE_ANON_KEY="..."
+   CRON_SECRET="..."   # Secreto del endpoint /api/cron/remind-pending-exchanges
    ```
 
 4. **Sincronizar esquema de base de datos y generar cliente Prisma:**
@@ -96,6 +112,19 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 
 ---
 
+## 🔑 Credenciales de Evaluación
+
+> ⚠️ **Solo para la evaluación académica del TFM.** Se publican en claro de forma intencionada para que el tribunal pueda probar todas las funcionalidades, y se eliminarán o cambiarán al finalizar la evaluación. No deben reutilizarse en ningún entorno real.
+
+| Rol | Email | Contraseña |
+| :--- | :--- | :--- |
+| Administrador (`ADMIN`) | `admin@gmail.com` | `123456` |
+
+La cuenta de administrador da acceso a la consola de moderación `/admin/disputes`. El rol `ADMIN` no se obtiene desde la interfaz: se asigna en base de datos (ver [`docs/HITO3.md`](./docs/HITO3.md#2-credenciales-de-evaluación)).
+
+---
+
 ## 📄 Documentación Adicional
 
 * [Detalle técnico del Hito 2 (`docs/HITO2.md`)](./docs/HITO2.md)
+* [Detalle técnico del Hito 3, en curso (`docs/HITO3.md`)](./docs/HITO3.md)

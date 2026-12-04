@@ -15,9 +15,16 @@ function isAuthorizedCronRequest(request: Request, secret: string): boolean {
 }
 
 /**
- * Envía un recordatorio único in-app (sin cancelar el Escrow) para solicitudes PENDING > 72h.
+ * Envía un recordatorio único in-app para solicitudes PENDING > 72h.
+ *
+ * Decisión de diseño (Hito 3): pasadas 72 h la solicitud NO caduca ni se cancela
+ * automáticamente; las horas siguen retenidas en Escrow y solo se avisa a ambas
+ * partes para que acepten, rechacen o cancelen manualmente.
+ *
+ * Acepta GET (Vercel Cron) y POST (curl / planificadores externos); ambos exigen
+ * la cabecera `Authorization: Bearer <CRON_SECRET>`.
  */
-export async function POST(request: Request) {
+async function handleReminderRequest(request: Request) {
     const cronSecret = process.env.CRON_SECRET?.trim();
     if (!cronSecret) {
         return NextResponse.json(
@@ -92,4 +99,12 @@ export async function POST(request: Request) {
         remindedCount,
         checkedAt: now.toISOString(),
     });
+}
+
+export async function GET(request: Request) {
+    return handleReminderRequest(request);
+}
+
+export async function POST(request: Request) {
+    return handleReminderRequest(request);
 }

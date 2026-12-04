@@ -6,6 +6,7 @@ import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { ExchangeStatus, NotificationType, TransactionType } from '@prisma/client';
 import { createNotification } from '@/lib/notifications';
+import { transitionExchangeStatus } from '@/lib/exchange-state';
 
 // 1. El proveedor acepta la solicitud (pasa de PENDING a ACCEPTED)
 export async function acceptExchange(exchangeId: string) {
@@ -33,10 +34,16 @@ export async function acceptExchange(exchangeId: string) {
     }
 
     await prisma.$transaction(async (tx) => {
-        await tx.exchange.update({
-            where: { id: exchangeId },
-            data: { status: ExchangeStatus.ACCEPTED },
-        });
+        // Transición condicionada: falla si otra petición (cancelación, disputa) se adelantó
+        const accepted = await transitionExchangeStatus(
+            tx,
+            exchangeId,
+            [ExchangeStatus.PENDING],
+            ExchangeStatus.ACCEPTED
+        );
+        if (!accepted) {
+            throw new Error('La solicitud ya no está pendiente y no puede aceptarse.');
+        }
 
         await createNotification(
             {
@@ -81,6 +88,18 @@ export async function completeExchange(exchangeId: string) {
             throw new Error('No se puede completar este intercambio.');
         }
 
+        // Marcar como COMPLETED de forma condicionada ANTES de mover horas: si una
+        // cancelación o disputa concurrente cambió el estado, se aborta sin pagar.
+        const completed = await transitionExchangeStatus(
+            tx,
+            exchangeId,
+            [ExchangeStatus.PENDING, ExchangeStatus.ACCEPTED],
+            ExchangeStatus.COMPLETED
+        );
+        if (!completed) {
+            throw new Error('El intercambio cambió de estado y no puede completarse.');
+        }
+
         // a) Liberar horas retenidas del solicitante
         await tx.user.update({
             where: { id: exchange.requesterId },
@@ -93,13 +112,7 @@ export async function completeExchange(exchangeId: string) {
             data: { availableHours: { increment: exchange.hoursAmount } },
         });
 
-        // c) Marcar intercambio como COMPLETED
-        await tx.exchange.update({
-            where: { id: exchangeId },
-            data: { status: ExchangeStatus.COMPLETED },
-        });
-
-        // d) Registrar ambos asientos contables en el libro mayor
+        // c) Registrar ambos asientos contables en el libro mayor
         await tx.transaction.createMany({
             data: [
                 {
@@ -119,7 +132,7 @@ export async function completeExchange(exchangeId: string) {
             ],
         });
 
-        // e) Notificar al proveedor del cobro acreditado
+        // d) Notificar al proveedor del cobro acreditado
         await createNotification(
             {
                 userId: exchange.providerId,
@@ -164,6 +177,17 @@ export async function cancelExchange(exchangeId: string) {
             throw new Error('No se puede cancelar este intercambio.');
         }
 
+        // Marcar como CANCELLED de forma condicionada ANTES de devolver horas
+        const cancelled = await transitionExchangeStatus(
+            tx,
+            exchangeId,
+            [ExchangeStatus.PENDING, ExchangeStatus.ACCEPTED],
+            ExchangeStatus.CANCELLED
+        );
+        if (!cancelled) {
+            throw new Error('El intercambio cambió de estado y no puede cancelarse.');
+        }
+
         // a) Devolver horas de heldHours a availableHours al solicitante
         await tx.user.update({
             where: { id: exchange.requesterId },
@@ -173,13 +197,7 @@ export async function cancelExchange(exchangeId: string) {
             },
         });
 
-        // b) Marcar como CANCELLED
-        await tx.exchange.update({
-            where: { id: exchangeId },
-            data: { status: ExchangeStatus.CANCELLED },
-        });
-
-        // c) Registrar liberación Escrow en Transaction
+        // b) Registrar liberación Escrow en Transaction
         await tx.transaction.create({
             data: {
                 userId: exchange.requesterId,
@@ -190,7 +208,7 @@ export async function cancelExchange(exchangeId: string) {
             },
         });
 
-        // d) Notificar a la contraparte
+        // c) Notificar a la contraparte
         const isRequester = exchange.requesterId === user.id;
         const recipientId = isRequester ? exchange.providerId : exchange.requesterId;
         const actorName = isRequester ? exchange.requester.name : exchange.provider.name;

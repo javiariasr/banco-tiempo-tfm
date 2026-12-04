@@ -11,6 +11,7 @@ import {
 import { requireAdminUser } from '@/lib/admin';
 import { prisma } from '@/lib/prisma';
 import { createNotification } from '@/lib/notifications';
+import { transitionExchangeStatus } from '@/lib/exchange-state';
 
 const VALID_RESOLUTIONS = new Set<DisputeStatus>([
     DisputeStatus.RESOLVED_REFUND,
@@ -91,6 +92,36 @@ export async function resolveDispute(disputeId: string, formData: FormData) {
                 );
             }
 
+            // 1) Reclamar la disputa de forma atómica ANTES de mover horas. Si el admin
+            //    envía el formulario dos veces (o dos admins a la vez), solo una
+            //    transacción encuentra la disputa en OPEN; la otra aborta sin pagar.
+            const claimed = await tx.dispute.updateMany({
+                where: { id: dispute.id, status: DisputeStatus.OPEN },
+                data: {
+                    status: resolution,
+                    resolutionNote,
+                    resolvedById: admin.id,
+                    resolvedAt: new Date(),
+                },
+            });
+            if (claimed.count === 0) {
+                throw new Error('La disputa ya fue resuelta por otra petición.');
+            }
+
+            // 2) Cerrar el intercambio de forma condicionada (debe seguir en DISPUTED)
+            const closed = await transitionExchangeStatus(
+                tx,
+                exchange.id,
+                [ExchangeStatus.DISPUTED],
+                resolution === DisputeStatus.RESOLVED_REFUND
+                    ? ExchangeStatus.CANCELLED
+                    : ExchangeStatus.COMPLETED
+            );
+            if (!closed) {
+                throw new Error('El intercambio ya no está en disputa.');
+            }
+
+            // 3) Mover las horas retenidas según la resolución
             if (resolution === DisputeStatus.RESOLVED_REFUND) {
                 await tx.user.update({
                     where: { id: exchange.requesterId },
@@ -98,11 +129,6 @@ export async function resolveDispute(disputeId: string, formData: FormData) {
                         heldHours: { decrement: hours },
                         availableHours: { increment: hours },
                     },
-                });
-
-                await tx.exchange.update({
-                    where: { id: exchange.id },
-                    data: { status: ExchangeStatus.CANCELLED },
                 });
 
                 await tx.transaction.create({
@@ -123,11 +149,6 @@ export async function resolveDispute(disputeId: string, formData: FormData) {
                 await tx.user.update({
                     where: { id: exchange.providerId },
                     data: { availableHours: { increment: hours } },
-                });
-
-                await tx.exchange.update({
-                    where: { id: exchange.id },
-                    data: { status: ExchangeStatus.COMPLETED },
                 });
 
                 await tx.transaction.createMany({
@@ -168,11 +189,6 @@ export async function resolveDispute(disputeId: string, formData: FormData) {
                     },
                 });
 
-                await tx.exchange.update({
-                    where: { id: exchange.id },
-                    data: { status: ExchangeStatus.COMPLETED },
-                });
-
                 await tx.transaction.createMany({
                     data: [
                         {
@@ -199,16 +215,6 @@ export async function resolveDispute(disputeId: string, formData: FormData) {
                     ],
                 });
             }
-
-            await tx.dispute.update({
-                where: { id: dispute.id },
-                data: {
-                    status: resolution,
-                    resolutionNote,
-                    resolvedById: admin.id,
-                    resolvedAt: new Date(),
-                },
-            });
 
             const meta = RESOLUTION_LABELS[resolution];
             const body = resolutionNote

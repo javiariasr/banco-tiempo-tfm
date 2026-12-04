@@ -127,21 +127,26 @@ export async function requestExchange(serviceId: string) {
     const exchange = await prisma.$transaction(async (tx) => {
         const requester = await tx.user.findUnique({
             where: { id: user.id },
-            select: { name: true, availableHours: true },
+            select: { name: true },
         });
 
-        if (!requester || requester.availableHours < service.hoursCost) {
-            throw new Error('Saldo insuficiente para solicitar este servicio.');
+        if (!requester) {
+            throw new Error('Usuario no encontrado.');
         }
 
-        // 1. Mover horas de disponibles a retenidas (Escrow)
-        await tx.user.update({
-            where: { id: user.id },
+        // 1. Mover horas de disponibles a retenidas (Escrow) con comprobación de saldo
+        //    atómica: el UPDATE solo se aplica si availableHours sigue siendo suficiente,
+        //    evitando el doble gasto con solicitudes simultáneas.
+        const held = await tx.user.updateMany({
+            where: { id: user.id, availableHours: { gte: service.hoursCost } },
             data: {
                 availableHours: { decrement: service.hoursCost },
                 heldHours: { increment: service.hoursCost },
             },
         });
+        if (held.count === 0) {
+            throw new Error('Saldo insuficiente para solicitar este servicio.');
+        }
 
         // 2. Crear el intercambio en estado PENDING
         const newExchange = await tx.exchange.create({

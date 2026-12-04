@@ -1,5 +1,12 @@
 import { ExchangeStatus } from '@prisma/client';
 
+/*
+ * Decisión de diseño (Hito 3): una solicitud PENDING que supera las 72 h NO caduca.
+ * Se mantiene la retención Escrow y solo se muestra un aviso y se envía un
+ * recordatorio único (ver /api/cron/remind-pending-exchanges). La cancelación
+ * queda siempre en manos de las partes.
+ */
+
 export const PENDING_REMINDER_HOURS = 72;
 export const PENDING_REMINDER_MS = PENDING_REMINDER_HOURS * 60 * 60 * 1000;
 

@@ -1,0 +1,128 @@
+# Documentación Técnica — Hito 3: Comunicación, Moderación y Comunidad
+
+**Proyecto:** ChronoShare — Plataforma Web de Banco de Tiempo Universitario  
+**Rama de integración:** `dev`  
+**Etiqueta de versión prevista:** `v0.3.0-hito3` (se aplicará al cerrar el hito completo)  
+**Estado:** En curso — Bloques 3.1 y 3.2 completados y validados en `dev`
+
+---
+
+## 1. Resumen Ejecutivo
+
+El **Hito 3** dota a **ChronoShare** de los mecanismos que una comunidad real necesita para funcionar sin fricción: comunicación proactiva entre las partes (notificaciones en tiempo real y agenda), resolución de conflictos con arbitraje humano (disputas y consola de moderación) y, en los bloques siguientes, nuevas formas de participación (demanda inversa, analítica de impacto y talleres grupales).
+
+El hito se desarrolla en cinco bloques secuenciales, cada uno en su propia rama `feat/hito3-*` integrada en `dev` tras validarse con `npm run build`:
+
+| Bloque | Contenido | Rama | Estado |
+| :--- | :--- | :--- | :--- |
+| 3.1 | Notificaciones in-app en tiempo real y agenda (`.ics` + Google Calendar) | `feat/hito3-notificaciones-agenda` | ✅ Completado |
+| 3.2 | Disputas, consola de administración y recordatorio de 72 h | `feat/hito3-disputas-moderacion` | ✅ Completado |
+| 3.3 | Tablón de demanda inversa («Busco ayuda») | `feat/hito3-demanda-inversa` | ⏳ Pendiente |
+| 3.4 | Dashboard de impacto (`/impact`) e insignias verificables | `feat/hito3-impacto-insignias` | ⏳ Pendiente |
+| 3.5 | Talleres grupales (1-a-N) y Fondo Comunitario | `feat/hito3-talleres-grupales` | ⏳ Pendiente |
+
+---
+
+## 2. Credenciales de Evaluación
+
+> ⚠️ **Solo para la evaluación académica del TFM.** Estas credenciales se publican en claro de forma intencionada para que el tribunal pueda acceder a todas las funcionalidades. Se eliminarán o cambiarán al finalizar la evaluación. **No deben reutilizarse en ningún entorno real.**
+
+| Rol | Email | Contraseña | Acceso adicional |
+| :--- | :--- | :--- | :--- |
+| Administrador (`ADMIN`) | `admin@gmail.com` | `123456` | Consola de moderación `/admin/disputes` |
+
+**Cómo se concede el rol de administrador:** el rol no se puede obtener desde la interfaz. Se asigna directamente en base de datos actualizando el campo `role` del usuario, por ejemplo desde Prisma Studio (`npx prisma studio`) o desde el editor SQL de Supabase:
+
+```sql
+UPDATE "User" SET role = 'ADMIN' WHERE email = 'admin@gmail.com';
+```
+
+---
+
+## 3. Bloque 3.1 — Notificaciones in-app y Agenda
+
+### 3.1.1. Modelo de datos
+
+Nuevo modelo `Notification` y enumerado `NotificationType` en `prisma/schema.prisma`:
+
+* **`Notification`:** `id`, `type`, `title`, `body`, `link` (ruta interna opcional a la que lleva la notificación), `isRead` (por defecto `false`), `createdAt` y `userId` (destinatario, `onDelete: Cascade`). Índices compuestos `[userId, isRead]` y `[userId, createdAt]` para el contador de no leídas y el listado cronológico.
+* **`NotificationType`:** `EXCHANGE_REQUESTED`, `EXCHANGE_ACCEPTED`, `EXCHANGE_COMPLETED`, `EXCHANGE_CANCELLED`, `EXCHANGE_SCHEDULED`, `NEW_MESSAGE`, `NEW_REVIEW` (más los tipos del Bloque 3.2: `EXCHANGE_DISPUTED`, `DISPUTE_RESOLVED`, `EXCHANGE_PENDING_REMINDER`).
+* **`Exchange.scheduledAt`:** fecha y hora acordadas para la sesión.
+
+### 3.1.2. Emisión de notificaciones
+
+* **Servicio único (`src/lib/notifications.ts`):** la función `createNotification(input, db)` acepta tanto el cliente Prisma global como un cliente transaccional (`Prisma.TransactionClient`). Así la notificación se crea **dentro de la misma transacción** que la operación que la origina: si el intercambio falla, tampoco se emite el aviso.
+* **Puntos de emisión:** solicitud de intercambio, aceptación, completado (con las horas cobradas), cancelación (a la contraparte), programación de fecha, nuevo mensaje de chat y nueva reseña.
+
+### 3.1.3. Campana de notificaciones (`NotificationBell.tsx`)
+
+* **Renderizado inicial en servidor:** `Navbar` obtiene las 15 notificaciones más recientes y el contador de no leídas y los pasa como estado inicial, de modo que la campana es correcta incluso sin JavaScript de tiempo real.
+* **Tiempo real con Supabase Realtime:** el componente se suscribe al canal `notifications:<userId>` (eventos `postgres_changes` de inserción y actualización filtrados por usuario) y refresca la lista sin recargar la página.
+* **Fallback:** `GET /api/notifications` devuelve el estado actualizado (`Cache-Control: private, no-store`) y requiere sesión activa (401 en caso contrario).
+* **Lectura:** las *Server Actions* `markNotificationRead` y `markAllNotificationsRead` (`src/app/notifications/actions.ts`) solo modifican notificaciones del usuario autenticado.
+
+### 3.1.4. Agenda del intercambio
+
+* **Programación (`ScheduleForm.tsx` + `scheduleExchange`):** cualquiera de las dos partes puede fijar la fecha mientras el intercambio está `PENDING` o `ACCEPTED`; la otra parte recibe una notificación `EXCHANGE_SCHEDULED`.
+* **Google Calendar:** con el intercambio `ACCEPTED` y fecha fijada, `/exchanges/[id]` muestra el botón *«Añadir a Google Calendar»* generado por `buildGoogleCalendarUrl` (`src/lib/calendar.ts`).
+* **Descarga estándar RFC 5545:** `GET /api/exchanges/[id]/calendar.ics` genera un fichero `.ics` compatible con Outlook, Apple Calendar, etc. Solo lo pueden descargar las dos partes (403 a terceros) y solo si el intercambio está `ACCEPTED` con fecha (400 en otro caso).
+
+---
+
+## 4. Bloque 3.2 — Disputas, Moderación y Recordatorio de 72 h
+
+### 4.1. Modelo de datos
+
+* **`UserRole`** (`USER` | `ADMIN`) y campo `User.role` con valor por defecto `USER`.
+* **`Dispute`:** `reason`, `status`, `resolutionNote`, `resolvedAt`, `openedById`, `resolvedById` y `exchangeId` **único** (como máximo una disputa por intercambio).
+* **`DisputeStatus`:** `OPEN`, `RESOLVED_REFUND`, `RESOLVED_RELEASE`, `RESOLVED_SPLIT`.
+* **`Exchange.staleRemindedAt`:** marca de tiempo del recordatorio de 72 h, que garantiza que se envía una sola vez.
+
+### 4.2. Apertura de una disputa (`/exchanges/[id]`)
+
+* Cualquiera de las dos partes puede abrir una incidencia mientras el intercambio está `PENDING` o `ACCEPTED`, indicando un motivo de 10 a 1000 caracteres.
+* El intercambio pasa a `DISPUTED` y el **Escrow queda congelado**: ninguna de las partes puede completarlo, cancelarlo, aceptarlo ni reprogramarlo, porque todas esas acciones exigen `PENDING`/`ACCEPTED`.
+* Se notifica a la contraparte y a todos los administradores.
+
+### 4.3. Consola de moderación (`/admin/disputes`)
+
+* **Control de acceso en servidor:** tanto la página como la *Server Action* `resolveDispute` llaman a `requireAdminUser()` (`src/lib/admin.ts`), que comprueba la sesión y el rol `ADMIN` **en base de datos**. Ocultar el enlace en `Navbar` es solo una ayuda de interfaz, no la protección.
+* **Resolución atómica en tres vías:**
+
+| Resolución | Estado final del intercambio | Movimiento de horas | Asientos en `Transaction` |
+| :--- | :--- | :--- | :--- |
+| `RESOLVED_REFUND` | `CANCELLED` | 100 % de vuelta al solicitante | `ESCROW_RELEASE` (solicitante) |
+| `RESOLVED_RELEASE` | `COMPLETED` | 100 % al proveedor | `EXPENSE` (solicitante) + `INCOME` (proveedor) |
+| `RESOLVED_SPLIT` | `COMPLETED` | 50 % a cada parte | `ESCROW_RELEASE` + `EXPENSE` (solicitante) + `INCOME` (proveedor) |
+
+* En las tres vías se conserva exactamente la masa monetaria: lo que sale de `heldHours` del solicitante es igual a lo que entra en `availableHours` de las partes. Como los costes van en tramos de 0,5 h, el reparto 50/50 siempre es exacto.
+* Ambas partes reciben una notificación `DISPUTE_RESOLVED` con la nota del moderador.
+
+### 4.4. Solicitudes pendientes más de 72 h: recordatorio, no caducidad
+
+> **Decisión de diseño:** pasadas 72 h, una solicitud `PENDING` **no caduca ni se cancela automáticamente**. Las horas siguen retenidas en Escrow y la decisión de cancelar queda siempre en manos de las partes. El sistema se limita a recordar.
+
+* **Aviso en interfaz:** `/exchanges` y `/exchanges/[id]` muestran un aviso ámbar con el tiempo transcurrido (`src/lib/exchange-reminders.ts`), con un texto distinto para el solicitante y para el proveedor.
+* **Recordatorio único:** el endpoint `/api/cron/remind-pending-exchanges` envía una notificación `EXCHANGE_PENDING_REMINDER` a ambas partes. Marca antes `staleRemindedAt` mediante un `updateMany` condicional, de forma que dos ejecuciones simultáneas del cron no duplican el aviso.
+* **Protección:** exige la cabecera `Authorization: Bearer <CRON_SECRET>`, comparada en tiempo constante (`crypto.timingSafeEqual`). Acepta `GET` (Vercel Cron) y `POST` (planificadores externos o `curl`). Ejemplo de invocación manual:
+
+```bash
+curl -X POST http://localhost:3000/api/cron/remind-pending-exchanges \
+  -H "Authorization: Bearer $CRON_SECRET"
+```
+
+### 4.5. Control de concurrencia en las operaciones con horas
+
+Las operaciones que mueven horas se protegen frente a peticiones simultáneas (doble clic, dos pestañas o dos usuarios actuando a la vez) con un patrón **compare-and-set**. La transición de estado es la **primera escritura** de la transacción y se hace con un `UPDATE` condicionado al estado esperado. PostgreSQL bloquea la fila y vuelve a evaluar la condición tras la espera, así que solo una de las peticiones concurrentes tiene éxito. La otra aborta antes de tocar ningún saldo.
+
+* **`transitionExchangeStatus`** (`src/lib/exchange-state.ts`) centraliza este patrón y lo usan aceptar, completar, cancelar, abrir disputa y resolver disputa. Por ejemplo, si el solicitante confirma el servicio en el mismo instante en que la otra parte abre una disputa, solo una de las dos operaciones prospera.
+* **Resolución de disputas:** la disputa se reclama con `updateMany({ where: { id, status: OPEN } })` antes de repartir horas, así que un doble envío del formulario no puede pagar dos veces.
+* **Retención Escrow al solicitar:** la comprobación de saldo y el descuento son una única operación (`updateMany` con `availableHours >= coste`), lo que impide dejar el saldo en negativo con varias solicitudes simultáneas.
+
+---
+
+## 5. Validación Técnica
+
+* **Compilación y tipado estático:** `npm run build` sin errores (Next.js 16 + TypeScript estricto + Prisma Client). Lint sin avisos en los archivos modificados.
+* **Sincronización del esquema:** `prisma migrate diff` entre la base de datos de Supabase y `schema.prisma` sin diferencias.
+* **Pruebas funcionales en entorno local (`dev`):** verificados la recepción en tiempo real de notificaciones, el marcado como leídas, la programación de fecha con exportación a Google Calendar y `.ics`, la apertura de disputas con congelación del Escrow, las tres vías de resolución con comprobación de saldos e historial contable, el bloqueo de `/admin/disputes` a usuarios sin rol `ADMIN` y el endpoint del cron con y sin secreto.

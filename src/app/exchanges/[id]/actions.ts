@@ -6,6 +6,7 @@ import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { DisputeStatus, ExchangeStatus, NotificationType, UserRole } from '@prisma/client';
 import { createNotification } from '@/lib/notifications';
+import { transitionExchangeStatus } from '@/lib/exchange-state';
 
 export async function sendMessage(exchangeId: string, formData: FormData) {
     const supabase = await createClient();
@@ -113,10 +114,17 @@ export async function scheduleExchange(exchangeId: string, formData: FormData) {
     }).format(scheduledDate);
 
     await prisma.$transaction(async (tx) => {
-        await tx.exchange.update({
-            where: { id: exchangeId },
+        // Solo se agenda si el intercambio sigue activo (no disputado/cerrado en paralelo)
+        const scheduled = await tx.exchange.updateMany({
+            where: {
+                id: exchangeId,
+                status: { in: [ExchangeStatus.PENDING, ExchangeStatus.ACCEPTED] },
+            },
             data: { scheduledAt: scheduledDate },
         });
+        if (scheduled.count === 0) {
+            redirect(`/exchanges/${exchangeId}`);
+        }
 
         await createNotification(
             {
@@ -274,10 +282,21 @@ export async function openDispute(exchangeId: string, formData: FormData) {
             );
         }
 
-        await tx.exchange.update({
-            where: { id: exchangeId },
-            data: { status: ExchangeStatus.DISPUTED },
-        });
+        // Congelar el Escrow de forma condicionada: si el intercambio se completó o
+        // canceló en paralelo, no se abre la disputa sobre horas ya movidas.
+        const disputed = await transitionExchangeStatus(
+            tx,
+            exchangeId,
+            [ExchangeStatus.PENDING, ExchangeStatus.ACCEPTED],
+            ExchangeStatus.DISPUTED
+        );
+        if (!disputed) {
+            redirect(
+                `/exchanges/${exchangeId}?error=${encodeURIComponent(
+                    'El intercambio cambió de estado y ya no admite incidencias.'
+                )}`
+            );
+        }
 
         await tx.dispute.create({
             data: {
