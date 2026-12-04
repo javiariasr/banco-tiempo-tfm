@@ -6,6 +6,7 @@ import Navbar from '@/components/Navbar';
 import { requireAdminUser } from '@/lib/admin';
 import { prisma } from '@/lib/prisma';
 import { resolveDispute } from './actions';
+import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 
 const DISPUTE_BADGES: Record<DisputeStatus, { label: string; style: string }> = {
     OPEN: { label: 'Abierta', style: 'bg-red-100 text-red-800' },
@@ -29,7 +30,7 @@ async function AdminDisputesContent({
             resolvedBy: { select: { name: true } },
             exchange: {
                 include: {
-                    service: { select: { id: true, title: true } },
+                    ...exchangeOriginSelect,
                     requester: { select: { id: true, name: true, email: true } },
                     provider: { select: { id: true, name: true, email: true } },
                 },
@@ -131,7 +132,7 @@ async function AdminDisputesContent({
                                                 </span>
                                             </div>
                                             <h3 className="text-lg font-bold text-slate-900 pt-1">
-                                                {exchange.service.title}
+                                                {getExchangeTitle(exchange)}
                                             </h3>
                                             <p className="text-xs text-slate-600">
                                                 Solicitante:{' '}
@@ -245,7 +246,7 @@ async function AdminDisputesContent({
                                                 {badge.label}
                                             </span>
                                             <span className="text-sm font-semibold text-slate-900">
-                                                {dispute.exchange.service.title}
+                                                {getExchangeTitle(dispute.exchange)}
                                             </span>
                                             <span className="text-xs text-slate-500">
                                                 ({dispute.exchange.hoursAmount.toFixed(1)} h)

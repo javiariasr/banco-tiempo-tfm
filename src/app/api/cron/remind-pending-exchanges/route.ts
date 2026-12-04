@@ -4,6 +4,7 @@ import { ExchangeStatus, NotificationType } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { createNotification } from '@/lib/notifications';
 import { PENDING_REMINDER_MS } from '@/lib/exchange-reminders';
+import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 
 function isAuthorizedCronRequest(request: Request, secret: string): boolean {
     const authHeader = request.headers.get('authorization') || '';
@@ -47,7 +48,7 @@ async function handleReminderRequest(request: Request) {
             createdAt: { lte: cutoffDate },
         },
         include: {
-            service: { select: { title: true } },
+            ...exchangeOriginSelect,
         },
     });
 
@@ -71,7 +72,7 @@ async function handleReminderRequest(request: Request) {
                     userId: exchange.requesterId,
                     type: NotificationType.EXCHANGE_PENDING_REMINDER,
                     title: 'Solicitud pendiente desde hace más de 72 h',
-                    body: `«${exchange.service.title}» sigue pendiente de respuesta. Tus ${exchange.hoursAmount.toFixed(1)} h siguen seguras en Escrow; puedes esperar o cancelar manualmente.`,
+                    body: `«${getExchangeTitle(exchange)}» sigue pendiente de respuesta. Tus ${exchange.hoursAmount.toFixed(1)} h siguen seguras en Escrow; puedes esperar o cancelar manualmente.`,
                     link: `/exchanges/${exchange.id}`,
                 },
                 tx
@@ -82,7 +83,7 @@ async function handleReminderRequest(request: Request) {
                     userId: exchange.providerId,
                     type: NotificationType.EXCHANGE_PENDING_REMINDER,
                     title: 'Tienes una solicitud pendiente desde hace > 72 h',
-                    body: `La solicitud para «${exchange.service.title}» (${exchange.hoursAmount.toFixed(1)} h) lleva más de 72 h esperando respuesta. Acéptala o recházala manualmente.`,
+                    body: `La solicitud para «${getExchangeTitle(exchange)}» (${exchange.hoursAmount.toFixed(1)} h) lleva más de 72 h esperando respuesta. Acéptala o recházala manualmente.`,
                     link: `/exchanges/${exchange.id}`,
                 },
                 tx

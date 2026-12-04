@@ -3,6 +3,7 @@ import { ExchangeStatus } from '@prisma/client';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { buildExchangeIcs } from '@/lib/calendar';
+import { exchangeOriginSelect, getExchangeModality, getExchangeTitle } from '@/lib/exchange-display';
 
 /**
  * Descarga un archivo .ics (RFC 5545) para un intercambio aceptado con fecha programada.
@@ -25,7 +26,7 @@ export async function GET(
     const exchange = await prisma.exchange.findUnique({
         where: { id },
         include: {
-            service: { select: { title: true, modality: true } },
+            ...exchangeOriginSelect,
             requester: { select: { name: true } },
             provider: { select: { name: true } },
         },
@@ -57,8 +58,8 @@ export async function GET(
     const origin = new URL(request.url).origin;
     const icsContent = buildExchangeIcs({
         exchangeId: exchange.id,
-        serviceTitle: exchange.service.title,
-        modality: exchange.service.modality,
+        serviceTitle: getExchangeTitle(exchange),
+        modality: getExchangeModality(exchange),
         hoursAmount: exchange.hoursAmount,
         scheduledAt: exchange.scheduledAt,
         otherUserName,

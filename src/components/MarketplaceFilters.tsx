@@ -96,8 +96,10 @@ export default function MarketplaceFilters({
 
     const handleResetAll = () => {
         setSearchText('');
+        // Limpiar filtros no debe sacar al usuario de la pestaña «Busco ayuda»
+        const tab = searchParams.get('tab');
         startTransition(() => {
-            router.push('/');
+            router.push(tab ? `/?tab=${encodeURIComponent(tab)}` : '/');
         });
     };
 

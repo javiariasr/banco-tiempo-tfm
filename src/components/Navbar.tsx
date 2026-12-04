@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { DisputeStatus, UserRole } from '@prisma/client';
+import { DisputeStatus, HelpOfferStatus, HelpRequestStatus, UserRole } from '@prisma/client';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { signout } from '@/app/login/actions';
@@ -13,7 +13,7 @@ export default async function Navbar() {
         data: { user: authUser },
     } = await supabase.auth.getUser();
 
-    const [dbUser, pendingActionsCount, notifications, unreadNotificationsCount] = authUser
+    const [dbUser, pendingExchangesCount, pendingHelpOffersCount, notifications, unreadNotificationsCount] = authUser
         ? await Promise.all([
             prisma.user.findUnique({
                 where: { id: authUser.id },
@@ -38,6 +38,13 @@ export default async function Navbar() {
                     ],
                 },
             }),
+            // 4. Ofertas de ayuda pendientes de decidir en mis peticiones abiertas
+            prisma.helpOffer.count({
+                where: {
+                    status: HelpOfferStatus.PENDING,
+                    request: { requesterId: authUser.id, status: HelpRequestStatus.OPEN },
+                },
+            }),
             prisma.notification.findMany({
                 where: { userId: authUser.id },
                 orderBy: { createdAt: 'desc' },
@@ -47,7 +54,9 @@ export default async function Navbar() {
                 where: { userId: authUser.id, isRead: false },
             }),
         ])
-        : [null, 0, [], 0];
+        : [null, 0, 0, [], 0];
+
+    const pendingActionsCount = pendingExchangesCount + pendingHelpOffersCount;
 
     const openDisputesCount =
         dbUser?.role === UserRole.ADMIN
@@ -116,7 +125,7 @@ export default async function Navbar() {
                                 href="/services/new"
                                 className="bg-indigo-600 text-white px-3.5 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
                             >
-                                + Publicar servicio
+                                + Publicar
                             </Link>
 
                             <Link

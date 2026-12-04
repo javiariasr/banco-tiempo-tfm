@@ -4,10 +4,12 @@ import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
-import { ExchangeStatus, TransactionType } from '@prisma/client';
+import { ExchangeStatus, HelpOfferStatus, HelpRequestStatus, TransactionType } from '@prisma/client';
 import Navbar from '@/components/Navbar';
 import { getPendingReminderInfo } from '@/lib/exchange-reminders';
 import { acceptExchange, completeExchange, cancelExchange } from './actions';
+import { exchangeOriginSelect, getExchangeTitle, isHelpRequestExchange } from '@/lib/exchange-display';
+import { HELP_OFFER_STATUS_BADGES, HELP_REQUEST_STATUS_BADGES } from '@/lib/help-requests';
 
 const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
     PENDING: { label: '⏳ Pendiente (Escrow)', style: 'bg-amber-100 text-amber-800' },
@@ -34,7 +36,7 @@ async function ExchangesDashboard() {
 
     if (!user) redirect('/login');
 
-    const [dbUser, exchanges, transactions] = await Promise.all([
+    const [dbUser, exchanges, transactions, myHelpRequests, myHelpOffers] = await Promise.all([
         prisma.user.findUnique({
             where: { id: user.id },
             select: { availableHours: true, heldHours: true },
@@ -44,7 +46,7 @@ async function ExchangesDashboard() {
                 OR: [{ requesterId: user.id }, { providerId: user.id }],
             },
             include: {
-                service: { select: { title: true, modality: true } },
+                ...exchangeOriginSelect,
                 requester: { select: { id: true, name: true } },
                 provider: { select: { id: true, name: true } },
                 reviews: {
@@ -58,6 +60,34 @@ async function ExchangesDashboard() {
             where: { userId: user.id },
             orderBy: { createdAt: 'desc' },
             take: 15,
+        }),
+        // Tablón «Busco ayuda»: mis peticiones aún vivas y mis ofertas pendientes
+        prisma.helpRequest.findMany({
+            where: {
+                requesterId: user.id,
+                status: { in: [HelpRequestStatus.OPEN, HelpRequestStatus.MATCHED] },
+            },
+            select: {
+                id: true,
+                title: true,
+                status: true,
+                hoursOffered: true,
+                _count: { select: { offers: { where: { status: HelpOfferStatus.PENDING } } } },
+            },
+            orderBy: { createdAt: 'desc' },
+        }),
+        prisma.helpOffer.findMany({
+            where: {
+                helperId: user.id,
+                status: HelpOfferStatus.PENDING,
+                request: { status: HelpRequestStatus.OPEN },
+            },
+            select: {
+                id: true,
+                status: true,
+                request: { select: { id: true, title: true, hoursOffered: true } },
+            },
+            orderBy: { createdAt: 'desc' },
         }),
     ]);
 
@@ -93,6 +123,78 @@ async function ExchangesDashboard() {
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                 {/* Columna izquierda (2/3): Listado de Intercambios */}
                 <div className="lg:col-span-2 space-y-4">
+                    {(myHelpRequests.length > 0 || myHelpOffers.length > 0) && (
+                        <div className="bg-white rounded-2xl border border-rose-100 p-5 shadow-2xs space-y-4">
+                            <h2 className="text-base font-bold text-slate-900">🙋 Tablón «Busco ayuda»</h2>
+
+                            {myHelpRequests.length > 0 && (
+                                <div className="space-y-2">
+                                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                                        Mis peticiones
+                                    </p>
+                                    <ul className="divide-y divide-slate-100">
+                                        {myHelpRequests.map((req) => {
+                                            const statusBadge = HELP_REQUEST_STATUS_BADGES[req.status];
+                                            const pending =
+                                                req.status === HelpRequestStatus.OPEN ? req._count.offers : 0;
+                                            return (
+                                                <li key={req.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
+                                                    <Link
+                                                        href={`/help-requests/${req.id}`}
+                                                        className="text-sm font-medium text-slate-800 hover:text-indigo-600 truncate"
+                                                    >
+                                                        {req.title}{' '}
+                                                        <span className="text-xs text-slate-400">
+                                                            ({req.hoursOffered.toFixed(1)} h)
+                                                        </span>
+                                                    </Link>
+                                                    <div className="flex items-center gap-2">
+                                                        {pending > 0 && (
+                                                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white">
+                                                                {pending} {pending === 1 ? 'oferta' : 'ofertas'} por revisar
+                                                            </span>
+                                                        )}
+                                                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${statusBadge.style}`}>
+                                                            {statusBadge.label}
+                                                        </span>
+                                                    </div>
+                                                </li>
+                                            );
+                                        })}
+                                    </ul>
+                                </div>
+                            )}
+
+                            {myHelpOffers.length > 0 && (
+                                <div className="space-y-2">
+                                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                                        Me he ofrecido a ayudar
+                                    </p>
+                                    <ul className="divide-y divide-slate-100">
+                                        {myHelpOffers.map((offer) => (
+                                            <li key={offer.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
+                                                <Link
+                                                    href={`/help-requests/${offer.request.id}`}
+                                                    className="text-sm font-medium text-slate-800 hover:text-indigo-600 truncate"
+                                                >
+                                                    {offer.request.title}{' '}
+                                                    <span className="text-xs text-slate-400">
+                                                        ({offer.request.hoursOffered.toFixed(1)} h)
+                                                    </span>
+                                                </Link>
+                                                <span
+                                                    className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${HELP_OFFER_STATUS_BADGES[offer.status].style}`}
+                                                >
+                                                    {HELP_OFFER_STATUS_BADGES[offer.status].label}
+                                                </span>
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </div>
+                            )}
+                        </div>
+                    )}
+
                     <h2 className="text-lg font-bold text-slate-900">Actividad de Intercambios</h2>
 
                     {exchanges.length === 0 ? (
@@ -132,6 +234,11 @@ async function ExchangesDashboard() {
                                                     >
                                                         {badge.label}
                                                     </span>
+                                                    {isHelpRequestExchange(ex) && (
+                                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700">
+                                                            🙋 Busco ayuda
+                                                        </span>
+                                                    )}
                                                     {needsMyReview && (
                                                         <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
                                                             ⭐ Pendiente de valorar
@@ -139,7 +246,7 @@ async function ExchangesDashboard() {
                                                     )}
                                                 </div>
                                                 <h3 className="text-base font-bold text-slate-900 mt-2">
-                                                    {ex.service.title}
+                                                    {getExchangeTitle(ex)}
                                                 </h3>
                                                 <p className="text-xs text-slate-500 mt-0.5">
                                                     {isRequester

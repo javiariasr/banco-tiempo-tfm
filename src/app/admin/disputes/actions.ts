@@ -12,6 +12,7 @@ import { requireAdminUser } from '@/lib/admin';
 import { prisma } from '@/lib/prisma';
 import { createNotification } from '@/lib/notifications';
 import { transitionExchangeStatus } from '@/lib/exchange-state';
+import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 
 const VALID_RESOLUTIONS = new Set<DisputeStatus>([
     DisputeStatus.RESOLVED_REFUND,
@@ -67,7 +68,7 @@ export async function resolveDispute(disputeId: string, formData: FormData) {
                 include: {
                     exchange: {
                         include: {
-                            service: { select: { title: true } },
+                            ...exchangeOriginSelect,
                             requester: { select: { id: true, name: true, heldHours: true } },
                             provider: { select: { id: true, name: true } },
                         },
@@ -137,7 +138,7 @@ export async function resolveDispute(disputeId: string, formData: FormData) {
                         exchangeId: exchange.id,
                         type: TransactionType.ESCROW_RELEASE,
                         amount: hours,
-                        description: `Reembolso 100 % por disputa: ${exchange.service.title}`,
+                        description: `Reembolso 100 % por disputa: ${getExchangeTitle(exchange)}`,
                     },
                 });
             } else if (resolution === DisputeStatus.RESOLVED_RELEASE) {
@@ -158,14 +159,14 @@ export async function resolveDispute(disputeId: string, formData: FormData) {
                             exchangeId: exchange.id,
                             type: TransactionType.EXPENSE,
                             amount: hours,
-                            description: `Pago por resolución de disputa: ${exchange.service.title}`,
+                            description: `Pago por resolución de disputa: ${getExchangeTitle(exchange)}`,
                         },
                         {
                             userId: exchange.providerId,
                             exchangeId: exchange.id,
                             type: TransactionType.INCOME,
                             amount: hours,
-                            description: `Cobro por resolución de disputa: ${exchange.service.title}`,
+                            description: `Cobro por resolución de disputa: ${getExchangeTitle(exchange)}`,
                         },
                     ],
                 });
@@ -196,21 +197,21 @@ export async function resolveDispute(disputeId: string, formData: FormData) {
                             exchangeId: exchange.id,
                             type: TransactionType.ESCROW_RELEASE,
                             amount: requesterRefund,
-                            description: `Devolución 50 % por disputa: ${exchange.service.title}`,
+                            description: `Devolución 50 % por disputa: ${getExchangeTitle(exchange)}`,
                         },
                         {
                             userId: exchange.requesterId,
                             exchangeId: exchange.id,
                             type: TransactionType.EXPENSE,
                             amount: providerShare,
-                            description: `Cargo 50 % por disputa: ${exchange.service.title}`,
+                            description: `Cargo 50 % por disputa: ${getExchangeTitle(exchange)}`,
                         },
                         {
                             userId: exchange.providerId,
                             exchangeId: exchange.id,
                             type: TransactionType.INCOME,
                             amount: providerShare,
-                            description: `Cobro 50 % por disputa: ${exchange.service.title}`,
+                            description: `Cobro 50 % por disputa: ${getExchangeTitle(exchange)}`,
                         },
                     ],
                 });

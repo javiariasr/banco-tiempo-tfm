@@ -7,6 +7,7 @@ import { prisma } from '@/lib/prisma';
 import { DisputeStatus, ExchangeStatus, NotificationType, UserRole } from '@prisma/client';
 import { createNotification } from '@/lib/notifications';
 import { transitionExchangeStatus } from '@/lib/exchange-state';
+import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 
 export async function sendMessage(exchangeId: string, formData: FormData) {
     const supabase = await createClient();
@@ -88,7 +89,7 @@ export async function scheduleExchange(exchangeId: string, formData: FormData) {
             status: true,
             requesterId: true,
             providerId: true,
-            service: { select: { title: true } },
+            ...exchangeOriginSelect,
             requester: { select: { name: true } },
             provider: { select: { name: true } },
         },
@@ -131,7 +132,7 @@ export async function scheduleExchange(exchangeId: string, formData: FormData) {
                 userId: recipientId,
                 type: NotificationType.EXCHANGE_SCHEDULED,
                 title: 'Sesión programada',
-                body: `${actorName} ha fijado fecha para «${exchange.service.title}»: ${formattedDate}.`,
+                body: `${actorName} ha fijado fecha para «${getExchangeTitle(exchange)}»: ${formattedDate}.`,
                 link: `/exchanges/${exchangeId}`,
             },
             tx
@@ -160,7 +161,7 @@ export async function submitReview(exchangeId: string, formData: FormData) {
             where: { id: exchangeId },
             include: {
                 reviews: true,
-                service: { select: { title: true } },
+                ...exchangeOriginSelect,
                 requester: { select: { name: true } },
                 provider: { select: { name: true } },
             },
@@ -223,7 +224,7 @@ export async function submitReview(exchangeId: string, formData: FormData) {
                 userId: targetId,
                 type: NotificationType.NEW_REVIEW,
                 title: 'Nueva valoración recibida',
-                body: `${authorName} te ha valorado con ${rating} ⭐ en «${exchange.service.title}».`,
+                body: `${authorName} te ha valorado con ${rating} ⭐ en «${getExchangeTitle(exchange)}».`,
                 link: `/exchanges/${exchangeId}`,
             },
             tx
@@ -257,7 +258,7 @@ export async function openDispute(exchangeId: string, formData: FormData) {
             where: { id: exchangeId },
             include: {
                 dispute: { select: { id: true } },
-                service: { select: { title: true } },
+                ...exchangeOriginSelect,
                 requester: { select: { name: true } },
                 provider: { select: { name: true } },
             },
@@ -316,7 +317,7 @@ export async function openDispute(exchangeId: string, formData: FormData) {
                 userId: otherUserId,
                 type: NotificationType.EXCHANGE_DISPUTED,
                 title: 'Incidencia abierta en intercambio',
-                body: `${actorName} ha abierto una disputa en «${exchange.service.title}». El Escrow queda congelado hasta revisión.`,
+                body: `${actorName} ha abierto una disputa en «${getExchangeTitle(exchange)}». El Escrow queda congelado hasta revisión.`,
                 link: `/exchanges/${exchangeId}`,
             },
             tx
@@ -336,7 +337,7 @@ export async function openDispute(exchangeId: string, formData: FormData) {
                     userId: admin.id,
                     type: NotificationType.EXCHANGE_DISPUTED,
                     title: 'Nueva disputa pendiente de moderación',
-                    body: `${actorName} abrió una disputa en «${exchange.service.title}» (${exchange.hoursAmount.toFixed(1)} h).`,
+                    body: `${actorName} abrió una disputa en «${getExchangeTitle(exchange)}» (${exchange.hoursAmount.toFixed(1)} h).`,
                     link: '/admin/disputes',
                 },
                 tx

@@ -2,10 +2,11 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
-import { ServiceModality, ServiceStatus } from '@prisma/client';
+import { HelpRequestStatus, ServiceModality, ServiceStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/utils/supabase/server';
 import Navbar from '@/components/Navbar';
+import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 
 async function PublicProfileContent({
     params,
@@ -54,6 +55,11 @@ async function PublicProfileContent({
                 },
                 orderBy: { createdAt: 'desc' },
             },
+            helpRequests: {
+                where: { status: HelpRequestStatus.OPEN },
+                select: { id: true, title: true, category: true, hoursOffered: true },
+                orderBy: { createdAt: 'desc' },
+            },
             reviewsReceived: {
                 select: {
                     id: true,
@@ -68,11 +74,7 @@ async function PublicProfileContent({
                     },
                     exchange: {
                         select: {
-                            service: {
-                                select: {
-                                    title: true,
-                                },
-                            },
+                            ...exchangeOriginSelect,
                         },
                     },
                 },
@@ -218,6 +220,34 @@ async function PublicProfileContent({
                 )}
             </section>
 
+            {/* Peticiones abiertas en el tablón «Busco ayuda» */}
+            {user.helpRequests.length > 0 && (
+                <section className="space-y-4">
+                    <h2 className="text-lg font-bold text-slate-900">
+                        Busca ayuda con ({user.helpRequests.length})
+                    </h2>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        {user.helpRequests.map((req) => (
+                            <Link
+                                key={req.id}
+                                href={`/help-requests/${req.id}`}
+                                className="bg-white rounded-2xl border border-rose-100 p-5 shadow-2xs hover:shadow-md transition flex items-center justify-between gap-3"
+                            >
+                                <div className="min-w-0">
+                                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">
+                                        🙋 {req.category}
+                                    </span>
+                                    <p className="text-sm font-bold text-slate-900 mt-2 truncate">{req.title}</p>
+                                </div>
+                                <span className="shrink-0 text-sm font-semibold text-rose-600">
+                                    {req.hoursOffered}h
+                                </span>
+                            </Link>
+                        ))}
+                    </div>
+                </section>
+            )}
+
             {/* Reseñas recibidas */}
             <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-5">
                 <div className="flex items-center justify-between">
@@ -264,7 +294,7 @@ async function PublicProfileContent({
                                     </div>
 
                                     <p className="text-xs text-indigo-600 font-medium">
-                                        Servicio: {review.exchange.service.title}
+                                        Servicio: {getExchangeTitle(review.exchange)}
                                     </p>
 
                                     {review.comment && (

@@ -3,7 +3,7 @@
 **Proyecto:** ChronoShare — Plataforma Web de Banco de Tiempo Universitario  
 **Rama de integración:** `dev`  
 **Etiqueta de versión prevista:** `v0.3.0-hito3` (se aplicará al cerrar el hito completo)  
-**Estado:** En curso — Bloques 3.1 y 3.2 completados y validados en `dev`
+**Estado:** En curso — Bloques 3.1, 3.2 y 3.3 completados y validados en `dev`
 
 ---
 
@@ -17,7 +17,7 @@ El hito se desarrolla en cinco bloques secuenciales, cada uno en su propia rama 
 | :--- | :--- | :--- | :--- |
 | 3.1 | Notificaciones in-app en tiempo real y agenda (`.ics` + Google Calendar) | `feat/hito3-notificaciones-agenda` | ✅ Completado |
 | 3.2 | Disputas, consola de administración y recordatorio de 72 h | `feat/hito3-disputas-moderacion` | ✅ Completado |
-| 3.3 | Tablón de demanda inversa («Busco ayuda») | `feat/hito3-demanda-inversa` | ⏳ Pendiente |
+| 3.3 | Tablón de demanda inversa («Busco ayuda») | `feat/hito3-demanda-inversa` | ✅ Completado |
 | 3.4 | Dashboard de impacto (`/impact`) e insignias verificables | `feat/hito3-impacto-insignias` | ⏳ Pendiente |
 | 3.5 | Talleres grupales (1-a-N) y Fondo Comunitario | `feat/hito3-talleres-grupales` | ⏳ Pendiente |
 
@@ -121,7 +121,59 @@ Las operaciones que mueven horas se protegen frente a peticiones simultáneas (d
 
 ---
 
-## 5. Validación Técnica
+## 5. Bloque 3.3 — Tablón de Demanda Inversa («Busco ayuda»)
+
+El marketplace del Hito 2 solo permitía **ofrecer** tiempo. Este bloque añade el sentido inverso: un usuario publica lo que **necesita**, indica cuántas horas está dispuesto a pagar y la comunidad se ofrece. El autor elige a quién y, en ese momento, la petición se convierte en un intercambio normal con Escrow.
+
+### 5.1. Modelo de datos
+
+* **`HelpRequest`:** `title`, `description`, `category`, `modality`, `hoursOffered` (de 0,5 h a 10 h en tramos de 0,5 h), `status` y `requesterId`.
+* **`HelpRequestStatus`:** `OPEN` (admite ofertas), `MATCHED` (hay ayudante elegido) y `CLOSED` (cerrada por su autor).
+* **`HelpOffer`:** `message` (opcional, hasta 500 caracteres), `status`, `requestId` y `helperId`, con `@@unique([requestId, helperId])`: una persona solo puede tener una oferta por petición.
+* **`HelpOfferStatus`:** `PENDING`, `ACCEPTED` y `WITHDRAWN`.
+* **`Exchange`:** `serviceId` pasa a ser **opcional** y se añade `helpRequestId`, también opcional. Cada intercambio tiene exactamente uno de los dos. Prisma no permite declarar una restricción `CHECK` con `db push`, así que la regla se garantiza en las *Server Actions*, que son las únicas que crean intercambios. `helpRequestId` no es único: si un intercambio se cancela, la petición puede volver a asignarse.
+* **`NotificationType`:** `HELP_OFFER_RECEIVED`, `HELP_OFFER_ACCEPTED` y `HELP_OFFER_NOT_SELECTED`.
+* **`src/lib/exchange-display.ts`:** `getExchangeTitle()` y `getExchangeModality()` devuelven el título y la modalidad tanto si el intercambio procede de un servicio como de una petición. Todas las pantallas, notificaciones, asientos contables, la consola de disputas, el cron y el `.ics` usan estas funciones.
+
+### 5.2. Flujo
+
+| Paso | Quién | Efecto |
+| :--- | :--- | :--- |
+| Publicar (`/help-requests/new`) | Autor | Petición `OPEN`. **No se retienen horas**; solo se comprueba que el autor tenga saldo en ese momento. |
+| Ofrecerse (`/help-requests/[id]`) | Cualquier otro usuario | Oferta `PENDING` y notificación al autor. Puede retirarla mientras siga pendiente y volver a ofrecerse después. |
+| Aceptar una oferta | Autor | Transacción atómica (ver 5.3). Se crea el `Exchange` **directamente en `ACCEPTED`** y se redirige al intercambio. |
+| Resto del ciclo | Ambas partes | Flujo estándar: agenda, chat, confirmación, valoraciones y disputas. |
+| Cancelar el intercambio | Cualquiera de las partes | Se devuelve el Escrow, la petición vuelve a `OPEN` y la oferta elegida pasa a `WITHDRAWN`. Las demás ofertas siguen `PENDING`, así que el autor puede elegir a otra persona. |
+| Cerrar (`OPEN → CLOSED`) | Autor | Deja de aparecer en el tablón y no admite más ofertas. No se puede cerrar con un intercambio activo. |
+
+> **Decisión de diseño:** las horas se retienen al **aceptar** una oferta, no al publicar. Así no quedan horas bloqueadas en peticiones que nadie responde, en coherencia con el criterio del Bloque 3.2 de no bloquear ni caducar nada automáticamente. Como contrapartida, el autor podría haber gastado su saldo antes de aceptar: en ese caso la aceptación se rechaza con un mensaje claro y la petición sigue abierta.
+
+En los intercambios creados desde una petición, el **autor es el solicitante** (paga) y el **ayudante es el proveedor** (cobra), igual que en un intercambio de servicio. Por eso completar, cancelar y resolver disputas funcionan sin cambios. El intercambio empieza en `ACCEPTED` porque ambas partes ya han expresado su conformidad, y por tanto nunca le afecta el recordatorio de 72 h.
+
+### 5.3. Aceptación atómica y concurrencia
+
+`acceptOffer` (`src/app/help-requests/actions.ts`) ejecuta en una única `prisma.$transaction`, con el mismo patrón *compare-and-set* del apartado 4.5:
+
+1. `HelpRequest`: `OPEN → MATCHED` con `updateMany` condicionado. Es la primera escritura: si el autor acepta dos ofertas a la vez (doble clic o dos pestañas), solo una prospera.
+2. `HelpOffer`: `PENDING → ACCEPTED` condicionado, por si el ayudante retira la oferta en ese mismo instante.
+3. Retención Escrow con `updateMany` y `availableHours >= hoursOffered`, sin posibilidad de saldo negativo.
+4. Creación del `Exchange` (`ACCEPTED`, con `helpRequestId`) y del asiento `ESCROW_HOLD`.
+5. Notificación `HELP_OFFER_ACCEPTED` al ayudante elegido y `HELP_OFFER_NOT_SELECTED` al resto de candidatos.
+
+Si falla cualquier paso, se deshace todo y el autor ve el motivo en la ficha de la petición. Al ofrecerse, dos envíos simultáneos del mismo usuario chocan con la restricción única y se muestran como «Ya te has ofrecido».
+
+### 5.4. Interfaz
+
+* **Marketplace (`/`):** pestañas *💡 Ofertas* y *🙋 Busco ayuda* (`?tab=requests`). Reutilizan los mismos filtros (texto, categoría, modalidad, universidad y centro RUCT). En las peticiones, la afiliación se aplica al autor. Al cambiar de pestaña o limpiar filtros, se conserva la pestaña activa.
+* **Publicar:** el botón del `Navbar` pasa a ser *«+ Publicar»*. Tanto `/services/new` como `/help-requests/new` muestran el selector *«Ofrezco mi tiempo / Necesito ayuda»*, sin añadir menús nuevos.
+* **Ficha de la petición (`/help-requests/[id]`):** el autor ve todas las ofertas, con la reputación de cada ayudante, y puede aceptar o cerrar. Los demás pueden ofrecerse o retirar su oferta. Las partes tienen un acceso directo al intercambio.
+* **`/exchanges`:** nueva sección *«Tablón Busco ayuda»* con mis peticiones abiertas (y las ofertas por revisar) y las ofertas que he enviado. Los intercambios que proceden del tablón llevan la etiqueta *🙋 Busco ayuda*.
+* **Contador del `Navbar`:** suma las ofertas pendientes de revisar en mis peticiones abiertas.
+* **Perfil público (`/users/[id]`):** muestra las peticiones abiertas del usuario.
+
+---
+
+## 6. Validación Técnica
 
 * **Compilación y tipado estático:** `npm run build` sin errores (Next.js 16 + TypeScript estricto + Prisma Client). Lint sin avisos en los archivos modificados.
 * **Sincronización del esquema:** `prisma migrate diff` entre la base de datos de Supabase y `schema.prisma` sin diferencias.

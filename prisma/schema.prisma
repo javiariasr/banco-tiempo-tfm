@@ -45,6 +45,21 @@ enum NotificationType {
   EXCHANGE_PENDING_REMINDER
   NEW_MESSAGE
   NEW_REVIEW
+  HELP_OFFER_RECEIVED
+  HELP_OFFER_ACCEPTED
+  HELP_OFFER_NOT_SELECTED
+}
+
+enum HelpRequestStatus {
+  OPEN
+  MATCHED
+  CLOSED
+}
+
+enum HelpOfferStatus {
+  PENDING
+  ACCEPTED
+  WITHDRAWN
 }
 
 enum UserRole {
@@ -60,24 +75,24 @@ enum DisputeStatus {
 }
 
 model User {
-  id               String         @id @default(uuid())
-  email            String         @unique
+  id               String   @id @default(uuid())
+  email            String   @unique
   name             String
   bio              String?
   universityOrArea String?
-  role             UserRole       @default(USER)
-  availableHours   Float          @default(5.0)
-  heldHours        Float          @default(0.0)
-  ratingAvg        Float          @default(0.0)
-  ratingCount      Int            @default(0)
-  createdAt        DateTime       @default(now())
-  updatedAt        DateTime       @updatedAt
+  role             UserRole @default(USER)
+  availableHours   Float    @default(5.0)
+  heldHours        Float    @default(0.0)
+  ratingAvg        Float    @default(0.0)
+  ratingCount      Int      @default(0)
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
 
-  universityId     String?
-  university       University?    @relation(fields: [universityId], references: [id], onDelete: SetNull)
+  universityId String?
+  university   University? @relation(fields: [universityId], references: [id], onDelete: SetNull)
 
-  campusCenterId   String?
-  campusCenter     CampusCenter?  @relation(fields: [campusCenterId], references: [id], onDelete: SetNull)
+  campusCenterId String?
+  campusCenter   CampusCenter? @relation(fields: [campusCenterId], references: [id], onDelete: SetNull)
 
   servicesOffered  Service[]      @relation("ProviderServices")
   exchangesAsReq   Exchange[]     @relation("RequesterExchanges")
@@ -89,32 +104,34 @@ model User {
   notifications    Notification[]
   disputesOpened   Dispute[]      @relation("DisputeOpener")
   disputesResolved Dispute[]      @relation("DisputeResolver")
+  helpRequests     HelpRequest[]  @relation("HelpRequestAuthor")
+  helpOffers       HelpOffer[]    @relation("HelpOfferHelper")
 
   @@index([universityId])
   @@index([campusCenterId])
 }
 
 model University {
-  id        String         @id @default(uuid())
-  code      String         @unique
+  id        String   @id @default(uuid())
+  code      String   @unique
   name      String
   acronym   String?
-  createdAt DateTime       @default(now())
+  createdAt DateTime @default(now())
 
-  centers   CampusCenter[]
-  users     User[]
+  centers CampusCenter[]
+  users   User[]
 
   @@index([name])
 }
 
 model CampusCenter {
-  id           String     @id @default(uuid())
-  code         String     @unique
+  id           String   @id @default(uuid())
+  code         String   @unique
   name         String
   centerType   String
   municipality String
   province     String
-  createdAt    DateTime   @default(now())
+  createdAt    DateTime @default(now())
 
   universityId String
   university   University @relation(fields: [universityId], references: [id], onDelete: Cascade)
@@ -125,19 +142,19 @@ model CampusCenter {
 }
 
 model Service {
-  id           String          @id @default(uuid())
-  title        String
-  description  String
-  category     String
-  hoursCost    Float
-  modality     ServiceModality @default(ONLINE)
-  status       ServiceStatus   @default(ACTIVE)
-  createdAt    DateTime        @default(now())
-  updatedAt    DateTime        @updatedAt
+  id          String          @id @default(uuid())
+  title       String
+  description String
+  category    String
+  hoursCost   Float
+  modality    ServiceModality @default(ONLINE)
+  status      ServiceStatus   @default(ACTIVE)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
 
-  providerId   String
-  provider     User            @relation("ProviderServices", fields: [providerId], references: [id], onDelete: Cascade)
-  exchanges    Exchange[]
+  providerId String
+  provider   User       @relation("ProviderServices", fields: [providerId], references: [id], onDelete: Cascade)
+  exchanges  Exchange[]
 
   @@index([category])
   @@index([status])
@@ -154,14 +171,20 @@ model Exchange {
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
 
-  serviceId    String
-  service      Service        @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+  // Origen del intercambio: EXACTAMENTE uno de los dos (servicio ofertado o
+  // petición «Busco ayuda»). La regla se aplica en código: Prisma no admite
+  // restricciones CHECK declaradas en el esquema con `db push`.
+  serviceId String?
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: Cascade)
 
-  requesterId  String
-  requester    User           @relation("RequesterExchanges", fields: [requesterId], references: [id], onDelete: Cascade)
+  helpRequestId String?
+  helpRequest   HelpRequest? @relation(fields: [helpRequestId], references: [id], onDelete: Cascade)
 
-  providerId   String
-  provider     User           @relation("ProviderExchanges", fields: [providerId], references: [id], onDelete: Cascade)
+  requesterId String
+  requester   User   @relation("RequesterExchanges", fields: [requesterId], references: [id], onDelete: Cascade)
+
+  providerId String
+  provider   User   @relation("ProviderExchanges", fields: [providerId], references: [id], onDelete: Cascade)
 
   messages     Message[]
   reviews      Review[]
@@ -171,36 +194,37 @@ model Exchange {
   @@index([requesterId])
   @@index([providerId])
   @@index([status])
+  @@index([helpRequestId])
 }
 
 model Message {
-  id         String   @id @default(uuid())
-  content    String
-  createdAt  DateTime @default(now())
+  id        String   @id @default(uuid())
+  content   String
+  createdAt DateTime @default(now())
 
   exchangeId String
   exchange   Exchange @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
 
-  senderId   String
-  sender     User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  senderId String
+  sender   User   @relation(fields: [senderId], references: [id], onDelete: Cascade)
 
   @@index([exchangeId])
 }
 
 model Review {
-  id         String   @id @default(uuid())
-  rating     Int
-  comment    String?
-  createdAt  DateTime @default(now())
+  id        String   @id @default(uuid())
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
 
   exchangeId String
   exchange   Exchange @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
 
-  authorId   String
-  author     User     @relation("ReviewAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+  authorId String
+  author   User   @relation("ReviewAuthor", fields: [authorId], references: [id], onDelete: Cascade)
 
-  targetId   String
-  target     User     @relation("ReviewTarget", fields: [targetId], references: [id], onDelete: Cascade)
+  targetId String
+  target   User   @relation("ReviewTarget", fields: [targetId], references: [id], onDelete: Cascade)
 
   @@index([exchangeId])
   @@index([targetId])
@@ -213,11 +237,11 @@ model Transaction {
   description String
   createdAt   DateTime        @default(now())
 
-  userId      String
-  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  exchangeId  String?
-  exchange    Exchange?       @relation(fields: [exchangeId], references: [id], onDelete: SetNull)
+  exchangeId String?
+  exchange   Exchange? @relation(fields: [exchangeId], references: [id], onDelete: SetNull)
 
   @@index([userId])
 }
@@ -231,8 +255,8 @@ model Notification {
   isRead    Boolean          @default(false)
   createdAt DateTime         @default(now())
 
-  userId    String
-  user      User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, isRead])
   @@index([userId, createdAt])
@@ -247,15 +271,57 @@ model Dispute {
   createdAt      DateTime      @default(now())
   updatedAt      DateTime      @updatedAt
 
-  exchangeId     String        @unique
-  exchange       Exchange      @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
+  exchangeId String   @unique
+  exchange   Exchange @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
 
-  openedById     String
-  openedBy       User          @relation("DisputeOpener", fields: [openedById], references: [id], onDelete: Cascade)
+  openedById String
+  openedBy   User   @relation("DisputeOpener", fields: [openedById], references: [id], onDelete: Cascade)
 
-  resolvedById   String?
-  resolvedBy     User?         @relation("DisputeResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+  resolvedById String?
+  resolvedBy   User?   @relation("DisputeResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
 
   @@index([status])
   @@index([openedById])
+}
+
+// Tablón de demanda inversa («Busco ayuda»): un usuario publica lo que necesita
+// y otros se ofrecen. Las horas NO se retienen al publicar, solo al aceptar una
+// oferta, momento en que se crea el Exchange con bloqueo Escrow.
+model HelpRequest {
+  id           String            @id @default(uuid())
+  title        String
+  description  String
+  category     String
+  modality     ServiceModality   @default(ONLINE)
+  hoursOffered Float
+  status       HelpRequestStatus @default(OPEN)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  requesterId String
+  requester   User   @relation("HelpRequestAuthor", fields: [requesterId], references: [id], onDelete: Cascade)
+
+  offers    HelpOffer[]
+  exchanges Exchange[]
+
+  @@index([status])
+  @@index([category])
+  @@index([requesterId])
+}
+
+model HelpOffer {
+  id        String          @id @default(uuid())
+  message   String?
+  status    HelpOfferStatus @default(PENDING)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  requestId String
+  request   HelpRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  helperId String
+  helper   User   @relation("HelpOfferHelper", fields: [helperId], references: [id], onDelete: Cascade)
+
+  @@unique([requestId, helperId])
+  @@index([helperId])
 }

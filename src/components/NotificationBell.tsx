@@ -30,6 +30,9 @@ const TYPE_ICONS: Record<NotificationType, string> = {
     EXCHANGE_PENDING_REMINDER: '⌛',
     NEW_MESSAGE: '💬',
     NEW_REVIEW: '⭐',
+    HELP_OFFER_RECEIVED: '🙋',
+    HELP_OFFER_ACCEPTED: '🎉',
+    HELP_OFFER_NOT_SELECTED: '📭',
 };
 
 function formatRelativeTime(isoDate: string, nowMs: number): string {

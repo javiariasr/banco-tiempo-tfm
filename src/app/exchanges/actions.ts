@@ -4,9 +4,16 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
-import { ExchangeStatus, NotificationType, TransactionType } from '@prisma/client';
+import {
+    ExchangeStatus,
+    HelpOfferStatus,
+    HelpRequestStatus,
+    NotificationType,
+    TransactionType,
+} from '@prisma/client';
 import { createNotification } from '@/lib/notifications';
 import { transitionExchangeStatus } from '@/lib/exchange-state';
+import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 
 // 1. El proveedor acepta la solicitud (pasa de PENDING a ACCEPTED)
 export async function acceptExchange(exchangeId: string) {
@@ -20,7 +27,7 @@ export async function acceptExchange(exchangeId: string) {
     const exchange = await prisma.exchange.findUnique({
         where: { id: exchangeId },
         include: {
-            service: { select: { title: true } },
+            ...exchangeOriginSelect,
             provider: { select: { name: true } },
         },
     });
@@ -50,7 +57,7 @@ export async function acceptExchange(exchangeId: string) {
                 userId: exchange.requesterId,
                 type: NotificationType.EXCHANGE_ACCEPTED,
                 title: 'Solicitud aceptada',
-                body: `${exchange.provider.name} ha aceptado tu solicitud para «${exchange.service.title}».`,
+                body: `${exchange.provider.name} ha aceptado tu solicitud para «${getExchangeTitle(exchange)}».`,
                 link: `/exchanges/${exchangeId}`,
             },
             tx
@@ -74,7 +81,7 @@ export async function completeExchange(exchangeId: string) {
         const exchange = await tx.exchange.findUnique({
             where: { id: exchangeId },
             include: {
-                service: { select: { title: true } },
+                ...exchangeOriginSelect,
                 requester: { select: { name: true } },
             },
         });
@@ -120,14 +127,14 @@ export async function completeExchange(exchangeId: string) {
                     exchangeId: exchange.id,
                     type: TransactionType.EXPENSE,
                     amount: exchange.hoursAmount,
-                    description: `Pago completado por: ${exchange.service.title}`,
+                    description: `Pago completado por: ${getExchangeTitle(exchange)}`,
                 },
                 {
                     userId: exchange.providerId,
                     exchangeId: exchange.id,
                     type: TransactionType.INCOME,
                     amount: exchange.hoursAmount,
-                    description: `Cobro recibido por: ${exchange.service.title}`,
+                    description: `Cobro recibido por: ${getExchangeTitle(exchange)}`,
                 },
             ],
         });
@@ -138,7 +145,7 @@ export async function completeExchange(exchangeId: string) {
                 userId: exchange.providerId,
                 type: NotificationType.EXCHANGE_COMPLETED,
                 title: 'Intercambio completado',
-                body: `${exchange.requester.name} ha confirmado «${exchange.service.title}». Has recibido +${exchange.hoursAmount.toFixed(1)} h.`,
+                body: `${exchange.requester.name} ha confirmado «${getExchangeTitle(exchange)}». Has recibido +${exchange.hoursAmount.toFixed(1)} h.`,
                 link: `/exchanges/${exchange.id}`,
             },
             tx
@@ -162,7 +169,7 @@ export async function cancelExchange(exchangeId: string) {
         const exchange = await tx.exchange.findUnique({
             where: { id: exchangeId },
             include: {
-                service: { select: { title: true } },
+                ...exchangeOriginSelect,
                 requester: { select: { name: true } },
                 provider: { select: { name: true } },
             },
@@ -188,6 +195,24 @@ export async function cancelExchange(exchangeId: string) {
             throw new Error('El intercambio cambió de estado y no puede cancelarse.');
         }
 
+        // Si el intercambio nació del tablón «Busco ayuda», la petición vuelve a
+        // estar abierta y la oferta elegida queda retirada; el resto de ofertas
+        // siguen PENDING para que el autor pueda elegir a otra persona.
+        if (exchange.helpRequestId) {
+            await tx.helpRequest.updateMany({
+                where: { id: exchange.helpRequestId, status: HelpRequestStatus.MATCHED },
+                data: { status: HelpRequestStatus.OPEN },
+            });
+            await tx.helpOffer.updateMany({
+                where: {
+                    requestId: exchange.helpRequestId,
+                    helperId: exchange.providerId,
+                    status: HelpOfferStatus.ACCEPTED,
+                },
+                data: { status: HelpOfferStatus.WITHDRAWN },
+            });
+        }
+
         // a) Devolver horas de heldHours a availableHours al solicitante
         await tx.user.update({
             where: { id: exchange.requesterId },
@@ -204,7 +229,7 @@ export async function cancelExchange(exchangeId: string) {
                 exchangeId: exchange.id,
                 type: TransactionType.ESCROW_RELEASE,
                 amount: exchange.hoursAmount,
-                description: `Devolución Escrow por cancelación: ${exchange.service.title}`,
+                description: `Devolución Escrow por cancelación: ${getExchangeTitle(exchange)}`,
             },
         });
 
@@ -218,7 +243,7 @@ export async function cancelExchange(exchangeId: string) {
                 userId: recipientId,
                 type: NotificationType.EXCHANGE_CANCELLED,
                 title: 'Intercambio cancelado',
-                body: `${actorName} ha cancelado el intercambio «${exchange.service.title}».`,
+                body: `${actorName} ha cancelado el intercambio «${getExchangeTitle(exchange)}».`,
                 link: `/exchanges/${exchange.id}`,
             },
             tx

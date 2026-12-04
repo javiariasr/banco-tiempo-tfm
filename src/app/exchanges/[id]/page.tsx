@@ -11,6 +11,7 @@ import { getPendingReminderInfo } from '@/lib/exchange-reminders';
 import { acceptExchange, completeExchange, cancelExchange } from '../actions';
 import { openDispute, sendMessage, submitReview } from './actions';
 import ScheduleForm from './ScheduleForm';
+import { exchangeOriginSelect, getExchangeModality, getExchangeTitle } from '@/lib/exchange-display';
 
 const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
     PENDING: { label: '⏳ Pendiente (Horas retenidas)', style: 'bg-amber-100 text-amber-800' },
@@ -48,7 +49,7 @@ async function ExchangeRoomContent({
     const exchange = await prisma.exchange.findUnique({
         where: { id },
         include: {
-            service: true,
+            ...exchangeOriginSelect,
             requester: { select: { id: true, name: true } },
             provider: { select: { id: true, name: true } },
             messages: {
@@ -97,8 +98,8 @@ async function ExchangeRoomContent({
         exchange.status === ExchangeStatus.ACCEPTED && exchange.scheduledAt
             ? buildGoogleCalendarUrl({
                   exchangeId: exchange.id,
-                  serviceTitle: exchange.service.title,
-                  modality: exchange.service.modality,
+                  serviceTitle: getExchangeTitle(exchange),
+                  modality: getExchangeModality(exchange),
                   hoursAmount: exchange.hoursAmount,
                   scheduledAt: exchange.scheduledAt,
                   otherUserName,
@@ -170,8 +171,16 @@ async function ExchangeRoomContent({
                         <span className={`text-xs font-semibold px-2.5 py-1 rounded-md ${badge.style}`}>
                             {badge.label}
                         </span>
+                        {exchange.helpRequest && (
+                            <Link
+                                href={`/help-requests/${exchange.helpRequest.id}`}
+                                className="ml-2 text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 hover:bg-rose-100"
+                            >
+                                🙋 Desde «Busco ayuda»
+                            </Link>
+                        )}
                         <h1 className="text-xl sm:text-2xl font-bold text-slate-900 pt-1">
-                            {exchange.service.title}
+                            {getExchangeTitle(exchange)}
                         </h1>
                         <p className="text-sm text-slate-500">
                             {isRequester

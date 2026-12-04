@@ -1,25 +1,144 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { prisma } from '@/lib/prisma';
-import { ServiceStatus, ServiceModality } from '@prisma/client';
+import {
+  HelpOfferStatus,
+  HelpRequestStatus,
+  Prisma,
+  ServiceModality,
+  ServiceStatus,
+} from '@prisma/client';
 import Navbar from '@/components/Navbar';
 import MarketplaceFilters from '@/components/MarketplaceFilters';
 import { createClient } from '@/utils/supabase/server';
 import { connection } from 'next/server';
 
-async function ServicesGrid({
-  searchParams,
+type MarketplaceSearchParams = Promise<{
+  q?: string;
+  category?: string;
+  modality?: string;
+  universityId?: string;
+  campusCenterId?: string;
+  tab?: string;
+}>;
+
+/** Datos públicos del autor que se muestran en las tarjetas de ambas pestañas. */
+const authorCardSelect = {
+  id: true,
+  name: true,
+  universityOrArea: true,
+  ratingAvg: true,
+  ratingCount: true,
+  university: { select: { name: true, acronym: true } },
+  campusCenter: { select: { name: true } },
+} satisfies Prisma.UserSelect;
+
+type AuthorCard = Prisma.UserGetPayload<{ select: typeof authorCardSelect }>;
+
+function AuthorFooter({ author }: { author: AuthorCard }) {
+  const affiliationLabel = author.university
+    ? author.university.acronym || author.university.name
+    : author.universityOrArea;
+
+  return (
+    <div className="min-w-0">
+      <Link
+        href={`/users/${author.id}`}
+        className="text-sm font-semibold text-slate-800 hover:text-indigo-600 transition truncate block"
+      >
+        {author.name}
+      </Link>
+      <p className="text-xs text-slate-500 truncate">
+        {author.ratingCount > 0
+          ? `⭐ ${author.ratingAvg.toFixed(1)} (${author.ratingCount})`
+          : 'Nuevo miembro'}
+        {affiliationLabel ? ` · 🎓 ${affiliationLabel}` : ''}
+      </p>
+      {author.campusCenter && (
+        <p className="text-[11px] text-slate-400 truncate mt-0.5">
+          🏛️ {author.campusCenter.name}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CardHeader({
+  category,
+  modality,
+  title,
+  description,
 }: {
-  searchParams: Promise<{
-    q?: string;
-    category?: string;
-    modality?: string;
-    universityId?: string;
-    campusCenterId?: string;
-  }>;
+  category: string;
+  modality: ServiceModality;
+  title: string;
+  description: string;
 }) {
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700">
+          {category}
+        </span>
+        <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
+          {modality === ServiceModality.ONLINE ? '💻 Online' : '📍 Presencial'}
+        </span>
+      </div>
+
+      <h2 className="text-lg font-bold text-slate-900 line-clamp-2">{title}</h2>
+
+      <p className="text-sm text-slate-600 line-clamp-3">{description}</p>
+    </div>
+  );
+}
+
+function MarketplaceTabs({
+  isRequestsTab,
+  params,
+}: {
+  isRequestsTab: boolean;
+  params: Record<string, string | undefined>;
+}) {
+  // Al cambiar de pestaña se conservan los filtros activos
+  const buildHref = (tab: 'offers' | 'requests') => {
+    const query = new URLSearchParams();
+    Object.entries(params).forEach(([key, value]) => {
+      if (key !== 'tab' && value) query.set(key, value);
+    });
+    if (tab === 'requests') query.set('tab', 'requests');
+    const qs = query.toString();
+    return qs ? `/?${qs}` : '/';
+  };
+
+  const tabs = [
+    { key: 'offers', label: '💡 Ofertas', active: !isRequestsTab },
+    { key: 'requests', label: '🙋 Busco ayuda', active: isRequestsTab },
+  ] as const;
+
+  return (
+    <div className="inline-flex rounded-xl bg-white border border-slate-200 p-1 text-sm font-semibold shadow-2xs">
+      {tabs.map((tab) => (
+        <Link
+          key={tab.key}
+          href={buildHref(tab.key)}
+          aria-current={tab.active ? 'page' : undefined}
+          className={`px-4 py-2 rounded-lg transition ${tab.active
+            ? 'bg-indigo-600 text-white'
+            : 'text-slate-600 hover:text-slate-900'
+            }`}
+        >
+          {tab.label}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSearchParams }) {
   await connection();
-  const { q, category, modality, universityId, campusCenterId } = await searchParams;
+  const params = await searchParams;
+  const { q, category, modality, universityId, campusCenterId } = params;
+  const isRequestsTab = params.tab === 'requests';
 
   const activeCategory = category && category !== 'Todas' ? category : undefined;
   const activeModality =
@@ -29,58 +148,59 @@ async function ServicesGrid({
   const activeUniversityId = universityId?.trim() || undefined;
   const activeCampusCenterId = campusCenterId?.trim() || undefined;
 
+  // Filtros comunes a servicios y peticiones; la afiliación se aplica al autor
+  // (proveedor del servicio o solicitante de la ayuda).
+  const commonWhere = {
+    ...(activeCategory ? { category: activeCategory } : {}),
+    ...(activeModality ? { modality: activeModality } : {}),
+    ...(q
+      ? {
+        OR: [
+          { title: { contains: q, mode: 'insensitive' as const } },
+          { description: { contains: q, mode: 'insensitive' as const } },
+        ],
+      }
+      : {}),
+  };
+  const authorWhere: Prisma.UserWhereInput | undefined =
+    activeUniversityId || activeCampusCenterId
+      ? {
+        ...(activeUniversityId ? { universityId: activeUniversityId } : {}),
+        ...(activeCampusCenterId ? { campusCenterId: activeCampusCenterId } : {}),
+      }
+      : undefined;
+
   const supabase = await createClient();
   const {
     data: { user: authUser },
   } = await supabase.auth.getUser();
 
-  const [services, universities, currentUser] = await Promise.all([
-    prisma.service.findMany({
-      where: {
-        status: ServiceStatus.ACTIVE,
-        ...(activeCategory ? { category: activeCategory } : {}),
-        ...(activeModality ? { modality: activeModality } : {}),
-        ...(activeUniversityId || activeCampusCenterId
-          ? {
-            provider: {
-              ...(activeUniversityId ? { universityId: activeUniversityId } : {}),
-              ...(activeCampusCenterId ? { campusCenterId: activeCampusCenterId } : {}),
-            },
-          }
-          : {}),
-        ...(q
-          ? {
-            OR: [
-              { title: { contains: q, mode: 'insensitive' } },
-              { description: { contains: q, mode: 'insensitive' } },
-            ],
-          }
-          : {}),
-      },
-      include: {
-        provider: {
-          select: {
-            id: true,
-            name: true,
-            universityOrArea: true,
-            ratingAvg: true,
-            ratingCount: true,
-            university: {
-              select: {
-                name: true,
-                acronym: true,
-              },
-            },
-            campusCenter: {
-              select: {
-                name: true,
-              },
-            },
-          },
+  const [services, helpRequests, universities, currentUser] = await Promise.all([
+    isRequestsTab
+      ? Promise.resolve([])
+      : prisma.service.findMany({
+        where: {
+          status: ServiceStatus.ACTIVE,
+          ...commonWhere,
+          ...(authorWhere ? { provider: authorWhere } : {}),
         },
-      },
-      orderBy: { createdAt: 'desc' },
-    }),
+        include: { provider: { select: authorCardSelect } },
+        orderBy: { createdAt: 'desc' },
+      }),
+    isRequestsTab
+      ? prisma.helpRequest.findMany({
+        where: {
+          status: HelpRequestStatus.OPEN,
+          ...commonWhere,
+          ...(authorWhere ? { requester: authorWhere } : {}),
+        },
+        include: {
+          requester: { select: authorCardSelect },
+          _count: { select: { offers: { where: { status: HelpOfferStatus.PENDING } } } },
+        },
+        orderBy: { createdAt: 'desc' },
+      })
+      : Promise.resolve([]),
     prisma.university.findMany({
       select: {
         id: true,
@@ -121,8 +241,29 @@ async function ServicesGrid({
       : currentUser.campusCenter.name
     : null;
 
+  const resultCount = isRequestsTab ? helpRequests.length : services.length;
+  const resultLabel = isRequestsTab
+    ? resultCount === 1
+      ? 'petición de ayuda abierta'
+      : 'peticiones de ayuda abiertas'
+    : resultCount === 1
+      ? 'servicio disponible'
+      : 'servicios disponibles';
+
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <MarketplaceTabs isRequestsTab={isRequestsTab} params={params} />
+        {isRequestsTab && authUser && (
+          <Link
+            href="/help-requests/new"
+            className="text-sm font-semibold text-indigo-600 hover:underline"
+          >
+            + Pedir ayuda
+          </Link>
+        )}
+      </div>
+
       <MarketplaceFilters
         universities={universities}
         userUniversityId={currentUser?.universityId}
@@ -134,76 +275,70 @@ async function ServicesGrid({
       {/* Contador de resultados */}
       <div className="flex items-center justify-between text-xs text-slate-500 px-1">
         <span>
-          Mostrando <strong className="text-slate-700">{services.length}</strong>{' '}
-          {services.length === 1 ? 'servicio disponible' : 'servicios disponibles'}
+          Mostrando <strong className="text-slate-700">{resultCount}</strong> {resultLabel}
         </span>
       </div>
 
       {/* Listado de tarjetas */}
-      {services.length === 0 ? (
+      {resultCount === 0 ? (
         <div className="text-center py-16 bg-white rounded-2xl border border-slate-200">
           <p className="text-slate-500 text-base">
-            No se encontraron servicios con esos filtros.
+            {isRequestsTab
+              ? 'No hay peticiones de ayuda abiertas con esos filtros.'
+              : 'No se encontraron servicios con esos filtros.'}
           </p>
           <Link
-            href="/"
+            href={isRequestsTab ? '/?tab=requests' : '/'}
             className="text-indigo-600 text-sm font-medium hover:underline mt-2 inline-block"
           >
-            Ver todos los servicios
+            {isRequestsTab ? 'Ver todas las peticiones' : 'Ver todos los servicios'}
           </Link>
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {services.map((service) => {
-            const affiliationLabel = service.provider.university
-              ? service.provider.university.acronym || service.provider.university.name
-              : service.provider.universityOrArea;
+          {isRequestsTab
+            ? helpRequests.map((request) => (
+              <div
+                key={request.id}
+                className="bg-white rounded-2xl border border-rose-100 p-6 flex flex-col justify-between shadow-2xs hover:shadow-md transition"
+              >
+                <CardHeader
+                  category={request.category}
+                  modality={request.modality}
+                  title={request.title}
+                  description={request.description}
+                />
+                <p className="text-[11px] text-slate-400 mt-3">
+                  {request._count.offers === 0
+                    ? 'Sin ofertas todavía'
+                    : `${request._count.offers} ${request._count.offers === 1 ? 'persona se ha ofrecido' : 'personas se han ofrecido'}`}
+                </p>
 
-            return (
+                <div className="pt-5 mt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                  <AuthorFooter author={request.requester} />
+                  <Link
+                    href={`/help-requests/${request.id}`}
+                    className="shrink-0 bg-rose-600 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-rose-700 transition"
+                  >
+                    Ofrece {request.hoursOffered}h
+                  </Link>
+                </div>
+              </div>
+            ))
+            : services.map((service) => (
               <div
                 key={service.id}
                 className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between shadow-2xs hover:shadow-md transition"
               >
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700">
-                      {service.category}
-                    </span>
-                    <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
-                      {service.modality === ServiceModality.ONLINE ? '💻 Online' : '📍 Presencial'}
-                    </span>
-                  </div>
-
-                  <h2 className="text-lg font-bold text-slate-900 line-clamp-2">
-                    {service.title}
-                  </h2>
-
-                  <p className="text-sm text-slate-600 line-clamp-3">
-                    {service.description}
-                  </p>
-                </div>
+                <CardHeader
+                  category={service.category}
+                  modality={service.modality}
+                  title={service.title}
+                  description={service.description}
+                />
 
                 <div className="pt-5 mt-5 border-t border-slate-100 flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <Link
-                      href={`/users/${service.provider.id}`}
-                      className="text-sm font-semibold text-slate-800 hover:text-indigo-600 transition truncate block"
-                    >
-                      {service.provider.name}
-                    </Link>
-                    <p className="text-xs text-slate-500 truncate">
-                      {service.provider.ratingCount > 0
-                        ? `⭐ ${service.provider.ratingAvg.toFixed(1)} (${service.provider.ratingCount})`
-                        : 'Nuevo miembro'}
-                      {affiliationLabel ? ` · 🎓 ${affiliationLabel}` : ''}
-                    </p>
-                    {service.provider.campusCenter && (
-                      <p className="text-[11px] text-slate-400 truncate mt-0.5">
-                        🏛️ {service.provider.campusCenter.name}
-                      </p>
-                    )}
-                  </div>
-
+                  <AuthorFooter author={service.provider} />
                   <Link
                     href={`/services/${service.id}`}
                     className="shrink-0 bg-slate-900 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-600 transition"
@@ -212,25 +347,14 @@ async function ServicesGrid({
                   </Link>
                 </div>
               </div>
-            );
-          })}
+            ))}
         </div>
       )}
     </div>
   );
 }
 
-export default function HomePage({
-  searchParams,
-}: {
-  searchParams: Promise<{
-    q?: string;
-    category?: string;
-    modality?: string;
-    universityId?: string;
-    campusCenterId?: string;
-  }>;
-}) {
+export default function HomePage({ searchParams }: { searchParams: MarketplaceSearchParams }) {
   return (
     <div className="min-h-screen bg-slate-50">
       <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
@@ -244,11 +368,12 @@ export default function HomePage({
           </h1>
           <p className="text-indigo-100 mt-2 max-w-2xl text-sm sm:text-base">
             Aprende habilidades nuevas, resuelve dudas académicas o recibe ayuda en casa pagando únicamente con tus horas.
+            ¿Necesitas algo concreto? Publícalo en «Busco ayuda» y deja que la comunidad se ofrezca.
           </p>
         </section>
 
-        <Suspense fallback={<div className="text-slate-500 text-sm">Cargando catálogo de servicios...</div>}>
-          <ServicesGrid searchParams={searchParams} />
+        <Suspense fallback={<div className="text-slate-500 text-sm">Cargando catálogo...</div>}>
+          <MarketplaceGrid searchParams={searchParams} />
         </Suspense>
       </main>
     </div>

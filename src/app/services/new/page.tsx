@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import Navbar from '@/components/Navbar';
+import PublishIntentTabs from '@/components/PublishIntentTabs';
 import NewServiceForm from './NewServiceForm';
 
 async function FormContent({
@@ -34,6 +35,8 @@ async function FormContent({
                     Ofrece tus conocimientos o ayuda a la comunidad y gana horas en tu monedero.
                 </p>
             </div>
+
+            <PublishIntentTabs active="offer" />
 
             <NewServiceForm serverError={error} />
         </div>
