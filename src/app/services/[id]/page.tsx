@@ -7,6 +7,8 @@ import { createClient } from '@/utils/supabase/server';
 import { ServiceModality, ServiceStatus } from '@prisma/client';
 import Navbar from '@/components/Navbar';
 import ReputationSummary from '@/components/ReputationSummary';
+import BadgeIcons from '@/components/BadgeIcons';
+import { getUserBadges } from '@/lib/badges';
 import { toggleServiceStatus, requestExchange } from './actions';
 
 async function ServiceDetailContent({
@@ -58,12 +60,15 @@ async function ServiceDetailContent({
         data: { user: authUser },
     } = await supabase.auth.getUser();
 
-    const currentUser = authUser
-        ? await prisma.user.findUnique({
-            where: { id: authUser.id },
-            select: { id: true, availableHours: true },
-        })
-        : null;
+    const [currentUser, providerBadges] = await Promise.all([
+        authUser
+            ? prisma.user.findUnique({
+                where: { id: authUser.id },
+                select: { id: true, availableHours: true },
+            })
+            : Promise.resolve(null),
+        getUserBadges(service.providerId),
+    ]);
 
     const isOwner = currentUser?.id === service.providerId;
     const hasEnoughHours = (currentUser?.availableHours ?? 0) >= service.hoursCost;
@@ -266,6 +271,11 @@ async function ServiceDetailContent({
                                     ? `⭐ ${service.provider.ratingAvg.toFixed(1)} (${service.provider.ratingCount} valoraciones)`
                                     : 'Sin valoraciones todavía'}
                             </p>
+                            {providerBadges.some((b) => b.earned) && (
+                                <div className="pt-1">
+                                    <BadgeIcons badges={providerBadges} withNames />
+                                </div>
+                            )}
                         </div>
                         {service.provider.bio && (
                             <p className="text-xs text-slate-600 pt-2 border-t border-slate-100 leading-relaxed">

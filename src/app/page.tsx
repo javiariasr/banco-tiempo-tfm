@@ -12,6 +12,8 @@ import Navbar from '@/components/Navbar';
 import MarketplaceFilters from '@/components/MarketplaceFilters';
 import { createClient } from '@/utils/supabase/server';
 import { connection } from 'next/server';
+import BadgeIcons from '@/components/BadgeIcons';
+import { getBadgesForUsers, type UserBadge } from '@/lib/badges';
 
 type MarketplaceSearchParams = Promise<{
   q?: string;
@@ -35,7 +37,7 @@ const authorCardSelect = {
 
 type AuthorCard = Prisma.UserGetPayload<{ select: typeof authorCardSelect }>;
 
-function AuthorFooter({ author }: { author: AuthorCard }) {
+function AuthorFooter({ author, badges }: { author: AuthorCard; badges: UserBadge[] }) {
   const affiliationLabel = author.university
     ? author.university.acronym || author.university.name
     : author.universityOrArea;
@@ -52,6 +54,12 @@ function AuthorFooter({ author }: { author: AuthorCard }) {
         {author.ratingCount > 0
           ? `⭐ ${author.ratingAvg.toFixed(1)} (${author.ratingCount})`
           : 'Nuevo miembro'}
+        {badges.some((b) => b.earned) && (
+          <>
+            {' · '}
+            <BadgeIcons badges={badges} />
+          </>
+        )}
         {affiliationLabel ? ` · 🎓 ${affiliationLabel}` : ''}
       </p>
       {author.campusCenter && (
@@ -231,6 +239,12 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
       : Promise.resolve(null),
   ]);
 
+  // Insignias de todos los autores visibles, en una sola tanda de consultas
+  const badgesByUser = await getBadgesForUsers([
+    ...services.map((service) => service.provider.id),
+    ...helpRequests.map((request) => request.requester.id),
+  ]);
+
   const userUniversityLabel = currentUser?.university
     ? currentUser.university.acronym || currentUser.university.name
     : null;
@@ -315,7 +329,7 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
                 </p>
 
                 <div className="pt-5 mt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-                  <AuthorFooter author={request.requester} />
+                  <AuthorFooter author={request.requester} badges={badgesByUser.get(request.requester.id) ?? []} />
                   <Link
                     href={`/help-requests/${request.id}`}
                     className="shrink-0 bg-rose-600 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-rose-700 transition"
@@ -338,7 +352,7 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
                 />
 
                 <div className="pt-5 mt-5 border-t border-slate-100 flex items-center justify-between gap-3">
-                  <AuthorFooter author={service.provider} />
+                  <AuthorFooter author={service.provider} badges={badgesByUser.get(service.provider.id) ?? []} />
                   <Link
                     href={`/services/${service.id}`}
                     className="shrink-0 bg-slate-900 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-600 transition"

@@ -66,33 +66,34 @@ export interface UserBadge extends BadgeDefinition {
     progress: BadgeProgressItem[];
 }
 
-/** Calcula el estado de todas las insignias de un usuario. */
-export async function getUserBadges(userId: string): Promise<UserBadge[]> {
-    const [user, exchanges] = await Promise.all([
-        prisma.user.findUnique({
-            where: { id: userId },
-            select: { universityId: true, ratingAvg: true, ratingCount: true },
-        }),
-        prisma.exchange.findMany({
-            where: {
-                status: ExchangeStatus.COMPLETED,
-                OR: [{ requesterId: userId }, { providerId: userId }],
-            },
-            select: {
-                requesterId: true,
-                providerId: true,
-                requester: { select: { universityId: true } },
-                provider: { select: { universityId: true } },
-                service: { select: { category: true } },
-                helpRequest: { select: { category: true } },
-            },
-        }),
-    ]);
+const completedExchangeSelect = {
+    requesterId: true,
+    providerId: true,
+    requester: { select: { universityId: true } },
+    provider: { select: { universityId: true } },
+    service: { select: { category: true } },
+    helpRequest: { select: { category: true } },
+} as const;
 
-    if (!user) {
-        return [];
-    }
+interface BadgeUserData {
+    id: string;
+    universityId: string | null;
+    ratingAvg: number;
+    ratingCount: number;
+}
 
+interface BadgeExchangeData {
+    requesterId: string;
+    providerId: string;
+    requester: { universityId: string | null };
+    provider: { universityId: string | null };
+    service: { category: string } | null;
+    helpRequest: { category: string } | null;
+}
+
+/** Aplica las reglas de las insignias a los datos ya cargados de un usuario (función pura). */
+function computeBadges(user: BadgeUserData, exchanges: BadgeExchangeData[]): UserBadge[] {
+    const userId = user.id;
     const asProvider = exchanges.filter((ex) => ex.providerId === userId);
     const categories = new Set(
         asProvider
@@ -141,4 +142,51 @@ export async function getUserBadges(userId: string): Promise<UserBadge[]> {
             earned: progress.every((item) => item.current >= item.target),
         };
     });
+}
+
+/**
+ * Calcula las insignias de varios usuarios con solo dos consultas, sea cual sea
+ * su número (para listados como el marketplace, sin consultas N+1).
+ */
+export async function getBadgesForUsers(userIds: string[]): Promise<Map<string, UserBadge[]>> {
+    const ids = [...new Set(userIds)];
+    const result = new Map<string, UserBadge[]>();
+    if (ids.length === 0) {
+        return result;
+    }
+
+    const [users, exchanges] = await Promise.all([
+        prisma.user.findMany({
+            where: { id: { in: ids } },
+            select: { id: true, universityId: true, ratingAvg: true, ratingCount: true },
+        }),
+        prisma.exchange.findMany({
+            where: {
+                status: ExchangeStatus.COMPLETED,
+                OR: [{ requesterId: { in: ids } }, { providerId: { in: ids } }],
+            },
+            select: completedExchangeSelect,
+        }),
+    ]);
+
+    const byUser = new Map<string, BadgeExchangeData[]>(ids.map((id) => [id, []]));
+    for (const ex of exchanges) {
+        byUser.get(ex.requesterId)?.push(ex);
+        if (ex.providerId !== ex.requesterId) byUser.get(ex.providerId)?.push(ex);
+    }
+
+    for (const user of users) {
+        result.set(user.id, computeBadges(user, byUser.get(user.id) ?? []));
+    }
+    return result;
+}
+
+/** Calcula el estado de todas las insignias de un usuario. */
+export async function getUserBadges(userId: string): Promise<UserBadge[]> {
+    return (await getBadgesForUsers([userId])).get(userId) ?? [];
+}
+
+/** Solo las insignias conseguidas, a partir del resultado de getBadgesForUsers. */
+export function earnedBadges(badgesByUser: Map<string, UserBadge[]>, userId: string): UserBadge[] {
+    return (badgesByUser.get(userId) ?? []).filter((b) => b.earned);
 }

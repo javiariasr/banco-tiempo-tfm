@@ -189,6 +189,10 @@ Las insignias **no se guardan en la base de datos**: se calculan en cada consult
 * Los umbrales están centralizados en `BADGE_THRESHOLDS`.
 * **Perfil público (`/users/[id]`):** muestra solo las insignias conseguidas, con sus pruebas (por ejemplo, «6/5 intercambios como proveedor»).
 * **Perfil propio (`/profile`):** muestra las tres insignias con barras de progreso hacia las que faltan.
+* **Insignias junto a la reputación:**
+  * En las tarjetas del marketplace (pestañas *Ofertas* y *Busco ayuda*), los emojis de las insignias conseguidas aparecen al lado de las estrellas del autor, y el nombre sale al pasar el ratón (`BadgeIcons`).
+  * En la ficha de un servicio, en la ficha de una petición y en la lista de personas que se ofrecen, se muestran como etiquetas con el nombre; al pasar el ratón aparece la regla. En esa lista es donde más útiles son: ayudan al autor a elegir ayudante.
+  * Para no hacer consultas N+1, `getBadgesForUsers()` calcula las insignias de todos los usuarios visibles con solo dos consultas, aplicando las mismas reglas (función pura `computeBadges`) que el perfil individual.
 * **Explicación pública:** la sección `/impact#insignias` explica a cualquier visitante cómo se consigue cada insignia y por qué son verificables. Cada bloque de insignias de los perfiles enlaza a ella.
 
 ### 6.2. Dashboard de impacto (`/impact`, público)

@@ -11,6 +11,8 @@ import {
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/utils/supabase/server';
 import Navbar from '@/components/Navbar';
+import BadgeIcons from '@/components/BadgeIcons';
+import { getBadgesForUsers } from '@/lib/badges';
 import { HELP_OFFER_STATUS_BADGES, HELP_REQUEST_STATUS_BADGES } from '@/lib/help-requests';
 import { acceptOffer, closeHelpRequest, offerHelp, withdrawOffer } from '../actions';
 
@@ -98,12 +100,16 @@ async function HelpRequestDetail({
         data: { user: authUser },
     } = await supabase.auth.getUser();
 
-    const currentUser = authUser
-        ? await prisma.user.findUnique({
-            where: { id: authUser.id },
-            select: { id: true, availableHours: true },
-        })
-        : null;
+    // Insignias del autor y de todos los que se ofrecen, en una sola tanda de consultas
+    const [currentUser, badgesByUser] = await Promise.all([
+        authUser
+            ? prisma.user.findUnique({
+                where: { id: authUser.id },
+                select: { id: true, availableHours: true },
+            })
+            : Promise.resolve(null),
+        getBadgesForUsers([helpRequest.requesterId, ...helpRequest.offers.map((o) => o.helperId)]),
+    ]);
 
     const isOwner = currentUser?.id === helpRequest.requesterId;
     const myOffer = currentUser
@@ -221,6 +227,11 @@ async function HelpRequestDetail({
                                                                 ? ` · 🎓 ${offer.helper.university.acronym || offer.helper.university.name}`
                                                                 : ''}
                                                         </p>
+                                                        {badgesByUser.get(offer.helper.id)?.some((b) => b.earned) && (
+                                                            <div className="mt-1">
+                                                                <BadgeIcons badges={badgesByUser.get(offer.helper.id) ?? []} withNames />
+                                                            </div>
+                                                        )}
                                                     </div>
                                                     <div className="flex items-center gap-2">
                                                         <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${badge.style}`}>
@@ -360,6 +371,9 @@ async function HelpRequestDetail({
                                 ? `⭐ ${requester.ratingAvg.toFixed(1)} (${requester.ratingCount} valoraciones)`
                                 : 'Nuevo miembro'}
                         </p>
+                        {badgesByUser.get(requester.id)?.some((b) => b.earned) && (
+                            <BadgeIcons badges={badgesByUser.get(requester.id) ?? []} withNames />
+                        )}
                         {requester.bio && (
                             <p className="text-sm text-slate-600 pt-2 border-t border-slate-100">{requester.bio}</p>
                         )}
