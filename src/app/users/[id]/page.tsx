@@ -7,6 +7,8 @@ import { prisma } from '@/lib/prisma';
 import { createClient } from '@/utils/supabase/server';
 import Navbar from '@/components/Navbar';
 import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
+import { getUserBadges } from '@/lib/badges';
+import BadgeList from '@/components/BadgeList';
 
 async function PublicProfileContent({
     params,
@@ -88,6 +90,7 @@ async function PublicProfileContent({
     }
 
     const isOwnProfile = authUser?.id === user.id;
+    const badges = await getUserBadges(user.id);
 
     const memberSince = new Intl.DateTimeFormat('es-ES', {
         month: 'long',
@@ -161,6 +164,12 @@ async function PublicProfileContent({
                         </p>
                     </div>
                 )}
+            </section>
+
+            {/* Insignias verificables (solo las conseguidas, con sus pruebas) */}
+            <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-4">
+                <h2 className="text-lg font-bold text-slate-900">🏅 Insignias</h2>
+                <BadgeList badges={badges} mode="public" />
             </section>
 
             {/* Servicios activos ofrecidos */}

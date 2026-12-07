@@ -30,6 +30,8 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Consola de moderación (`/admin/disputes`):** Solo para el rol `ADMIN`, con resolución atómica en tres vías: reembolso al solicitante, liberación al proveedor o reparto 50/50.
 * **Recordatorio de 72 h:** Las solicitudes pendientes más de 72 h **no caducan**; se mantienen en Escrow y se avisa una sola vez a ambas partes (decisión de diseño).
 * **Tablón de demanda inversa («Busco ayuda»):** Pestaña propia en el marketplace donde se publica lo que se necesita y las horas que se ofrecen. La comunidad se ofrece, el autor elige y la aceptación crea un intercambio con Escrow en una única transacción atómica.
+* **Dashboard público de impacto (`/impact`):** Cifras anónimas de horas intercambiadas, masa de horas en circulación y retenida (con comprobación de que no se pierden horas), actividad por categoría y mes, y ranking de universidades y centros RUCT con umbral de privacidad.
+* **Insignias verificables:** *Mentor Estrella*, *Polivalente* y *Embajador de Campus*. Se calculan en cada consulta a partir de la actividad real (nunca se guardan) y se muestran con sus pruebas en los perfiles. Cómo conseguirlas se explica en `/impact#insignias`.
 * **Control de concurrencia:** Las operaciones con horas usan transiciones de estado condicionadas (*compare-and-set*) que impiden dobles pagos o saldos negativos ante peticiones simultáneas.
 
 ---
@@ -52,7 +54,8 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 │   └── HITO3.md                  # Memoria técnica del Hito 3 (en curso)
 ├── prisma/
 │   ├── schema.prisma             # Esquema relacional (User, University, CampusCenter, Service, Exchange, Transaction, Review, Notification, Dispute, HelpRequest, HelpOffer)
-│   └── seed-ruct.ts              # Script de carga del catálogo oficial RUCT
+│   ├── seed-ruct.ts              # Script de carga del catálogo oficial RUCT
+│   └── seed-demo.ts              # Datos de demostración solo aditivos (npm run seed:demo)
 └── src/
     ├── app/
     │   ├── admin/disputes/       # Consola de moderación de disputas (solo rol ADMIN)
@@ -61,6 +64,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
     │   ├── api/notifications/    # Estado de notificaciones del usuario (fallback de tiempo real)
     │   ├── api/universities/     # Endpoints REST para selectores en cascada de centros RUCT
     │   ├── auth/callback/        # Gestión de callback OAuth y provisión de nuevos usuarios
+    │   ├── impact/               # Dashboard público de impacto y explicación de las insignias
     │   ├── help-requests/        # Tablón «Busco ayuda»: alta, ficha, ofertas y aceptación atómica
     │   ├── exchanges/            # Gestión de intercambios, estados, mensajería y reseñas
     │   ├── login/                # Acceso y registro (Email + Google OAuth)

@@ -1,0 +1,80 @@
+import Link from 'next/link';
+import type { BadgeProgressItem, UserBadge } from '@/lib/badges';
+
+function formatValue(item: BadgeProgressItem, value: number) {
+    return item.decimals ? value.toFixed(item.decimals) : String(value);
+}
+
+/**
+ * Muestra las insignias de un usuario.
+ * - `public`: solo las conseguidas, con las pruebas que las sustentan.
+ * - `own`: todas, con el progreso de las que faltan (para el propio usuario).
+ */
+export default function BadgeList({
+    badges,
+    mode,
+}: {
+    badges: UserBadge[];
+    mode: 'public' | 'own';
+}) {
+    const visible = mode === 'public' ? badges.filter((b) => b.earned) : badges;
+
+    return (
+        <div className="space-y-3">
+            {visible.length === 0 ? (
+                <p className="text-sm text-slate-500 italic">Todavía no ha conseguido ninguna insignia.</p>
+            ) : (
+                <ul className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                    {visible.map((badge) => (
+                        <li
+                            key={badge.key}
+                            className={`rounded-xl border p-4 space-y-2 ${badge.earned
+                                    ? 'bg-amber-50/60 border-amber-200'
+                                    : 'bg-slate-50 border-slate-200'
+                                }`}
+                        >
+                            <div className="flex items-center gap-2">
+                                <span className={`text-2xl ${badge.earned ? '' : 'grayscale opacity-50'}`}>
+                                    {badge.emoji}
+                                </span>
+                                <div>
+                                    <p className="text-sm font-bold text-slate-900">{badge.name}</p>
+                                    <p className={`text-[11px] font-semibold ${badge.earned ? 'text-emerald-700' : 'text-slate-400'}`}>
+                                        {badge.earned ? '✓ Conseguida' : 'En progreso'}
+                                    </p>
+                                </div>
+                            </div>
+                            <ul className="space-y-1.5">
+                                {badge.progress.map((item) => {
+                                    const done = item.current >= item.target;
+                                    const pct = Math.min(100, Math.round((item.current / item.target) * 100));
+                                    return (
+                                        <li key={item.label} className="text-[11px] text-slate-600">
+                                            <div className="flex justify-between gap-2">
+                                                <span>{item.label}</span>
+                                                <span className={`font-semibold ${done ? 'text-emerald-700' : 'text-slate-700'}`}>
+                                                    {formatValue(item, item.current)}/{formatValue(item, item.target)}
+                                                </span>
+                                            </div>
+                                            {mode === 'own' && !badge.earned && (
+                                                <div className="h-1.5 mt-1 rounded-full bg-slate-200 overflow-hidden">
+                                                    <div
+                                                        className={`h-full rounded-full ${done ? 'bg-emerald-500' : 'bg-indigo-500'}`}
+                                                        style={{ width: `${pct}%` }}
+                                                    />
+                                                </div>
+                                            )}
+                                        </li>
+                                    );
+                                })}
+                            </ul>
+                        </li>
+                    ))}
+                </ul>
+            )}
+            <Link href="/impact#insignias" className="inline-block text-xs font-medium text-indigo-600 hover:underline">
+                ¿Cómo se consiguen las insignias? →
+            </Link>
+        </div>
+    );
+}

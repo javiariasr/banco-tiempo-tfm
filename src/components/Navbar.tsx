@@ -72,6 +72,14 @@ export default async function Navbar() {
                 </Link>
 
                 <nav className="flex items-center gap-4">
+                    <Link
+                        href="/impact"
+                        title="Impacto de la comunidad"
+                        className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-indigo-600 transition px-2 py-1"
+                    >
+                        <span>📊</span>
+                        <span className="hidden lg:inline">Impacto</span>
+                    </Link>
                     {dbUser ? (
                         <>
                             <div className="hidden sm:flex items-center gap-2 bg-indigo-50 text-indigo-800 px-3 py-1.5 rounded-full text-xs font-semibold border border-indigo-100">

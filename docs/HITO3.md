@@ -3,7 +3,7 @@
 **Proyecto:** ChronoShare — Plataforma Web de Banco de Tiempo Universitario  
 **Rama de integración:** `dev`  
 **Etiqueta de versión prevista:** `v0.3.0-hito3` (se aplicará al cerrar el hito completo)  
-**Estado:** En curso — Bloques 3.1, 3.2 y 3.3 completados y validados en `dev`
+**Estado:** En curso — Bloques 3.1 a 3.4 completados y validados en `dev`
 
 ---
 
@@ -18,7 +18,7 @@ El hito se desarrolla en cinco bloques secuenciales, cada uno en su propia rama 
 | 3.1 | Notificaciones in-app en tiempo real y agenda (`.ics` + Google Calendar) | `feat/hito3-notificaciones-agenda` | ✅ Completado |
 | 3.2 | Disputas, consola de administración y recordatorio de 72 h | `feat/hito3-disputas-moderacion` | ✅ Completado |
 | 3.3 | Tablón de demanda inversa («Busco ayuda») | `feat/hito3-demanda-inversa` | ✅ Completado |
-| 3.4 | Dashboard de impacto (`/impact`) e insignias verificables | `feat/hito3-impacto-insignias` | ⏳ Pendiente |
+| 3.4 | Dashboard de impacto (`/impact`) e insignias verificables | `feat/hito3-impacto-insignias` | ✅ Completado |
 | 3.5 | Talleres grupales (1-a-N) y Fondo Comunitario | `feat/hito3-talleres-grupales` | ⏳ Pendiente |
 
 ---
@@ -173,7 +173,51 @@ Si falla cualquier paso, se deshace todo y el autor ve el motivo en la ficha de 
 
 ---
 
-## 6. Validación Técnica
+## 6. Bloque 3.4 — Dashboard de Impacto e Insignias Verificables
+
+### 6.1. Insignias verificables (`src/lib/badges.ts`)
+
+Las insignias **no se guardan en la base de datos**: se calculan en cada consulta a partir de los intercambios completados y de las reseñas. Por eso no se pueden conceder a mano, falsificar ni quedar desactualizadas, y cada una muestra las cifras que la justifican.
+
+| Insignia | Regla | Qué premia |
+| :--- | :--- | :--- |
+| 🌟 Mentor Estrella | ≥ 5 intercambios completados como proveedor **y** valoración media ≥ 4,5 con ≥ 5 reseñas | Calidad mantenida |
+| 🧩 Polivalente | Intercambios completados como proveedor en ≥ 3 categorías distintas | Variedad de habilidades |
+| 🎓 Embajador de Campus | Intercambios completados (en cualquier rol) con ≥ 3 personas distintas de la misma universidad | Comunidad local |
+
+* La categoría de un intercambio es la de su servicio o la de su petición «Busco ayuda».
+* Los umbrales están centralizados en `BADGE_THRESHOLDS`.
+* **Perfil público (`/users/[id]`):** muestra solo las insignias conseguidas, con sus pruebas (por ejemplo, «6/5 intercambios como proveedor»).
+* **Perfil propio (`/profile`):** muestra las tres insignias con barras de progreso hacia las que faltan.
+* **Explicación pública:** la sección `/impact#insignias` explica a cualquier visitante cómo se consigue cada insignia y por qué son verificables. Cada bloque de insignias de los perfiles enlaza a ella.
+
+### 6.2. Dashboard de impacto (`/impact`, público)
+
+Es una página **pública por diseño**: no requiere sesión y solo muestra cifras agregadas y anónimas (`src/lib/impact.ts`). Hay un enlace *📊 Impacto* en el `Navbar`, visible también para visitantes sin sesión.
+
+* **Cifras principales:** horas intercambiadas, intercambios completados, personas activas frente a registradas, y peticiones de ayuda resueltas.
+* **Masa de horas:** horas en circulación (`availableHours`) frente a horas retenidas en Escrow (`heldHours`).
+* **Comprobación de conservación:** como las únicas horas que entran en el sistema son las del bono de bienvenida, siempre debe cumplirse *emitidas = en circulación + retenidas*. El panel lo comprueba en tiempo real y muestra ✅ o ⚠️. Es una prueba visible de que el libro de transacciones no crea ni pierde horas.
+* **Horas por categoría** y **horas por mes** (últimos 6 meses). Un intercambio se asigna al mes en que se completó.
+* **Ranking de universidades y centros RUCT:** horas de los intercambios completados en los que participa alguien de cada uno. Si las dos partes son de la misma universidad, el intercambio cuenta una sola vez. **Por privacidad**, solo aparecen las universidades o centros con al menos 3 personas activas (`MIN_ACTIVE_USERS_FOR_RANKING`), para que no se pueda deducir la actividad de una persona concreta.
+* **Gráficos:** barras hechas con Tailwind, sin añadir ninguna librería. Cada barra lleva su valor escrito y un *tooltip*.
+* **Escala:** a la escala del piloto, los intercambios completados se agregan en memoria. Con miles de registros convendría pasar estas agregaciones a SQL (`groupBy` o vistas materializadas).
+
+### 6.3. Datos de demostración (`npm run seed:demo`)
+
+`prisma/seed-demo.ts` puebla la base de datos para que el dashboard y los perfiles tengan actividad realista:
+
+* **Solo inserta. No borra ni modifica ningún dato existente.** A diferencia de `prisma/seed.ts`, que vacía las tablas y **no debe ejecutarse** sobre la base de datos del proyecto.
+* **Idempotente:** si ya existen usuarios con email `@demo.chronoshare.es`, termina sin hacer nada.
+* **Atómico:** todo se inserta en una única transacción.
+* **Contabilidad idéntica a la de la aplicación:** bono de bienvenida, retención, pago, cobro y devolución. Nunca deja saldos negativos y mantiene la conservación de horas.
+* **Determinista:** usa una semilla fija, así que da siempre los mismos datos.
+* **Contenido:** 16 usuarios de 4 universidades madrileñas del catálogo RUCT (2 centros por universidad), 22 servicios, unos 55 intercambios repartidos en ~5 meses (completados, aceptados, pendientes y cancelados), 86 reseñas y peticiones del tablón «Busco ayuda» con ofertas.
+* **Acceso:** los usuarios demo no tienen cuenta en Supabase Auth, así que no pueden iniciar sesión. Se identifican por el dominio `@demo.chronoshare.es`.
+
+---
+
+## 7. Validación Técnica
 
 * **Compilación y tipado estático:** `npm run build` sin errores (Next.js 16 + TypeScript estricto + Prisma Client). Lint sin avisos en los archivos modificados.
 * **Sincronización del esquema:** `prisma migrate diff` entre la base de datos de Supabase y `schema.prisma` sin diferencias.

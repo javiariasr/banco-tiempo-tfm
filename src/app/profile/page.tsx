@@ -7,6 +7,8 @@ import { prisma } from '@/lib/prisma';
 import Navbar from '@/components/Navbar';
 import ProfileForm from './ProfileForm';
 import TransactionHistory from './TransactionHistory';
+import { getUserBadges } from '@/lib/badges';
+import BadgeList from '@/components/BadgeList';
 
 async function ProfileContent({
     searchParams,
@@ -25,7 +27,7 @@ async function ProfileContent({
         redirect('/login');
     }
 
-    const [dbUser, universities, transactions] = await Promise.all([
+    const [dbUser, universities, transactions, badges] = await Promise.all([
         prisma.user.findUnique({
             where: { id: authUser.id },
             select: {
@@ -60,6 +62,7 @@ async function ProfileContent({
             },
             orderBy: { createdAt: 'desc' },
         }),
+        getUserBadges(authUser.id),
     ]);
 
     if (!dbUser) {
@@ -105,6 +108,16 @@ async function ProfileContent({
                 saved={saved === '1'}
                 errorMessage={error}
             />
+
+            <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-4">
+                <div>
+                    <h2 className="text-lg font-bold text-slate-900">🏅 Mis insignias</h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                        Se calculan automáticamente con tu actividad. Este es tu progreso hacia cada una.
+                    </p>
+                </div>
+                <BadgeList badges={badges} mode="own" />
+            </section>
 
             <TransactionHistory transactions={transactions} />
         </div>
