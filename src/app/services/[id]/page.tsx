@@ -273,7 +273,7 @@ async function ServiceDetailContent({
                             </p>
                             {providerBadges.some((b) => b.earned) && (
                                 <div className="pt-1">
-                                    <BadgeIcons badges={providerBadges} withNames />
+                                    <BadgeIcons badges={providerBadges} uid="provider" withNames />
                                 </div>
                             )}
                         </div>

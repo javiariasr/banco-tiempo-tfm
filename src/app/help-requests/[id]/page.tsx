@@ -229,7 +229,7 @@ async function HelpRequestDetail({
                                                         </p>
                                                         {badgesByUser.get(offer.helper.id)?.some((b) => b.earned) && (
                                                             <div className="mt-1">
-                                                                <BadgeIcons badges={badgesByUser.get(offer.helper.id) ?? []} withNames />
+                                                                <BadgeIcons badges={badgesByUser.get(offer.helper.id) ?? []} uid={offer.id} withNames />
                                                             </div>
                                                         )}
                                                     </div>
@@ -372,7 +372,7 @@ async function HelpRequestDetail({
                                 : 'Nuevo miembro'}
                         </p>
                         {badgesByUser.get(requester.id)?.some((b) => b.earned) && (
-                            <BadgeIcons badges={badgesByUser.get(requester.id) ?? []} withNames />
+                            <BadgeIcons badges={badgesByUser.get(requester.id) ?? []} uid="requester" withNames />
                         )}
                         {requester.bio && (
                             <p className="text-sm text-slate-600 pt-2 border-t border-slate-100">{requester.bio}</p>

@@ -36,9 +36,10 @@ function HorizontalBars({
         <ul className="space-y-3">
             {rows.map((row) => (
                 <li key={row.key} title={`${row.label}: ${row.detail}`} className="group">
-                    <div className="flex justify-between gap-3 text-xs">
-                        <span className="text-slate-700 font-medium truncate">{row.label}</span>
-                        <span className="text-slate-900 font-semibold shrink-0">{row.detail}</span>
+                    {/* En móvil, la cifra baja a otra línea para no recortar nombres largos */}
+                    <div className="flex flex-col sm:flex-row sm:justify-between gap-0.5 sm:gap-3 text-xs">
+                        <span className="text-slate-700 font-medium sm:truncate">{row.label}</span>
+                        <span className="text-slate-900 font-semibold sm:shrink-0">{row.detail}</span>
                     </div>
                     <div className="h-2.5 mt-1.5 rounded-full bg-slate-100 overflow-hidden">
                         <div

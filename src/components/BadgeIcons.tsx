@@ -1,16 +1,27 @@
+import Link from 'next/link';
 import type { UserBadge } from '@/lib/badges';
 
 /**
  * Insignias conseguidas en formato compacto, para tarjetas y fichas.
- * - Por defecto: solo emojis; al pasar el ratón aparecen el nombre y una frase
- *   que explica qué ha hecho la persona para conseguirla.
- * - `withNames`: etiquetas con emoji y nombre (la frase, al pasar el ratón).
+ * - Por defecto: solo emojis.
+ * - `withNames`: etiquetas con emoji y nombre, para fichas con más espacio.
+ *
+ * Cada insignia es un botón que abre una pequeña ventana explicativa con la API
+ * nativa `popover` del navegador: funciona igual con el dedo que con el ratón,
+ * se cierra al tocar fuera y, al mostrarse en la capa superior, no la recorta el
+ * `truncate`/`overflow` de la tarjeta. El `title` se conserva como atajo al pasar
+ * el ratón en escritorio.
+ *
+ * `uid` debe ser único en la página (p. ej. el id de la tarjeta), porque un mismo
+ * usuario puede aparecer en varias tarjetas.
  */
 export default function BadgeIcons({
     badges,
+    uid,
     withNames = false,
 }: {
     badges: UserBadge[];
+    uid: string;
     withNames?: boolean;
 }) {
     const earned = badges.filter((b) => b.earned);
@@ -18,36 +29,60 @@ export default function BadgeIcons({
         return null;
     }
 
-    if (withNames) {
-        return (
-            <span className="inline-flex flex-wrap items-center gap-1.5">
-                {earned.map((badge) => (
-                    <span
-                        key={badge.key}
-                        title={badge.summary}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 cursor-help"
-                    >
-                        <span aria-hidden="true">{badge.emoji}</span>
-                        {badge.name}
-                    </span>
-                ))}
-            </span>
-        );
-    }
-
     return (
-        <span className="inline-flex items-center gap-0.5 align-middle">
-            {earned.map((badge) => (
-                <span
-                    key={badge.key}
-                    title={`${badge.emoji} ${badge.name}\n${badge.summary}`}
-                    role="img"
-                    aria-label={`Insignia ${badge.name}: ${badge.summary}`}
-                    className="cursor-help leading-none"
-                >
-                    {badge.emoji}
-                </span>
-            ))}
+        <span className={withNames ? 'inline-flex flex-wrap items-center gap-1.5' : 'inline-flex items-center align-middle'}>
+            {earned.map((badge) => {
+                const popoverId = `badge-${uid}-${badge.key}`;
+                return (
+                    <span key={badge.key} className="contents">
+                        <button
+                            type="button"
+                            popoverTarget={popoverId}
+                            title={`${badge.emoji} ${badge.name}\n${badge.summary}`}
+                            aria-label={`Insignia ${badge.name}: ${badge.summary}`}
+                            className={
+                                withNames
+                                    ? 'inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 cursor-pointer'
+                                    : // Zona táctil más grande que el emoji (mínimo ~24 px)
+                                    'inline-flex items-center justify-center min-w-6 min-h-6 -my-1 rounded-md leading-none hover:bg-amber-50 cursor-pointer'
+                            }
+                        >
+                            <span aria-hidden="true">{badge.emoji}</span>
+                            {withNames && badge.name}
+                        </button>
+
+                        <span
+                            id={popoverId}
+                            popover="auto"
+                            role="dialog"
+                            aria-label={badge.name}
+                            className="m-auto w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-amber-200 bg-white p-5 text-left shadow-xl backdrop:bg-slate-900/30 whitespace-normal"
+                        >
+                            <span className="flex items-center gap-2">
+                                <span className="text-3xl" aria-hidden="true">{badge.emoji}</span>
+                                <span className="text-base font-bold text-slate-900">{badge.name}</span>
+                            </span>
+                            <span className="block text-sm text-slate-700 mt-2">{badge.summary}</span>
+                            <span className="flex items-center justify-between gap-3 mt-4">
+                                <Link
+                                    href="/impact#insignias"
+                                    className="text-xs font-medium text-indigo-600 hover:underline"
+                                >
+                                    ¿Cómo se consiguen las insignias?
+                                </Link>
+                                <button
+                                    type="button"
+                                    popoverTarget={popoverId}
+                                    popoverTargetAction="hide"
+                                    className="text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 text-slate-700 hover:bg-slate-200 cursor-pointer"
+                                >
+                                    Cerrar
+                                </button>
+                            </span>
+                        </span>
+                    </span>
+                );
+            })}
         </span>
     );
 }

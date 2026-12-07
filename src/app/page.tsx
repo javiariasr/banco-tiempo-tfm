@@ -37,7 +37,15 @@ const authorCardSelect = {
 
 type AuthorCard = Prisma.UserGetPayload<{ select: typeof authorCardSelect }>;
 
-function AuthorFooter({ author, badges }: { author: AuthorCard; badges: UserBadge[] }) {
+function AuthorFooter({
+  author,
+  badges,
+  cardId,
+}: {
+  author: AuthorCard;
+  badges: UserBadge[];
+  cardId: string;
+}) {
   const affiliationLabel = author.university
     ? author.university.acronym || author.university.name
     : author.universityOrArea;
@@ -57,7 +65,7 @@ function AuthorFooter({ author, badges }: { author: AuthorCard; badges: UserBadg
         {badges.some((b) => b.earned) && (
           <>
             {' · '}
-            <BadgeIcons badges={badges} />
+            <BadgeIcons badges={badges} uid={cardId} />
           </>
         )}
         {affiliationLabel ? ` · 🎓 ${affiliationLabel}` : ''}
@@ -329,7 +337,11 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
                 </p>
 
                 <div className="pt-5 mt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-                  <AuthorFooter author={request.requester} badges={badgesByUser.get(request.requester.id) ?? []} />
+                  <AuthorFooter
+                    author={request.requester}
+                    badges={badgesByUser.get(request.requester.id) ?? []}
+                    cardId={request.id}
+                  />
                   <Link
                     href={`/help-requests/${request.id}`}
                     className="shrink-0 bg-rose-600 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-rose-700 transition"
@@ -352,7 +364,11 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
                 />
 
                 <div className="pt-5 mt-5 border-t border-slate-100 flex items-center justify-between gap-3">
-                  <AuthorFooter author={service.provider} badges={badgesByUser.get(service.provider.id) ?? []} />
+                  <AuthorFooter
+                    author={service.provider}
+                    badges={badgesByUser.get(service.provider.id) ?? []}
+                    cardId={service.id}
+                  />
                   <Link
                     href={`/services/${service.id}`}
                     className="shrink-0 bg-slate-900 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-600 transition"
