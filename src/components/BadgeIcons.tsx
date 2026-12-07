@@ -2,8 +2,9 @@ import type { UserBadge } from '@/lib/badges';
 
 /**
  * Insignias conseguidas en formato compacto, para tarjetas y fichas.
- * - Por defecto: solo emojis (el nombre aparece al pasar el ratón).
- * - `withNames`: etiquetas con emoji y nombre, para fichas con más espacio.
+ * - Por defecto: solo emojis; al pasar el ratón aparecen el nombre y una frase
+ *   que explica qué ha hecho la persona para conseguirla.
+ * - `withNames`: etiquetas con emoji y nombre (la frase, al pasar el ratón).
  */
 export default function BadgeIcons({
     badges,
@@ -23,7 +24,7 @@ export default function BadgeIcons({
                 {earned.map((badge) => (
                     <span
                         key={badge.key}
-                        title={badge.rule}
+                        title={badge.summary}
                         className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-md bg-amber-50 text-amber-900 border border-amber-200 cursor-help"
                     >
                         <span aria-hidden="true">{badge.emoji}</span>
@@ -39,9 +40,9 @@ export default function BadgeIcons({
             {earned.map((badge) => (
                 <span
                     key={badge.key}
-                    title={badge.name}
+                    title={`${badge.emoji} ${badge.name}\n${badge.summary}`}
                     role="img"
-                    aria-label={`Insignia: ${badge.name}`}
+                    aria-label={`Insignia ${badge.name}: ${badge.summary}`}
                     className="cursor-help leading-none"
                 >
                     {badge.emoji}

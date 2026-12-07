@@ -27,6 +27,8 @@ export interface BadgeDefinition {
     rule: string;
     /** Qué valora la insignia. */
     rewards: string;
+    /** Frase corta en tercera persona para el tooltip de las tarjetas. */
+    summary: string;
 }
 
 export const BADGE_DEFINITIONS: BadgeDefinition[] = [
@@ -36,6 +38,7 @@ export const BADGE_DEFINITIONS: BadgeDefinition[] = [
         name: 'Mentor Estrella',
         rule: `Completar al menos ${BADGE_THRESHOLDS.mentor.completedAsProvider} intercambios como proveedor y mantener una valoración media de ${BADGE_THRESHOLDS.mentor.minRatingAvg.toFixed(1)} ⭐ o más con al menos ${BADGE_THRESHOLDS.mentor.minRatingCount} reseñas.`,
         rewards: 'La calidad mantenida en el tiempo.',
+        summary: `Ha completado ${BADGE_THRESHOLDS.mentor.completedAsProvider} o más intercambios ayudando a otros, con una valoración media de ${BADGE_THRESHOLDS.mentor.minRatingAvg.toFixed(1)} ⭐ o superior.`,
     },
     {
         key: 'polyvalent',
@@ -43,6 +46,7 @@ export const BADGE_DEFINITIONS: BadgeDefinition[] = [
         name: 'Polivalente',
         rule: `Completar intercambios como proveedor en al menos ${BADGE_THRESHOLDS.polyvalent.distinctCategories} categorías distintas (Académico, Idiomas, Tecnología, Hogar u Otros).`,
         rewards: 'La variedad de habilidades que aportas a la comunidad.',
+        summary: `Ha ayudado a otros en ${BADGE_THRESHOLDS.polyvalent.distinctCategories} o más categorías distintas.`,
     },
     {
         key: 'ambassador',
@@ -50,6 +54,7 @@ export const BADGE_DEFINITIONS: BadgeDefinition[] = [
         name: 'Embajador de Campus',
         rule: `Completar intercambios (dando o recibiendo ayuda) con al menos ${BADGE_THRESHOLDS.ambassador.distinctPeersSameUniversity} personas distintas de tu misma universidad. Requiere tener la universidad indicada en tu perfil.`,
         rewards: 'Tejer comunidad dentro de tu propio campus.',
+        summary: `Ha hecho intercambios con ${BADGE_THRESHOLDS.ambassador.distinctPeersSameUniversity} o más personas distintas de su universidad.`,
     },
 ];
 
