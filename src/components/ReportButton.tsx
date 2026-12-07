@@ -1,0 +1,100 @@
+import { ReportReason } from '@prisma/client';
+import { createReport, type ReportTargetType } from '@/app/reports/actions';
+import { REPORT_DETAILS_MAX, REPORT_REASON_LABELS } from '@/lib/reports';
+
+/**
+ * Botón «Denunciar» con formulario en una ventana emergente (API popover):
+ * funciona igual en móvil que en escritorio y no necesita JavaScript propio.
+ * Mostrar solo a usuarios con sesión que no sean autores del contenido.
+ */
+export default function ReportButton({
+    targetType,
+    targetId,
+    alreadyReported,
+}: {
+    targetType: ReportTargetType;
+    targetId: string;
+    alreadyReported: boolean;
+}) {
+    if (alreadyReported) {
+        return (
+            <p className="text-xs text-slate-400 text-center">
+                ⚑ Ya has denunciado este contenido. Lo está revisando moderación.
+            </p>
+        );
+    }
+
+    const popoverId = `report-${targetId}`;
+    const what = targetType === 'service' ? 'este servicio' : 'esta petición';
+
+    return (
+        <>
+            <button
+                type="button"
+                popoverTarget={popoverId}
+                className="w-full py-2 text-xs font-medium text-slate-500 hover:text-red-600 cursor-pointer"
+            >
+                ⚑ Denunciar {what}
+            </button>
+
+            <div
+                id={popoverId}
+                popover="auto"
+                role="dialog"
+                aria-label={`Denunciar ${what}`}
+                className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-5 shadow-xl backdrop:bg-slate-900/40"
+            >
+                <form action={createReport.bind(null, targetType, targetId)} className="space-y-4">
+                    <div>
+                        <h2 className="text-base font-bold text-slate-900">⚑ Denunciar {what}</h2>
+                        <p className="text-xs text-slate-500 mt-1">
+                            El equipo de moderación lo revisará. Tu denuncia es confidencial: el autor no sabrá
+                            quién la ha enviado.
+                        </p>
+                    </div>
+
+                    <fieldset className="space-y-2">
+                        <legend className="text-sm font-medium text-slate-700 mb-1">Motivo</legend>
+                        {Object.values(ReportReason).map((reason, i) => (
+                            <label
+                                key={reason}
+                                className="flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 has-checked:border-indigo-400 has-checked:bg-indigo-50 cursor-pointer"
+                            >
+                                <input type="radio" name="reason" value={reason} required defaultChecked={i === 0} className="size-4" />
+                                {REPORT_REASON_LABELS[reason]}
+                            </label>
+                        ))}
+                    </fieldset>
+
+                    <label className="block text-sm font-medium text-slate-700">
+                        Detalles (opcional)
+                        <textarea
+                            name="details"
+                            rows={3}
+                            maxLength={REPORT_DETAILS_MAX}
+                            placeholder="Cuéntanos qué ocurre..."
+                            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        />
+                    </label>
+
+                    <div className="flex gap-2">
+                        <button
+                            type="button"
+                            popoverTarget={popoverId}
+                            popoverTargetAction="hide"
+                            className="flex-1 py-2.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                        >
+                            Cancelar
+                        </button>
+                        <button
+                            type="submit"
+                            className="flex-1 py-2.5 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 cursor-pointer"
+                        >
+                            Enviar denuncia
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </>
+    );
+}

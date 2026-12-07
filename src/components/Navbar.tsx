@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { DisputeStatus, HelpOfferStatus, HelpRequestStatus, UserRole } from '@prisma/client';
+import { DisputeStatus, HelpOfferStatus, HelpRequestStatus, ReportStatus, UserRole } from '@prisma/client';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { signout } from '@/app/login/actions';
@@ -58,10 +58,15 @@ export default async function Navbar() {
 
     const pendingActionsCount = pendingExchangesCount + pendingHelpOffersCount;
 
-    const openDisputesCount =
+    // Moderación pendiente (solo administradores): disputas abiertas + denuncias abiertas
+    const [openDisputesCount, openReportsCount] =
         dbUser?.role === UserRole.ADMIN
-            ? await prisma.dispute.count({ where: { status: DisputeStatus.OPEN } })
-            : 0;
+            ? await Promise.all([
+                prisma.dispute.count({ where: { status: DisputeStatus.OPEN } }),
+                prisma.report.count({ where: { status: ReportStatus.OPEN } }),
+            ])
+            : [0, 0];
+    const moderationCount = openDisputesCount + openReportsCount;
 
     return (
         <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
@@ -115,15 +120,15 @@ export default async function Navbar() {
 
                             {dbUser.role === UserRole.ADMIN && (
                                 <Link
-                                    href="/admin/disputes"
-                                    title="Moderación de disputas"
+                                    href={openReportsCount > 0 && openDisputesCount === 0 ? '/admin/reports' : '/admin/disputes'}
+                                    title="Moderación: disputas, denuncias y auditoría"
                                     className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-indigo-600 transition px-2 py-1"
                                 >
                                     <span>🛡️</span>
-                                    <span className="hidden lg:inline">Disputas</span>
-                                    {openDisputesCount > 0 && (
+                                    <span className="hidden lg:inline">Moderación</span>
+                                    {moderationCount > 0 && (
                                         <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-[11px] font-bold leading-none">
-                                            {openDisputesCount}
+                                            {moderationCount}
                                         </span>
                                     )}
                                 </Link>

@@ -90,13 +90,22 @@ export async function toggleServiceStatus(serviceId: string) {
         redirect('/');
     }
 
+    // Un servicio retirado por moderación (BLOCKED) no puede reactivarlo su autor
+    if (service.status === ServiceStatus.BLOCKED) {
+        redirect(
+            `/services/${serviceId}?error=${encodeURIComponent('Este servicio ha sido retirado por moderación y no se puede reactivar.')}`
+        );
+    }
+
     const nextStatus =
         service.status === ServiceStatus.ACTIVE
             ? ServiceStatus.PAUSED
             : ServiceStatus.ACTIVE;
 
-    await prisma.service.update({
-        where: { id: serviceId },
+    // Cambio condicionado al estado leído: si moderación lo bloquea a la vez,
+    // el autor no puede «desbloquearlo» con este botón.
+    await prisma.service.updateMany({
+        where: { id: serviceId, status: service.status },
         data: { status: nextStatus },
     });
 

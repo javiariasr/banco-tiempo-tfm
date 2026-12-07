@@ -16,6 +16,7 @@ enum ServiceModality {
 enum ServiceStatus {
   ACTIVE
   PAUSED
+  BLOCKED // Retirado por moderación: el autor no puede reactivarlo
 }
 
 enum ExchangeStatus {
@@ -48,6 +49,22 @@ enum NotificationType {
   HELP_OFFER_RECEIVED
   HELP_OFFER_ACCEPTED
   HELP_OFFER_NOT_SELECTED
+  REPORT_CREATED
+  REPORT_RESOLVED
+  CONTENT_REMOVED
+}
+
+enum ReportReason {
+  INAPPROPRIATE
+  FRAUD
+  SPAM
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  DISMISSED
+  ACTION_TAKEN
 }
 
 enum HelpRequestStatus {
@@ -106,6 +123,8 @@ model User {
   disputesResolved Dispute[]      @relation("DisputeResolver")
   helpRequests     HelpRequest[]  @relation("HelpRequestAuthor")
   helpOffers       HelpOffer[]    @relation("HelpOfferHelper")
+  reportsMade      Report[]       @relation("ReportAuthor")
+  reportsResolved  Report[]       @relation("ReportResolver")
 
   @@index([universityId])
   @@index([campusCenterId])
@@ -155,6 +174,7 @@ model Service {
   providerId String
   provider   User       @relation("ProviderServices", fields: [providerId], references: [id], onDelete: Cascade)
   exchanges  Exchange[]
+  reports    Report[]
 
   @@index([category])
   @@index([status])
@@ -303,6 +323,7 @@ model HelpRequest {
 
   offers    HelpOffer[]
   exchanges Exchange[]
+  reports   Report[]
 
   @@index([status])
   @@index([category])
@@ -324,4 +345,37 @@ model HelpOffer {
 
   @@unique([requestId, helperId])
   @@index([helperId])
+}
+
+// Denuncias de contenido (servicios o peticiones «Busco ayuda»). Exactamente uno
+// de serviceId / helpRequestId; la regla se aplica en código. Una denuncia por
+// persona y contenido. Retirar contenido nunca borra: Service → BLOCKED,
+// HelpRequest → CLOSED.
+model Report {
+  id             String       @id @default(uuid())
+  reason         ReportReason
+  details        String?
+  status         ReportStatus @default(OPEN)
+  resolutionNote String?
+  resolvedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  reporterId String
+  reporter   User   @relation("ReportAuthor", fields: [reporterId], references: [id], onDelete: Cascade)
+
+  resolvedById String?
+  resolvedBy   User?   @relation("ReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  serviceId String?
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  helpRequestId String?
+  helpRequest   HelpRequest? @relation(fields: [helpRequestId], references: [id], onDelete: Cascade)
+
+  @@unique([reporterId, serviceId])
+  @@unique([reporterId, helpRequestId])
+  @@index([status])
+  @@index([serviceId])
+  @@index([helpRequestId])
 }

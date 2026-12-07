@@ -6,6 +6,7 @@ import {
     ExchangeStatus,
     HelpOfferStatus,
     HelpRequestStatus,
+    ReportStatus,
     ServiceModality,
 } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
@@ -13,6 +14,7 @@ import { createClient } from '@/utils/supabase/server';
 import Navbar from '@/components/Navbar';
 import BadgeIcons from '@/components/BadgeIcons';
 import { getBadgesForUsers } from '@/lib/badges';
+import ReportButton from '@/components/ReportButton';
 import { HELP_OFFER_STATUS_BADGES, HELP_REQUEST_STATUS_BADGES } from '@/lib/help-requests';
 import { acceptOffer, closeHelpRequest, offerHelp, withdrawOffer } from '../actions';
 
@@ -50,10 +52,10 @@ async function HelpRequestDetail({
     searchParams,
 }: {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ error?: string; created?: string; offered?: string }>;
+    searchParams: Promise<{ error?: string; created?: string; offered?: string; reported?: string }>;
 }) {
     await connection();
-    const [{ id }, { error, created, offered }] = await Promise.all([params, searchParams]);
+    const [{ id }, { error, created, offered, reported }] = await Promise.all([params, searchParams]);
 
     const helpRequest = await prisma.helpRequest.findUnique({
         where: { id },
@@ -111,6 +113,17 @@ async function HelpRequestDetail({
         getBadgesForUsers([helpRequest.requesterId, ...helpRequest.offers.map((o) => o.helperId)]),
     ]);
 
+    // Denuncias: si yo ya la denuncié y si moderación la ha retirado
+    const [myReports, moderationRemovals] = await Promise.all([
+        currentUser && currentUser.id !== helpRequest.requesterId
+            ? prisma.report.count({ where: { reporterId: currentUser.id, helpRequestId: helpRequest.id } })
+            : Promise.resolve(0),
+        prisma.report.count({
+            where: { helpRequestId: helpRequest.id, status: ReportStatus.ACTION_TAKEN },
+        }),
+    ]);
+    const removedByModeration = moderationRemovals > 0 && helpRequest.status === HelpRequestStatus.CLOSED;
+
     const isOwner = currentUser?.id === helpRequest.requesterId;
     const myOffer = currentUser
         ? helpRequest.offers.find((o) => o.helperId === currentUser.id)
@@ -141,6 +154,16 @@ async function HelpRequestDetail({
                 </Link>
             </div>
 
+            {reported === '1' && (
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
+                    ✓ Denuncia enviada. El equipo de moderación la revisará. Gracias por ayudar a cuidar la comunidad.
+                </div>
+            )}
+            {removedByModeration && (
+                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
+                    🚫 Esta petición ha sido retirada por el equipo de moderación.
+                </div>
+            )}
             {created === '1' && (
                 <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
                     ✓ Petición publicada. Te avisaremos cuando alguien se ofrezca.
@@ -347,6 +370,16 @@ async function HelpRequestDetail({
                                 </p>
                             )
                         )}
+
+                        {currentUser && !isOwner && !removedByModeration && (
+                            <div className="pt-2 border-t border-slate-100">
+                                <ReportButton
+                                    targetType="helpRequest"
+                                    targetId={helpRequest.id}
+                                    alreadyReported={myReports > 0}
+                                />
+                            </div>
+                        )}
                     </div>
 
                     {/* Ficha del autor */}
@@ -389,7 +422,7 @@ export default function HelpRequestPage({
     searchParams,
 }: {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ error?: string; created?: string; offered?: string }>;
+    searchParams: Promise<{ error?: string; created?: string; offered?: string; reported?: string }>;
 }) {
     return (
         <div className="min-h-screen bg-slate-50">

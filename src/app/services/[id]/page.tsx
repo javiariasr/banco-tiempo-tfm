@@ -9,6 +9,7 @@ import Navbar from '@/components/Navbar';
 import ReputationSummary from '@/components/ReputationSummary';
 import BadgeIcons from '@/components/BadgeIcons';
 import { getUserBadges } from '@/lib/badges';
+import ReportButton from '@/components/ReportButton';
 import { toggleServiceStatus, requestExchange } from './actions';
 
 async function ServiceDetailContent({
@@ -16,11 +17,11 @@ async function ServiceDetailContent({
     searchParams,
 }: {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ updated?: string }>;
+    searchParams: Promise<{ updated?: string; reported?: string; error?: string }>;
 }) {
     await connection();
     const { id } = await params;
-    const { updated } = await searchParams;
+    const { updated, reported, error } = await searchParams;
 
     const service = await prisma.service.findUnique({
         where: { id },
@@ -70,6 +71,15 @@ async function ServiceDetailContent({
         getUserBadges(service.providerId),
     ]);
 
+    const alreadyReported =
+        currentUser && currentUser.id !== service.providerId
+            ? (await prisma.report.count({
+                where: { reporterId: currentUser.id, serviceId: service.id },
+            })) > 0
+            : false;
+    const isBlocked = service.status === ServiceStatus.BLOCKED;
+    const isActive = service.status === ServiceStatus.ACTIVE;
+
     const isOwner = currentUser?.id === service.providerId;
     const hasEnoughHours = (currentUser?.availableHours ?? 0) >= service.hoursCost;
 
@@ -89,6 +99,25 @@ async function ServiceDetailContent({
                 </div>
             )}
 
+            {reported === '1' && (
+                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
+                    ✓ Denuncia enviada. El equipo de moderación la revisará. Gracias por ayudar a cuidar la comunidad.
+                </div>
+            )}
+
+            {error && (
+                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+                    {error}
+                </div>
+            )}
+
+            {isBlocked && (
+                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
+                    🚫 Este servicio ha sido retirado por el equipo de moderación y no admite nuevas solicitudes.
+                    {isOwner && ' Si crees que es un error, contacta con la administración.'}
+                </div>
+            )}
+
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Columna principal: Detalle del servicio */}
                 <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
@@ -102,6 +131,11 @@ async function ServiceDetailContent({
                         {service.status === ServiceStatus.PAUSED && (
                             <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-100 text-amber-800">
                                 ⏸ Pausado
+                            </span>
+                        )}
+                        {isBlocked && (
+                            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-red-100 text-red-800">
+                                🚫 Retirado por moderación
                             </span>
                         )}
                     </div>
@@ -177,6 +211,7 @@ async function ServiceDetailContent({
                                 >
                                     ✏️ Editar anuncio
                                 </Link>
+                                {!isBlocked && (
                                 <form action={toggleAction}>
                                     <button
                                         type="submit"
@@ -190,6 +225,7 @@ async function ServiceDetailContent({
                                             : '▶ Reactivar anuncio'}
                                     </button>
                                 </form>
+                                )}
                             </div>
                         ) : !currentUser ? (
                             <Link
@@ -207,7 +243,13 @@ async function ServiceDetailContent({
                                     </span>
                                 </div>
 
-                                {hasEnoughHours ? (
+                                {!isActive ? (
+                                    <div className="p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-600">
+                                        {isBlocked
+                                            ? 'Este servicio no está disponible.'
+                                            : 'El autor ha pausado este servicio temporalmente.'}
+                                    </div>
+                                ) : hasEnoughHours ? (
                                     <form action={requestExchange.bind(null, service.id)}>
                                         <button
                                             type="submit"
@@ -221,6 +263,11 @@ async function ServiceDetailContent({
                                         No tienes horas suficientes. Publica un servicio para ganar más tiempo.
                                     </div>
                                 )}
+                                <ReportButton
+                                    targetType="service"
+                                    targetId={service.id}
+                                    alreadyReported={alreadyReported}
+                                />
                             </div>
                         )}
                     </div>
@@ -302,7 +349,7 @@ export default function ServiceDetailPage({
     searchParams,
 }: {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ updated?: string }>;
+    searchParams: Promise<{ updated?: string; reported?: string; error?: string }>;
 }) {
     return (
         <div className="min-h-screen bg-slate-50">

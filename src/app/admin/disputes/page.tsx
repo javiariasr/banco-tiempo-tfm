@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { connection } from 'next/server';
 import { DisputeStatus } from '@prisma/client';
 import Navbar from '@/components/Navbar';
+import AdminNav from '@/components/AdminNav';
 import { requireAdminUser } from '@/lib/admin';
 import { prisma } from '@/lib/prisma';
 import { resolveDispute } from './actions';
@@ -54,6 +55,8 @@ async function AdminDisputesContent({
 
     return (
         <div className="max-w-5xl mx-auto space-y-8">
+            <AdminNav active="disputes" />
+
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
                     <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600">

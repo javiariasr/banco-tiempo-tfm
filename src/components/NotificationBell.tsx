@@ -33,6 +33,9 @@ const TYPE_ICONS: Record<NotificationType, string> = {
     HELP_OFFER_RECEIVED: '🙋',
     HELP_OFFER_ACCEPTED: '🎉',
     HELP_OFFER_NOT_SELECTED: '📭',
+    REPORT_CREATED: '⚑',
+    REPORT_RESOLVED: '🛡️',
+    CONTENT_REMOVED: '🚫',
 };
 
 function formatRelativeTime(isoDate: string, nowMs: number): string {

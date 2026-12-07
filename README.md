@@ -32,7 +32,18 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Tablón de demanda inversa («Busco ayuda»):** Pestaña propia en el marketplace donde se publica lo que se necesita y las horas que se ofrecen. La comunidad se ofrece, el autor elige y la aceptación crea un intercambio con Escrow en una única transacción atómica.
 * **Dashboard público de impacto (`/impact`):** Cifras anónimas de horas intercambiadas, masa de horas en circulación y retenida (con comprobación de que no se pierden horas), actividad por categoría y mes, y ranking de universidades y centros RUCT con umbral de privacidad.
 * **Insignias verificables:** *Mentor Estrella*, *Polivalente* y *Embajador de Campus*. Se calculan en cada consulta a partir de la actividad real (nunca se guardan) y se muestran con sus pruebas en los perfiles. Cómo conseguirlas se explica en `/impact#insignias`.
+* **Denuncias de contenido y auditoría:** Cualquier usuario puede denunciar un servicio o una petición; moderación los retira sin borrarlos (`/admin/reports`). La consola `/admin/audit` reconcilia el saldo de cada usuario con su libro de movimientos.
+* **Row Level Security:** RLS activado en todas las tablas; la API pública de Supabase no tiene acceso a los datos (`prisma/sql/enable-rls.sql`).
 * **Control de concurrencia:** Las operaciones con horas usan transiciones de estado condicionadas (*compare-and-set*) que impiden dobles pagos o saldos negativos ante peticiones simultáneas.
+
+---
+
+## 🗺️ Hoja de Ruta (hitos futuros)
+
+* **Revisión móvil completa:** comprobar que toda la aplicación, incluidas las pantallas con sesión iniciada, se ve y se usa bien en el móvil.
+* **Tests de toda la aplicación:** cobertura automatizada de la lógica crítica (Escrow, concurrencia, disputas, conservación de horas e insignias) sin dejar datos en la base de datos.
+* **Revisión de seguridad en profundidad:** uno de los últimos hitos, antes de la versión final.
+* **Despliegue:** solo cuando se decida que es la versión final del TFM.
 
 ---
 
@@ -53,12 +64,13 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 │   ├── HITO2.md                  # Memoria técnica detallada del Hito 2
 │   └── HITO3.md                  # Memoria técnica del Hito 3 (en curso)
 ├── prisma/
-│   ├── schema.prisma             # Esquema relacional (User, University, CampusCenter, Service, Exchange, Transaction, Review, Notification, Dispute, HelpRequest, HelpOffer)
+│   ├── schema.prisma             # Esquema relacional (User, University, CampusCenter, Service, Exchange, Transaction, Review, Notification, Dispute, HelpRequest, HelpOffer, Report)
 │   ├── seed-ruct.ts              # Script de carga del catálogo oficial RUCT
-│   └── seed-demo.ts              # Datos de demostración solo aditivos (npm run seed:demo)
+│   ├── seed-demo.ts              # Datos de demostración solo aditivos (npm run seed:demo)
+│   └── sql/enable-rls.sql        # Activación idempotente de Row Level Security
 └── src/
     ├── app/
-    │   ├── admin/disputes/       # Consola de moderación de disputas (solo rol ADMIN)
+    │   ├── admin/                # Consola ADMIN: disputas, denuncias (reports) y auditoría del libro mayor (audit)
     │   ├── api/cron/             # Recordatorio de solicitudes pendientes > 72 h (protegido con CRON_SECRET)
     │   ├── api/exchanges/        # Exportación de la sesión a calendario (.ics)
     │   ├── api/notifications/    # Estado de notificaciones del usuario (fallback de tiempo real)

@@ -3,7 +3,7 @@
 **Proyecto:** ChronoShare — Plataforma Web de Banco de Tiempo Universitario  
 **Rama de integración:** `dev`  
 **Etiqueta de versión prevista:** `v0.3.0-hito3` (se aplicará al cerrar el hito completo)  
-**Estado:** En curso — Bloques 3.1 a 3.4 completados y validados en `dev`
+**Estado:** En curso — Bloques 3.1 a 3.4 y 3.6 completados y validados en `dev`; queda el 3.5
 
 ---
 
@@ -20,6 +20,7 @@ El hito se desarrolla en cinco bloques secuenciales, cada uno en su propia rama 
 | 3.3 | Tablón de demanda inversa («Busco ayuda») | `feat/hito3-demanda-inversa` | ✅ Completado |
 | 3.4 | Dashboard de impacto (`/impact`) e insignias verificables | `feat/hito3-impacto-insignias` | ✅ Completado |
 | 3.5 | Talleres grupales (1-a-N) y Fondo Comunitario | `feat/hito3-talleres-grupales` | ⏳ Pendiente |
+| 3.6 | RLS, auditoría del libro mayor y denuncias de contenido (se adelanta al 3.5) | `feat/hito3-moderacion-auditoria` | ✅ Completado |
 
 ---
 
@@ -221,7 +222,51 @@ Es una página **pública por diseño**: no requiere sesión y solo muestra cifr
 
 ---
 
-## 7. Validación Técnica
+## 7. Bloque 3.6 — RLS, Auditoría del Libro Mayor y Denuncias
+
+Este bloque se adelanta al 3.5. Refuerza la seguridad y la moderación de lo que ya existe antes de añadir los talleres grupales.
+
+### 7.1. Row Level Security en todas las tablas
+
+* `prisma/sql/enable-rls.sql` activa RLS en todas las tablas del esquema `public` y retira a los roles de la API pública de Supabase (`anon`, `authenticated`) los privilegios residuales (`TRUNCATE`, `REFERENCES`, `TRIGGER`).
+* La tabla `Notification` no se toca: ya tenía RLS y la política de lectura que usa la campana en tiempo real.
+* El script es idempotente y no borra ni modifica datos. Hay que volver a ejecutarlo cuando se creen tablas nuevas:
+
+```bash
+npx prisma db execute --file prisma/sql/enable-rls.sql --schema prisma/schema.prisma
+```
+
+* **Por qué no afecta a la aplicación:** Prisma se conecta como `postgres`, propietario de las tablas y con `BYPASSRLS`. Como no se crean políticas para `anon` ni `authenticated`, la API REST de Supabase queda sin acceso a estas tablas. Es defensa en profundidad: aunque se filtrara la clave pública, no daría acceso a los datos.
+* **Verificado:** las 13 tablas tienen RLS. Con la clave pública, `GET /rest/v1/User`, `Transaction` y `Report` responden `401`, y la aplicación sigue leyendo y escribiendo con normalidad.
+
+### 7.2. Auditoría del libro mayor (`/admin/audit`)
+
+* `src/lib/ledger-audit.ts` reconstruye el saldo de cada usuario a partir de sus asientos y lo compara con el saldo guardado:
+  * *disponible = bono de bienvenida − retenciones + devoluciones + cobros*
+  * *retenido = retenciones − devoluciones − pagos*
+* Muestra solo los usuarios descuadrados, con la diferencia exacta, y además la comprobación global de conservación de horas. Ambas son necesarias: el total puede cuadrar aunque haya errores individuales que se compensen.
+* **Solo lectura:** nunca corrige nada automáticamente; cualquier ajuste lo decide un administrador.
+* **Hallazgo:** detecta un único descuadre, en el usuario de prueba `ana.garcia@uni.es`, creado por el antiguo `prisma/seed.ts` (−1 h disponible y +1 h retenida respecto a sus asientos). Se ha dejado intacto a propósito.
+
+### 7.3. Denuncias de contenido
+
+* **Modelo `Report`:** contenido denunciado (`serviceId` o `helpRequestId`), motivo (`INAPPROPRIATE`, `FRAUD`, `SPAM` u `OTHER`), detalle opcional, estado (`OPEN`, `DISMISSED` o `ACTION_TAKEN`) y nota del moderador. Una sola denuncia por persona y contenido, garantizado por `@@unique`.
+* **Denunciar:** desde la ficha de un servicio o de una petición, con un formulario en ventana emergente (API `popover`, usable en móvil). No se puede denunciar el contenido propio. La denuncia es confidencial y se notifica a todos los administradores (`REPORT_CREATED`).
+* **Consola `/admin/reports`:**
+  * **Desestimar:** se avisa a quien denunció (`REPORT_RESOLVED`).
+  * **Retirar contenido, sin borrar nunca nada:** el servicio pasa al nuevo estado `ServiceStatus.BLOCKED` y la petición a `CLOSED`. Todas las denuncias abiertas sobre ese contenido se cierran a la vez y se avisa al autor (`CONTENT_REMOVED`) y a todos los denunciantes.
+  * Una petición con un intercambio en marcha no se puede retirar: ese caso se gestiona como disputa.
+* **Concurrencia:** la primera escritura reclama la denuncia (`updateMany` condicionado a `OPEN`). Si dos administradores actúan a la vez, solo uno la resuelve y no se duplican las notificaciones.
+* **`BLOCKED`:**
+  * El autor no puede reactivar el servicio con el botón de pausar/reactivar. El cambio de estado está condicionado al estado leído, así que si moderación bloquea el servicio en el mismo instante, el bloqueo prevalece.
+  * El servicio desaparece del marketplace, del perfil y del recuento de `/impact`.
+  * La ficha muestra el aviso «Retirado por moderación».
+  * De paso, la ficha ya no ofrece «Solicitar intercambio» en servicios pausados.
+* **Navegación:** las tres consolas (*Disputas*, *Denuncias* y *Auditoría*) comparten pestañas (`AdminNav`), que en móvil se desplazan en horizontal. El enlace *Moderación* del `Navbar` suma disputas y denuncias abiertas.
+
+---
+
+## 8. Validación Técnica
 
 * **Compilación y tipado estático:** `npm run build` sin errores (Next.js 16 + TypeScript estricto + Prisma Client). Lint sin avisos en los archivos modificados.
 * **Sincronización del esquema:** `prisma migrate diff` entre la base de datos de Supabase y `schema.prisma` sin diferencias.
