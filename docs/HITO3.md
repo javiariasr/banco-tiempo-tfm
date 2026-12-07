@@ -183,7 +183,7 @@ Las insignias **no se guardan en la base de datos**: se calculan en cada consult
 | :--- | :--- | :--- |
 | 🌟 Mentor Estrella | ≥ 5 intercambios completados como proveedor **y** valoración media ≥ 4,5 con ≥ 5 reseñas | Calidad mantenida |
 | 🧩 Polivalente | Intercambios completados como proveedor en ≥ 3 categorías distintas | Variedad de habilidades |
-| 🎓 Embajador de Campus | Intercambios completados (en cualquier rol) con ≥ 3 personas distintas de la misma universidad | Comunidad local |
+| 📣 Embajador de Campus | Intercambios completados (en cualquier rol) con ≥ 3 personas distintas de la misma universidad | Comunidad local |
 
 * La categoría de un intercambio es la de su servicio o la de su petición «Busco ayuda».
 * Los umbrales están centralizados en `BADGE_THRESHOLDS`.

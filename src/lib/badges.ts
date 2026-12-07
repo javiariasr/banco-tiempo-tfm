@@ -46,7 +46,7 @@ export const BADGE_DEFINITIONS: BadgeDefinition[] = [
     },
     {
         key: 'ambassador',
-        emoji: '🎓',
+        emoji: '📣',
         name: 'Embajador de Campus',
         rule: `Completar intercambios (dando o recibiendo ayuda) con al menos ${BADGE_THRESHOLDS.ambassador.distinctPeersSameUniversity} personas distintas de tu misma universidad. Requiere tener la universidad indicada en tu perfil.`,
         rewards: 'Tejer comunidad dentro de tu propio campus.',
