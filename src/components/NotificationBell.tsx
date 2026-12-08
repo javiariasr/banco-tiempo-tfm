@@ -242,7 +242,7 @@ export default function NotificationBell({
                 onClick={handleToggle}
                 aria-label="Notificaciones"
                 aria-expanded={isOpen}
-                className="relative inline-flex items-center justify-center w-9 h-9 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition cursor-pointer"
+                className="relative inline-flex items-center justify-center w-11 h-11 lg:w-9 lg:h-9 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition cursor-pointer"
             >
                 <span className="text-lg leading-none">🔔</span>
                 {unreadCount > 0 && (
@@ -256,7 +256,7 @@ export default function NotificationBell({
             </button>
 
             {isOpen && (
-                <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-xl z-50 overflow-hidden">
+                <div className="fixed inset-x-2 top-[4.25rem] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-xl z-50 overflow-hidden">
                     <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50/70">
                         <div className="flex items-center gap-2">
                             <h3 className="text-sm font-bold text-slate-900">
@@ -281,7 +281,7 @@ export default function NotificationBell({
                         )}
                     </div>
 
-                    <div className="max-h-96 overflow-y-auto divide-y divide-slate-100">
+                    <div className="max-h-[min(24rem,calc(100dvh-10rem))] overflow-y-auto overscroll-contain divide-y divide-slate-100">
                         {notifications.length === 0 ? (
                             <div className="px-4 py-8 text-center text-xs text-slate-400">
                                 No tienes notificaciones todavía.

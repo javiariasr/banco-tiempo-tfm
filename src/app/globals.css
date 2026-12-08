@@ -12,15 +12,22 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* La interfaz solo tiene tema claro: sin esto, un móvil en modo oscuro pintaba
+   el fondo y el texto por defecto en oscuro sobre tarjetas claras. */
+:root {
+  color-scheme: light;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+/* Barra de navegación inferior (móvil, con sesión): reserva su altura, más la
+   zona de la barra de gestos del iPhone, para que no tape el final de la página. */
+@media (width < 64rem) {
+  body:has(#mobile-tabbar) {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
 }
