@@ -177,7 +177,7 @@ async function AdminReportsContent({
                                                 type="submit"
                                                 name="decision"
                                                 value="dismiss"
-                                                className="flex-1 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                                className="tap flex-1 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
                                             >
                                                 Desestimar
                                             </button>
@@ -186,7 +186,7 @@ async function AdminReportsContent({
                                                 name="decision"
                                                 value="remove"
                                                 disabled={!content.canRemove}
-                                                className="flex-1 py-2.5 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                                                className="tap flex-1 py-2.5 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
                                             >
                                                 🚫 Retirar contenido
                                             </button>

@@ -253,7 +253,7 @@ export default function ProfileForm({
                     <div className="pt-2 flex justify-end">
                         <button
                             type="submit"
-                            className="bg-indigo-600 text-white py-2.5 px-6 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                            className="tap bg-indigo-600 text-white py-2.5 px-6 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
                         >
                             Guardar cambios
                         </button>

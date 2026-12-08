@@ -18,7 +18,7 @@ export default function PublishIntentTabs({ active }: { active: 'offer' | 'reque
                     key={tab.key}
                     href={tab.href}
                     aria-current={active === tab.key ? 'page' : undefined}
-                    className={`flex items-center justify-center text-center leading-tight px-2 py-2 rounded-lg transition ${active === tab.key
+                    className={`tap flex items-center justify-center text-center leading-tight px-2 py-2 rounded-lg transition ${active === tab.key
                             ? 'bg-white text-indigo-700 shadow-2xs'
                             : 'text-slate-600 hover:text-slate-900'
                         }`}

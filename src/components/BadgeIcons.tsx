@@ -42,9 +42,9 @@ export default function BadgeIcons({
                             aria-label={`Insignia ${badge.name}: ${badge.summary}`}
                             className={
                                 withNames
-                                    ? 'inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 cursor-pointer'
+                                    ? 'tap-area inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 cursor-pointer'
                                     : // Zona táctil más grande que el emoji (mínimo ~24 px)
-                                    'inline-flex items-center justify-center min-w-6 min-h-6 -my-1 rounded-md leading-none hover:bg-amber-50 cursor-pointer'
+                                    'tap-area inline-flex items-center justify-center min-w-6 min-h-6 -my-1 rounded-md leading-none hover:bg-amber-50 cursor-pointer'
                             }
                         >
                             <span aria-hidden="true">{badge.emoji}</span>

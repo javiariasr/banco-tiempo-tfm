@@ -1,7 +1,7 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
+  --background: #f8fafc; /* slate-50: el mismo fondo que las páginas */
   --foreground: #171717;
 }
 
@@ -29,5 +29,40 @@ body {
 @media (width < 64rem) {
   body:has(#mobile-tabbar) {
     padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* iOS Safari hace zoom al enfocar una casilla con letra de menos de 16 px. En
+   móvil y tableta todas las casillas usan 16 px; en el ordenador mantienen su
+   tamaño. Es CSS sin capa, así que prevalece sobre las utilidades text-sm/text-xs. */
+@media (width < 64rem) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Zonas táctiles de al menos 44 px (recomendación de Apple y WCAG 2.5.5) solo
+   en móvil y tableta; en el ordenador cada botón conserva su tamaño. */
+@utility tap {
+  @media (width < 64rem) {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Para elementos pequeños dentro del texto (p. ej. insignias): agranda la zona
+   que responde al dedo sin cambiar cómo se ven. */
+@utility tap-area {
+  @media (width < 64rem) {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -0.625rem -0.25rem;
+    }
   }
 }

@@ -141,7 +141,7 @@ async function PublicProfileContent({
                     {isOwnProfile && (
                         <Link
                             href="/profile"
-                            className="shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+                            className="tap shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
                         >
                             ✏️ Editar mi perfil
                         </Link>
@@ -218,7 +218,7 @@ async function PublicProfileContent({
                                     </span>
                                     <Link
                                         href={`/services/${service.id}`}
-                                        className="bg-slate-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-indigo-600 transition"
+                                        className="tap bg-slate-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-indigo-600 transition"
                                     >
                                         Ver detalle
                                     </Link>
@@ -334,7 +334,7 @@ export default function PublicUserProfilePage({
 
             <main className="max-w-4xl mx-auto px-4 py-8 space-y-6">
                 <div>
-                    <Link href="/" className="text-sm text-indigo-600 hover:underline">
+                    <Link href="/" className="tap text-sm text-indigo-600 hover:underline">
                         ← Volver al Marketplace
                     </Link>
                 </div>

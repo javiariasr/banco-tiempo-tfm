@@ -30,6 +30,9 @@ export default function ScheduleForm({
     const defaultLocalValue =
         isClient && initialScheduledAt ? toLocalDateTimeValue(initialScheduledAt) : '';
     const localValue = draftValue ?? defaultLocalValue;
+    // Fecha mínima: ahora (solo en el navegador, con su zona horaria). Así el
+    // selector del móvil no ofrece fechas pasadas.
+    const minValue = isClient ? toLocalDateTimeValue(new Date().toISOString()) : undefined;
 
     const isoValue = localValue
         ? (() => {
@@ -59,15 +62,16 @@ export default function ScheduleForm({
                     name="scheduledAt"
                     type="datetime-local"
                     required
+                    min={minValue}
                     value={localValue}
                     onChange={(e) => setDraftValue(e.target.value)}
-                    className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full min-h-11 appearance-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
             </div>
 
             <button
                 type="submit"
-                className="bg-indigo-600 text-white text-xs font-medium px-4 py-2.5 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                className="min-h-11 lg:min-h-0 bg-indigo-600 text-white text-xs font-medium px-4 py-2.5 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
             >
                 {initialScheduledAt ? 'Actualizar fecha' : 'Guardar fecha'}
             </button>

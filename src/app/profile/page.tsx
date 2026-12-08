@@ -143,7 +143,7 @@ export default function ProfilePage({
                             Gestiona tu información pública, centro universitario e historial de horas
                         </p>
                     </div>
-                    <Link href="/" className="text-sm text-indigo-600 hover:underline">
+                    <Link href="/" className="tap text-sm text-indigo-600 hover:underline">
                         ← Volver al Marketplace
                     </Link>
                 </div>

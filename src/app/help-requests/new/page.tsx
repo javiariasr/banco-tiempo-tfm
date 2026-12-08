@@ -40,7 +40,7 @@ async function FormContent({
     return (
         <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
             <div>
-                <Link href="/?tab=requests" className="text-sm text-indigo-600 hover:underline">
+                <Link href="/?tab=requests" className="tap text-sm text-indigo-600 hover:underline">
                     ← Volver al tablón
                 </Link>
                 <h1 className="text-2xl font-bold text-slate-900 mt-2">Publicar una petición de ayuda</h1>
@@ -134,13 +134,13 @@ async function FormContent({
                     <div className="pt-2 flex justify-end gap-3">
                         <Link
                             href="/?tab=requests"
-                            className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+                            className="tap px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
                         >
                             Cancelar
                         </Link>
                         <button
                             type="submit"
-                            className="bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
+                            className="tap bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
                         >
                             Publicar petición
                         </button>

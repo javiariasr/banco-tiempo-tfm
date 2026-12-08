@@ -162,7 +162,7 @@ async function AdminDisputesContent({
 
                                         <Link
                                             href={`/exchanges/${exchange.id}`}
-                                            className="text-xs font-semibold bg-slate-100 text-slate-800 px-3 py-2 rounded-lg hover:bg-slate-200 transition"
+                                            className="tap text-xs font-semibold bg-slate-100 text-slate-800 px-3 py-2 rounded-lg hover:bg-slate-200 transition"
                                         >
                                             Ver sala y chat →
                                         </Link>
@@ -198,7 +198,7 @@ async function AdminDisputesContent({
                                                 type="submit"
                                                 name="resolution"
                                                 value={DisputeStatus.RESOLVED_REFUND}
-                                                className="bg-white border border-slate-300 text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-slate-100 transition cursor-pointer"
+                                                className="tap bg-white border border-slate-300 text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-slate-100 transition cursor-pointer"
                                             >
                                                 ↩️ Reembolso 100 % al solicitante ({exchange.hoursAmount.toFixed(1)} h)
                                             </button>
@@ -206,7 +206,7 @@ async function AdminDisputesContent({
                                                 type="submit"
                                                 name="resolution"
                                                 value={DisputeStatus.RESOLVED_RELEASE}
-                                                className="bg-emerald-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-emerald-700 transition cursor-pointer"
+                                                className="tap bg-emerald-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-emerald-700 transition cursor-pointer"
                                             >
                                                 ✅ Liberar 100 % al proveedor ({exchange.hoursAmount.toFixed(1)} h)
                                             </button>
@@ -214,7 +214,7 @@ async function AdminDisputesContent({
                                                 type="submit"
                                                 name="resolution"
                                                 value={DisputeStatus.RESOLVED_SPLIT}
-                                                className="bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                                                className="tap bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
                                             >
                                                 ⚖️ Reparto 50 / 50 ({halfShare} h / {halfShare} h)
                                             </button>

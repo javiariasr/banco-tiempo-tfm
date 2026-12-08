@@ -108,7 +108,7 @@ async function WorkshopDetail({
     return (
         <div className="max-w-4xl mx-auto space-y-6">
             <div>
-                <Link href="/?tab=workshops" className="text-sm text-indigo-600 hover:underline">
+                <Link href="/?tab=workshops" className="tap text-sm text-indigo-600 hover:underline">
                     ← Volver a los talleres
                 </Link>
             </div>
@@ -254,7 +254,7 @@ async function WorkshopDetail({
                                     <form action={cancelWorkshop.bind(null, workshop.id)} className="space-y-2">
                                         <button
                                             type="submit"
-                                            className="w-full py-2 px-4 rounded-lg text-sm font-medium border border-red-300 text-red-700 hover:bg-red-50 transition cursor-pointer"
+                                            className="tap w-full py-2 px-4 rounded-lg text-sm font-medium border border-red-300 text-red-700 hover:bg-red-50 transition cursor-pointer"
                                         >
                                             Cancelar el taller
                                         </button>
@@ -274,7 +274,7 @@ async function WorkshopDetail({
                                     <p className="text-sm font-semibold text-emerald-700">✓ Tienes plaza en este taller</p>
                                     <Link
                                         href={`/exchanges/${myBooking.id}`}
-                                        className="block text-center w-full bg-slate-900 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-600 transition"
+                                        className="tap block text-center w-full bg-slate-900 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-600 transition"
                                     >
                                         {started ? 'Confirmar asistencia →' : 'Ver mi reserva →'}
                                     </Link>
@@ -282,7 +282,7 @@ async function WorkshopDetail({
                                         <form action={cancelExchange.bind(null, myBooking.id)}>
                                             <button
                                                 type="submit"
-                                                className="w-full py-2 px-4 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                                                className="tap w-full py-2 px-4 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer"
                                             >
                                                 Cancelar mi reserva
                                             </button>
@@ -303,7 +303,7 @@ async function WorkshopDetail({
                             ) : !currentUser ? (
                                 <Link
                                     href="/login"
-                                    className="block text-center w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
+                                    className="tap block text-center w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
                                 >
                                     Inicia sesión para reservar
                                 </Link>
@@ -311,7 +311,7 @@ async function WorkshopDetail({
                                 <form action={bookWorkshop.bind(null, workshop.id)}>
                                     <button
                                         type="submit"
-                                        className="w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
+                                        className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
                                     >
                                         👥 Reservar plaza ({formatHours(workshop.durationHours)})
                                     </button>

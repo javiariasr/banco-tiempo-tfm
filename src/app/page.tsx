@@ -155,7 +155,7 @@ function MarketplaceTabs({
           key={tab.key}
           href={buildHref(tab.key)}
           aria-current={activeTab === tab.key ? 'page' : undefined}
-          className={`px-3 sm:px-4 py-2 rounded-lg whitespace-nowrap transition ${activeTab === tab.key
+          className={`tap px-3 sm:px-4 py-2 rounded-lg whitespace-nowrap transition ${activeTab === tab.key
             ? 'bg-indigo-600 text-white'
             : 'text-slate-600 hover:text-slate-900'
             }`}
@@ -428,7 +428,7 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
                     />
                     <Link
                       href={`/workshops/${workshop.id}`}
-                      className="shrink-0 bg-violet-600 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-violet-700 transition"
+                      className="tap shrink-0 bg-violet-600 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-violet-700 transition"
                     >
                       {formatHours(workshop.durationHours)} · Ver
                     </Link>
@@ -462,7 +462,7 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
                   />
                   <Link
                     href={`/help-requests/${request.id}`}
-                    className="shrink-0 bg-rose-600 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-rose-700 transition"
+                    className="tap shrink-0 bg-rose-600 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-rose-700 transition"
                   >
                     Ofrece {request.hoursOffered}h
                   </Link>
@@ -489,7 +489,7 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
                   />
                   <Link
                     href={`/services/${service.id}`}
-                    className="shrink-0 bg-slate-900 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-600 transition"
+                    className="tap shrink-0 bg-slate-900 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-600 transition"
                   >
                     {service.hoursCost}h · Ver
                   </Link>

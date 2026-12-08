@@ -285,7 +285,7 @@ async function ExchangesDashboard() {
 
                                             <Link
                                                 href={`/exchanges/${ex.id}`}
-                                                className={`text-xs font-semibold px-3 py-1.5 rounded-lg transition ${
+                                                className={`tap text-xs font-semibold px-3 py-1.5 rounded-lg transition ${
                                                     needsMyReview
                                                         ? 'bg-amber-500 text-white hover:bg-amber-600'
                                                         : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
@@ -324,7 +324,7 @@ async function ExchangesDashboard() {
                                                     <form action={acceptExchange.bind(null, ex.id)}>
                                                         <button
                                                             type="submit"
-                                                            className="bg-indigo-600 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                                                            className="tap bg-indigo-600 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
                                                         >
                                                             ✓ Aceptar solicitud
                                                         </button>
@@ -335,7 +335,7 @@ async function ExchangesDashboard() {
                                                     <form action={completeExchange.bind(null, ex.id)}>
                                                         <button
                                                             type="submit"
-                                                            className="bg-emerald-600 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-emerald-700 transition cursor-pointer"
+                                                            className="tap bg-emerald-600 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-emerald-700 transition cursor-pointer"
                                                         >
                                                             {isWorkshop
                                                                 ? '✅ Confirmar asistencia (Liberar pago)'
@@ -348,7 +348,7 @@ async function ExchangesDashboard() {
                                                 <form action={cancelExchange.bind(null, ex.id)}>
                                                     <button
                                                         type="submit"
-                                                        className={`text-xs font-medium px-3.5 py-2 rounded-lg transition cursor-pointer ${
+                                                        className={`tap text-xs font-medium px-3.5 py-2 rounded-lg transition cursor-pointer ${
                                                             isStalePending
                                                                 ? 'bg-amber-600 text-white hover:bg-amber-700'
                                                                 : 'bg-white border border-slate-300 text-slate-700 hover:bg-red-50 hover:text-red-700 hover:border-red-200'

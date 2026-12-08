@@ -27,7 +27,7 @@ export default async function AdminNav({ active }: { active: 'disputes' | 'repor
                         key={tab.key}
                         href={tab.href}
                         aria-current={active === tab.key ? 'page' : undefined}
-                        className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg whitespace-nowrap transition ${active === tab.key
+                        className={`tap inline-flex items-center gap-1.5 px-4 py-2 rounded-lg whitespace-nowrap transition ${active === tab.key
                                 ? 'bg-indigo-600 text-white'
                                 : 'text-slate-600 hover:text-slate-900'
                             }`}

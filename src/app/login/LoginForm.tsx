@@ -78,7 +78,7 @@ export default function LoginForm({
                 <button
                     type="button"
                     onClick={() => setMode('login')}
-                    className={`py-2 rounded-lg transition cursor-pointer ${mode === 'login'
+                    className={`tap py-2 rounded-lg transition cursor-pointer ${mode === 'login'
                         ? 'bg-white text-slate-900 shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900'
                         }`}
@@ -88,7 +88,7 @@ export default function LoginForm({
                 <button
                     type="button"
                     onClick={() => setMode('signup')}
-                    className={`py-2 rounded-lg transition cursor-pointer ${mode === 'signup'
+                    className={`tap py-2 rounded-lg transition cursor-pointer ${mode === 'signup'
                         ? 'bg-white text-slate-900 shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900'
                         }`}
@@ -124,34 +124,40 @@ export default function LoginForm({
             {mode === 'login' ? (
                 <form action={login} className="space-y-4">
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <label htmlFor="login-email" className="block text-sm font-medium text-slate-700 mb-1">
                             Correo electrónico
                         </label>
                         <input
+                            id="login-email"
                             name="email"
                             type="email"
                             required
                             placeholder="tu.correo@universidad.es"
+                            autoComplete="email"
+                            autoCapitalize="none"
+                            spellCheck={false}
                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <label htmlFor="login-password" className="block text-sm font-medium text-slate-700 mb-1">
                             Contraseña
                         </label>
                         <input
+                            id="login-password"
                             name="password"
                             type="password"
                             required
                             placeholder="••••••••"
+                            autoComplete="current-password"
                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
                         />
                     </div>
 
                     <button
                         type="submit"
-                        className="w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                        className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
                     >
                         Entrar en ChronoShare
                     </button>
@@ -159,40 +165,48 @@ export default function LoginForm({
             ) : (
                 <form action={signup} className="space-y-4">
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <label htmlFor="signup-name" className="block text-sm font-medium text-slate-700 mb-1">
                             Nombre completo *
                         </label>
                         <input
+                            id="signup-name"
                             name="name"
                             type="text"
                             required
+                            autoComplete="name"
                             placeholder="Ej. Laura García"
                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <label htmlFor="signup-email" className="block text-sm font-medium text-slate-700 mb-1">
                             Correo electrónico *
                         </label>
                         <input
+                            id="signup-email"
                             name="email"
                             type="email"
                             required
                             placeholder="laura@alumno.uned.es"
+                            autoComplete="email"
+                            autoCapitalize="none"
+                            spellCheck={false}
                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <label htmlFor="signup-password" className="block text-sm font-medium text-slate-700 mb-1">
                             Contraseña (mín. 6 caracteres) *
                         </label>
                         <input
+                            id="signup-password"
                             name="password"
                             type="password"
                             required
                             minLength={6}
+                            autoComplete="new-password"
                             placeholder="••••••••"
                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
                         />
@@ -271,7 +285,7 @@ export default function LoginForm({
 
                     <button
                         type="submit"
-                        className="w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                        className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
                     >
                         Registrarse y recibir 5.0 horas
                     </button>

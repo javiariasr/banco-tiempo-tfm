@@ -32,7 +32,7 @@ export default function ReportButton({
             <button
                 type="button"
                 popoverTarget={popoverId}
-                className="w-full py-2 text-xs font-medium text-slate-500 hover:text-red-600 cursor-pointer"
+                className="tap w-full py-2 text-xs font-medium text-slate-500 hover:text-red-600 cursor-pointer"
             >
                 ⚑ Denunciar {what}
             </button>
@@ -82,13 +82,13 @@ export default function ReportButton({
                             type="button"
                             popoverTarget={popoverId}
                             popoverTargetAction="hide"
-                            className="flex-1 py-2.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                            className="tap flex-1 py-2.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
                         >
                             Cancelar
                         </button>
                         <button
                             type="submit"
-                            className="flex-1 py-2.5 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 cursor-pointer"
+                            className="tap flex-1 py-2.5 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 cursor-pointer"
                         >
                             Enviar denuncia
                         </button>

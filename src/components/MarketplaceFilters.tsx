@@ -130,7 +130,7 @@ export default function MarketplaceFilters({
                                 key={cat}
                                 type="button"
                                 onClick={() => updateFilters({ category: cat })}
-                                className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition cursor-pointer ${isSelected
+                                className={`tap px-3.5 py-1.5 rounded-full text-sm font-medium transition cursor-pointer ${isSelected
                                         ? 'bg-indigo-600 text-white shadow-2xs'
                                         : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
                                     }`}
@@ -141,9 +141,11 @@ export default function MarketplaceFilters({
                     })}
                 </div>
 
-                <form onSubmit={handleSearchSubmit} className="flex gap-2 w-full lg:w-80">
+                <form onSubmit={handleSearchSubmit} role="search" className="flex gap-2 w-full lg:w-80">
                     <input
-                        type="text"
+                        type="search"
+                        enterKeyHint="search"
+                        aria-label="Buscar en el marketplace"
                         value={searchText}
                         onChange={(e) => setSearchText(e.target.value)}
                         placeholder="Buscar clases, Excel, inglés..."
@@ -151,7 +153,7 @@ export default function MarketplaceFilters({
                     />
                     <button
                         type="submit"
-                        className="bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition cursor-pointer"
+                        className="tap bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition cursor-pointer"
                     >
                         Buscar
                     </button>
@@ -172,7 +174,7 @@ export default function MarketplaceFilters({
                                 key={option.value}
                                 type="button"
                                 onClick={() => updateFilters({ modality: option.value })}
-                                className={`px-2.5 py-1.5 rounded-md transition cursor-pointer ${currentModality === option.value
+                                className={`tap px-2.5 py-1.5 rounded-md transition cursor-pointer ${currentModality === option.value
                                         ? 'bg-white text-slate-900 shadow-2xs'
                                         : 'text-slate-600 hover:text-slate-900'
                                     }`}
@@ -236,7 +238,7 @@ export default function MarketplaceFilters({
                                     campusCenterId: null,
                                 })
                             }
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyUniversityActive
+                            className={`tap px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyUniversityActive
                                     ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
                                     : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                                 }`}
@@ -261,7 +263,7 @@ export default function MarketplaceFilters({
                                         }
                                 )
                             }
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyCampusActive
+                            className={`tap px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyCampusActive
                                     ? 'bg-indigo-600 border-indigo-600 text-white'
                                     : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                                 }`}
