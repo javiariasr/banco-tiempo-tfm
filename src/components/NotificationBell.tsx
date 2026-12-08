@@ -36,6 +36,8 @@ const TYPE_ICONS: Record<NotificationType, string> = {
     REPORT_CREATED: '⚑',
     REPORT_RESOLVED: '🛡️',
     CONTENT_REMOVED: '🚫',
+    WORKSHOP_BOOKED: '👥',
+    WORKSHOP_CANCELLED: '📭',
 };
 
 function formatRelativeTime(isoDate: string, nowMs: number): string {

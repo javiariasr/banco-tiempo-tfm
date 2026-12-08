@@ -37,6 +37,12 @@ const TYPE_CONFIG: Record<
         badgeClass: 'bg-teal-50 text-teal-700 border-teal-200',
         fallbackDesc: 'Devolución o liberación de horas retenidas',
     },
+    // Los asientos del fondo no tienen usuario: no aparecen en el historial personal
+    COMMUNITY_RESERVE: {
+        label: 'Fondo Comunitario',
+        badgeClass: 'bg-violet-50 text-violet-700 border-violet-200',
+        fallbackDesc: 'Excedente de un taller destinado al Fondo Comunitario',
+    },
 };
 
 export default function TransactionHistory({

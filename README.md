@@ -23,7 +23,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Edición completa de servicios (`/services/[id]/edit`):** Modificación autenticada y validada en servidor de anuncios propios.
 * **Indicador de actividad pendiente en `Navbar`:** Contador dinámico en tiempo real de solicitudes pendientes de respuesta, intercambios en curso y valoraciones pendientes.
 
-### Hito 3 — Comunicación, Moderación y Comunidad *(en curso)*
+### Hito 3 — Comunicación, Moderación y Comunidad
 * **Notificaciones in-app en tiempo real:** Campana en `Navbar` con actualización instantánea mediante Supabase Realtime, emitidas en la misma transacción que la operación que las origina.
 * **Agenda de intercambios:** Programación de fecha, botón *«Añadir a Google Calendar»* y descarga de evento estándar `.ics` (RFC 5545).
 * **Sistema de disputas:** Cualquiera de las partes puede abrir una incidencia que congela el Escrow hasta la revisión de un moderador.
@@ -32,6 +32,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Tablón de demanda inversa («Busco ayuda»):** Pestaña propia en el marketplace donde se publica lo que se necesita y las horas que se ofrecen. La comunidad se ofrece, el autor elige y la aceptación crea un intercambio con Escrow en una única transacción atómica.
 * **Dashboard público de impacto (`/impact`):** Cifras anónimas de horas intercambiadas, masa de horas en circulación y retenida (con comprobación de que no se pierden horas), actividad por categoría y mes, y ranking de universidades y centros RUCT con umbral de privacidad.
 * **Insignias verificables:** *Mentor Estrella*, *Polivalente* y *Embajador de Campus*. Se calculan en cada consulta a partir de la actividad real (nunca se guardan) y se muestran con sus pruebas en los perfiles. Cómo conseguirlas se explica en `/impact#insignias`.
+* **Talleres grupales y Fondo Comunitario:** Sesiones 1-a-N con fecha y plazas (pestaña «👥 Talleres»). Cada asistente paga la duración; el ponente cobra como máximo 2,5 veces esa duración y el resto va al **Fondo Comunitario**, una bolsa común de horas con saldo público en `/impact#fondo-comunitario`. Reserva de plazas sin sobreventa ante peticiones simultáneas.
 * **Denuncias de contenido y auditoría:** Cualquier usuario puede denunciar un servicio o una petición; moderación los retira sin borrarlos (`/admin/reports`). La consola `/admin/audit` reconcilia el saldo de cada usuario con su libro de movimientos.
 * **Row Level Security:** RLS activado en todas las tablas; la API pública de Supabase no tiene acceso a los datos (`prisma/sql/enable-rls.sql`).
 * **Control de concurrencia:** Las operaciones con horas usan transiciones de estado condicionadas (*compare-and-set*) que impiden dobles pagos o saldos negativos ante peticiones simultáneas.
@@ -62,11 +63,12 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 ```text
 ├── docs/
 │   ├── HITO2.md                  # Memoria técnica detallada del Hito 2
-│   └── HITO3.md                  # Memoria técnica del Hito 3 (en curso)
+│   └── HITO3.md                  # Memoria técnica del Hito 3
 ├── prisma/
-│   ├── schema.prisma             # Esquema relacional (User, University, CampusCenter, Service, Exchange, Transaction, Review, Notification, Dispute, HelpRequest, HelpOffer, Report)
+│   ├── schema.prisma             # Esquema relacional (User, University, CampusCenter, Service, Exchange, Transaction, Review, Notification, Dispute, HelpRequest, HelpOffer, Report, Workshop)
 │   ├── seed-ruct.ts              # Script de carga del catálogo oficial RUCT
 │   ├── seed-demo.ts              # Datos de demostración solo aditivos (npm run seed:demo)
+│   ├── seed-demo-workshops.ts    # Talleres de demostración solo aditivos (npm run seed:demo-workshops)
 │   └── sql/enable-rls.sql        # Activación idempotente de Row Level Security
 └── src/
     ├── app/
@@ -84,7 +86,8 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
     │   ├── profile/              # Perfil editable del usuario e historial de transacciones
     │   ├── services/             # Alta, detalle, edición (/edit) y acciones transaccionales
     │   ├── users/[id]/           # Perfil público de miembros de la comunidad
-    │   └── page.tsx              # Marketplace principal (Ofertas / Busco ayuda) con filtros avanzados
+    │   ├── workshops/            # Talleres grupales: alta, ficha, reservas y cancelación
+    │   └── page.tsx              # Marketplace principal (Ofertas / Busco ayuda / Talleres) con filtros avanzados
     ├── components/               # Navbar con badge de actividad, NotificationBell, MarketplaceFilters, ReputationSummary
     ├── lib/                      # Prisma, notificaciones, calendario, control de admin, transiciones de estado y recordatorios
     └── utils/supabase/           # Clientes SSR y navegador de Supabase
@@ -145,4 +148,4 @@ La cuenta de administrador da acceso a la consola de moderación `/admin/dispute
 ## 📄 Documentación Adicional
 
 * [Detalle técnico del Hito 2 (`docs/HITO2.md`)](./docs/HITO2.md)
-* [Detalle técnico del Hito 3, en curso (`docs/HITO3.md`)](./docs/HITO3.md)
+* [Detalle técnico del Hito 3 (`docs/HITO3.md`)](./docs/HITO3.md)

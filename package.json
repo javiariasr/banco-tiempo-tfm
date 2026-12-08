@@ -7,7 +7,8 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "eslint",
-    "seed:demo": "tsx prisma/seed-demo.ts"
+    "seed:demo": "tsx prisma/seed-demo.ts",
+    "seed:demo-workshops": "tsx prisma/seed-demo-workshops.ts"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

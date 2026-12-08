@@ -2,8 +2,8 @@
 
 **Proyecto:** ChronoShare — Plataforma Web de Banco de Tiempo Universitario  
 **Rama de integración:** `dev`  
-**Etiqueta de versión prevista:** `v0.3.0-hito3` (se aplicará al cerrar el hito completo)  
-**Estado:** En curso — Bloques 3.1 a 3.4 y 3.6 completados y validados en `dev`; queda el 3.5
+**Etiqueta de versión:** `v0.3.0-hito3`  
+**Estado:** ✅ Completado — los seis bloques (3.1 a 3.6) integrados en `dev` y validados
 
 ---
 
@@ -19,7 +19,7 @@ El hito se desarrolla en cinco bloques secuenciales, cada uno en su propia rama 
 | 3.2 | Disputas, consola de administración y recordatorio de 72 h | `feat/hito3-disputas-moderacion` | ✅ Completado |
 | 3.3 | Tablón de demanda inversa («Busco ayuda») | `feat/hito3-demanda-inversa` | ✅ Completado |
 | 3.4 | Dashboard de impacto (`/impact`) e insignias verificables | `feat/hito3-impacto-insignias` | ✅ Completado |
-| 3.5 | Talleres grupales (1-a-N) y Fondo Comunitario | `feat/hito3-talleres-grupales` | ⏳ Pendiente |
+| 3.5 | Talleres grupales (1-a-N) y Fondo Comunitario | `feat/hito3-talleres-grupales` | ✅ Completado |
 | 3.6 | RLS, auditoría del libro mayor y denuncias de contenido (se adelanta al 3.5) | `feat/hito3-moderacion-auditoria` | ✅ Completado |
 
 ---
@@ -202,7 +202,7 @@ Es una página **pública por diseño**: no requiere sesión y solo muestra cifr
 
 * **Cifras principales:** horas intercambiadas, intercambios completados, personas activas frente a registradas, y peticiones de ayuda resueltas.
 * **Masa de horas:** horas en circulación (`availableHours`) frente a horas retenidas en Escrow (`heldHours`).
-* **Comprobación de conservación:** como las únicas horas que entran en el sistema son las del bono de bienvenida, siempre debe cumplirse *emitidas = en circulación + retenidas*. El panel lo comprueba en tiempo real y muestra ✅ o ⚠️. Es una prueba visible de que el libro de transacciones no crea ni pierde horas.
+* **Comprobación de conservación:** como las únicas horas que entran en el sistema son las del bono de bienvenida, siempre debe cumplirse *emitidas = en circulación + retenidas + Fondo Comunitario* (el fondo se añade en el Bloque 3.5). El panel lo comprueba en tiempo real y muestra ✅ o ⚠️. Es una prueba visible de que el libro de transacciones no crea ni pierde horas.
 * **Horas por categoría** y **horas por mes** (últimos 6 meses). Un intercambio se asigna al mes en que se completó.
 * **Ranking de universidades y centros RUCT:** horas de los intercambios completados en los que participa alguien de cada uno. Si las dos partes son de la misma universidad, el intercambio cuenta una sola vez. **Por privacidad**, solo aparecen las universidades o centros con al menos 3 personas activas (`MIN_ACTIVE_USERS_FOR_RANKING`), para que no se pueda deducir la actividad de una persona concreta.
 * **Gráficos:** barras hechas con Tailwind, sin añadir ninguna librería. Cada barra lleva su valor escrito y un *tooltip*.
@@ -266,8 +266,76 @@ npx prisma db execute --file prisma/sql/enable-rls.sql --schema prisma/schema.pr
 
 ---
 
-## 8. Validación Técnica
+## 8. Bloque 3.5 — Talleres Grupales y Fondo Comunitario
+
+Un taller es una sesión 1-a-N: una persona enseña a varias a la vez, con fecha fija y plazas limitadas.
+
+### 8.1. Regla económica: tope del ponente y Fondo Comunitario
+
+Si el ponente cobrara la duración completa por cada asistente, un solo taller le daría muchas horas y la hora dejaría de valer lo mismo para todos. Por eso:
+
+* Cada asistente paga siempre la duración del taller (*D*).
+* El ponente cobra en total, como máximo, **2,5 × D** (la sesión más su preparación). Con *N* plazas reservadas, cada reserva reparte:
+  * *ponente = min(D, 2,5 · D / N)*, redondeado **hacia abajo** a centésimas, para que el ponente nunca supere el tope;
+  * *fondo = D − ponente*.
+* Con 1 o 2 asistentes funciona como una clase normal. A partir de 3, una parte va al **Fondo Comunitario**.
+* El fondo es una bolsa común de horas que no pertenece a nadie. Sus asientos son `Transaction` de tipo `COMMUNITY_RESERVE` **sin usuario** (`userId` pasa a ser opcional). **Por ahora solo acumula**; su uso se decidirá más adelante.
+* La regla está en `src/lib/workshop-rules.ts` (funciones puras, usadas también en el cliente para la vista previa) y la constante `PROVIDER_CAP_MULTIPLIER = 2.5`.
+
+**Ejemplo:** taller de 2 h con 10 plazas llenas. Los asistentes pagan 20 h: 5 h para el ponente y 15 h para el fondo.
+
+### 8.2. Modelo de datos
+
+* **`Workshop`:** título, descripción, categoría, modalidad, duración (0,5 h a 4 h), plazas (2 a 30), `bookedCount`, fecha (`scheduledAt`) y estado (`OPEN` o `CANCELLED`).
+* **Cada reserva es un `Exchange`** con `workshopId`, creado directamente en `ACCEPTED` y con la fecha del taller. Así reutiliza el Escrow, el chat, las reseñas, las disputas y el historial. Un intercambio tiene exactamente un origen: servicio, petición «Busco ayuda» o taller.
+* Nuevas notificaciones: `WORKSHOP_BOOKED` (al ponente) y `WORKSHOP_CANCELLED` (a los asistentes).
+* RLS activado también en la nueva tabla (`enable-rls.sql`).
+
+### 8.3. Flujo y concurrencia
+
+* **Publicar (`/workshops/new`):** formulario con vista previa en vivo del reparto según la duración y las plazas elegidas. Publicar no cuesta horas. Se exige al menos 60 minutos de antelación.
+* **Reservar (`bookWorkshop`):** en una única transacción:
+  1. Ocupa una plaza con un `updateMany` condicionado (taller abierto, sin empezar y `bookedCount < maxParticipants`). Es la primera escritura y bloquea la fila: de varias reservas simultáneas por la última plaza, solo una la consigue.
+  2. Comprueba que la persona no tenga ya plaza (después de ocupar la plaza, para que un doble clic se deshaga).
+  3. Retiene la duración en Escrow con comprobación de saldo atómica.
+  4. Crea la reserva, el asiento `ESCROW_HOLD` y avisa al ponente.
+* **Cancelar una reserva:** solo el asistente y solo antes de que empiece el taller. Se devuelven las horas y se libera la plaza.
+* **Cancelar el taller:** solo el ponente y antes de que empiece. Una transición condicionada `OPEN → CANCELLED` bloquea nuevas reservas; después se devuelven todas las reservas activas y se avisa a cada asistente, todo en una transacción.
+* **Confirmar asistencia (`completeExchange`):** solo cuando el taller ha empezado. El asistente paga *D*; el ponente cobra su parte (`INCOME`) y el resto va al fondo (`COMMUNITY_RESERVE`). El reparto usa las plazas reservadas al empezar, que ya no pueden cambiar.
+* La fecha de una reserva no se puede reprogramar: la fija el taller.
+
+### 8.4. Explicación del Fondo Comunitario en la interfaz
+
+El concepto de «fondo de horas» puede no ser evidente, así que se explica en todas las pantallas nuevas con el componente `CommunityFundExplainer`, en lenguaje sencillo y con una tabla de cifras reales del taller (1 asistente, 3 asistentes, reservas actuales y aforo completo):
+
+* **Portada, pestaña «👥 Talleres»:** aviso breve con enlace a la explicación completa.
+* **Formulario de alta:** frase con las cifras elegidas («si se llenan las 10 plazas…») y la tabla.
+* **Ficha del taller:** reparto con las reservas actuales y tabla.
+* **Sala del intercambio:** a quién van las horas al confirmar.
+* **`/impact#fondo-comunitario`:** saldo público del fondo, talleres celebrados y próximos, y explicación general. La barra de masa de horas incluye el fondo.
+
+### 8.5. Contabilidad y auditoría
+
+* La conservación pasa a ser *emitidas = en circulación + retenidas + fondo*, tanto en `/impact` como en `/admin/audit`.
+* La auditoría por usuario no cambia: los asientos del fondo no tienen usuario y solo cuentan en la comprobación global.
+
+### 8.6. Datos de demostración (`npm run seed:demo-workshops`)
+
+`prisma/seed-demo-workshops.ts` sigue las mismas reglas que `seed:demo`: solo inserta, es idempotente, es atómico y genera los mismos asientos que la aplicación. Admite `DRY_RUN=1` para calcularlo todo sin guardar nada. Necesita los usuarios demo de `npm run seed:demo`.
+
+Crea 6 talleres con 25 reservas:
+
+* 2 celebrados, con 13 asistencias confirmadas y reseñas al ponente. Generan 11,14 h en el fondo.
+* 3 próximos: uno casi lleno, uno con 2 reservas y uno sin reservas.
+* 1 cancelado por el ponente, con sus 2 reservas devueltas.
+
+**Verificado tras insertarlo:** 112 h emitidas = 83,36 h en circulación + 17,5 h retenidas + 11,14 h en el fondo. La auditoría no muestra descuadres nuevos; sigue solo el de `ana.garcia@uni.es`. Una segunda ejecución no inserta nada.
+
+---
+
+## 9. Validación Técnica
 
 * **Compilación y tipado estático:** `npm run build` sin errores (Next.js 16 + TypeScript estricto + Prisma Client). Lint sin avisos en los archivos modificados.
 * **Sincronización del esquema:** `prisma migrate diff` entre la base de datos de Supabase y `schema.prisma` sin diferencias.
 * **Pruebas funcionales en entorno local (`dev`):** verificados la recepción en tiempo real de notificaciones, el marcado como leídas, la programación de fecha con exportación a Google Calendar y `.ics`, la apertura de disputas con congelación del Escrow, las tres vías de resolución con comprobación de saldos e historial contable, el bloqueo de `/admin/disputes` a usuarios sin rol `ADMIN` y el endpoint del cron con y sin secreto.
+* **Bloque 3.5:** `npm run build` sin errores. Revisadas en móvil (390 px) la pestaña de talleres, el formulario de alta, la ficha de un taller próximo y de uno celebrado, y `/impact#fondo-comunitario`. Conservación de horas comprobada con el fondo incluido.

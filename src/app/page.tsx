@@ -7,6 +7,7 @@ import {
   Prisma,
   ServiceModality,
   ServiceStatus,
+  WorkshopStatus,
 } from '@prisma/client';
 import Navbar from '@/components/Navbar';
 import MarketplaceFilters from '@/components/MarketplaceFilters';
@@ -14,6 +15,21 @@ import { createClient } from '@/utils/supabase/server';
 import { connection } from 'next/server';
 import BadgeIcons from '@/components/BadgeIcons';
 import { getBadgesForUsers, type UserBadge } from '@/lib/badges';
+import { formatHours, PROVIDER_CAP_MULTIPLIER } from '@/lib/workshops';
+
+type MarketplaceTab = 'offers' | 'requests' | 'workshops';
+
+const parseTab = (tab?: string): MarketplaceTab =>
+  tab === 'requests' || tab === 'workshops' ? tab : 'offers';
+
+const workshopDateFormatter = new Intl.DateTimeFormat('es-ES', {
+  weekday: 'short',
+  day: 'numeric',
+  month: 'short',
+  hour: '2-digit',
+  minute: '2-digit',
+  timeZone: 'Europe/Madrid',
+});
 
 type MarketplaceSearchParams = Promise<{
   q?: string;
@@ -109,26 +125,27 @@ function CardHeader({
 }
 
 function MarketplaceTabs({
-  isRequestsTab,
+  activeTab,
   params,
 }: {
-  isRequestsTab: boolean;
+  activeTab: MarketplaceTab;
   params: Record<string, string | undefined>;
 }) {
   // Al cambiar de pestaña se conservan los filtros activos
-  const buildHref = (tab: 'offers' | 'requests') => {
+  const buildHref = (tab: MarketplaceTab) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
       if (key !== 'tab' && value) query.set(key, value);
     });
-    if (tab === 'requests') query.set('tab', 'requests');
+    if (tab !== 'offers') query.set('tab', tab);
     const qs = query.toString();
     return qs ? `/?${qs}` : '/';
   };
 
   const tabs = [
-    { key: 'offers', label: '💡 Ofertas', active: !isRequestsTab },
-    { key: 'requests', label: '🙋 Busco ayuda', active: isRequestsTab },
+    { key: 'offers', label: '💡 Ofertas' },
+    { key: 'requests', label: '🙋 Busco ayuda' },
+    { key: 'workshops', label: '👥 Talleres' },
   ] as const;
 
   return (
@@ -137,8 +154,8 @@ function MarketplaceTabs({
         <Link
           key={tab.key}
           href={buildHref(tab.key)}
-          aria-current={tab.active ? 'page' : undefined}
-          className={`px-4 py-2 rounded-lg transition ${tab.active
+          aria-current={activeTab === tab.key ? 'page' : undefined}
+          className={`px-3 sm:px-4 py-2 rounded-lg whitespace-nowrap transition ${activeTab === tab.key
             ? 'bg-indigo-600 text-white'
             : 'text-slate-600 hover:text-slate-900'
             }`}
@@ -154,7 +171,9 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
   await connection();
   const params = await searchParams;
   const { q, category, modality, universityId, campusCenterId } = params;
-  const isRequestsTab = params.tab === 'requests';
+  const activeTab = parseTab(params.tab);
+  const isRequestsTab = activeTab === 'requests';
+  const isWorkshopsTab = activeTab === 'workshops';
 
   const activeCategory = category && category !== 'Todas' ? category : undefined;
   const activeModality =
@@ -191,8 +210,8 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
     data: { user: authUser },
   } = await supabase.auth.getUser();
 
-  const [services, helpRequests, universities, currentUser] = await Promise.all([
-    isRequestsTab
+  const [services, helpRequests, workshops, universities, currentUser] = await Promise.all([
+    activeTab !== 'offers'
       ? Promise.resolve([])
       : prisma.service.findMany({
         where: {
@@ -215,6 +234,18 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
           _count: { select: { offers: { where: { status: HelpOfferStatus.PENDING } } } },
         },
         orderBy: { createdAt: 'desc' },
+      })
+      : Promise.resolve([]),
+    isWorkshopsTab
+      ? prisma.workshop.findMany({
+        where: {
+          status: WorkshopStatus.OPEN,
+          scheduledAt: { gt: new Date() },
+          ...commonWhere,
+          ...(authorWhere ? { provider: authorWhere } : {}),
+        },
+        include: { provider: { select: authorCardSelect } },
+        orderBy: { scheduledAt: 'asc' },
       })
       : Promise.resolve([]),
     prisma.university.findMany({
@@ -251,6 +282,7 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
   const badgesByUser = await getBadgesForUsers([
     ...services.map((service) => service.provider.id),
     ...helpRequests.map((request) => request.requester.id),
+    ...workshops.map((workshop) => workshop.provider.id),
   ]);
 
   const userUniversityLabel = currentUser?.university
@@ -263,19 +295,28 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
       : currentUser.campusCenter.name
     : null;
 
-  const resultCount = isRequestsTab ? helpRequests.length : services.length;
+  const resultCount = isRequestsTab
+    ? helpRequests.length
+    : isWorkshopsTab
+      ? workshops.length
+      : services.length;
   const resultLabel = isRequestsTab
     ? resultCount === 1
       ? 'petición de ayuda abierta'
       : 'peticiones de ayuda abiertas'
-    : resultCount === 1
-      ? 'servicio disponible'
-      : 'servicios disponibles';
+    : isWorkshopsTab
+      ? resultCount === 1
+        ? 'taller con fecha próxima'
+        : 'talleres con fecha próxima'
+      : resultCount === 1
+        ? 'servicio disponible'
+        : 'servicios disponibles';
+  const tabHref = isRequestsTab ? '/?tab=requests' : isWorkshopsTab ? '/?tab=workshops' : '/';
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <MarketplaceTabs isRequestsTab={isRequestsTab} params={params} />
+        <MarketplaceTabs activeTab={activeTab} params={params} />
         {isRequestsTab && authUser && (
           <Link
             href="/help-requests/new"
@@ -284,7 +325,29 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
             + Pedir ayuda
           </Link>
         )}
+        {isWorkshopsTab && authUser && (
+          <Link
+            href="/workshops/new"
+            className="text-sm font-semibold text-indigo-600 hover:underline"
+          >
+            + Organizar un taller
+          </Link>
+        )}
       </div>
+
+      {isWorkshopsTab && (
+        <div className="rounded-xl border border-violet-200 bg-violet-50/60 p-4 text-sm text-slate-700">
+          <p>
+            <strong className="text-violet-950">👥 Talleres grupales:</strong> una persona enseña a varias en
+            una sesión con fecha y plazas. Cada asistente paga la duración del taller. El ponente cobra como
+            máximo {new Intl.NumberFormat('es-ES').format(PROVIDER_CAP_MULTIPLIER)} veces esa duración y{' '}
+            <strong>el resto va al Fondo Comunitario</strong>, una bolsa común de horas de toda la comunidad.{' '}
+            <Link href="/impact#fondo-comunitario" className="text-indigo-600 font-medium hover:underline">
+              ¿Por qué?
+            </Link>
+          </p>
+        </div>
+      )}
 
       <MarketplaceFilters
         universities={universities}
@@ -307,18 +370,73 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
           <p className="text-slate-500 text-base">
             {isRequestsTab
               ? 'No hay peticiones de ayuda abiertas con esos filtros.'
-              : 'No se encontraron servicios con esos filtros.'}
+              : isWorkshopsTab
+                ? 'No hay talleres próximos con esos filtros.'
+                : 'No se encontraron servicios con esos filtros.'}
           </p>
           <Link
-            href={isRequestsTab ? '/?tab=requests' : '/'}
+            href={tabHref}
             className="text-indigo-600 text-sm font-medium hover:underline mt-2 inline-block"
           >
-            {isRequestsTab ? 'Ver todas las peticiones' : 'Ver todos los servicios'}
+            {isRequestsTab
+              ? 'Ver todas las peticiones'
+              : isWorkshopsTab
+                ? 'Ver todos los talleres'
+                : 'Ver todos los servicios'}
           </Link>
+          {isWorkshopsTab && authUser && (
+            <p className="text-sm text-slate-500 mt-3">
+              ¿Sabes algo que pueda interesar a varias personas?{' '}
+              <Link href="/workshops/new" className="text-indigo-600 font-medium hover:underline">
+                Organiza un taller
+              </Link>
+            </p>
+          )}
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {isRequestsTab
+          {isWorkshopsTab
+            ? workshops.map((workshop) => {
+              const seatsLeft = Math.max(0, workshop.maxParticipants - workshop.bookedCount);
+              return (
+                <div
+                  key={workshop.id}
+                  className="bg-white rounded-2xl border border-violet-100 p-6 flex flex-col justify-between shadow-2xs hover:shadow-md transition"
+                >
+                  <CardHeader
+                    category={workshop.category}
+                    modality={workshop.modality}
+                    title={workshop.title}
+                    description={workshop.description}
+                  />
+                  <div className="mt-3 space-y-1 text-xs">
+                    <p className="font-semibold text-slate-700 first-letter:uppercase">
+                      📅 {workshopDateFormatter.format(workshop.scheduledAt)} · ⏱️ {formatHours(workshop.durationHours)}
+                    </p>
+                    <p className={seatsLeft === 0 ? 'text-amber-700 font-semibold' : 'text-slate-500'}>
+                      {seatsLeft === 0
+                        ? 'Completo'
+                        : `${seatsLeft} de ${workshop.maxParticipants} plazas libres`}
+                    </p>
+                  </div>
+
+                  <div className="pt-5 mt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                    <AuthorFooter
+                      author={workshop.provider}
+                      badges={badgesByUser.get(workshop.provider.id) ?? []}
+                      cardId={workshop.id}
+                    />
+                    <Link
+                      href={`/workshops/${workshop.id}`}
+                      className="shrink-0 bg-violet-600 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-violet-700 transition"
+                    >
+                      {formatHours(workshop.durationHours)} · Ver
+                    </Link>
+                  </div>
+                </div>
+              );
+            })
+            : isRequestsTab
             ? helpRequests.map((request) => (
               <div
                 key={request.id}

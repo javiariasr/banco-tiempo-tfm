@@ -78,6 +78,7 @@ const completedExchangeSelect = {
     provider: { select: { universityId: true } },
     service: { select: { category: true } },
     helpRequest: { select: { category: true } },
+    workshop: { select: { category: true } },
 } as const;
 
 interface BadgeUserData {
@@ -94,6 +95,7 @@ interface BadgeExchangeData {
     provider: { universityId: string | null };
     service: { category: string } | null;
     helpRequest: { category: string } | null;
+    workshop: { category: string } | null;
 }
 
 /** Aplica las reglas de las insignias a los datos ya cargados de un usuario (función pura). */
@@ -102,7 +104,7 @@ function computeBadges(user: BadgeUserData, exchanges: BadgeExchangeData[]): Use
     const asProvider = exchanges.filter((ex) => ex.providerId === userId);
     const categories = new Set(
         asProvider
-            .map((ex) => ex.service?.category ?? ex.helpRequest?.category)
+            .map((ex) => ex.service?.category ?? ex.helpRequest?.category ?? ex.workshop?.category)
             .filter((c): c is string => Boolean(c))
     );
 

@@ -12,6 +12,8 @@ import { acceptExchange, completeExchange, cancelExchange } from '../actions';
 import { openDispute, sendMessage, submitReview } from './actions';
 import ScheduleForm from './ScheduleForm';
 import { exchangeOriginSelect, getExchangeModality, getExchangeTitle } from '@/lib/exchange-display';
+import CommunityFundExplainer from '@/components/CommunityFundExplainer';
+import { computeWorkshopSplit, formatHours, hasStarted } from '@/lib/workshops';
 
 const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
     PENDING: { label: '⏳ Pendiente (Horas retenidas)', style: 'bg-amber-100 text-amber-800' },
@@ -84,6 +86,19 @@ async function ExchangeRoomContent({
         exchange.status,
         exchange.createdAt
     );
+
+    // Reserva de un taller grupal: la fecha la fija el taller, se confirma después
+    // de empezar y solo el asistente puede cancelar (antes del inicio).
+    const workshop = exchange.workshopId
+        ? await prisma.workshop.findUnique({
+              where: { id: exchange.workshopId },
+              select: { id: true, durationHours: true, maxParticipants: true, bookedCount: true, scheduledAt: true },
+          })
+        : null;
+    const workshopStarted = workshop ? hasStarted(workshop.scheduledAt) : false;
+    const canComplete = isRequester && (!workshop || workshopStarted);
+    const canCancel = !workshop || (isRequester && !workshopStarted);
+    const workshopSplit = workshop ? computeWorkshopSplit(workshop.durationHours, workshop.bookedCount) : null;
 
     const myReview = exchange.reviews.find((r) => r.authorId === user.id);
     const otherUserName = isRequester ? exchange.provider.name : exchange.requester.name;
@@ -179,13 +194,25 @@ async function ExchangeRoomContent({
                                 🙋 Desde «Busco ayuda»
                             </Link>
                         )}
+                        {exchange.workshop && (
+                            <Link
+                                href={`/workshops/${exchange.workshop.id}`}
+                                className="ml-2 text-xs font-semibold px-2.5 py-1 rounded-md bg-violet-50 text-violet-700 hover:bg-violet-100"
+                            >
+                                👥 Taller grupal
+                            </Link>
+                        )}
                         <h1 className="text-xl sm:text-2xl font-bold text-slate-900 pt-1">
                             {getExchangeTitle(exchange)}
                         </h1>
                         <p className="text-sm text-slate-500">
-                            {isRequester
-                                ? `Proveedor: ${exchange.provider.name}`
-                                : `Solicitante: ${exchange.requester.name}`}
+                            {workshop
+                                ? isRequester
+                                    ? `Ponente: ${exchange.provider.name}`
+                                    : `Asistente: ${exchange.requester.name}`
+                                : isRequester
+                                  ? `Proveedor: ${exchange.provider.name}`
+                                  : `Solicitante: ${exchange.requester.name}`}
                             {' · '}
                             <span className="font-semibold text-indigo-600">
                                 {exchange.hoursAmount.toFixed(1)} horas en juego
@@ -193,7 +220,7 @@ async function ExchangeRoomContent({
                         </p>
                     </div>
 
-                    {isActive && (
+                    {isActive && (canComplete || canCancel || (isProvider && exchange.status === ExchangeStatus.PENDING)) && (
                         <div className="flex flex-wrap gap-2">
                             {isProvider && exchange.status === ExchangeStatus.PENDING && (
                                 <form action={acceptExchange.bind(null, exchange.id)}>
@@ -206,28 +233,72 @@ async function ExchangeRoomContent({
                                 </form>
                             )}
 
-                            {isRequester && (
+                            {canComplete && (
                                 <form action={completeExchange.bind(null, exchange.id)}>
                                     <button
                                         type="submit"
                                         className="bg-emerald-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-emerald-700 transition cursor-pointer"
                                     >
-                                        ✅ Confirmar entrega y pagar
+                                        {workshop ? '✅ Confirmar asistencia y pagar' : '✅ Confirmar entrega y pagar'}
                                     </button>
                                 </form>
                             )}
 
-                            <form action={cancelExchange.bind(null, exchange.id)}>
-                                <button
-                                    type="submit"
-                                    className="bg-white border border-slate-300 text-slate-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-red-50 hover:text-red-700 transition cursor-pointer"
-                                >
-                                    Cancelar
-                                </button>
-                            </form>
+                            {canCancel && (
+                                <form action={cancelExchange.bind(null, exchange.id)}>
+                                    <button
+                                        type="submit"
+                                        className="bg-white border border-slate-300 text-slate-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-red-50 hover:text-red-700 transition cursor-pointer"
+                                    >
+                                        {workshop ? 'Cancelar mi reserva' : 'Cancelar'}
+                                    </button>
+                                </form>
+                            )}
                         </div>
                     )}
                 </div>
+
+                {/* Reparto del pago de un taller: a quién van las horas al confirmar */}
+                {workshop && workshopSplit && exchange.status === ExchangeStatus.ACCEPTED && (
+                    <div className="rounded-xl bg-violet-50 border border-violet-200 p-4 text-sm text-slate-700 space-y-1.5">
+                        {isRequester ? (
+                            <p>
+                                {workshopStarted
+                                    ? 'Cuando confirmes tu asistencia pagarás '
+                                    : 'Podrás confirmar tu asistencia cuando empiece el taller. Entonces pagarás '}
+                                <strong>{formatHours(exchange.hoursAmount)}</strong>:{' '}
+                                <strong>{formatHours(workshopSplit.providerPerBooking)} para {exchange.provider.name}</strong>
+                                {workshopSplit.fundPerBooking > 0 && (
+                                    <>
+                                        {' '}
+                                        y <strong>{formatHours(workshopSplit.fundPerBooking)} para el Fondo Comunitario</strong>
+                                    </>
+                                )}
+                                .
+                            </p>
+                        ) : (
+                            <p>
+                                Cuando {exchange.requester.name} confirme su asistencia recibirás{' '}
+                                <strong>{formatHours(workshopSplit.providerPerBooking)}</strong>
+                                {workshopSplit.fundPerBooking > 0 && (
+                                    <>
+                                        {' '}
+                                        y <strong>{formatHours(workshopSplit.fundPerBooking)}</strong> irán al Fondo
+                                        Comunitario
+                                    </>
+                                )}
+                                .
+                            </p>
+                        )}
+                        <p className="text-xs text-slate-500">
+                            Cálculo con {workshop.bookedCount} {workshop.bookedCount === 1 ? 'asistente' : 'asistentes'}
+                            {workshopStarted ? '' : ' a día de hoy (puede cambiar hasta que empiece)'}.{' '}
+                            <a href="#fondo" className="text-violet-700 font-medium hover:underline">
+                                ¿Qué es el Fondo Comunitario?
+                            </a>
+                        </p>
+                    </div>
+                )}
             </div>
 
             {/* Agenda y exportación a calendario */}
@@ -251,6 +322,11 @@ async function ExchangeRoomContent({
                                     'Aún no habéis fijado fecha y hora para esta sesión.'
                                 )}
                             </p>
+                            {workshop && (
+                                <p className="text-xs text-slate-500 mt-1">
+                                    La fecha la fija el taller y es la misma para todos los asistentes.
+                                </p>
+                            )}
                         </div>
 
                         {exchange.status === ExchangeStatus.ACCEPTED &&
@@ -277,7 +353,7 @@ async function ExchangeRoomContent({
                             )}
                     </div>
 
-                    {isActive && (
+                    {isActive && !workshop && (
                         <div className="pt-3 border-t border-slate-100">
                             <ScheduleForm
                                 key={exchange.scheduledAt?.toISOString() ?? 'unscheduled'}
@@ -289,6 +365,15 @@ async function ExchangeRoomContent({
                         </div>
                     )}
                 </div>
+            )}
+
+            {workshop && (
+                <CommunityFundExplainer
+                    durationHours={workshop.durationHours}
+                    maxParticipants={workshop.maxParticipants}
+                    bookedCount={workshop.bookedCount}
+                    compact
+                />
             )}
 
             {/* Bloque de Valoración (solo visible cuando el intercambio está COMPLETED) */}
