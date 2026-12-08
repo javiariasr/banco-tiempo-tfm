@@ -202,7 +202,7 @@ async function AdminDisputesContent({
                                                 name="resolution"
                                                 value={DisputeStatus.RESOLVED_REFUND}
                                                 className="text-xs font-semibold px-3.5 py-2 rounded-lg"
-                                                question={`¿Devolver las ${formatHours(exchange.hoursAmount)} a ${exchange.requester.name}? Se cierra la disputa y no se puede deshacer.`}
+                                                question={`¿Devolver las horas reservadas (${formatHours(exchange.hoursAmount)}) a ${exchange.requester.name}? Se cierra la disputa y no se puede deshacer.`}
                                                 confirmLabel="Sí, reembolsar"
                                                 pendingLabel="Resolviendo…"
                                             >
@@ -213,7 +213,7 @@ async function AdminDisputesContent({
                                                 name="resolution"
                                                 value={DisputeStatus.RESOLVED_RELEASE}
                                                 className="text-xs font-semibold px-3.5 py-2 rounded-lg"
-                                                question={`¿Pagar las ${formatHours(exchange.hoursAmount)} a ${exchange.provider.name}? Se cierra la disputa y no se puede deshacer.`}
+                                                question={`¿Pagar las horas reservadas (${formatHours(exchange.hoursAmount)}) a ${exchange.provider.name}? Se cierra la disputa y no se puede deshacer.`}
                                                 confirmLabel="Sí, liberar"
                                                 pendingLabel="Resolviendo…"
                                             >

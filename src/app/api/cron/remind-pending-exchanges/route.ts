@@ -73,7 +73,7 @@ async function handleReminderRequest(request: Request) {
                     userId: exchange.requesterId,
                     type: NotificationType.EXCHANGE_PENDING_REMINDER,
                     title: 'Solicitud pendiente desde hace más de 72 h',
-                    body: `«${getExchangeTitle(exchange)}» sigue pendiente de respuesta. Tus ${formatHours(exchange.hoursAmount)} siguen reservadas y a salvo; puedes esperar o cancelar para recuperarlas.`,
+                    body: `«${getExchangeTitle(exchange)}» sigue pendiente de respuesta. Tus horas reservadas (${formatHours(exchange.hoursAmount)}) siguen a salvo; puedes esperar o cancelar para recuperarlas.`,
                     link: `/exchanges/${exchange.id}`,
                 },
                 tx

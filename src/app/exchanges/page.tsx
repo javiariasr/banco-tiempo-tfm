@@ -7,7 +7,7 @@ import { prisma } from '@/lib/prisma';
 import { ExchangeStatus, HelpOfferStatus, HelpRequestStatus } from '@prisma/client';
 import Navbar from '@/components/Navbar';
 import { getPendingReminderInfo } from '@/lib/exchange-reminders';
-import { acceptExchange, completeExchange, cancelExchange } from './actions';
+import { acceptExchange, completeExchange } from './actions';
 import {
     exchangeOriginSelect,
     getExchangeTitle,
@@ -21,6 +21,7 @@ import ConfirmButton from '@/components/ConfirmButton';
 import SubmitButton from '@/components/SubmitButton';
 import HoursExplainer from '@/components/HoursExplainer';
 import { MINUS, TRANSACTION_LABELS, displayTransactionDescription, exchangeHoursLabel } from '@/lib/hours-vocabulary';
+import { getNextStep } from '@/lib/exchange-steps';
 
 const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
     PENDING: { label: '⏳ Pendiente de respuesta', style: 'bg-amber-100 text-amber-800' },
@@ -94,6 +95,129 @@ async function ExchangesDashboard() {
             orderBy: { createdAt: 'desc' },
         }),
     ]);
+
+    // Tarjetas con su próximo paso, agrupadas por lo que piden (Hito 5, X-02)
+    const now = new Date();
+    const cards = exchanges.map((ex) => {
+        const isRequester = ex.requesterId === user.id;
+        const isWorkshop = isWorkshopExchange(ex);
+        const workshopStarted = isWorkshop && ex.scheduledAt ? hasStarted(ex.scheduledAt, now) : false;
+        const { isOver72h, elapsedLabel } = getPendingReminderInfo(ex.status, ex.createdAt);
+        const otherName = isRequester ? ex.provider.name : ex.requester.name;
+        const nextStep = getNextStep({
+            status: ex.status,
+            hoursAmount: ex.hoursAmount,
+            scheduledAt: ex.scheduledAt,
+            isRequester,
+            otherName,
+            isWorkshop,
+            workshopStarted,
+            stalePendingLabel: isOver72h ? elapsedLabel : null,
+            hasMyReview: ex.reviews.length > 0,
+            now,
+        });
+        // Acción rápida en la tarjeta solo cuando toca ahora; el resto, en la sala
+        const quickAccept = !isRequester && ex.status === ExchangeStatus.PENDING;
+        const quickComplete =
+            isRequester &&
+            ex.status === ExchangeStatus.ACCEPTED &&
+            (isWorkshop ? workshopStarted : Boolean(ex.scheduledAt && ex.scheduledAt <= now));
+        return { ex, isRequester, isWorkshop, otherName, nextStep, quickAccept, quickComplete };
+    });
+    const needsAction = cards.filter((c) => c.nextStep.tone === 'action');
+    const inProgress = cards.filter(
+        (c) =>
+            c.nextStep.tone !== 'action' &&
+            (c.ex.status === ExchangeStatus.PENDING ||
+                c.ex.status === ExchangeStatus.ACCEPTED ||
+                c.ex.status === ExchangeStatus.DISPUTED)
+    );
+    const history = cards.filter((c) => !needsAction.includes(c) && !inProgress.includes(c));
+
+    const renderCard = ({ ex, isRequester, isWorkshop, otherName, nextStep, quickAccept, quickComplete }: (typeof cards)[number]) => {
+        const badge = STATUS_BADGES[ex.status];
+        const hoursLabel = formatHours(ex.hoursAmount);
+        const completeQuestion = isWorkshop
+            ? `¿Confirmas que el taller se ha celebrado? Se pagarán las horas reservadas (${hoursLabel}) y no se puede deshacer.`
+            : `¿Confirmas que ${otherName} ha realizado el servicio? Se le pagarán las horas reservadas (${hoursLabel}) y no se puede deshacer.`;
+        return (
+            <article
+                key={ex.id}
+                className="relative bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3 hover:border-indigo-300 transition"
+            >
+                <div className="flex flex-wrap items-center gap-1.5">
+                    <span className={`text-xs font-semibold px-2.5 py-1 rounded-md ${badge.style}`}>{badge.label}</span>
+                    {isHelpRequestExchange(ex) && (
+                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700">
+                            🙋 Busco ayuda
+                        </span>
+                    )}
+                    {isWorkshop && (
+                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-violet-50 text-violet-700">
+                            👥 Taller
+                        </span>
+                    )}
+                </div>
+                <div>
+                    <h3 className="text-base font-bold text-slate-900">
+                        {/* Enlace «estirado»: toda la tarjeta abre la sala; los botones quedan por encima */}
+                        <Link
+                            href={`/exchanges/${ex.id}`}
+                            className="after:absolute after:inset-0 after:rounded-2xl hover:text-indigo-700"
+                        >
+                            {getExchangeTitle(ex)}
+                        </Link>
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                        {isWorkshop
+                            ? isRequester
+                                ? `Taller de ${ex.provider.name}`
+                                : `Reserva de ${ex.requester.name}`
+                            : isRequester
+                              ? `Solicitado a ${ex.provider.name}`
+                              : `Solicitado por ${ex.requester.name}`}
+                        {' · '}
+                        <span className="font-semibold text-slate-700">{exchangeHoursLabel(ex.status, ex.hoursAmount)}</span>
+                    </p>
+                </div>
+                <p
+                    className={`text-sm ${
+                        nextStep.tone === 'action' ? 'font-semibold text-indigo-800' : 'text-slate-700'
+                    }`}
+                >
+                    {nextStep.tone === 'action' ? '👉 ' : ''}
+                    {nextStep.title}
+                </p>
+                {(quickAccept || quickComplete) && (
+                    <div className="relative z-10 flex flex-wrap gap-2 pt-1">
+                        {quickAccept && (
+                            <form action={acceptExchange.bind(null, ex.id)}>
+                                <SubmitButton
+                                    pendingLabel="Aceptando…"
+                                    className="tap bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                                >
+                                    ✓ Aceptar solicitud
+                                </SubmitButton>
+                            </form>
+                        )}
+                        {quickComplete && (
+                            <form action={completeExchange.bind(null, ex.id)}>
+                                <ConfirmButton
+                                    tone="primary"
+                                    className="text-xs font-semibold px-3.5 py-2 rounded-lg"
+                                    question={completeQuestion}
+                                    confirmLabel="Sí, pagar"
+                                    pendingLabel="Pagando…"
+                                >
+                                    {isWorkshop ? '✅ Confirmar asistencia y pagar' : '✅ Confirmar entrega y pagar'}
+                                </ConfirmButton>
+                            </form>
+                        )}
+                    </div>
+                )}
+            </article>
+        );
+    };
 
     return (
         <div className="max-w-6xl mx-auto space-y-8">
@@ -210,172 +334,35 @@ async function ExchangesDashboard() {
                             </Link>
                         </div>
                     ) : (
-                        <div className="space-y-4">
-                            {exchanges.map((ex) => {
-                                const isRequester = ex.requesterId === user.id;
-                                const isProvider = ex.providerId === user.id;
-                                const badge = STATUS_BADGES[ex.status];
-                                const isActive =
-                                    ex.status === ExchangeStatus.PENDING ||
-                                    ex.status === ExchangeStatus.ACCEPTED;
-                                const {
-                                    isOver72h: isStalePending,
-                                    elapsedLabel,
-                                } = getPendingReminderInfo(ex.status, ex.createdAt);
-                                // Reservas de taller: se confirman después de empezar y solo
-                                // el asistente puede cancelarlas (antes del inicio)
-                                const isWorkshop = isWorkshopExchange(ex);
-                                const workshopStarted =
-                                    isWorkshop && ex.scheduledAt ? hasStarted(ex.scheduledAt) : false;
-                                const canComplete = isRequester && (!isWorkshop || workshopStarted);
-                                const canCancel = !isWorkshop || (isRequester && !workshopStarted);
-                                // Preguntas de confirmación (Hito 5, G-01)
-                                const otherName = isRequester ? ex.provider.name : ex.requester.name;
-                                const hoursLabel = formatHours(ex.hoursAmount);
-                                const cancelQuestion = isRequester
-                                    ? `¿${isWorkshop ? 'Cancelar tu reserva' : 'Cancelar el intercambio'}? Recuperarás ${hoursLabel} y avisaremos a ${otherName}. No se puede deshacer.`
-                                    : `¿${ex.status === ExchangeStatus.PENDING ? 'Rechazar la solicitud' : 'Cancelar el intercambio'}? Se devolverán ${hoursLabel} a ${otherName} y le avisaremos. No se puede deshacer.`;
-                                const completeQuestion = isWorkshop
-                                    ? `¿Confirmas que el taller se ha celebrado? Se pagarán tus ${hoursLabel} reservadas y no se puede deshacer.`
-                                    : `¿Confirmas que ${otherName} ha realizado el servicio? Se le pagarán tus ${hoursLabel} reservadas y no se puede deshacer.`;
-                                const needsMyReview =
-                                    ex.status === ExchangeStatus.COMPLETED &&
-                                    ex.reviews.length === 0;
-
-                                return (
-                                    <div
-                                        key={ex.id}
-                                        className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4"
-                                    >
-                                        <div className="flex flex-wrap items-start justify-between gap-2">
-                                            <div>
-                                                <div className="flex flex-wrap items-center gap-1.5">
-                                                    <span
-                                                        className={`text-xs font-semibold px-2.5 py-1 rounded-md ${badge.style}`}
-                                                    >
-                                                        {badge.label}
-                                                    </span>
-                                                    {isHelpRequestExchange(ex) && (
-                                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700">
-                                                            🙋 Busco ayuda
-                                                        </span>
-                                                    )}
-                                                    {isWorkshop && (
-                                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-violet-50 text-violet-700">
-                                                            👥 Taller
-                                                        </span>
-                                                    )}
-                                                    {needsMyReview && (
-                                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
-                                                            ⭐ Pendiente de valorar
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <h3 className="text-base font-bold text-slate-900 mt-2">
-                                                    {getExchangeTitle(ex)}
-                                                </h3>
-                                                <p className="text-xs text-slate-500 mt-0.5">
-                                                    {isWorkshop
-                                                        ? isRequester
-                                                            ? `Taller de ${ex.provider.name}`
-                                                            : `Reserva de ${ex.requester.name}`
-                                                        : isRequester
-                                                          ? `Solicitado a ${ex.provider.name}`
-                                                          : `Solicitado por ${ex.requester.name}`}
-                                                    {' · '}
-                                                    <span className="font-semibold text-slate-700">
-                                                        {exchangeHoursLabel(ex.status, ex.hoursAmount)}
-                                                    </span>
-                                                </p>
-                                            </div>
-
-                                            <Link
-                                                href={`/exchanges/${ex.id}`}
-                                                className={`tap text-xs font-semibold px-3 py-1.5 rounded-lg transition ${
-                                                    needsMyReview
-                                                        ? 'bg-amber-400 text-amber-950 hover:bg-amber-300'
-                                                        : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
-                                                }`}
-                                            >
-                                                {needsMyReview
-                                                    ? '⭐ Valorar / Chat'
-                                                    : '💬 Abrir sala / Chat'}
-                                            </Link>
-                                        </div>
-
-                                        {/* Aviso si lleva > 72h en PENDING sin cancelación automática */}
-                                        {isStalePending && (
-                                            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
-                                                <p className="font-semibold">
-                                                    ⌛ Solicitud pendiente desde hace{' '}
-                                                    {elapsedLabel} (más de 72 h)
-                                                </p>
-                                                <p className="text-amber-800">
-                                                    {isRequester
-                                                        ? `Tus ${formatHours(ex.hoursAmount)} siguen reservadas y a salvo. Si hay indisponibilidad o vacaciones y prefieres no esperar, puedes cancelarla abajo y recuperarlas.`
-                                                        : 'Esta solicitud lleva más de 72 h esperando tu respuesta. Acéptala o recházala para que el solicitante recupere sus horas reservadas.'}
-                                                </p>
-                                            </div>
-                                        )}
-
-                                        {/* Botones de acción según el rol y estado */}
-                                        {isActive && isWorkshop && isRequester && !workshopStarted && (
-                                            <p className="text-xs text-slate-500">
-                                                Podrás confirmar tu asistencia cuando empiece el taller.
-                                            </p>
-                                        )}
-                                        {isActive && (canComplete || canCancel || (isProvider && ex.status === ExchangeStatus.PENDING)) && (
-                                            <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
-                                                {isProvider && ex.status === ExchangeStatus.PENDING && (
-                                                    <form action={acceptExchange.bind(null, ex.id)}>
-                                                        <SubmitButton
-                                                            pendingLabel="Aceptando…"
-                                                            className="tap bg-indigo-600 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
-                                                        >
-                                                            ✓ Aceptar solicitud
-                                                        </SubmitButton>
-                                                    </form>
-                                                )}
-
-                                                {canComplete && (
-                                                    <form action={completeExchange.bind(null, ex.id)}>
-                                                        <ConfirmButton
-                                                            tone="primary"
-                                                            className="text-xs font-medium px-3.5 py-2 rounded-lg"
-                                                            question={completeQuestion}
-                                                            confirmLabel="Sí, pagar"
-                                                            pendingLabel="Pagando…"
-                                                        >
-                                                            {isWorkshop
-                                                                ? '✅ Confirmar asistencia (Liberar pago)'
-                                                                : '✅ Confirmar servicio realizado (Liberar pago)'}
-                                                        </ConfirmButton>
-                                                    </form>
-                                                )}
-
-                                                {canCancel && (
-                                                <form action={cancelExchange.bind(null, ex.id)}>
-                                                    <ConfirmButton
-                                                        className="text-xs font-medium px-3.5 py-2 rounded-lg"
-                                                        question={cancelQuestion}
-                                                        confirmLabel={isProvider && ex.status === ExchangeStatus.PENDING ? 'Sí, rechazar' : 'Sí, cancelar'}
-                                                        pendingLabel="Cancelando…"
-                                                    >
-                                                        {isStalePending
-                                                            ? isRequester
-                                                                ? `Cancelar y recuperar ${formatHours(ex.hoursAmount)}`
-                                                                : 'Rechazar solicitud'
-                                                            : isWorkshop
-                                                              ? 'Cancelar mi reserva'
-                                                              : 'Cancelar intercambio'}
-                                                    </ConfirmButton>
-                                                </form>
-                                                )}
-                                            </div>
-                                        )}
-                                    </div>
-                                );
-                            })}
+                        <div className="space-y-6">
+                            {needsAction.length > 0 && (
+                                <section aria-labelledby="ex-action" className="space-y-3">
+                                    <h3 id="ex-action" className="text-sm font-bold text-indigo-800 uppercase tracking-wider">
+                                        Requieren tu acción ({needsAction.length})
+                                    </h3>
+                                    {needsAction.map(renderCard)}
+                                </section>
+                            )}
+                            {inProgress.length > 0 && (
+                                <section aria-labelledby="ex-progress" className="space-y-3">
+                                    <h3 id="ex-progress" className="text-sm font-bold text-slate-700 uppercase tracking-wider">
+                                        En curso ({inProgress.length})
+                                    </h3>
+                                    {inProgress.map(renderCard)}
+                                </section>
+                            )}
+                            {history.length > 0 && (
+                                <details className="group space-y-3">
+                                    <summary className="tap-area cursor-pointer list-none flex min-h-11 items-center justify-between gap-3 text-sm font-bold text-slate-700 uppercase tracking-wider">
+                                        <span>Historial ({history.length})</span>
+                                        <span className="text-xs font-medium normal-case tracking-normal text-indigo-700">
+                                            <span className="group-open:hidden">Ver</span>
+                                            <span className="hidden group-open:inline">Ocultar</span>
+                                        </span>
+                                    </summary>
+                                    <div className="space-y-3 pt-1">{history.map(renderCard)}</div>
+                                </details>
+                            )}
                         </div>
                     )}
                 </div>

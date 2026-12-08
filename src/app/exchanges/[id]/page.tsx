@@ -20,6 +20,8 @@ import ConfirmButton from '@/components/ConfirmButton';
 import SubmitButton from '@/components/SubmitButton';
 import HoursExplainer from '@/components/HoursExplainer';
 import { exchangeHoursLabel } from '@/lib/hours-vocabulary';
+import { ExchangeTimeline, NextStepBox } from '@/components/ExchangeTimeline';
+import { getExchangeTimeline, getNextStep } from '@/lib/exchange-steps';
 
 const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
     PENDING: { label: '⏳ Pendiente de respuesta', style: 'bg-amber-100 text-amber-800' },
@@ -114,8 +116,22 @@ async function ExchangeRoomContent({
         ? `¿${workshop ? 'Cancelar tu reserva' : 'Cancelar el intercambio'}? Recuperarás ${hoursLabel} y avisaremos a ${otherUserName}. No se puede deshacer.`
         : `¿${exchange.status === ExchangeStatus.PENDING ? 'Rechazar la solicitud' : 'Cancelar el intercambio'}? Se devolverán ${hoursLabel} a ${otherUserName} y le avisaremos. No se puede deshacer.`;
     const completeQuestion = workshop
-        ? `¿Confirmas que el taller se ha celebrado? Se pagarán tus ${hoursLabel} reservadas y no se puede deshacer.`
-        : `¿Confirmas que ${otherUserName} ha realizado el servicio? Se le pagarán tus ${hoursLabel} reservadas y no se puede deshacer.`;
+        ? `¿Confirmas que el taller se ha celebrado? Se pagarán las horas reservadas (${hoursLabel}) y no se puede deshacer.`
+        : `¿Confirmas que ${otherUserName} ha realizado el servicio? Se le pagarán las horas reservadas (${hoursLabel}) y no se puede deshacer.`;
+    // Línea de pasos y próximo paso según rol y estado (Hito 5, X-01)
+    const stepContext = {
+        status: exchange.status,
+        hoursAmount: exchange.hoursAmount,
+        scheduledAt: exchange.scheduledAt,
+        isRequester,
+        otherName: otherUserName,
+        isWorkshop: Boolean(workshop),
+        workshopStarted,
+        stalePendingLabel: isStalePending ? elapsedLabel : null,
+        hasMyReview: Boolean(myReview),
+    };
+    const timeline = getExchangeTimeline(stepContext);
+    const nextStep = getNextStep(stepContext);
     const formattedScheduledAt = exchange.scheduledAt
         ? new Intl.DateTimeFormat('es-ES', {
               dateStyle: 'full',
@@ -152,46 +168,6 @@ async function ExchangeRoomContent({
             {disputeNotice === 'opened' && (
                 <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
                     ⚠️ Se ha registrado la incidencia. Las horas reservadas quedan congeladas hasta que la moderación resuelva el caso.
-                </div>
-            )}
-
-            {isStalePending && (
-                <div className="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-sm text-amber-950 flex flex-wrap items-center justify-between gap-4">
-                    <div className="space-y-1 flex-1 min-w-64">
-                        <p className="font-bold">
-                            ⌛ Solicitud pendiente desde hace{' '}
-                            {elapsedLabel} (más de 72 h)
-                        </p>
-                        <p className="text-xs text-amber-900">
-                            {isRequester
-                                ? `No la hemos cancelado automáticamente por si tenéis un periodo de vacaciones o indisponibilidad temporal. Tus ${formatHours(exchange.hoursAmount)} siguen reservadas y a salvo; puedes cancelar si prefieres recuperarlas ahora.`
-                                : 'Esta solicitud lleva más de 72 h esperando respuesta. Puedes aceptarla si seguís adelante o rechazarla manualmente para devolver las horas al solicitante.'}
-                        </p>
-                    </div>
-                    <div className="flex flex-wrap gap-2">
-                        {isProvider && (
-                            <form action={acceptExchange.bind(null, exchange.id)}>
-                                <SubmitButton
-                                    pendingLabel="Aceptando…"
-                                    className="tap bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
-                                >
-                                    ✓ Aceptar solicitud
-                                </SubmitButton>
-                            </form>
-                        )}
-                        <form action={cancelExchange.bind(null, exchange.id)}>
-                            <ConfirmButton
-                                className="text-xs font-semibold px-3.5 py-2 rounded-lg"
-                                question={cancelQuestion}
-                                confirmLabel={isRequester ? 'Sí, cancelar' : 'Sí, rechazar'}
-                                pendingLabel={isRequester ? 'Cancelando…' : 'Rechazando…'}
-                            >
-                                {isRequester
-                                    ? `Cancelar y recuperar ${formatHours(exchange.hoursAmount)}`
-                                    : 'Rechazar solicitud'}
-                            </ConfirmButton>
-                        </form>
-                    </div>
                 </div>
             )}
 
@@ -237,48 +213,70 @@ async function ExchangeRoomContent({
                         </p>
                     </div>
 
-                    {isActive && (canComplete || canCancel || (isProvider && exchange.status === ExchangeStatus.PENDING)) && (
-                        <div className="flex flex-wrap gap-2">
-                            {isProvider && exchange.status === ExchangeStatus.PENDING && (
-                                <form action={acceptExchange.bind(null, exchange.id)}>
-                                    <SubmitButton
-                                        pendingLabel="Aceptando…"
-                                        className="tap bg-indigo-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
-                                    >
-                                        ✓ Aceptar solicitud
-                                    </SubmitButton>
-                                </form>
-                            )}
-
-                            {canComplete && (
-                                <form action={completeExchange.bind(null, exchange.id)}>
-                                    <ConfirmButton
-                                        tone="primary"
-                                        className="text-xs font-medium px-4 py-2 rounded-lg"
-                                        question={completeQuestion}
-                                        confirmLabel="Sí, pagar"
-                                        pendingLabel="Pagando…"
-                                    >
-                                        {workshop ? '✅ Confirmar asistencia y pagar' : '✅ Confirmar entrega y pagar'}
-                                    </ConfirmButton>
-                                </form>
-                            )}
-
-                            {canCancel && (
-                                <form action={cancelExchange.bind(null, exchange.id)}>
-                                    <ConfirmButton
-                                        className="text-xs font-medium px-4 py-2 rounded-lg"
-                                        question={cancelQuestion}
-                                        confirmLabel={isProvider && exchange.status === ExchangeStatus.PENDING ? 'Sí, rechazar' : 'Sí, cancelar'}
-                                        pendingLabel="Cancelando…"
-                                    >
-                                        {workshop ? 'Cancelar mi reserva' : 'Cancelar'}
-                                    </ConfirmButton>
-                                </form>
-                            )}
-                        </div>
-                    )}
                 </div>
+
+                <ExchangeTimeline steps={timeline} />
+
+                <NextStepBox step={nextStep}>
+                    {isProvider && exchange.status === ExchangeStatus.PENDING && (
+                        <>
+                            <form action={acceptExchange.bind(null, exchange.id)}>
+                                <SubmitButton
+                                    pendingLabel="Aceptando…"
+                                    className="tap bg-indigo-600 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                                >
+                                    ✓ Aceptar solicitud
+                                </SubmitButton>
+                            </form>
+                            <form action={cancelExchange.bind(null, exchange.id)}>
+                                <ConfirmButton
+                                    className="text-sm font-semibold px-4 py-2 rounded-lg"
+                                    question={cancelQuestion}
+                                    confirmLabel="Sí, rechazar"
+                                    pendingLabel="Rechazando…"
+                                >
+                                    Rechazar
+                                </ConfirmButton>
+                            </form>
+                        </>
+                    )}
+
+                    {isRequester && exchange.status === ExchangeStatus.PENDING && (
+                        <form action={cancelExchange.bind(null, exchange.id)}>
+                            <ConfirmButton
+                                className="text-sm font-semibold px-4 py-2 rounded-lg"
+                                question={cancelQuestion}
+                                confirmLabel="Sí, cancelar"
+                                pendingLabel="Cancelando…"
+                            >
+                                Cancelar y recuperar {formatHours(exchange.hoursAmount)}
+                            </ConfirmButton>
+                        </form>
+                    )}
+
+                    {exchange.status === ExchangeStatus.ACCEPTED && canComplete && (
+                        <form action={completeExchange.bind(null, exchange.id)}>
+                            <ConfirmButton
+                                tone="primary"
+                                className="text-sm font-semibold px-4 py-2 rounded-lg"
+                                question={completeQuestion}
+                                confirmLabel="Sí, pagar"
+                                pendingLabel="Pagando…"
+                            >
+                                {workshop ? '✅ Confirmar asistencia y pagar' : '✅ Confirmar entrega y pagar'}
+                            </ConfirmButton>
+                        </form>
+                    )}
+
+                    {exchange.status === ExchangeStatus.COMPLETED && !myReview && (
+                        <a
+                            href="#valoracion"
+                            className="tap inline-flex items-center bg-indigo-600 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-indigo-700 transition"
+                        >
+                            ⭐ Valorar ahora
+                        </a>
+                    )}
+                </NextStepBox>
 
                 {/* Reparto del pago de un taller: a quién van las horas al confirmar */}
                 {workshop && workshopSplit && exchange.status === ExchangeStatus.ACCEPTED && (
@@ -316,7 +314,7 @@ async function ExchangeRoomContent({
                             Cálculo con {workshop.bookedCount} {workshop.bookedCount === 1 ? 'asistente' : 'asistentes'}
                             {workshopStarted ? '' : ' a día de hoy (puede cambiar hasta que empiece)'}.{' '}
                             <a href="#fondo" className="text-violet-700 font-medium hover:underline">
-                                ¿Qué es el Fondo Comunitario?
+                                ¿Por qué? (ver abajo)
                             </a>
                         </p>
                     </div>
@@ -389,18 +387,38 @@ async function ExchangeRoomContent({
                 </div>
             )}
 
+            {/* La explicación completa del fondo, plegada: el resumen va arriba (Hito 5, X-05) */}
             {workshop && (
-                <CommunityFundExplainer
-                    durationHours={workshop.durationHours}
-                    maxParticipants={workshop.maxParticipants}
-                    bookedCount={workshop.bookedCount}
-                    compact
-                />
+                <details className="group rounded-2xl border border-violet-200 bg-white shadow-2xs">
+                    <summary className="tap-area cursor-pointer list-none flex min-h-11 items-center justify-between gap-3 px-5 py-3 text-sm font-semibold text-violet-900">
+                        <span>💜 ¿Por qué una parte va al Fondo Comunitario?</span>
+                        <svg
+                            aria-hidden="true"
+                            viewBox="0 0 20 20"
+                            fill="currentColor"
+                            className="size-5 shrink-0 transition-transform group-open:rotate-180"
+                        >
+                            <path
+                                fillRule="evenodd"
+                                d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+                                clipRule="evenodd"
+                            />
+                        </svg>
+                    </summary>
+                    <div className="px-2 pb-2">
+                        <CommunityFundExplainer
+                            durationHours={workshop.durationHours}
+                            maxParticipants={workshop.maxParticipants}
+                            bookedCount={workshop.bookedCount}
+                            compact
+                        />
+                    </div>
+                </details>
             )}
 
             {/* Bloque de Valoración (solo visible cuando el intercambio está COMPLETED) */}
             {exchange.status === ExchangeStatus.COMPLETED && (
-                <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                <div id="valoracion" className="scroll-mt-24 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
                     <h2 className="text-base font-bold text-slate-900">
                         Valoración de la experiencia con {otherUserName}
                     </h2>
@@ -567,17 +585,52 @@ async function ExchangeRoomContent({
                 isActive && (
                     <details className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs group">
                         <summary className="text-sm font-semibold text-slate-700 hover:text-red-700 cursor-pointer list-none flex min-h-11 items-center justify-between gap-3">
-                            <span>⚠️ ¿Hay algún problema? Abrir incidencia o disputa</span>
-                            <span className="text-xs text-slate-500 group-open:hidden">
-                                Desplegar
+                            <span>
+                                ⚠️ ¿Hay algún problema?{' '}
+                                {exchange.status === ExchangeStatus.ACCEPTED && canCancel
+                                    ? 'Cancelar o abrir una incidencia'
+                                    : 'Abrir una incidencia'}
                             </span>
+                            {/* Chevron que gira al abrir (Hito 5, X-06) */}
+                            <svg
+                                aria-hidden="true"
+                                viewBox="0 0 20 20"
+                                fill="currentColor"
+                                className="size-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180"
+                            >
+                                <path
+                                    fillRule="evenodd"
+                                    d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
+                                    clipRule="evenodd"
+                                />
+                            </svg>
                         </summary>
+                        {exchange.status === ExchangeStatus.ACCEPTED && canCancel && (
+                            <form
+                                action={cancelExchange.bind(null, exchange.id)}
+                                className="mt-4 pt-4 border-t border-slate-100 space-y-2"
+                            >
+                                <p className="text-xs text-slate-600">
+                                    {isRequester
+                                        ? `Si ya no vais a hacer la sesión, cancela y recuperarás las horas reservadas (${formatHours(exchange.hoursAmount)}).`
+                                        : `Si no puedes hacer la sesión, cancela y ${otherUserName} recuperará sus horas reservadas (${formatHours(exchange.hoursAmount)}).`}
+                                </p>
+                                <ConfirmButton
+                                    className="text-sm font-semibold px-4 py-2 rounded-lg"
+                                    question={cancelQuestion}
+                                    confirmLabel="Sí, cancelar"
+                                    pendingLabel="Cancelando…"
+                                >
+                                    {workshop ? 'Cancelar mi reserva' : 'Cancelar el intercambio'}
+                                </ConfirmButton>
+                            </form>
+                        )}
                         <form
                             action={openDispute.bind(null, exchange.id)}
                             className="mt-4 pt-4 border-t border-slate-100 space-y-3"
                         >
                             <p className="text-xs text-slate-600">
-                                Al abrir una disputa, el intercambio pasará a estado{' '}
+                                <strong className="text-slate-800">Abrir una incidencia.</strong> Al abrirla, el intercambio pasará a estado{' '}
                                 <strong>En disputa</strong> y las{' '}
                                 <strong>{formatHoursLong(exchange.hoursAmount)}</strong> reservadas
                                 quedarán congeladas hasta que la moderación revise el caso.
