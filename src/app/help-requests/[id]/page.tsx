@@ -39,7 +39,7 @@ function OfferForm({ requestId, again }: { requestId: string; again: boolean }) 
             </label>
             <button
                 type="submit"
-                className="w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
+                className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
             >
                 {again ? 'Volver a ofrecerme' : '🙋 Ofrecer ayuda'}
             </button>
@@ -149,7 +149,7 @@ async function HelpRequestDetail({
     return (
         <div className="max-w-4xl mx-auto space-y-6">
             <div>
-                <Link href="/?tab=requests" className="text-sm text-indigo-600 hover:underline">
+                <Link href="/?tab=requests" className="tap text-sm text-indigo-600 hover:underline">
                     ← Volver al tablón «Busco ayuda»
                 </Link>
             </div>
@@ -238,7 +238,7 @@ async function HelpRequestDetail({
                                                     <div className="min-w-0">
                                                         <Link
                                                             href={`/users/${offer.helper.id}`}
-                                                            className="text-sm font-semibold text-slate-800 hover:text-indigo-600"
+                                                            className="tap-area text-sm font-semibold text-slate-800 hover:text-indigo-600"
                                                         >
                                                             {offer.helper.name}
                                                         </Link>
@@ -264,7 +264,7 @@ async function HelpRequestDetail({
                                                             <form action={acceptOffer.bind(null, offer.id)}>
                                                                 <button
                                                                     type="submit"
-                                                                    className="bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-emerald-700 transition cursor-pointer"
+                                                                    className="tap bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-emerald-700 transition cursor-pointer"
                                                                 >
                                                                     Aceptar ({helpRequest.hoursOffered.toFixed(1)} h)
                                                                 </button>
@@ -302,7 +302,7 @@ async function HelpRequestDetail({
                         {isParticipant && activeExchange && (
                             <Link
                                 href={`/exchanges/${activeExchange.id}`}
-                                className="block text-center w-full bg-slate-900 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-600 transition"
+                                className="tap block text-center w-full bg-slate-900 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-600 transition"
                             >
                                 Ir al intercambio →
                             </Link>
@@ -312,7 +312,7 @@ async function HelpRequestDetail({
                             isOpen && (
                                 <Link
                                     href="/login"
-                                    className="block text-center w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
+                                    className="tap block text-center w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
                                 >
                                     Inicia sesión para ofrecer ayuda
                                 </Link>
@@ -322,7 +322,7 @@ async function HelpRequestDetail({
                                 <form action={closeHelpRequest.bind(null, helpRequest.id)} className="pt-2 border-t border-slate-100">
                                     <button
                                         type="submit"
-                                        className="w-full py-2 px-4 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                                        className="tap w-full py-2 px-4 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer"
                                     >
                                         🔒 Cerrar petición
                                     </button>
@@ -346,7 +346,7 @@ async function HelpRequestDetail({
                                         <form action={withdrawOffer.bind(null, myOffer.id)}>
                                             <button
                                                 type="submit"
-                                                className="w-full py-2 px-4 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                                                className="tap w-full py-2 px-4 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer"
                                             >
                                                 Retirar mi oferta
                                             </button>
@@ -389,7 +389,7 @@ async function HelpRequestDetail({
                         </h3>
                         <Link
                             href={`/users/${requester.id}`}
-                            className="block text-lg font-bold text-slate-900 hover:text-indigo-600 transition"
+                            className="tap-area block text-lg font-bold text-slate-900 hover:text-indigo-600 transition"
                         >
                             {requester.name}
                         </Link>

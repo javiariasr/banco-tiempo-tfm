@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "eslint",
     "seed:demo": "tsx prisma/seed-demo.ts",
-    "seed:demo-workshops": "tsx prisma/seed-demo-workshops.ts"
+    "seed:demo-workshops": "tsx prisma/seed-demo-workshops.ts",
+    "seed:demo-admin": "tsx prisma/seed-demo-admin.ts",
+    "check:mobile": "node scripts/check-mobile.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",

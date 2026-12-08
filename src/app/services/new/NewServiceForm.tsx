@@ -58,7 +58,7 @@ export default function NewServiceForm({ serverError }: { serverError?: string }
                         type="button"
                         onClick={handleGenerate}
                         disabled={isGenerating || !idea.trim()}
-                        className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition cursor-pointer whitespace-nowrap"
+                        className="tap bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition cursor-pointer whitespace-nowrap"
                     >
                         {isGenerating ? '✨ Redactando...' : '✨ Autocompletar'}
                     </button>
@@ -150,13 +150,13 @@ export default function NewServiceForm({ serverError }: { serverError?: string }
                 <div className="pt-2 flex justify-end gap-3">
                     <Link
                         href="/"
-                        className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+                        className="tap px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
                     >
                         Cancelar
                     </Link>
                     <button
                         type="submit"
-                        className="bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
+                        className="tap bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
                     >
                         Publicar servicio
                     </button>

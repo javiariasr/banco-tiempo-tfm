@@ -24,7 +24,7 @@ async function FormContent({ searchParams }: { searchParams: Promise<{ error?: s
     return (
         <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
             <div>
-                <Link href="/?tab=workshops" className="text-sm text-indigo-600 hover:underline">
+                <Link href="/?tab=workshops" className="tap text-sm text-indigo-600 hover:underline">
                     ← Volver a los talleres
                 </Link>
                 <h1 className="text-2xl font-bold text-slate-900 mt-2">Organizar un taller grupal</h1>

@@ -29,9 +29,11 @@ export default function LoginForm({
     const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
     const [uniFilter, setUniFilter] = useState('');
     const [selectedUniversityId, setSelectedUniversityId] = useState('');
-    const [centers, setCenters] = useState<CampusCenterOption[]>([]);
+    const [loadedCenters, setLoadedCenters] = useState<{
+        universityId: string;
+        centers: CampusCenterOption[];
+    } | null>(null);
     const [selectedCenterId, setSelectedCenterId] = useState('');
-    const [loadingCenters, setLoadingCenters] = useState(false);
 
     const filteredUniversities = useMemo(() => {
         const q = uniFilter.trim().toLowerCase();
@@ -43,29 +45,23 @@ export default function LoginForm({
         );
     }, [universities, uniFilter]);
 
+    // Centros cargados junto con la universidad a la que pertenecen: la lista y
+    // el estado «cargando» se derivan de ahí, sin cambiar estado dentro del efecto.
+    const centers = loadedCenters?.universityId === selectedUniversityId ? loadedCenters.centers : [];
+    const loadingCenters = !!selectedUniversityId && loadedCenters?.universityId !== selectedUniversityId;
+
     useEffect(() => {
-        setSelectedCenterId('');
-        if (!selectedUniversityId) {
-            setCenters([]);
-            return;
-        }
+        if (!selectedUniversityId) return;
 
         let cancelled = false;
-        setLoadingCenters(true);
+        const store = (list: CampusCenterOption[]) => {
+            if (!cancelled) setLoadedCenters({ universityId: selectedUniversityId, centers: list });
+        };
 
         fetch(`/api/universities/${selectedUniversityId}/centers`)
             .then((res) => res.json())
-            .then((data) => {
-                if (!cancelled) {
-                    setCenters(Array.isArray(data.centers) ? data.centers : []);
-                }
-            })
-            .catch(() => {
-                if (!cancelled) setCenters([]);
-            })
-            .finally(() => {
-                if (!cancelled) setLoadingCenters(false);
-            });
+            .then((data) => store(Array.isArray(data.centers) ? data.centers : []))
+            .catch(() => store([]));
 
         return () => {
             cancelled = true;
@@ -78,7 +74,7 @@ export default function LoginForm({
                 <button
                     type="button"
                     onClick={() => setMode('login')}
-                    className={`py-2 rounded-lg transition cursor-pointer ${mode === 'login'
+                    className={`tap py-2 rounded-lg transition cursor-pointer ${mode === 'login'
                         ? 'bg-white text-slate-900 shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900'
                         }`}
@@ -88,7 +84,7 @@ export default function LoginForm({
                 <button
                     type="button"
                     onClick={() => setMode('signup')}
-                    className={`py-2 rounded-lg transition cursor-pointer ${mode === 'signup'
+                    className={`tap py-2 rounded-lg transition cursor-pointer ${mode === 'signup'
                         ? 'bg-white text-slate-900 shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900'
                         }`}
@@ -114,7 +110,7 @@ export default function LoginForm({
 
                 <div className="relative flex items-center justify-center">
                     <div className="border-t border-slate-200 w-full" />
-                    <span className="bg-white px-3 text-xs text-slate-400 uppercase tracking-wider">
+                    <span className="bg-white px-3 text-xs text-slate-400 uppercase tracking-wider whitespace-nowrap">
                         o con correo
                     </span>
                     <div className="border-t border-slate-200 w-full" />
@@ -124,34 +120,40 @@ export default function LoginForm({
             {mode === 'login' ? (
                 <form action={login} className="space-y-4">
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <label htmlFor="login-email" className="block text-sm font-medium text-slate-700 mb-1">
                             Correo electrónico
                         </label>
                         <input
+                            id="login-email"
                             name="email"
                             type="email"
                             required
                             placeholder="tu.correo@universidad.es"
+                            autoComplete="email"
+                            autoCapitalize="none"
+                            spellCheck={false}
                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <label htmlFor="login-password" className="block text-sm font-medium text-slate-700 mb-1">
                             Contraseña
                         </label>
                         <input
+                            id="login-password"
                             name="password"
                             type="password"
                             required
                             placeholder="••••••••"
+                            autoComplete="current-password"
                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
                         />
                     </div>
 
                     <button
                         type="submit"
-                        className="w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                        className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
                     >
                         Entrar en ChronoShare
                     </button>
@@ -159,40 +161,48 @@ export default function LoginForm({
             ) : (
                 <form action={signup} className="space-y-4">
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <label htmlFor="signup-name" className="block text-sm font-medium text-slate-700 mb-1">
                             Nombre completo *
                         </label>
                         <input
+                            id="signup-name"
                             name="name"
                             type="text"
                             required
+                            autoComplete="name"
                             placeholder="Ej. Laura García"
                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <label htmlFor="signup-email" className="block text-sm font-medium text-slate-700 mb-1">
                             Correo electrónico *
                         </label>
                         <input
+                            id="signup-email"
                             name="email"
                             type="email"
                             required
                             placeholder="laura@alumno.uned.es"
+                            autoComplete="email"
+                            autoCapitalize="none"
+                            spellCheck={false}
                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
                         />
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <label htmlFor="signup-password" className="block text-sm font-medium text-slate-700 mb-1">
                             Contraseña (mín. 6 caracteres) *
                         </label>
                         <input
+                            id="signup-password"
                             name="password"
                             type="password"
                             required
                             minLength={6}
+                            autoComplete="new-password"
                             placeholder="••••••••"
                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
                         />
@@ -213,7 +223,10 @@ export default function LoginForm({
                             <select
                                 name="universityId"
                                 value={selectedUniversityId}
-                                onChange={(e) => setSelectedUniversityId(e.target.value)}
+                                onChange={(e) => {
+                                    setSelectedUniversityId(e.target.value);
+                                    setSelectedCenterId('');
+                                }}
                                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
                             >
                                 <option value="">
@@ -271,7 +284,7 @@ export default function LoginForm({
 
                     <button
                         type="submit"
-                        className="w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                        className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
                     >
                         Registrarse y recibir 5.0 horas
                     </button>

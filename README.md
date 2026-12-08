@@ -37,11 +37,17 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Row Level Security:** RLS activado en todas las tablas; la API pública de Supabase no tiene acceso a los datos (`prisma/sql/enable-rls.sql`).
 * **Control de concurrencia:** Las operaciones con horas usan transiciones de estado condicionadas (*compare-and-set*) que impiden dobles pagos o saldos negativos ante peticiones simultáneas.
 
+### Hito 4 — Revisión Móvil Completa
+* **Navegación móvil:** Por debajo de 1024 px, menú ☰ con la cuenta, la moderación y el cierre de sesión (API nativa `popover`) y barra inferior fija con Inicio, Intercambios, Publicar, Impacto y Perfil, que respeta la zona segura del iPhone.
+* **Uso con el dedo:** Zonas táctiles de 44 px (utilidades `tap` y `tap-area`), letra de 16 px en las casillas para evitar el zoom de iOS, autocompletado en el acceso, teclado de búsqueda y teclado decimal.
+* **Revisión página a página** a 320, 360, 390 y 768 px, incluidas las pantallas con sesión y la consola de administración, y nada que dependa solo del *hover*.
+* **Comprobación automática (`npm run check:mobile`):** Recorre la app en Chrome headless a varios anchos y detecta desbordamientos, casillas que provocan zoom y zonas táctiles pequeñas.
+* **Datos demo del administrador (`npm run seed:demo-admin`):** Actividad aditiva para la cuenta de evaluación (chat, solicitud recibida, reseña, reserva de taller y una disputa que resolver).
+
 ---
 
 ## 🗺️ Hoja de Ruta (hitos futuros)
 
-* **Revisión móvil completa:** comprobar que toda la aplicación, incluidas las pantallas con sesión iniciada, se ve y se usa bien en el móvil.
 * **Tests de toda la aplicación:** cobertura automatizada de la lógica crítica (Escrow, concurrencia, disputas, conservación de horas e insignias) sin dejar datos en la base de datos.
 * **Revisión de seguridad en profundidad:** uno de los últimos hitos, antes de la versión final.
 * **Despliegue:** solo cuando se decida que es la versión final del TFM.
@@ -63,13 +69,18 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 ```text
 ├── docs/
 │   ├── HITO2.md                  # Memoria técnica detallada del Hito 2
-│   └── HITO3.md                  # Memoria técnica del Hito 3
+│   ├── HITO3.md                  # Memoria técnica del Hito 3
+│   ├── HITO4.md                  # Memoria técnica del Hito 4 (revisión móvil)
+│   └── img/hito4/                # Capturas de antes y después en móvil
 ├── prisma/
 │   ├── schema.prisma             # Esquema relacional (User, University, CampusCenter, Service, Exchange, Transaction, Review, Notification, Dispute, HelpRequest, HelpOffer, Report, Workshop)
 │   ├── seed-ruct.ts              # Script de carga del catálogo oficial RUCT
 │   ├── seed-demo.ts              # Datos de demostración solo aditivos (npm run seed:demo)
 │   ├── seed-demo-workshops.ts    # Talleres de demostración solo aditivos (npm run seed:demo-workshops)
+│   ├── seed-demo-admin.ts        # Actividad demo de la cuenta de evaluación, solo aditiva (npm run seed:demo-admin)
 │   └── sql/enable-rls.sql        # Activación idempotente de Row Level Security
+├── scripts/
+│   └── check-mobile.mjs          # Comprobación automática de la interfaz en móvil (npm run check:mobile)
 └── src/
     ├── app/
     │   ├── admin/                # Consola ADMIN: disputas, denuncias (reports) y auditoría del libro mayor (audit)
@@ -88,7 +99,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
     │   ├── users/[id]/           # Perfil público de miembros de la comunidad
     │   ├── workshops/            # Talleres grupales: alta, ficha, reservas y cancelación
     │   └── page.tsx              # Marketplace principal (Ofertas / Busco ayuda / Talleres) con filtros avanzados
-    ├── components/               # Navbar con badge de actividad, NotificationBell, MarketplaceFilters, ReputationSummary
+    ├── components/               # Navbar (menú ☰), MobileTabBar, NotificationBell, MarketplaceFilters, ReputationSummary
     ├── lib/                      # Prisma, notificaciones, calendario, control de admin, transiciones de estado y recordatorios
     └── utils/supabase/           # Clientes SSR y navegador de Supabase
 ```
@@ -131,6 +142,13 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
    ```
    La aplicación estará disponible en `http://localhost:3000`.
 
+   **Probar desde el móvil:** con el móvil en la misma red wifi, abre `http://<IP-del-ordenador>:3000`. `next.config.ts` permite los orígenes `192.168.*.*` (`allowedDevOrigins`); si tu red usa otro rango, añádelo ahí.
+
+6. **Comprobación móvil automática** (con la aplicación arrancada):
+   ```bash
+   npm run check:mobile
+   ```
+
 ---
 
 ## 🔑 Credenciales de Evaluación
@@ -149,3 +167,4 @@ La cuenta de administrador da acceso a la consola de moderación `/admin/dispute
 
 * [Detalle técnico del Hito 2 (`docs/HITO2.md`)](./docs/HITO2.md)
 * [Detalle técnico del Hito 3 (`docs/HITO3.md`)](./docs/HITO3.md)
+* [Detalle técnico del Hito 4 (`docs/HITO4.md`)](./docs/HITO4.md)

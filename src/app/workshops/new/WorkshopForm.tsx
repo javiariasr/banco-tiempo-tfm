@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import Link from 'next/link';
 import CommunityFundExplainer from '@/components/CommunityFundExplainer';
 import { computeWorkshopSplit, formatHours, WORKSHOP_LIMITS } from '@/lib/workshop-rules';
@@ -13,7 +13,22 @@ const L = WORKSHOP_LIMITS;
 const DURATIONS = Array.from({ length: (L.maxDuration - L.minDuration) * 2 + 1 }, (_, i) => L.minDuration + i * 0.5);
 const PLACES = Array.from({ length: L.maxParticipants - L.minParticipants + 1 }, (_, i) => L.minParticipants + i);
 
+const emptySubscribe = () => () => {};
+
+/** Fecha en formato de <input type="datetime-local"> en la hora del navegador. */
+function toLocalInputValue(date: Date): string {
+    return new Date(date.getTime() - date.getTimezoneOffset() * 60_000).toISOString().slice(0, 16);
+}
+
 export default function WorkshopForm({ categories }: { categories: string[] }) {
+    // Fecha mínima: ahora + la antelación exigida, leída en el navegador (con su
+    // zona horaria). En el servidor no hay mínimo; el servidor valida igualmente.
+    const minDate =
+        useSyncExternalStore(
+            emptySubscribe,
+            () => toLocalInputValue(new Date(Date.now() + L.minLeadMinutes * 60_000)),
+            () => ''
+        ) || undefined;
     const [duration, setDuration] = useState(1.5);
     const [places, setPlaces] = useState(10);
     const [localDate, setLocalDate] = useState('');
@@ -129,9 +144,10 @@ export default function WorkshopForm({ categories }: { categories: string[] }) {
                     name="scheduledAt"
                     type="datetime-local"
                     required
+                    min={minDate}
                     value={localDate}
                     onChange={(e) => setLocalDate(e.target.value)}
-                    className={inputClass}
+                    className={`${inputClass} min-h-11 appearance-none`}
                 />
                 <p className="text-xs text-slate-500 mt-1">
                     Con al menos {L.minLeadMinutes} minutos de antelación. Las reservas se cierran al empezar.
@@ -156,13 +172,13 @@ export default function WorkshopForm({ categories }: { categories: string[] }) {
             <div className="pt-2 flex justify-end gap-3">
                 <Link
                     href="/?tab=workshops"
-                    className="px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+                    className="tap px-4 py-2 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
                 >
                     Cancelar
                 </Link>
                 <button
                     type="submit"
-                    className="bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
+                    className="tap bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
                 >
                     Publicar taller
                 </button>

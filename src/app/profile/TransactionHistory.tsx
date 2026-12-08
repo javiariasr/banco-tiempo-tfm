@@ -45,6 +45,9 @@ const TYPE_CONFIG: Record<
     },
 };
 
+/** Movimientos que restan del saldo disponible o pagan desde lo retenido. */
+const OUTGOING_TYPES = new Set<string>(['ESCROW_HOLD', 'EXPENSE']);
+
 export default function TransactionHistory({
     transactions,
 }: {
@@ -52,7 +55,7 @@ export default function TransactionHistory({
 }) {
     return (
         <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 className="text-lg font-bold text-slate-900">
                         Historial de movimientos de tiempo
@@ -61,7 +64,7 @@ export default function TransactionHistory({
                         Registro auditado de tus horas ganadas, invertidas y retenidas en garantía (Escrow).
                     </p>
                 </div>
-                <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                <span className="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
                     {transactions.length} {transactions.length === 1 ? 'movimiento' : 'movimientos'}
                 </span>
             </div>
@@ -81,7 +84,9 @@ export default function TransactionHistory({
                             fallbackDesc: 'Movimiento de horas',
                         };
 
-                        const isPositive = tx.amount > 0;
+                        // Todos los asientos se guardan en positivo: el signo depende del tipo
+                        // (mismo criterio que el extracto de «Mis intercambios»).
+                        const isPositive = !OUTGOING_TYPES.has(tx.type);
                         const formattedDate = new Intl.DateTimeFormat('es-ES', {
                             day: '2-digit',
                             month: 'short',
@@ -104,19 +109,20 @@ export default function TransactionHistory({
                                         </span>
                                         <span className="text-xs text-slate-400">{formattedDate}</span>
                                     </div>
-                                    <p className="text-sm text-slate-800 font-medium truncate">
+                                    <p className="text-sm text-slate-800 font-medium sm:truncate">
                                         {tx.description || config.fallbackDesc}
                                     </p>
                                 </div>
 
                                 <div className="shrink-0 self-end sm:self-center">
                                     <span
-                                        className={`text-sm font-bold px-3 py-1 rounded-lg ${isPositive
+                                        className={`whitespace-nowrap text-sm font-bold px-3 py-1 rounded-lg ${isPositive
                                                 ? 'bg-emerald-50 text-emerald-700'
                                                 : 'bg-rose-50 text-rose-700'
                                             }`}
                                     >
-                                        {isPositive ? `+${tx.amount.toFixed(1)} h` : `${tx.amount.toFixed(1)} h`}
+                                        {isPositive ? '+' : '−'}
+                                        {tx.amount.toFixed(1)} h
                                     </span>
                                 </div>
                             </div>

@@ -124,7 +124,7 @@ async function ExchangeRoomContent({
     return (
         <div className="max-w-4xl mx-auto space-y-6">
             <div>
-                <Link href="/exchanges" className="text-sm text-indigo-600 hover:underline">
+                <Link href="/exchanges" className="tap text-sm text-indigo-600 hover:underline">
                     ← Volver a Mis Intercambios
                 </Link>
             </div>
@@ -159,7 +159,7 @@ async function ExchangeRoomContent({
                             <form action={acceptExchange.bind(null, exchange.id)}>
                                 <button
                                     type="submit"
-                                    className="bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                                    className="tap bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
                                 >
                                     ✓ Aceptar solicitud
                                 </button>
@@ -168,7 +168,7 @@ async function ExchangeRoomContent({
                         <form action={cancelExchange.bind(null, exchange.id)}>
                             <button
                                 type="submit"
-                                className="bg-amber-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-amber-700 transition cursor-pointer"
+                                className="tap bg-amber-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-amber-700 transition cursor-pointer"
                             >
                                 {isRequester
                                     ? `Cancelar y recuperar ${exchange.hoursAmount.toFixed(1)} h`
@@ -189,7 +189,7 @@ async function ExchangeRoomContent({
                         {exchange.helpRequest && (
                             <Link
                                 href={`/help-requests/${exchange.helpRequest.id}`}
-                                className="ml-2 text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 hover:bg-rose-100"
+                                className="tap ml-2 text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700 hover:bg-rose-100"
                             >
                                 🙋 Desde «Busco ayuda»
                             </Link>
@@ -197,7 +197,7 @@ async function ExchangeRoomContent({
                         {exchange.workshop && (
                             <Link
                                 href={`/workshops/${exchange.workshop.id}`}
-                                className="ml-2 text-xs font-semibold px-2.5 py-1 rounded-md bg-violet-50 text-violet-700 hover:bg-violet-100"
+                                className="tap ml-2 text-xs font-semibold px-2.5 py-1 rounded-md bg-violet-50 text-violet-700 hover:bg-violet-100"
                             >
                                 👥 Taller grupal
                             </Link>
@@ -226,7 +226,7 @@ async function ExchangeRoomContent({
                                 <form action={acceptExchange.bind(null, exchange.id)}>
                                     <button
                                         type="submit"
-                                        className="bg-indigo-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                                        className="tap bg-indigo-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
                                     >
                                         ✓ Aceptar solicitud
                                     </button>
@@ -237,7 +237,7 @@ async function ExchangeRoomContent({
                                 <form action={completeExchange.bind(null, exchange.id)}>
                                     <button
                                         type="submit"
-                                        className="bg-emerald-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-emerald-700 transition cursor-pointer"
+                                        className="tap bg-emerald-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-emerald-700 transition cursor-pointer"
                                     >
                                         {workshop ? '✅ Confirmar asistencia y pagar' : '✅ Confirmar entrega y pagar'}
                                     </button>
@@ -248,7 +248,7 @@ async function ExchangeRoomContent({
                                 <form action={cancelExchange.bind(null, exchange.id)}>
                                     <button
                                         type="submit"
-                                        className="bg-white border border-slate-300 text-slate-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-red-50 hover:text-red-700 transition cursor-pointer"
+                                        className="tap bg-white border border-slate-300 text-slate-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-red-50 hover:text-red-700 transition cursor-pointer"
                                     >
                                         {workshop ? 'Cancelar mi reserva' : 'Cancelar'}
                                     </button>
@@ -313,7 +313,7 @@ async function ExchangeRoomContent({
                                 {formattedScheduledAt ? (
                                     <>
                                         Programada para:{' '}
-                                        <span className="font-semibold text-slate-900 capitalize">
+                                        <span className="inline-block font-semibold text-slate-900 first-letter:uppercase">
                                             {formattedScheduledAt}
                                         </span>{' '}
                                         ({exchange.hoursAmount.toFixed(1)} h)
@@ -337,14 +337,14 @@ async function ExchangeRoomContent({
                                         href={googleCalendarUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="inline-flex items-center gap-1.5 bg-white border border-slate-300 text-slate-700 text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition"
+                                        className="tap inline-flex items-center gap-1.5 bg-white border border-slate-300 text-slate-700 text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition"
                                     >
                                         <span>📅</span>
                                         <span>Añadir a Google Calendar</span>
                                     </a>
                                     <a
                                         href={`/api/exchanges/${exchange.id}/calendar.ics`}
-                                        className="inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-indigo-600 transition"
+                                        className="tap inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-indigo-600 transition"
                                     >
                                         <span>⬇️</span>
                                         <span>Descargar .ics</span>
@@ -428,7 +428,7 @@ async function ExchangeRoomContent({
 
                             <button
                                 type="submit"
-                                className="bg-indigo-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                                className="tap bg-indigo-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
                             >
                                 Publicar valoración
                             </button>
@@ -480,11 +480,11 @@ async function ExchangeRoomContent({
                         type="text"
                         required
                         placeholder="Escribe un mensaje para coordinar el servicio..."
-                        className="flex-1 rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="flex-1 min-w-0 rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                     <button
                         type="submit"
-                        className="bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-600 transition cursor-pointer"
+                        className="tap shrink-0 bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-600 transition cursor-pointer"
                     >
                         Enviar
                     </button>
@@ -532,7 +532,7 @@ async function ExchangeRoomContent({
             ) : (
                 isActive && (
                     <details className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs group">
-                        <summary className="text-sm font-semibold text-slate-700 hover:text-red-700 cursor-pointer list-none flex items-center justify-between">
+                        <summary className="text-sm font-semibold text-slate-700 hover:text-red-700 cursor-pointer list-none flex min-h-11 items-center justify-between gap-3">
                             <span>⚠️ ¿Hay algún problema? Abrir incidencia o disputa</span>
                             <span className="text-xs text-slate-400 group-open:hidden">
                                 Desplegar
@@ -568,7 +568,7 @@ async function ExchangeRoomContent({
                             </div>
                             <button
                                 type="submit"
-                                className="bg-red-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-red-700 transition cursor-pointer"
+                                className="tap bg-red-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-red-700 transition cursor-pointer"
                             >
                                 Enviar disputa y congelar Escrow
                             </button>

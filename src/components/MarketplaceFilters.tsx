@@ -41,31 +41,28 @@ export default function MarketplaceFilters({
     const currentQuery = searchParams.get('q') || '';
 
     const [searchText, setSearchText] = useState(currentQuery);
-    const [centers, setCenters] = useState<CampusCenterFilterOption[]>([]);
-    const [loadingCenters, setLoadingCenters] = useState(false);
+    const [loadedCenters, setLoadedCenters] = useState<{
+        universityId: string;
+        centers: CampusCenterFilterOption[];
+    } | null>(null);
+
+    // Centros cargados junto con la universidad a la que pertenecen: la lista y
+    // el estado «cargando» se derivan de ahí, sin cambiar estado dentro del efecto.
+    const centers = loadedCenters?.universityId === currentUniversityId ? loadedCenters.centers : [];
+    const loadingCenters = !!currentUniversityId && loadedCenters?.universityId !== currentUniversityId;
 
     useEffect(() => {
-        if (!currentUniversityId) {
-            setCenters([]);
-            return;
-        }
+        if (!currentUniversityId) return;
 
         let cancelled = false;
-        setLoadingCenters(true);
+        const store = (list: CampusCenterFilterOption[]) => {
+            if (!cancelled) setLoadedCenters({ universityId: currentUniversityId, centers: list });
+        };
 
         fetch(`/api/universities/${currentUniversityId}/centers`)
             .then((res) => res.json())
-            .then((data) => {
-                if (!cancelled) {
-                    setCenters(Array.isArray(data.centers) ? data.centers : []);
-                }
-            })
-            .catch(() => {
-                if (!cancelled) setCenters([]);
-            })
-            .finally(() => {
-                if (!cancelled) setLoadingCenters(false);
-            });
+            .then((data) => store(Array.isArray(data.centers) ? data.centers : []))
+            .catch(() => store([]));
 
         return () => {
             cancelled = true;
@@ -130,7 +127,7 @@ export default function MarketplaceFilters({
                                 key={cat}
                                 type="button"
                                 onClick={() => updateFilters({ category: cat })}
-                                className={`px-3.5 py-1.5 rounded-full text-sm font-medium transition cursor-pointer ${isSelected
+                                className={`tap px-3.5 py-1.5 rounded-full text-sm font-medium transition cursor-pointer ${isSelected
                                         ? 'bg-indigo-600 text-white shadow-2xs'
                                         : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
                                     }`}
@@ -141,17 +138,19 @@ export default function MarketplaceFilters({
                     })}
                 </div>
 
-                <form onSubmit={handleSearchSubmit} className="flex gap-2 w-full lg:w-80">
+                <form onSubmit={handleSearchSubmit} role="search" className="flex gap-2 w-full lg:w-80">
                     <input
-                        type="text"
+                        type="search"
+                        enterKeyHint="search"
+                        aria-label="Buscar en el marketplace"
                         value={searchText}
                         onChange={(e) => setSearchText(e.target.value)}
-                        placeholder="Buscar clases, Excel, inglés..."
+                        placeholder="Buscar: Excel, inglés…"
                         className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                     <button
                         type="submit"
-                        className="bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition cursor-pointer"
+                        className="tap bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition cursor-pointer"
                     >
                         Buscar
                     </button>
@@ -164,20 +163,21 @@ export default function MarketplaceFilters({
                     {/* Selector de Modalidad */}
                     <div className="inline-flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
                         {[
-                            { value: 'ALL', label: 'Todas las modalidades' },
-                            { value: 'ONLINE', label: '💻 Online' },
-                            { value: 'IN_PERSON', label: '📍 Presencial' },
+                            { value: 'ALL', label: 'Todas', fullLabel: 'Todas las modalidades' },
+                            { value: 'ONLINE', label: '💻 Online', fullLabel: '💻 Online' },
+                            { value: 'IN_PERSON', label: '📍 Presencial', fullLabel: '📍 Presencial' },
                         ].map((option) => (
                             <button
                                 key={option.value}
                                 type="button"
                                 onClick={() => updateFilters({ modality: option.value })}
-                                className={`px-2.5 py-1.5 rounded-md transition cursor-pointer ${currentModality === option.value
+                                className={`tap px-2.5 py-1.5 rounded-md transition cursor-pointer ${currentModality === option.value
                                         ? 'bg-white text-slate-900 shadow-2xs'
                                         : 'text-slate-600 hover:text-slate-900'
                                     }`}
                             >
-                                {option.label}
+                                <span className="sm:hidden">{option.label}</span>
+                                <span className="hidden sm:inline">{option.fullLabel}</span>
                             </button>
                         ))}
                     </div>
@@ -192,7 +192,7 @@ export default function MarketplaceFilters({
                                 campusCenterId: null,
                             })
                         }
-                        className="max-w-xs sm:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
+                        className="w-full sm:w-auto max-w-full sm:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
                     >
                         <option value="">🎓 Todas las universidades ({universities.length})</option>
                         {universities.map((u) => (
@@ -211,7 +211,7 @@ export default function MarketplaceFilters({
                             onChange={(e) =>
                                 updateFilters({ campusCenterId: e.target.value || null })
                             }
-                            className="max-w-xs sm:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                            className="w-full sm:w-auto max-w-full sm:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none"
                         >
                             <option value="">
                                 {loadingCenters
@@ -236,7 +236,7 @@ export default function MarketplaceFilters({
                                     campusCenterId: null,
                                 })
                             }
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyUniversityActive
+                            className={`tap px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyUniversityActive
                                     ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
                                     : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                                 }`}
@@ -261,7 +261,7 @@ export default function MarketplaceFilters({
                                         }
                                 )
                             }
-                            className={`px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyCampusActive
+                            className={`tap px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyCampusActive
                                     ? 'bg-indigo-600 border-indigo-600 text-white'
                                     : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                                 }`}

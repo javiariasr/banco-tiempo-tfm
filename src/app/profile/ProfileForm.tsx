@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { updateProfile } from './actions';
 
 export interface UniversityOption {
@@ -47,13 +47,6 @@ export default function ProfileForm({
     const [centers, setCenters] = useState<CampusCenterOption[]>(initialCenters);
     const [selectedCenterId, setSelectedCenterId] = useState(profile.campusCenterId);
     const [loadingCenters, setLoadingCenters] = useState(false);
-
-    // Sincronizar estado si cambian las props tras guardar
-    useEffect(() => {
-        setSelectedUniversityId(profile.universityId);
-        setSelectedCenterId(profile.campusCenterId);
-        setCenters(initialCenters);
-    }, [profile.universityId, profile.campusCenterId, initialCenters]);
 
     const filteredUniversities = useMemo(() => {
         const q = uniFilter.trim().toLowerCase();
@@ -253,7 +246,7 @@ export default function ProfileForm({
                     <div className="pt-2 flex justify-end">
                         <button
                             type="submit"
-                            className="bg-indigo-600 text-white py-2.5 px-6 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                            className="tap bg-indigo-600 text-white py-2.5 px-6 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
                         >
                             Guardar cambios
                         </button>

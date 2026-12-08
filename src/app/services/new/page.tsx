@@ -27,7 +27,7 @@ async function FormContent({
     return (
         <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
             <div>
-                <Link href="/" className="text-sm text-indigo-600 hover:underline">
+                <Link href="/" className="tap text-sm text-indigo-600 hover:underline">
                     ← Volver al catálogo
                 </Link>
                 <h1 className="text-2xl font-bold text-slate-900 mt-2">Publicar un nuevo servicio</h1>

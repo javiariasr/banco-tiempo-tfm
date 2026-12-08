@@ -88,7 +88,7 @@ async function ServiceDetailContent({
     return (
         <div className="max-w-4xl mx-auto space-y-6">
             <div>
-                <Link href="/" className="text-sm text-indigo-600 hover:underline">
+                <Link href="/" className="tap text-sm text-indigo-600 hover:underline">
                     ← Volver al Marketplace
                 </Link>
             </div>
@@ -176,7 +176,7 @@ async function ServiceDetailContent({
                                         <div className="flex items-center justify-between text-xs">
                                             <Link
                                                 href={`/users/${review.author.id}`}
-                                                className="font-semibold text-slate-800 hover:text-indigo-600 transition"
+                                                className="tap-area font-semibold text-slate-800 hover:text-indigo-600 transition"
                                             >
                                                 {review.author.name}
                                             </Link>
@@ -207,7 +207,7 @@ async function ServiceDetailContent({
                                 <p className="text-xs text-slate-500">Este servicio es tuyo.</p>
                                 <Link
                                     href={`/services/${service.id}/edit`}
-                                    className="block w-full text-center py-2.5 px-4 rounded-lg text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
+                                    className="tap block w-full text-center py-2.5 px-4 rounded-lg text-sm font-medium border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 transition"
                                 >
                                     ✏️ Editar anuncio
                                 </Link>
@@ -215,7 +215,7 @@ async function ServiceDetailContent({
                                 <form action={toggleAction}>
                                     <button
                                         type="submit"
-                                        className={`w-full py-2.5 px-4 rounded-lg text-sm font-medium transition cursor-pointer ${service.status === ServiceStatus.ACTIVE
+                                        className={`tap w-full py-2.5 px-4 rounded-lg text-sm font-medium transition cursor-pointer ${service.status === ServiceStatus.ACTIVE
                                             ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
                                             : 'bg-emerald-600 text-white hover:bg-emerald-700'
                                             }`}
@@ -230,7 +230,7 @@ async function ServiceDetailContent({
                         ) : !currentUser ? (
                             <Link
                                 href="/login"
-                                className="block w-full text-center bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
+                                className="tap block w-full text-center bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
                             >
                                 Inicia sesión para solicitar
                             </Link>
@@ -253,7 +253,7 @@ async function ServiceDetailContent({
                                     <form action={requestExchange.bind(null, service.id)}>
                                         <button
                                             type="submit"
-                                            className="w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
+                                            className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
                                         >
                                             Solicitar intercambio ({service.hoursCost.toFixed(1)}h)
                                         </button>
@@ -280,7 +280,7 @@ async function ServiceDetailContent({
                         <div className="space-y-1.5">
                             <Link
                                 href={`/users/${service.provider.id}`}
-                                className="font-bold text-slate-900 hover:text-indigo-600 transition inline-block"
+                                className="tap-area font-bold text-slate-900 hover:text-indigo-600 transition inline-block"
                             >
                                 {service.provider.name}
                             </Link>
@@ -332,7 +332,7 @@ async function ServiceDetailContent({
                         <div className="pt-2 border-t border-slate-100">
                             <Link
                                 href={`/users/${service.provider.id}`}
-                                className="text-xs font-semibold text-indigo-600 hover:underline"
+                                className="tap text-xs font-semibold text-indigo-600 hover:underline"
                             >
                                 Ver perfil completo y reseñas →
                             </Link>

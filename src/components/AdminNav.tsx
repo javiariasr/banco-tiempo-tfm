@@ -21,13 +21,13 @@ export default async function AdminNav({ active }: { active: 'disputes' | 'repor
 
     return (
         <nav aria-label="Consola de administración" className="-mx-4 px-4 overflow-x-auto">
-            <div className="inline-flex min-w-max rounded-xl bg-white border border-slate-200 p-1 text-sm font-semibold shadow-2xs">
+            <div className="grid grid-cols-3 sm:inline-flex sm:min-w-max rounded-xl bg-white border border-slate-200 p-1 text-xs sm:text-sm font-semibold shadow-2xs">
                 {tabs.map((tab) => (
                     <Link
                         key={tab.key}
                         href={tab.href}
                         aria-current={active === tab.key ? 'page' : undefined}
-                        className={`inline-flex items-center gap-1.5 px-4 py-2 rounded-lg whitespace-nowrap transition ${active === tab.key
+                        className={`tap inline-flex items-center justify-center gap-1 sm:gap-1.5 px-1.5 sm:px-4 py-2 rounded-lg whitespace-nowrap transition ${active === tab.key
                                 ? 'bg-indigo-600 text-white'
                                 : 'text-slate-600 hover:text-slate-900'
                             }`}
