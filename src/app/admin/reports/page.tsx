@@ -8,6 +8,7 @@ import { requireAdminUser } from '@/lib/admin';
 import { prisma } from '@/lib/prisma';
 import { REPORT_NOTE_MAX, REPORT_REASON_LABELS, REPORT_STATUS_BADGES } from '@/lib/reports';
 import { resolveReport } from './actions';
+import Alert from '@/components/Alert';
 
 const dateFormatter = new Intl.DateTimeFormat('es-ES', {
     dateStyle: 'medium',
@@ -70,14 +71,14 @@ async function AdminReportsContent({
             </div>
 
             {resolved === '1' && (
-                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
+                <Alert variant="success">
                     ✓ Denuncia resuelta. Se ha notificado a las personas implicadas.
-                </div>
+                </Alert>
             )}
             {error && (
-                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
+                <Alert variant="error">
                     ⚠️ {error}
-                </div>
+                </Alert>
             )}
 
             <section className="space-y-4">
@@ -136,7 +137,7 @@ async function AdminReportsContent({
                                                 {content.stateLabel}
                                             </span>
                                         )}
-                                        <span className="text-slate-400">{dateFormatter.format(report.createdAt)}</span>
+                                        <span className="text-slate-500">{dateFormatter.format(report.createdAt)}</span>
                                     </div>
 
                                     <div>
@@ -217,7 +218,7 @@ async function AdminReportsContent({
                             return (
                                 <li key={report.id} className="p-4 space-y-1">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${badge.style}`}>
+                                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${badge.style}`}>
                                             {badge.label}
                                         </span>
                                         <span className="text-sm font-semibold text-slate-900">{title}</span>
@@ -251,7 +252,7 @@ export default function AdminReportsPage({
                 <Navbar />
             </Suspense>
 
-            <main className="px-4 py-8">
+            <main id="main" tabIndex={-1} className="px-4 py-8">
                 <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando denuncias...</div>}>
                     <AdminReportsContent searchParams={searchParams} />
                 </Suspense>

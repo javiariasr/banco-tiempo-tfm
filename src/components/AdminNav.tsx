@@ -34,7 +34,7 @@ export default async function AdminNav({ active }: { active: 'disputes' | 'repor
                     >
                         {tab.label}
                         {tab.count > 0 && (
-                            <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-[11px] font-bold leading-none">
+                            <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-xs font-bold leading-none">
                                 {tab.count}
                             </span>
                         )}

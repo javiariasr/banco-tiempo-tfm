@@ -16,7 +16,7 @@ function StatTile({ label, value, hint }: { label: string; value: string; hint?:
         <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
             <p className="text-xs font-medium text-slate-500">{label}</p>
             <p className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">{value}</p>
-            {hint && <p className="text-[11px] text-slate-400 mt-1">{hint}</p>}
+            {hint && <p className="text-xs text-slate-500 mt-1">{hint}</p>}
         </div>
     );
 }
@@ -230,7 +230,7 @@ async function ImpactContent() {
                                 className="flex-1 h-full flex flex-col justify-end items-center gap-1 group"
                                 title={`${m.label}: ${fmtHours(m.hours)}`}
                             >
-                                <span className="text-[11px] font-semibold text-slate-700">
+                                <span className="text-xs font-semibold text-slate-700">
                                     {m.hours > 0 ? hoursFormatter.format(m.hours) : ''}
                                 </span>
                                 <div
@@ -242,7 +242,7 @@ async function ImpactContent() {
                     </div>
                     <div className="flex gap-2">
                         {stats.byMonth.map((m) => (
-                            <span key={m.label} className="flex-1 text-center text-[11px] text-slate-500">
+                            <span key={m.label} className="flex-1 text-center text-xs text-slate-500">
                                 {m.label}
                             </span>
                         ))}
@@ -307,7 +307,7 @@ export default function ImpactPage() {
                 <Navbar />
             </Suspense>
 
-            <main className="px-4 py-8">
+            <main id="main" tabIndex={-1} className="px-4 py-8">
                 <Suspense fallback={<div className="text-center text-sm text-slate-500">Calculando impacto...</div>}>
                     <ImpactContent />
                 </Suspense>

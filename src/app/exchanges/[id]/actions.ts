@@ -8,6 +8,7 @@ import { DisputeStatus, ExchangeStatus, NotificationType, UserRole } from '@pris
 import { createNotification } from '@/lib/notifications';
 import { transitionExchangeStatus } from '@/lib/exchange-state';
 import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
+import { formatHours } from '@/lib/format';
 
 export async function sendMessage(exchangeId: string, formData: FormData) {
     const supabase = await createClient();
@@ -342,7 +343,7 @@ export async function openDispute(exchangeId: string, formData: FormData) {
                     userId: admin.id,
                     type: NotificationType.EXCHANGE_DISPUTED,
                     title: 'Nueva disputa pendiente de moderación',
-                    body: `${actorName} abrió una disputa en «${getExchangeTitle(exchange)}» (${exchange.hoursAmount.toFixed(1)} h).`,
+                    body: `${actorName} abrió una disputa en «${getExchangeTitle(exchange)}» (${formatHours(exchange.hoursAmount)}).`,
                     link: '/admin/disputes',
                 },
                 tx

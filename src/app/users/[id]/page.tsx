@@ -9,6 +9,7 @@ import Navbar from '@/components/Navbar';
 import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 import { getUserBadges } from '@/lib/badges';
 import BadgeList from '@/components/BadgeList';
+import { formatHours, formatRating } from '@/lib/format';
 
 async function PublicProfileContent({
     params,
@@ -115,7 +116,7 @@ async function PublicProfileContent({
                             </h1>
                             <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
                                 {user.ratingCount > 0
-                                    ? `⭐ ${user.ratingAvg.toFixed(1)} (${user.ratingCount} ${user.ratingCount === 1 ? 'valoración' : 'valoraciones'})`
+                                    ? `⭐ ${formatRating(user.ratingAvg)} (${user.ratingCount} ${user.ratingCount === 1 ? 'valoración' : 'valoraciones'})`
                                     : '🌱 Nuevo miembro'}
                             </span>
                         </div>
@@ -150,7 +151,7 @@ async function PublicProfileContent({
 
                 {user.bio ? (
                     <div className="pt-4 border-t border-slate-100">
-                        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5">
+                        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
                             Sobre mí
                         </h2>
                         <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
@@ -159,7 +160,7 @@ async function PublicProfileContent({
                     </div>
                 ) : (
                     <div className="pt-4 border-t border-slate-100">
-                        <p className="text-xs text-slate-400 italic">
+                        <p className="text-xs text-slate-500 italic">
                             Este usuario aún no ha añadido una biografía.
                         </p>
                     </div>
@@ -214,7 +215,7 @@ async function PublicProfileContent({
 
                                 <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
                                     <span className="text-sm font-bold text-indigo-600">
-                                        ⏱️ {service.hoursCost}h
+                                        ⏱️ {formatHours(service.hoursCost)}
                                     </span>
                                     <Link
                                         href={`/services/${service.id}`}
@@ -243,13 +244,13 @@ async function PublicProfileContent({
                                 className="bg-white rounded-2xl border border-rose-100 p-5 shadow-2xs hover:shadow-md transition flex items-center justify-between gap-3"
                             >
                                 <div className="min-w-0">
-                                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">
+                                    <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">
                                         🙋 {req.category}
                                     </span>
                                     <p className="text-sm font-bold text-slate-900 mt-2 truncate">{req.title}</p>
                                 </div>
                                 <span className="shrink-0 text-sm font-semibold text-rose-600">
-                                    {req.hoursOffered}h
+                                    {formatHours(req.hoursOffered)}
                                 </span>
                             </Link>
                         ))}
@@ -295,11 +296,11 @@ async function PublicProfileContent({
                                             >
                                                 {review.author.name}
                                             </Link>
-                                            <span className="text-xs font-semibold text-amber-600">
+                                            <span className="text-xs font-semibold text-amber-700">
                                                 {'⭐'.repeat(review.rating)} ({review.rating}/5)
                                             </span>
                                         </div>
-                                        <span className="text-xs text-slate-400">{reviewDate}</span>
+                                        <span className="text-xs text-slate-500">{reviewDate}</span>
                                     </div>
 
                                     <p className="text-xs text-indigo-600 font-medium">
@@ -332,7 +333,7 @@ export default function PublicUserProfilePage({
                 <Navbar />
             </Suspense>
 
-            <main className="max-w-4xl mx-auto px-4 py-8 space-y-6">
+            <main id="main" tabIndex={-1} className="max-w-4xl mx-auto px-4 py-8 space-y-6">
                 <div>
                     <Link href="/" className="tap text-sm text-indigo-600 hover:underline">
                         ← Volver al Marketplace

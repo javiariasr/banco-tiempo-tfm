@@ -24,6 +24,19 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Foco visible y común en toda la aplicación (Hito 5, G-09; WCAG 2.4.7).
+   :focus-visible solo aparece al usar el teclado, no al tocar o hacer clic. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-indigo-600);
+    outline-offset: 2px;
+  }
+  /* El destino del enlace «Saltar al contenido» recibe el foco sin marco */
+  main:focus {
+    outline: none;
+  }
+}
+
 /* Barra de navegación inferior (móvil, con sesión): reserva su altura, más la
    zona de la barra de gestos del iPhone, para que no tape el final de la página. */
 @media (width < 64rem) {

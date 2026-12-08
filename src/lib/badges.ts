@@ -1,5 +1,6 @@
 import { ExchangeStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { formatRating } from '@/lib/format';
 
 /**
  * Insignias verificables.
@@ -36,9 +37,9 @@ export const BADGE_DEFINITIONS: BadgeDefinition[] = [
         key: 'mentor',
         emoji: '🌟',
         name: 'Mentor Estrella',
-        rule: `Completar al menos ${BADGE_THRESHOLDS.mentor.completedAsProvider} intercambios como proveedor y mantener una valoración media de ${BADGE_THRESHOLDS.mentor.minRatingAvg.toFixed(1)} ⭐ o más con al menos ${BADGE_THRESHOLDS.mentor.minRatingCount} reseñas.`,
+        rule: `Completar al menos ${BADGE_THRESHOLDS.mentor.completedAsProvider} intercambios como proveedor y mantener una valoración media de ${formatRating(BADGE_THRESHOLDS.mentor.minRatingAvg)} ⭐ o más con al menos ${BADGE_THRESHOLDS.mentor.minRatingCount} reseñas.`,
         rewards: 'La calidad mantenida en el tiempo.',
-        summary: `Ha completado ${BADGE_THRESHOLDS.mentor.completedAsProvider} o más intercambios ayudando a otros, con una valoración media de ${BADGE_THRESHOLDS.mentor.minRatingAvg.toFixed(1)} ⭐ o superior.`,
+        summary: `Ha completado ${BADGE_THRESHOLDS.mentor.completedAsProvider} o más intercambios ayudando a otros, con una valoración media de ${formatRating(BADGE_THRESHOLDS.mentor.minRatingAvg)} ⭐ o superior.`,
     },
     {
         key: 'polyvalent',

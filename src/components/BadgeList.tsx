@@ -2,7 +2,9 @@ import Link from 'next/link';
 import type { BadgeProgressItem, UserBadge } from '@/lib/badges';
 
 function formatValue(item: BadgeProgressItem, value: number) {
-    return item.decimals ? value.toFixed(item.decimals) : String(value);
+    return item.decimals
+        ? new Intl.NumberFormat('es-ES', { minimumFractionDigits: item.decimals, maximumFractionDigits: item.decimals }).format(value)
+        : String(value);
 }
 
 /**
@@ -39,7 +41,7 @@ export default function BadgeList({
                                 </span>
                                 <div>
                                     <p className="text-sm font-bold text-slate-900">{badge.name}</p>
-                                    <p className={`text-[11px] font-semibold ${badge.earned ? 'text-emerald-700' : 'text-slate-400'}`}>
+                                    <p className={`text-xs font-semibold ${badge.earned ? 'text-emerald-700' : 'text-slate-500'}`}>
                                         {badge.earned ? '✓ Conseguida' : 'En progreso'}
                                     </p>
                                 </div>
@@ -49,7 +51,7 @@ export default function BadgeList({
                                     const done = item.current >= item.target;
                                     const pct = Math.min(100, Math.round((item.current / item.target) * 100));
                                     return (
-                                        <li key={item.label} className="text-[11px] text-slate-600">
+                                        <li key={item.label} className="text-xs text-slate-600">
                                             <div className="flex justify-between gap-2">
                                                 <span>{item.label}</span>
                                                 <span className={`font-semibold ${done ? 'text-emerald-700' : 'text-slate-700'}`}>

@@ -2,6 +2,8 @@
 
 import { useState, useMemo } from 'react';
 import { updateProfile } from './actions';
+import Alert from '@/components/Alert';
+import { formatHours, formatRating } from '@/lib/format';
 
 export interface UniversityOption {
     id: string;
@@ -86,20 +88,20 @@ export default function ProfileForm({
                 <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
                     <p className="text-xs font-medium text-slate-500">Saldo disponible</p>
                     <p className="text-2xl font-bold text-indigo-600 mt-1">
-                        {profile.availableHours.toFixed(1)} h
+                        {formatHours(profile.availableHours)}
                     </p>
                 </div>
                 <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
                     <p className="text-xs font-medium text-slate-500">Horas retenidas (Escrow)</p>
-                    <p className="text-2xl font-bold text-amber-600 mt-1">
-                        {profile.heldHours.toFixed(1)} h
+                    <p className="text-2xl font-bold text-amber-700 mt-1">
+                        {formatHours(profile.heldHours)}
                     </p>
                 </div>
                 <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
                     <p className="text-xs font-medium text-slate-500">Reputación</p>
                     <p className="text-2xl font-bold text-slate-900 mt-1">
                         {profile.ratingCount > 0
-                            ? `⭐ ${profile.ratingAvg.toFixed(1)} (${profile.ratingCount})`
+                            ? `⭐ ${formatRating(profile.ratingAvg)} (${profile.ratingCount})`
                             : 'Sin valoraciones'}
                     </p>
                 </div>
@@ -115,37 +117,39 @@ export default function ProfileForm({
                 </div>
 
                 {saved && (
-                    <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-medium text-emerald-800">
+                    <Alert variant="success">
                         ✓ Tus cambios se han guardado correctamente.
-                    </div>
+                    </Alert>
                 )}
 
                 {errorMessage && (
-                    <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs font-medium text-red-700">
+                    <Alert variant="error">
                         {errorMessage}
-                    </div>
+                    </Alert>
                 )}
 
                 <form action={updateProfile} className="space-y-5">
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-1">
+                            <label htmlFor="profile-name" className="block text-sm font-medium text-slate-700 mb-1">
                                 Nombre completo *
                             </label>
                             <input
+                                id="profile-name"
                                 name="name"
                                 type="text"
                                 required
                                 defaultValue={profile.name}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                             />
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-1">
+                            <label htmlFor="profile-correo-electronico" className="block text-sm font-medium text-slate-700 mb-1">
                                 Correo electrónico
                             </label>
                             <input
+                                id="profile-correo-electronico"
                                 type="email"
                                 disabled
                                 value={profile.email}
@@ -155,15 +159,16 @@ export default function ProfileForm({
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700 mb-1">
+                        <label htmlFor="profile-bio" className="block text-sm font-medium text-slate-700 mb-1">
                             Sobre mí / Biografía
                         </label>
                         <textarea
+                            id="profile-bio"
                             name="bio"
                             rows={3}
                             defaultValue={profile.bio}
                             placeholder="Cuéntale a la comunidad qué estudias, qué se te da bien o qué te gustaría aprender..."
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                         />
                     </div>
 
@@ -174,21 +179,23 @@ export default function ProfileForm({
                         </h3>
 
                         <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-1">
+                            <label htmlFor="profile-university" className="block text-sm font-medium text-slate-700 mb-1">
                                 Universidad
                             </label>
                             <input type="hidden" name="universityId" value={selectedUniversityId} />
                             <input
+                                aria-label="Filtrar la lista de universidades por nombre o siglas"
                                 type="text"
                                 value={uniFilter}
                                 onChange={(e) => setUniFilter(e.target.value)}
                                 placeholder="🔍 Filtrar universidad por nombre o siglas (ej. UCM, UNED, UPM)..."
-                                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs mb-1.5 focus:bg-white focus:border-indigo-500 focus:outline-none"
+                                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs mb-1.5 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                             />
                             <select
+                                id="profile-university"
                                 value={selectedUniversityId}
                                 onChange={(e) => handleUniversityChange(e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                             >
                                 <option value="">
                                     — Ninguna / Comunidad no universitaria ({filteredUniversities.length} disponibles) —
@@ -202,15 +209,16 @@ export default function ProfileForm({
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-1">
+                            <label htmlFor="profile-centro-facultad-campus" className="block text-sm font-medium text-slate-700 mb-1">
                                 Centro / Facultad / Campus
                             </label>
                             <input type="hidden" name="campusCenterId" value={selectedCenterId} />
                             <select
+                                id="profile-centro-facultad-campus"
                                 value={selectedCenterId}
                                 onChange={(e) => setSelectedCenterId(e.target.value)}
                                 disabled={!selectedUniversityId || loadingCenters}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                             >
                                 <option value="">
                                     {!selectedUniversityId
@@ -229,15 +237,16 @@ export default function ProfileForm({
 
                         {!selectedUniversityId && (
                             <div>
-                                <label className="block text-xs font-medium text-slate-600 mb-1">
+                                <label htmlFor="profile-universityorarea" className="block text-xs font-medium text-slate-600 mb-1">
                                     Barrio, asociación o centro no universitario
                                 </label>
                                 <input
+                                    id="profile-universityorarea"
                                     name="universityOrArea"
                                     type="text"
                                     defaultValue={profile.universityOrArea}
                                     placeholder="Ej. Asociación Vecinal Centro, Escuela Oficial de Idiomas..."
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                                 />
                             </div>
                         )}

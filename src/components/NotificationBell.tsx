@@ -248,7 +248,7 @@ export default function NotificationBell({
                 {unreadCount > 0 && (
                     <span
                         title={`${unreadCount} ${unreadCount === 1 ? 'notificación sin leer' : 'notificaciones sin leer'}`}
-                        className="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 rounded-full bg-rose-500 text-white text-[10px] font-bold leading-none ring-2 ring-white"
+                        className="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-bold leading-none ring-2 ring-white"
                     >
                         {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
@@ -263,7 +263,7 @@ export default function NotificationBell({
                                 Notificaciones
                             </h3>
                             {unreadCount > 0 && (
-                                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+                                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
                                     {unreadCount} nuevas
                                 </span>
                             )}
@@ -283,7 +283,7 @@ export default function NotificationBell({
 
                     <div className="max-h-[min(24rem,calc(100dvh-10rem))] overflow-y-auto overscroll-contain divide-y divide-slate-100">
                         {notifications.length === 0 ? (
-                            <div className="px-4 py-8 text-center text-xs text-slate-400">
+                            <div className="px-4 py-8 text-center text-xs text-slate-500">
                                 No tienes notificaciones todavía.
                             </div>
                         ) : (
@@ -310,7 +310,7 @@ export default function NotificationBell({
                                             >
                                                 {item.title}
                                             </p>
-                                            <span className="text-[10px] text-slate-400 shrink-0">
+                                            <span className="text-xs text-slate-500 shrink-0">
                                                 {formatRelativeTime(item.createdAt, openedAtMs)}
                                             </span>
                                         </div>

@@ -179,7 +179,8 @@ const CHECK_SCRIPT = `(() => {
         const s = getComputedStyle(el);
         if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
         const r = el.getBoundingClientRect();
-        return r.width > 0 && r.height > 0;
+        // Ocultos visualmente para lectores de pantalla (sr-only: 1 × 1 px)
+        return r.width > 1 && r.height > 1;
     };
     // Dentro de un contenedor con scroll horizontal, salirse es intencionado
     const inScroller = (el) => {
@@ -234,8 +235,17 @@ const CHECK_SCRIPT = `(() => {
         }
         // Zonas táctiles ampliadas (tap-area) que pisan otro control: el toque
         // puede activar el que no es (WCAG 2.5.8; Lighthouse «target-size»)
+        // Las capas fijas (barra inferior, cabecera pegajosa) se superponen al
+        // contenido según el desplazamiento: no son un solape real de diseño.
+        const inFixedLayer = (el) => {
+            for (let p = el; p && p !== document.body; p = p.parentElement) {
+                const pos = getComputedStyle(p).position;
+                if (pos === 'fixed' || pos === 'sticky') return true;
+            }
+            return false;
+        };
         const targets = [...document.querySelectorAll('button, a[href], [role=button], summary, input, select, textarea')]
-            .filter((el) => isVisible(el) && !inClosedPopover(el));
+            .filter((el) => isVisible(el) && !inClosedPopover(el) && !inFixedLayer(el));
         for (const el of targets) {
             const after = getComputedStyle(el, '::after');
             if (after.content === 'none' || after.position !== 'absolute') continue;

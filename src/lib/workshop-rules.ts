@@ -65,5 +65,5 @@ export function hasStarted(scheduledAt: Date, now = new Date()): boolean {
     return scheduledAt.getTime() <= now.getTime();
 }
 
-const fmt = (h: number) => `${new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 }).format(h)} h`;
-export const formatHours = fmt;
+// El formato de horas es común a toda la app (src/lib/format.ts)
+export { formatHours } from '@/lib/format';

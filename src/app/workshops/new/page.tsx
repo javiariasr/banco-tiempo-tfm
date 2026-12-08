@@ -7,6 +7,7 @@ import Navbar from '@/components/Navbar';
 import PublishIntentTabs from '@/components/PublishIntentTabs';
 import { HELP_REQUEST_CATEGORIES } from '@/lib/help-requests';
 import WorkshopForm from './WorkshopForm';
+import Alert from '@/components/Alert';
 
 async function FormContent({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
     await connection();
@@ -36,7 +37,7 @@ async function FormContent({ searchParams }: { searchParams: Promise<{ error?: s
             <PublishIntentTabs active="workshop" />
 
             {error && (
-                <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">{error}</div>
+                <Alert variant="error">{error}</Alert>
             )}
 
             <WorkshopForm categories={HELP_REQUEST_CATEGORIES} />
@@ -51,7 +52,7 @@ export default function NewWorkshopPage({ searchParams }: { searchParams: Promis
                 <Navbar />
             </Suspense>
 
-            <main className="px-4 py-8">
+            <main id="main" tabIndex={-1} className="px-4 py-8">
                 <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando formulario...</div>}>
                     <FormContent searchParams={searchParams} />
                 </Suspense>

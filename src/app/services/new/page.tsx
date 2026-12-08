@@ -54,7 +54,7 @@ export default function NewServicePage({
                 <Navbar />
             </Suspense>
 
-            <main className="px-4 py-8">
+            <main id="main" tabIndex={-1} className="px-4 py-8">
                 <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando formulario...</div>}>
                     <FormContent searchParams={searchParams} />
                 </Suspense>

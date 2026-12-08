@@ -36,7 +36,11 @@ export default function LoginPage({
     searchParams: Promise<{ error?: string; mode?: string }>;
 }) {
     return (
-        <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4 py-12">
+        <main
+            id="main"
+            tabIndex={-1}
+            className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4 py-12"
+        >
             <div className="mb-6 text-center space-y-1">
                 <Link href="/" className="tap text-2xl font-extrabold text-indigo-600 tracking-tight">
                     ⏳ ChronoShare
@@ -49,6 +53,10 @@ export default function LoginPage({
             <Suspense fallback={<div className="text-sm text-slate-500">Cargando acceso...</div>}>
                 <LoginContent searchParams={searchParams} />
             </Suspense>
-        </div>
+
+            <Link href="/" className="tap mt-6 text-sm font-medium text-slate-600 hover:text-indigo-600 transition">
+                ← Volver al marketplace
+            </Link>
+        </main>
     );
 }

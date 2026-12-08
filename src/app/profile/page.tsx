@@ -86,7 +86,7 @@ async function ProfileContent({
         <div className="space-y-6">
             {welcome === '1' && (
                 <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-sm text-indigo-900">
-                    🎉 <strong>¡Bienvenido a ChronoShare!</strong> Ya tienes <strong>5.0 horas</strong> en tu cuenta. Completa tu universidad y centro para conectar con estudiantes de tu campus.
+                    🎉 <strong>¡Bienvenido a ChronoShare!</strong> Ya tienes <strong>5 horas</strong> en tu cuenta. Completa tu universidad y centro para conectar con estudiantes de tu campus.
                 </div>
             )}
 
@@ -137,7 +137,7 @@ export default function ProfilePage({
                 <Navbar />
             </Suspense>
 
-            <main className="max-w-3xl mx-auto px-4 py-8 space-y-6">
+            <main id="main" tabIndex={-1} className="max-w-3xl mx-auto px-4 py-8 space-y-6">
                 <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h1 className="text-2xl font-bold text-slate-900">Mi Perfil</h1>

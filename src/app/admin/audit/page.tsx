@@ -5,9 +5,10 @@ import Navbar from '@/components/Navbar';
 import AdminNav from '@/components/AdminNav';
 import { requireAdminUser } from '@/lib/admin';
 import { auditLedger } from '@/lib/ledger-audit';
+import { formatHours } from '@/lib/format';
 
-const fmt = (h: number) => `${h.toFixed(1)} h`;
-const fmtDiff = (h: number) => (Math.abs(h) < 0.001 ? '—' : `${h > 0 ? '+' : ''}${h.toFixed(1)} h`);
+const fmt = (h: number) => `${formatHours(h)}`;
+const fmtDiff = (h: number) => (Math.abs(h) < 0.001 ? '—' : `${h > 0 ? '+' : ''}${formatHours(h)}`);
 
 async function AuditContent() {
     await connection();
@@ -42,13 +43,13 @@ async function AuditContent() {
                 </div>
                 <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
                     <p className="text-xs text-slate-500">Saldos descuadrados</p>
-                    <p className={`text-xl font-bold ${audit.discrepancies.length ? 'text-red-600' : 'text-emerald-600'}`}>
+                    <p className={`text-xl font-bold ${audit.discrepancies.length ? 'text-red-600' : 'text-emerald-700'}`}>
                         {audit.discrepancies.length}
                     </p>
                 </div>
                 <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
                     <p className="text-xs text-slate-500">Conservación global</p>
-                    <p className={`text-xl font-bold ${global.balanced ? 'text-emerald-600' : 'text-red-600'}`}>
+                    <p className={`text-xl font-bold ${global.balanced ? 'text-emerald-700' : 'text-red-600'}`}>
                         {global.balanced ? '✅ Cuadra' : '⚠️ Descuadre'}
                     </p>
                 </div>
@@ -139,7 +140,7 @@ export default function AdminAuditPage() {
                 <Navbar />
             </Suspense>
 
-            <main className="px-4 py-8">
+            <main id="main" tabIndex={-1} className="px-4 py-8">
                 <Suspense fallback={<div className="text-center text-sm text-slate-500">Auditando...</div>}>
                     <AuditContent />
                 </Suspense>

@@ -18,7 +18,7 @@ export default function ReportButton({
 }) {
     if (alreadyReported) {
         return (
-            <p className="text-xs text-slate-400 text-center">
+            <p className="text-xs text-slate-500 text-center">
                 ⚑ Ya has denunciado este contenido. Lo está revisando moderación.
             </p>
         );

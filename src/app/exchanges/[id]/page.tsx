@@ -14,6 +14,8 @@ import ScheduleForm from './ScheduleForm';
 import { exchangeOriginSelect, getExchangeModality, getExchangeTitle } from '@/lib/exchange-display';
 import CommunityFundExplainer from '@/components/CommunityFundExplainer';
 import { computeWorkshopSplit, formatHours, hasStarted } from '@/lib/workshops';
+import Alert from '@/components/Alert';
+import { formatNumber } from '@/lib/format';
 
 const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
     PENDING: { label: '⏳ Pendiente (Horas retenidas)', style: 'bg-amber-100 text-amber-800' },
@@ -130,9 +132,9 @@ async function ExchangeRoomContent({
             </div>
 
             {error && (
-                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
+                <Alert variant="error">
                     ⚠️ {error}
-                </div>
+                </Alert>
             )}
 
             {disputeNotice === 'opened' && (
@@ -150,7 +152,7 @@ async function ExchangeRoomContent({
                         </p>
                         <p className="text-xs text-amber-900">
                             {isRequester
-                                ? `No la hemos cancelado automáticamente por si tenéis un periodo de vacaciones o indisponibilidad temporal. Tus ${exchange.hoursAmount.toFixed(1)} h siguen en custodia; puedes cancelar manualmente si deseas recuperarlas ahora.`
+                                ? `No la hemos cancelado automáticamente por si tenéis un periodo de vacaciones o indisponibilidad temporal. Tus ${formatHours(exchange.hoursAmount)} siguen en custodia; puedes cancelar manualmente si deseas recuperarlas ahora.`
                                 : 'Esta solicitud lleva más de 72 h esperando respuesta. Puedes aceptarla si seguís adelante o rechazarla manualmente para devolver las horas al solicitante.'}
                         </p>
                     </div>
@@ -171,7 +173,7 @@ async function ExchangeRoomContent({
                                 className="tap bg-amber-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-amber-700 transition cursor-pointer"
                             >
                                 {isRequester
-                                    ? `Cancelar y recuperar ${exchange.hoursAmount.toFixed(1)} h`
+                                    ? `Cancelar y recuperar ${formatHours(exchange.hoursAmount)}`
                                     : 'Rechazar solicitud'}
                             </button>
                         </form>
@@ -215,7 +217,7 @@ async function ExchangeRoomContent({
                                   : `Solicitante: ${exchange.requester.name}`}
                             {' · '}
                             <span className="font-semibold text-indigo-600">
-                                {exchange.hoursAmount.toFixed(1)} horas en juego
+                                {formatNumber(exchange.hoursAmount)} horas en juego
                             </span>
                         </p>
                     </div>
@@ -290,7 +292,7 @@ async function ExchangeRoomContent({
                                 .
                             </p>
                         )}
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-slate-600">
                             Cálculo con {workshop.bookedCount} {workshop.bookedCount === 1 ? 'asistente' : 'asistentes'}
                             {workshopStarted ? '' : ' a día de hoy (puede cambiar hasta que empiece)'}.{' '}
                             <a href="#fondo" className="text-violet-700 font-medium hover:underline">
@@ -316,7 +318,7 @@ async function ExchangeRoomContent({
                                         <span className="inline-block font-semibold text-slate-900 first-letter:uppercase">
                                             {formattedScheduledAt}
                                         </span>{' '}
-                                        ({exchange.hoursAmount.toFixed(1)} h)
+                                        ({formatHours(exchange.hoursAmount)})
                                     </>
                                 ) : (
                                     'Aún no habéis fijado fecha y hora para esta sesión.'
@@ -396,10 +398,11 @@ async function ExchangeRoomContent({
                         <form action={submitReview.bind(null, exchange.id)} className="space-y-4">
                             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                                 <div>
-                                    <label className="block text-xs font-medium text-slate-700">
+                                    <label htmlFor="exch-rating" className="block text-xs font-medium text-slate-700">
                                         Puntuación (1 a 5)
                                     </label>
                                     <select
+                                        id="exch-rating"
                                         name="rating"
                                         defaultValue="5"
                                         className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
@@ -413,10 +416,11 @@ async function ExchangeRoomContent({
                                 </div>
 
                                 <div className="sm:col-span-2">
-                                    <label className="block text-xs font-medium text-slate-700">
+                                    <label htmlFor="exch-comment" className="block text-xs font-medium text-slate-700">
                                         Comentario sobre el intercambio
                                     </label>
                                     <input
+                                        id="exch-comment"
                                         name="comment"
                                         type="text"
                                         required
@@ -443,9 +447,15 @@ async function ExchangeRoomContent({
                     Chat de coordinación con {otherUserName}
                 </h2>
 
-                <div className="space-y-3 max-h-96 overflow-y-auto p-4 bg-slate-50 rounded-xl border border-slate-100">
+                <div
+                    role="log"
+                    aria-live="polite"
+                    aria-label={`Mensajes con ${otherUserName}`}
+                    tabIndex={0}
+                    className="space-y-3 max-h-96 overflow-y-auto p-4 bg-slate-50 rounded-xl border border-slate-100"
+                >
                     {exchange.messages.length === 0 ? (
-                        <p className="text-xs text-slate-400 text-center py-6">
+                        <p className="text-xs text-slate-600 text-center py-6">
                             Aún no hay mensajes. Escribe abajo para acordar día, hora o enlace de reunión.
                         </p>
                     ) : (
@@ -457,7 +467,7 @@ async function ExchangeRoomContent({
                                     className={`flex flex-col max-w-[80%] ${isMine ? 'ml-auto items-end' : 'mr-auto items-start'
                                         }`}
                                 >
-                                    <span className="text-[11px] text-slate-400 mb-1">
+                                    <span className="text-xs text-slate-500 mb-1">
                                         {isMine ? 'Tú' : msg.sender.name}
                                     </span>
                                     <div
@@ -475,7 +485,11 @@ async function ExchangeRoomContent({
                 </div>
 
                 <form action={sendMessage.bind(null, exchange.id)} className="flex gap-2">
+                    <label htmlFor="chat-message" className="sr-only">
+                        Mensaje para {otherUserName}
+                    </label>
                     <input
+                        id="chat-message"
                         name="content"
                         type="text"
                         required
@@ -534,7 +548,7 @@ async function ExchangeRoomContent({
                     <details className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs group">
                         <summary className="text-sm font-semibold text-slate-700 hover:text-red-700 cursor-pointer list-none flex min-h-11 items-center justify-between gap-3">
                             <span>⚠️ ¿Hay algún problema? Abrir incidencia o disputa</span>
-                            <span className="text-xs text-slate-400 group-open:hidden">
+                            <span className="text-xs text-slate-500 group-open:hidden">
                                 Desplegar
                             </span>
                         </summary>
@@ -545,7 +559,7 @@ async function ExchangeRoomContent({
                             <p className="text-xs text-slate-600">
                                 Al abrir una disputa, el intercambio pasará a estado{' '}
                                 <strong>En disputa</strong> y las{' '}
-                                <strong>{exchange.hoursAmount.toFixed(1)} horas</strong> en
+                                <strong>{formatNumber(exchange.hoursAmount)} horas</strong> en
                                 custodia quedarán congeladas hasta que un administrador revise el caso.
                             </p>
                             <div>
@@ -593,7 +607,7 @@ export default function ExchangeRoomPage({
                 <Navbar />
             </Suspense>
 
-            <main className="px-4 py-8">
+            <main id="main" tabIndex={-1} className="px-4 py-8">
                 <Suspense
                     fallback={
                         <div className="text-center text-sm text-slate-500">

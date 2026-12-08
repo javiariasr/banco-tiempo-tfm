@@ -7,6 +7,7 @@ import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import Navbar from '@/components/Navbar';
 import { updateService } from '../actions';
+import Alert from '@/components/Alert';
 
 const CATEGORIES = ['Académico', 'Idiomas', 'Tecnología', 'Hogar', 'Otros'];
 
@@ -66,9 +67,9 @@ async function EditServiceContent({
             </div>
 
             {error && (
-                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+                <Alert variant="error">
                     ⚠️ {error}
-                </div>
+                </Alert>
             )}
 
             <form action={updateAction} className="space-y-5">
@@ -84,7 +85,7 @@ async function EditServiceContent({
                         minLength={5}
                         maxLength={100}
                         defaultValue={service.title}
-                        className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                        className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                     />
                 </div>
 
@@ -97,7 +98,7 @@ async function EditServiceContent({
                             id="category"
                             name="category"
                             defaultValue={service.category}
-                            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                            className="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                         >
                             {CATEGORIES.map((cat) => (
                                 <option key={cat} value={cat}>
@@ -109,7 +110,7 @@ async function EditServiceContent({
 
                     <div>
                         <label htmlFor="hoursCost" className="block text-sm font-medium text-slate-700 mb-1">
-                            Coste en horas (0.5h – 10h)
+                            Coste en horas (de 0,5 a 10 h)
                         </label>
                         <input
                             id="hoursCost"
@@ -121,15 +122,15 @@ async function EditServiceContent({
                             max="10"
                             required
                             defaultValue={service.hoursCost}
-                            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                            className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                         />
                     </div>
                 </div>
 
-                <div>
-                    <label className="block text-sm font-medium text-slate-700 mb-2">
+                <fieldset>
+                    <legend className="block text-sm font-medium text-slate-700 mb-2">
                         Modalidad
-                    </label>
+                    </legend>
                     <div className="grid grid-cols-2 gap-3">
                         <label className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
                             <input
@@ -153,7 +154,7 @@ async function EditServiceContent({
                             <span className="whitespace-nowrap text-sm font-medium text-slate-800">📍 Presencial</span>
                         </label>
                     </div>
-                </div>
+                </fieldset>
 
                 <div>
                     <label htmlFor="description" className="block text-sm font-medium text-slate-700 mb-1">
@@ -167,7 +168,7 @@ async function EditServiceContent({
                         minLength={15}
                         maxLength={1500}
                         defaultValue={service.description}
-                        className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none"
+                        className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                     />
                 </div>
 
@@ -203,7 +204,7 @@ export default function EditServicePage({
                 <Navbar />
             </Suspense>
 
-            <main className="px-4 py-8">
+            <main id="main" tabIndex={-1} className="px-4 py-8">
                 <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando servicio...</div>}>
                     <EditServiceContent params={params} searchParams={searchParams} />
                 </Suspense>

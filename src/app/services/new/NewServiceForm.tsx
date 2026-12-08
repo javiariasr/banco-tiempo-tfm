@@ -4,6 +4,7 @@ import { useState, useTransition } from 'react';
 import Link from 'next/link';
 import { createService } from './actions';
 import { generateServiceWithAI } from './ai-actions';
+import Alert from '@/components/Alert';
 
 const CATEGORIES = ['Académico', 'Idiomas', 'Tecnología', 'Hogar', 'Otros'];
 
@@ -47,7 +48,11 @@ export default function NewServiceForm({ serverError }: { serverError?: string }
                 </div>
 
                 <div className="flex flex-col sm:flex-row gap-2">
+                    <label htmlFor="service-ai-idea" className="sr-only">
+                        Describe en una frase qué sabes hacer
+                    </label>
                     <input
+                        id="service-ai-idea"
                         type="text"
                         value={idea}
                         onChange={(e) => setIdea(e.target.value)}
@@ -64,19 +69,24 @@ export default function NewServiceForm({ serverError }: { serverError?: string }
                     </button>
                 </div>
 
-                {aiError && <p className="text-xs text-red-600 font-medium">{aiError}</p>}
+                {aiError && (
+                    <p role="alert" className="text-xs text-red-700 font-medium">
+                        {aiError}
+                    </p>
+                )}
             </div>
 
             {serverError && (
-                <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+                <Alert variant="error">
                     {serverError}
-                </div>
+                </Alert>
             )}
 
             <form action={createService} className="space-y-5">
                 <div>
-                    <label className="block text-sm font-medium text-slate-700">Título del servicio</label>
+                    <label htmlFor="service-title" className="block text-sm font-medium text-slate-700">Título del servicio</label>
                     <input
+                        id="service-title"
                         name="title"
                         type="text"
                         required
@@ -89,8 +99,9 @@ export default function NewServiceForm({ serverError }: { serverError?: string }
                 </div>
 
                 <div>
-                    <label className="block text-sm font-medium text-slate-700">Descripción detallada</label>
+                    <label htmlFor="service-description" className="block text-sm font-medium text-slate-700">Descripción detallada</label>
                     <textarea
+                        id="service-description"
                         name="description"
                         required
                         rows={5}
@@ -103,8 +114,9 @@ export default function NewServiceForm({ serverError }: { serverError?: string }
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div>
-                        <label className="block text-sm font-medium text-slate-700">Categoría</label>
+                        <label htmlFor="service-category" className="block text-sm font-medium text-slate-700">Categoría</label>
                         <select
+                            id="service-category"
                             name="category"
                             value={category}
                             onChange={(e) => setCategory(e.target.value)}
@@ -119,24 +131,26 @@ export default function NewServiceForm({ serverError }: { serverError?: string }
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700">Duración / Coste (horas)</label>
+                        <label htmlFor="service-hourscost" className="block text-sm font-medium text-slate-700">Duración / Coste (horas)</label>
                         <select
+                            id="service-hourscost"
                             name="hoursCost"
                             value={hoursCost}
                             onChange={(e) => setHoursCost(e.target.value)}
                             className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                         >
-                            <option value="0.5">0.5 horas (30 min)</option>
-                            <option value="1.0">1.0 hora</option>
-                            <option value="1.5">1.5 horas</option>
-                            <option value="2.0">2.0 horas</option>
-                            <option value="3.0">3.0 horas</option>
+                            <option value="0.5">0,5 horas (30 min)</option>
+                            <option value="1.0">1 hora</option>
+                            <option value="1.5">1,5 horas</option>
+                            <option value="2.0">2 horas</option>
+                            <option value="3.0">3 horas</option>
                         </select>
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700">Modalidad</label>
+                        <label htmlFor="service-modality" className="block text-sm font-medium text-slate-700">Modalidad</label>
                         <select
+                            id="service-modality"
                             name="modality"
                             defaultValue="ONLINE"
                             className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"

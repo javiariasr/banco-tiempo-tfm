@@ -39,7 +39,7 @@ export default function MobileTabBar({ pendingActionsCount }: { pendingActionsCo
                         <Link
                             href={tab.href}
                             aria-current={tab.active ? 'page' : undefined}
-                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium transition ${tab.active ? 'text-indigo-700' : 'text-slate-500'
+                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition ${tab.active ? 'text-indigo-700' : 'text-slate-500'
                                 }`}
                         >
                             <span
@@ -52,7 +52,7 @@ export default function MobileTabBar({ pendingActionsCount }: { pendingActionsCo
                                 {tab.badge ? (
                                     <span
                                         aria-label={`${tab.badge} ${tab.badge === 1 ? 'acción pendiente' : 'acciones pendientes'}`}
-                                        className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 rounded-full bg-amber-500 text-white text-[10px] font-bold leading-none ring-2 ring-white"
+                                        className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 rounded-full bg-amber-400 text-amber-950 text-[11px] font-bold leading-none ring-2 ring-white"
                                     >
                                         {tab.badge > 9 ? '9+' : tab.badge}
                                     </span>

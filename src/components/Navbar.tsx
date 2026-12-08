@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { signout } from '@/app/login/actions';
 import NotificationBell from '@/components/NotificationBell';
 import MobileTabBar from '@/components/MobileTabBar';
+import { formatHours } from '@/lib/format';
 
 export default async function Navbar() {
     await connection();
@@ -96,9 +97,9 @@ export default async function Navbar() {
                     {dbUser ? (
                         <>
                             <div className="hidden lg:flex items-center gap-2 bg-indigo-50 whitespace-nowrap text-indigo-800 px-3 py-1.5 rounded-full text-xs font-semibold border border-indigo-100">
-                                <span>⏱️ {dbUser.availableHours.toFixed(1)}h disp.</span>
+                                <span>⏱️ {formatHours(dbUser.availableHours)} disp.</span>
                                 {dbUser.heldHours > 0 && (
-                                    <span className="text-amber-700">({dbUser.heldHours.toFixed(1)}h ret.)</span>
+                                    <span className="text-amber-800">({formatHours(dbUser.heldHours)} ret.)</span>
                                 )}
                             </div>
 
@@ -110,7 +111,7 @@ export default async function Navbar() {
                                 {pendingActionsCount > 0 && (
                                     <span
                                         title={`${pendingActionsCount} ${pendingActionsCount === 1 ? 'acción pendiente' : 'acciones pendientes'}`}
-                                        className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-amber-500 text-white text-[11px] font-bold leading-none"
+                                        className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-amber-400 text-amber-950 text-xs font-bold leading-none"
                                     >
                                         {pendingActionsCount}
                                     </span>
@@ -135,7 +136,7 @@ export default async function Navbar() {
                                     <span>🛡️</span>
                                     <span className="hidden lg:inline">Moderación</span>
                                     {moderationCount > 0 && (
-                                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-[11px] font-bold leading-none">
+                                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-xs font-bold leading-none">
                                             {moderationCount}
                                         </span>
                                     )}
@@ -186,11 +187,11 @@ export default async function Navbar() {
                                 <div className="px-3 py-2.5 border-b border-slate-100">
                                     <p className="font-semibold text-slate-900 truncate">{dbUser.name}</p>
                                     <p className="text-xs text-slate-500 mt-0.5">
-                                        ⏱️ <strong className="text-indigo-700">{dbUser.availableHours.toFixed(1)} h</strong> disponibles
+                                        ⏱️ <strong className="text-indigo-700">{formatHours(dbUser.availableHours)}</strong> disponibles
                                         {dbUser.heldHours > 0 && (
                                             <>
                                                 {' · '}
-                                                <span className="text-amber-700">{dbUser.heldHours.toFixed(1)} h retenidas</span>
+                                                <span className="text-amber-800">{formatHours(dbUser.heldHours)} retenidas</span>
                                             </>
                                         )}
                                     </p>
@@ -203,7 +204,7 @@ export default async function Navbar() {
                                         <span aria-hidden>🛡️</span>
                                         <span className="flex-1">Moderación</span>
                                         {moderationCount > 0 && (
-                                            <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-[11px] font-bold leading-none">
+                                            <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-xs font-bold leading-none">
                                                 {moderationCount}
                                             </span>
                                         )}

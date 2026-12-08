@@ -16,6 +16,7 @@ import { connection } from 'next/server';
 import BadgeIcons from '@/components/BadgeIcons';
 import { getBadgesForUsers, type UserBadge } from '@/lib/badges';
 import { formatHours, PROVIDER_CAP_MULTIPLIER } from '@/lib/workshops';
+import { formatRating } from '@/lib/format';
 
 type MarketplaceTab = 'offers' | 'requests' | 'workshops';
 
@@ -68,26 +69,30 @@ function AuthorFooter({
 
   return (
     <div className="min-w-0">
-      <Link
-        href={`/users/${author.id}`}
-        className="tap-area text-sm font-semibold text-slate-800 hover:text-indigo-600 transition truncate block"
-      >
-        {author.name}
-      </Link>
+      {/* Nombre e insignias en la misma línea y separados: las zonas táctiles
+          ampliadas (tap-area) crecen en vertical y así no pisan otro control
+          (Hito 5, M-07; WCAG 2.5.8). */}
+      <div className="flex items-center gap-2 min-w-0">
+        <Link
+          href={`/users/${author.id}`}
+          className="tap-area text-sm font-semibold text-slate-800 hover:text-indigo-600 transition truncate"
+        >
+          {author.name}
+        </Link>
+        {badges.some((b) => b.earned) && (
+          <span className="shrink-0">
+            <BadgeIcons badges={badges} uid={cardId} />
+          </span>
+        )}
+      </div>
       <p className="text-xs text-slate-500 truncate">
         {author.ratingCount > 0
-          ? `⭐ ${author.ratingAvg.toFixed(1)} (${author.ratingCount})`
+          ? `⭐ ${formatRating(author.ratingAvg)} (${author.ratingCount})`
           : 'Nuevo miembro'}
-        {badges.some((b) => b.earned) && (
-          <>
-            {' · '}
-            <BadgeIcons badges={badges} uid={cardId} />
-          </>
-        )}
         {affiliationLabel ? ` · 🎓 ${affiliationLabel}` : ''}
       </p>
       {author.campusCenter && (
-        <p className="text-[11px] text-slate-400 truncate mt-0.5">
+        <p className="text-xs text-slate-500 truncate mt-0.5">
           🏛️ {author.campusCenter.name}
         </p>
       )}
@@ -431,6 +436,8 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
                       className="tap shrink-0 bg-violet-600 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-violet-700 transition"
                     >
                       {formatHours(workshop.durationHours)} · Ver
+                      {/* Nombre accesible único por tarjeta (Hito 5, M-08) */}
+                      <span className="sr-only">: {workshop.title}</span>
                     </Link>
                   </div>
                 </div>
@@ -448,7 +455,7 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
                   title={request.title}
                   description={request.description}
                 />
-                <p className="text-[11px] text-slate-400 mt-3">
+                <p className="text-xs text-slate-500 mt-3">
                   {request._count.offers === 0
                     ? 'Sin ofertas todavía'
                     : `${request._count.offers} ${request._count.offers === 1 ? 'persona se ha ofrecido' : 'personas se han ofrecido'}`}
@@ -464,7 +471,7 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
                     href={`/help-requests/${request.id}`}
                     className="tap shrink-0 bg-rose-600 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-rose-700 transition"
                   >
-                    Ofrece {request.hoursOffered}h
+                    Ofrece {formatHours(request.hoursOffered)}
                   </Link>
                 </div>
               </div>
@@ -491,7 +498,8 @@ async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSear
                     href={`/services/${service.id}`}
                     className="tap shrink-0 bg-slate-900 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-600 transition"
                   >
-                    {service.hoursCost}h · Ver
+                    {formatHours(service.hoursCost)} · Ver
+                    <span className="sr-only">: {service.title}</span>
                   </Link>
                 </div>
               </div>
@@ -509,7 +517,7 @@ export default function HomePage({ searchParams }: { searchParams: MarketplaceSe
         <Navbar />
       </Suspense>
 
-      <main className="max-w-6xl mx-auto px-4 py-8 space-y-8">
+      <main id="main" tabIndex={-1} className="max-w-6xl mx-auto px-4 py-8 space-y-8">
         <section className="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-6 sm:p-8 text-white">
           <h1 className="text-2xl sm:text-3xl font-bold">
             Marketplace de Talento y Tiempo

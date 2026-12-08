@@ -6,6 +6,7 @@ import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { ServiceStatus, ServiceModality, ExchangeStatus, TransactionType, NotificationType } from '@prisma/client';
 import { createNotification } from '@/lib/notifications';
+import { formatHours } from '@/lib/format';
 
 const ALLOWED_CATEGORIES = ['Académico', 'Idiomas', 'Tecnología', 'Hogar', 'Otros'];
 
@@ -185,7 +186,7 @@ export async function requestExchange(serviceId: string) {
                 userId: service.providerId,
                 type: NotificationType.EXCHANGE_REQUESTED,
                 title: 'Nueva solicitud de intercambio',
-                body: `${requester.name} ha solicitado «${service.title}» (${service.hoursCost.toFixed(1)} h).`,
+                body: `${requester.name} ha solicitado «${service.title}» (${formatHours(service.hoursCost)}).`,
                 link: `/exchanges/${newExchange.id}`,
             },
             tx

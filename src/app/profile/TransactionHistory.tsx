@@ -1,4 +1,5 @@
 import { TransactionType } from '@prisma/client';
+import { formatHours } from '@/lib/format';
 
 export interface TransactionItem {
     id: string;
@@ -64,7 +65,7 @@ export default function TransactionHistory({
                         Registro auditado de tus horas ganadas, invertidas y retenidas en garantía (Escrow).
                     </p>
                 </div>
-                <span className="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                <span className="shrink-0 whitespace-nowrap text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
                     {transactions.length} {transactions.length === 1 ? 'movimiento' : 'movimientos'}
                 </span>
             </div>
@@ -103,11 +104,11 @@ export default function TransactionHistory({
                                 <div className="space-y-1 min-w-0">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <span
-                                            className={`text-[11px] font-semibold px-2 py-0.5 rounded-md border ${config.badgeClass}`}
+                                            className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${config.badgeClass}`}
                                         >
                                             {config.label}
                                         </span>
-                                        <span className="text-xs text-slate-400">{formattedDate}</span>
+                                        <span className="text-xs text-slate-500">{formattedDate}</span>
                                     </div>
                                     <p className="text-sm text-slate-800 font-medium sm:truncate">
                                         {tx.description || config.fallbackDesc}
@@ -122,7 +123,7 @@ export default function TransactionHistory({
                                             }`}
                                     >
                                         {isPositive ? '+' : '−'}
-                                        {tx.amount.toFixed(1)} h
+                                        {formatHours(tx.amount)}
                                     </span>
                                 </div>
                             </div>
