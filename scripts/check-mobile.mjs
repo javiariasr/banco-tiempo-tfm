@@ -35,7 +35,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
 const BASE_URL = (process.env.BASE_URL || 'http://localhost:3000').replace(/\/$/, '');
-const WIDTHS = (process.env.WIDTHS || '360,390,768').split(',').map(Number);
+const WIDTHS = (process.env.WIDTHS || '320,360,390,768').split(',').map(Number);
 const EMAIL = process.env.CHECK_EMAIL || 'admin@gmail.com';
 const PASSWORD = process.env.CHECK_PASSWORD || '123456';
 const CHROME_BIN = process.env.CHROME_BIN || 'google-chrome';
