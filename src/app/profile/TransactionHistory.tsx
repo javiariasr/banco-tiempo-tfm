@@ -45,6 +45,9 @@ const TYPE_CONFIG: Record<
     },
 };
 
+/** Movimientos que restan del saldo disponible o pagan desde lo retenido. */
+const OUTGOING_TYPES = new Set<string>(['ESCROW_HOLD', 'EXPENSE']);
+
 export default function TransactionHistory({
     transactions,
 }: {
@@ -81,7 +84,9 @@ export default function TransactionHistory({
                             fallbackDesc: 'Movimiento de horas',
                         };
 
-                        const isPositive = tx.amount > 0;
+                        // Todos los asientos se guardan en positivo: el signo depende del tipo
+                        // (mismo criterio que el extracto de «Mis intercambios»).
+                        const isPositive = !OUTGOING_TYPES.has(tx.type);
                         const formattedDate = new Intl.DateTimeFormat('es-ES', {
                             day: '2-digit',
                             month: 'short',
@@ -104,19 +109,20 @@ export default function TransactionHistory({
                                         </span>
                                         <span className="text-xs text-slate-400">{formattedDate}</span>
                                     </div>
-                                    <p className="text-sm text-slate-800 font-medium truncate">
+                                    <p className="text-sm text-slate-800 font-medium sm:truncate">
                                         {tx.description || config.fallbackDesc}
                                     </p>
                                 </div>
 
                                 <div className="shrink-0 self-end sm:self-center">
                                     <span
-                                        className={`text-sm font-bold px-3 py-1 rounded-lg ${isPositive
+                                        className={`whitespace-nowrap text-sm font-bold px-3 py-1 rounded-lg ${isPositive
                                                 ? 'bg-emerald-50 text-emerald-700'
                                                 : 'bg-rose-50 text-rose-700'
                                             }`}
                                     >
-                                        {isPositive ? `+${tx.amount.toFixed(1)} h` : `${tx.amount.toFixed(1)} h`}
+                                        {isPositive ? '+' : '−'}
+                                        {tx.amount.toFixed(1)} h
                                     </span>
                                 </div>
                             </div>

@@ -313,7 +313,7 @@ async function ExchangeRoomContent({
                                 {formattedScheduledAt ? (
                                     <>
                                         Programada para:{' '}
-                                        <span className="font-semibold text-slate-900 capitalize">
+                                        <span className="inline-block font-semibold text-slate-900 first-letter:uppercase">
                                             {formattedScheduledAt}
                                         </span>{' '}
                                         ({exchange.hoursAmount.toFixed(1)} h)
@@ -480,11 +480,11 @@ async function ExchangeRoomContent({
                         type="text"
                         required
                         placeholder="Escribe un mensaje para coordinar el servicio..."
-                        className="flex-1 rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="flex-1 min-w-0 rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                     <button
                         type="submit"
-                        className="tap bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-600 transition cursor-pointer"
+                        className="tap shrink-0 bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-600 transition cursor-pointer"
                     >
                         Enviar
                     </button>

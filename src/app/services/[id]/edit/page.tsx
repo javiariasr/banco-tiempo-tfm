@@ -139,7 +139,7 @@ async function EditServiceContent({
                                 defaultChecked={service.modality === ServiceModality.ONLINE}
                                 className="text-indigo-600 focus:ring-indigo-500"
                             />
-                            <span className="text-sm font-medium text-slate-800">💻 Online</span>
+                            <span className="whitespace-nowrap text-sm font-medium text-slate-800">💻 Online</span>
                         </label>
 
                         <label className="flex items-center gap-2.5 p-3 rounded-xl border border-slate-200 cursor-pointer hover:bg-slate-50">
@@ -150,7 +150,7 @@ async function EditServiceContent({
                                 defaultChecked={service.modality === ServiceModality.IN_PERSON}
                                 className="text-indigo-600 focus:ring-indigo-500"
                             />
-                            <span className="text-sm font-medium text-slate-800">📍 Presencial</span>
+                            <span className="whitespace-nowrap text-sm font-medium text-slate-800">📍 Presencial</span>
                         </label>
                     </div>
                 </div>
