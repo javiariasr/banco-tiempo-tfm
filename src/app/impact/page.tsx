@@ -164,7 +164,7 @@ async function ImpactContent() {
                     </p>
                     <p className="flex items-center gap-2 text-slate-700">
                         <span className="w-3 h-3 rounded-sm bg-violet-500" />
-                        <a href="#fondo-comunitario" className="hover:underline">
+                        <a href="#fondo-comunitario" className="tap-area hover:underline">
                             Fondo Comunitario: <strong>{fmtHours(money.fund)}</strong>
                         </a>
                     </p>

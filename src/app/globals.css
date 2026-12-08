@@ -62,7 +62,7 @@ body {
     &::after {
       content: "";
       position: absolute;
-      inset: -0.625rem -0.25rem;
+      inset: -0.75rem -0.25rem;
     }
   }
 }

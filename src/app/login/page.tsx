@@ -38,7 +38,7 @@ export default function LoginPage({
     return (
         <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4 py-12">
             <div className="mb-6 text-center space-y-1">
-                <Link href="/" className="text-2xl font-extrabold text-indigo-600 tracking-tight">
+                <Link href="/" className="tap text-2xl font-extrabold text-indigo-600 tracking-tight">
                     ⏳ ChronoShare
                 </Link>
                 <p className="text-xs text-slate-500">

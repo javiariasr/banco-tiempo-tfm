@@ -238,7 +238,7 @@ async function HelpRequestDetail({
                                                     <div className="min-w-0">
                                                         <Link
                                                             href={`/users/${offer.helper.id}`}
-                                                            className="text-sm font-semibold text-slate-800 hover:text-indigo-600"
+                                                            className="tap-area text-sm font-semibold text-slate-800 hover:text-indigo-600"
                                                         >
                                                             {offer.helper.name}
                                                         </Link>
@@ -389,7 +389,7 @@ async function HelpRequestDetail({
                         </h3>
                         <Link
                             href={`/users/${requester.id}`}
-                            className="block text-lg font-bold text-slate-900 hover:text-indigo-600 transition"
+                            className="tap-area block text-lg font-bold text-slate-900 hover:text-indigo-600 transition"
                         >
                             {requester.name}
                         </Link>

@@ -72,7 +72,7 @@ export default function BadgeList({
                     ))}
                 </ul>
             )}
-            <Link href="/impact#insignias" className="inline-block text-xs font-medium text-indigo-600 hover:underline">
+            <Link href="/impact#insignias" className="tap inline-block text-xs font-medium text-indigo-600 hover:underline">
                 ¿Cómo se consiguen las insignias? →
             </Link>
         </div>

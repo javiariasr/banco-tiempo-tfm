@@ -291,7 +291,7 @@ async function PublicProfileContent({
                                         <div className="flex items-center gap-2">
                                             <Link
                                                 href={`/users/${review.author.id}`}
-                                                className="text-sm font-semibold text-slate-800 hover:text-indigo-600 transition"
+                                                className="tap-area text-sm font-semibold text-slate-800 hover:text-indigo-600 transition"
                                             >
                                                 {review.author.name}
                                             </Link>

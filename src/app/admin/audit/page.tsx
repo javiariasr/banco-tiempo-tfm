@@ -84,7 +84,7 @@ async function AuditContent() {
                                     <div className="min-w-0">
                                         <Link
                                             href={`/users/${d.userId}`}
-                                            className="text-base font-bold text-slate-900 hover:text-indigo-600"
+                                            className="tap-area text-base font-bold text-slate-900 hover:text-indigo-600"
                                         >
                                             {d.name}
                                         </Link>

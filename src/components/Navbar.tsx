@@ -78,7 +78,7 @@ export default async function Navbar() {
         <>
         <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
             <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
-                <Link href="/" className="flex items-center gap-2 font-bold text-xl text-slate-900">
+                <Link href="/" className="flex items-center gap-2 font-bold text-xl text-slate-900 min-h-11">
                     <span>ChronoShare</span>
                     <span className="text-indigo-600">⏳</span>
                 </Link>
@@ -87,7 +87,7 @@ export default async function Navbar() {
                     <Link
                         href="/impact"
                         title="Impacto de la comunidad"
-                        className={`${dbUser ? desktopOnly : 'inline-flex'} items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-indigo-600 transition px-2 py-1`}
+                        className={`${dbUser ? desktopOnly : 'inline-flex'} tap items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-indigo-600 transition px-2 py-1`}
                     >
                         <span aria-hidden>📊</span>
                         <span className="sr-only lg:hidden">Impacto</span>
@@ -222,9 +222,10 @@ export default async function Navbar() {
                     ) : (
                         <Link
                             href="/login"
-                            className="bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
+                            className="tap whitespace-nowrap bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
                         >
-                            Entrar / Registrarse
+                            <span className="sm:hidden">Entrar</span>
+                            <span className="hidden sm:inline">Entrar / Registrarse</span>
                         </Link>
                     )}
                 </nav>

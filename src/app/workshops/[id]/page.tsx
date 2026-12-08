@@ -185,7 +185,7 @@ async function WorkshopDetail({
                                             <li key={ex.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
                                                 <Link
                                                     href={`/users/${ex.requester.id}`}
-                                                    className="text-sm font-medium text-slate-800 hover:text-indigo-600"
+                                                    className="tap-area text-sm font-medium text-slate-800 hover:text-indigo-600"
                                                 >
                                                     {ex.requester.name}
                                                 </Link>
@@ -330,7 +330,7 @@ async function WorkshopDetail({
                         <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Imparte</h3>
                         <Link
                             href={`/users/${provider.id}`}
-                            className="block text-lg font-bold text-slate-900 hover:text-indigo-600 transition"
+                            className="tap-area block text-lg font-bold text-slate-900 hover:text-indigo-600 transition"
                         >
                             {provider.name}
                         </Link>

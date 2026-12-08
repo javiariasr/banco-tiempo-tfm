@@ -176,7 +176,7 @@ async function ServiceDetailContent({
                                         <div className="flex items-center justify-between text-xs">
                                             <Link
                                                 href={`/users/${review.author.id}`}
-                                                className="font-semibold text-slate-800 hover:text-indigo-600 transition"
+                                                className="tap-area font-semibold text-slate-800 hover:text-indigo-600 transition"
                                             >
                                                 {review.author.name}
                                             </Link>
@@ -280,7 +280,7 @@ async function ServiceDetailContent({
                         <div className="space-y-1.5">
                             <Link
                                 href={`/users/${service.provider.id}`}
-                                className="font-bold text-slate-900 hover:text-indigo-600 transition inline-block"
+                                className="tap-area font-bold text-slate-900 hover:text-indigo-600 transition inline-block"
                             >
                                 {service.provider.name}
                             </Link>
@@ -332,7 +332,7 @@ async function ServiceDetailContent({
                         <div className="pt-2 border-t border-slate-100">
                             <Link
                                 href={`/users/${service.provider.id}`}
-                                className="text-xs font-semibold text-indigo-600 hover:underline"
+                                className="tap text-xs font-semibold text-indigo-600 hover:underline"
                             >
                                 Ver perfil completo y reseñas →
                             </Link>

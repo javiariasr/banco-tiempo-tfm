@@ -532,7 +532,7 @@ async function ExchangeRoomContent({
             ) : (
                 isActive && (
                     <details className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs group">
-                        <summary className="text-sm font-semibold text-slate-700 hover:text-red-700 cursor-pointer list-none flex items-center justify-between">
+                        <summary className="text-sm font-semibold text-slate-700 hover:text-red-700 cursor-pointer list-none flex min-h-11 items-center justify-between gap-3">
                             <span>⚠️ ¿Hay algún problema? Abrir incidencia o disputa</span>
                             <span className="text-xs text-slate-400 group-open:hidden">
                                 Desplegar

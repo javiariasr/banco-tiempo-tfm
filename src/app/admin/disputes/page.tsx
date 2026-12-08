@@ -274,7 +274,7 @@ async function AdminDisputesContent({
 
                                     <Link
                                         href={`/exchanges/${dispute.exchangeId}`}
-                                        className="text-xs font-medium text-indigo-600 hover:underline"
+                                        className="tap text-xs font-medium text-indigo-600 hover:underline"
                                     >
                                         Ver intercambio →
                                     </Link>
