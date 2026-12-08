@@ -41,31 +41,28 @@ export default function MarketplaceFilters({
     const currentQuery = searchParams.get('q') || '';
 
     const [searchText, setSearchText] = useState(currentQuery);
-    const [centers, setCenters] = useState<CampusCenterFilterOption[]>([]);
-    const [loadingCenters, setLoadingCenters] = useState(false);
+    const [loadedCenters, setLoadedCenters] = useState<{
+        universityId: string;
+        centers: CampusCenterFilterOption[];
+    } | null>(null);
+
+    // Centros cargados junto con la universidad a la que pertenecen: la lista y
+    // el estado «cargando» se derivan de ahí, sin cambiar estado dentro del efecto.
+    const centers = loadedCenters?.universityId === currentUniversityId ? loadedCenters.centers : [];
+    const loadingCenters = !!currentUniversityId && loadedCenters?.universityId !== currentUniversityId;
 
     useEffect(() => {
-        if (!currentUniversityId) {
-            setCenters([]);
-            return;
-        }
+        if (!currentUniversityId) return;
 
         let cancelled = false;
-        setLoadingCenters(true);
+        const store = (list: CampusCenterFilterOption[]) => {
+            if (!cancelled) setLoadedCenters({ universityId: currentUniversityId, centers: list });
+        };
 
         fetch(`/api/universities/${currentUniversityId}/centers`)
             .then((res) => res.json())
-            .then((data) => {
-                if (!cancelled) {
-                    setCenters(Array.isArray(data.centers) ? data.centers : []);
-                }
-            })
-            .catch(() => {
-                if (!cancelled) setCenters([]);
-            })
-            .finally(() => {
-                if (!cancelled) setLoadingCenters(false);
-            });
+            .then((data) => store(Array.isArray(data.centers) ? data.centers : []))
+            .catch(() => store([]));
 
         return () => {
             cancelled = true;

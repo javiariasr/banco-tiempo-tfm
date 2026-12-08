@@ -29,9 +29,11 @@ export default function LoginForm({
     const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
     const [uniFilter, setUniFilter] = useState('');
     const [selectedUniversityId, setSelectedUniversityId] = useState('');
-    const [centers, setCenters] = useState<CampusCenterOption[]>([]);
+    const [loadedCenters, setLoadedCenters] = useState<{
+        universityId: string;
+        centers: CampusCenterOption[];
+    } | null>(null);
     const [selectedCenterId, setSelectedCenterId] = useState('');
-    const [loadingCenters, setLoadingCenters] = useState(false);
 
     const filteredUniversities = useMemo(() => {
         const q = uniFilter.trim().toLowerCase();
@@ -43,29 +45,23 @@ export default function LoginForm({
         );
     }, [universities, uniFilter]);
 
+    // Centros cargados junto con la universidad a la que pertenecen: la lista y
+    // el estado «cargando» se derivan de ahí, sin cambiar estado dentro del efecto.
+    const centers = loadedCenters?.universityId === selectedUniversityId ? loadedCenters.centers : [];
+    const loadingCenters = !!selectedUniversityId && loadedCenters?.universityId !== selectedUniversityId;
+
     useEffect(() => {
-        setSelectedCenterId('');
-        if (!selectedUniversityId) {
-            setCenters([]);
-            return;
-        }
+        if (!selectedUniversityId) return;
 
         let cancelled = false;
-        setLoadingCenters(true);
+        const store = (list: CampusCenterOption[]) => {
+            if (!cancelled) setLoadedCenters({ universityId: selectedUniversityId, centers: list });
+        };
 
         fetch(`/api/universities/${selectedUniversityId}/centers`)
             .then((res) => res.json())
-            .then((data) => {
-                if (!cancelled) {
-                    setCenters(Array.isArray(data.centers) ? data.centers : []);
-                }
-            })
-            .catch(() => {
-                if (!cancelled) setCenters([]);
-            })
-            .finally(() => {
-                if (!cancelled) setLoadingCenters(false);
-            });
+            .then((data) => store(Array.isArray(data.centers) ? data.centers : []))
+            .catch(() => store([]));
 
         return () => {
             cancelled = true;
@@ -227,7 +223,10 @@ export default function LoginForm({
                             <select
                                 name="universityId"
                                 value={selectedUniversityId}
-                                onChange={(e) => setSelectedUniversityId(e.target.value)}
+                                onChange={(e) => {
+                                    setSelectedUniversityId(e.target.value);
+                                    setSelectedCenterId('');
+                                }}
                                 className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
                             >
                                 <option value="">

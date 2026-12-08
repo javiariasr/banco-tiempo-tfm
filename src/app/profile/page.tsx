@@ -90,7 +90,9 @@ async function ProfileContent({
                 </div>
             )}
 
+            {/* La key reinicia el formulario si cambian universidad o centro tras guardar */}
             <ProfileForm
+                key={`${dbUser.universityId ?? ''}-${dbUser.campusCenterId ?? ''}`}
                 profile={{
                     email: dbUser.email,
                     name: dbUser.name,
