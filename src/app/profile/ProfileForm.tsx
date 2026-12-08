@@ -5,6 +5,7 @@ import { updateProfile } from './actions';
 import Alert from '@/components/Alert';
 import { formatHours, formatRating } from '@/lib/format';
 import SubmitButton from '@/components/SubmitButton';
+import HoursExplainer from '@/components/HoursExplainer';
 
 export interface UniversityOption {
     id: string;
@@ -93,10 +94,11 @@ export default function ProfileForm({
                     </p>
                 </div>
                 <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
-                    <p className="text-xs font-medium text-slate-500">Horas retenidas (Escrow)</p>
+                    <p className="text-xs font-medium text-slate-500">Horas reservadas</p>
                     <p className="text-2xl font-bold text-amber-700 mt-1">
                         {formatHours(profile.heldHours)}
                     </p>
+                    <HoursExplainer id="profile" label="¿Qué son?" />
                 </div>
                 <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
                     <p className="text-xs font-medium text-slate-500">Reputación</p>

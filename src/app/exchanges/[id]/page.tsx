@@ -18,9 +18,11 @@ import Alert from '@/components/Alert';
 import { formatHoursLong } from '@/lib/format';
 import ConfirmButton from '@/components/ConfirmButton';
 import SubmitButton from '@/components/SubmitButton';
+import HoursExplainer from '@/components/HoursExplainer';
+import { exchangeHoursLabel } from '@/lib/hours-vocabulary';
 
 const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
-    PENDING: { label: '⏳ Pendiente (Horas retenidas)', style: 'bg-amber-100 text-amber-800' },
+    PENDING: { label: '⏳ Pendiente de respuesta', style: 'bg-amber-100 text-amber-800' },
     ACCEPTED: { label: '🤝 Aceptado', style: 'bg-blue-100 text-blue-800' },
     COMPLETED: { label: '✅ Completado', style: 'bg-emerald-100 text-emerald-800' },
     CANCELLED: { label: '❌ Cancelado', style: 'bg-slate-100 text-slate-600' },
@@ -149,7 +151,7 @@ async function ExchangeRoomContent({
 
             {disputeNotice === 'opened' && (
                 <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
-                    ⚠️ Se ha registrado la incidencia. Las horas en custodia (Escrow) permanecen congeladas hasta la resolución de un administrador.
+                    ⚠️ Se ha registrado la incidencia. Las horas reservadas quedan congeladas hasta que la moderación resuelva el caso.
                 </div>
             )}
 
@@ -162,7 +164,7 @@ async function ExchangeRoomContent({
                         </p>
                         <p className="text-xs text-amber-900">
                             {isRequester
-                                ? `No la hemos cancelado automáticamente por si tenéis un periodo de vacaciones o indisponibilidad temporal. Tus ${formatHours(exchange.hoursAmount)} siguen en custodia; puedes cancelar manualmente si deseas recuperarlas ahora.`
+                                ? `No la hemos cancelado automáticamente por si tenéis un periodo de vacaciones o indisponibilidad temporal. Tus ${formatHours(exchange.hoursAmount)} siguen reservadas y a salvo; puedes cancelar si prefieres recuperarlas ahora.`
                                 : 'Esta solicitud lleva más de 72 h esperando respuesta. Puedes aceptarla si seguís adelante o rechazarla manualmente para devolver las horas al solicitante.'}
                         </p>
                     </div>
@@ -193,7 +195,7 @@ async function ExchangeRoomContent({
                 </div>
             )}
 
-            {/* Cabecera del intercambio y botones Escrow */}
+            {/* Cabecera del intercambio y acciones */}
             <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-1">
@@ -228,9 +230,10 @@ async function ExchangeRoomContent({
                                   ? `Proveedor: ${exchange.provider.name}`
                                   : `Solicitante: ${exchange.requester.name}`}
                             {' · '}
-                            <span className="font-semibold text-indigo-600">
-                                {formatHoursLong(exchange.hoursAmount)} en juego
-                            </span>
+                            <span className="font-semibold text-indigo-700">
+                                {exchangeHoursLabel(exchange.status, exchange.hoursAmount)}
+                            </span>{' '}
+                            <HoursExplainer id="exchange" label="¿Qué significa?" />
                         </p>
                     </div>
 
@@ -576,8 +579,8 @@ async function ExchangeRoomContent({
                             <p className="text-xs text-slate-600">
                                 Al abrir una disputa, el intercambio pasará a estado{' '}
                                 <strong>En disputa</strong> y las{' '}
-                                <strong>{formatHoursLong(exchange.hoursAmount)}</strong> en
-                                custodia quedarán congeladas hasta que un administrador revise el caso.
+                                <strong>{formatHoursLong(exchange.hoursAmount)}</strong> reservadas
+                                quedarán congeladas hasta que la moderación revise el caso.
                             </p>
                             <div>
                                 <label
@@ -601,7 +604,7 @@ async function ExchangeRoomContent({
                                 pendingLabel="Enviando…"
                                 className="tap bg-red-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-red-700 transition cursor-pointer"
                             >
-                                Enviar disputa y congelar Escrow
+                                Abrir incidencia y congelar las horas
                             </SubmitButton>
                         </form>
                     </details>

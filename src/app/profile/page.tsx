@@ -59,6 +59,7 @@ async function ProfileContent({
                 type: true,
                 description: true,
                 createdAt: true,
+                exchangeId: true,
             },
             orderBy: { createdAt: 'desc' },
         }),

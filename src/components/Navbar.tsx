@@ -98,9 +98,9 @@ export default async function Navbar() {
                     {dbUser ? (
                         <>
                             <div className="hidden lg:flex items-center gap-2 bg-indigo-50 whitespace-nowrap text-indigo-800 px-3 py-1.5 rounded-full text-xs font-semibold border border-indigo-100">
-                                <span>⏱️ {formatHours(dbUser.availableHours)} disp.</span>
+                                <span>⏱️ {formatHours(dbUser.availableHours)} disponibles</span>
                                 {dbUser.heldHours > 0 && (
-                                    <span className="text-amber-800">({formatHours(dbUser.heldHours)} ret.)</span>
+                                    <span className="text-amber-800">· {formatHours(dbUser.heldHours)} reservadas</span>
                                 )}
                             </div>
 
@@ -192,7 +192,7 @@ export default async function Navbar() {
                                         {dbUser.heldHours > 0 && (
                                             <>
                                                 {' · '}
-                                                <span className="text-amber-800">{formatHours(dbUser.heldHours)} retenidas</span>
+                                                <span className="text-amber-800">{formatHours(dbUser.heldHours)} reservadas</span>
                                             </>
                                         )}
                                     </p>

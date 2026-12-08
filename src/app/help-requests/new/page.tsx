@@ -56,8 +56,8 @@ async function FormContent({
 
             <div className="p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-900 space-y-1">
                 <p>
-                    <strong>¿Cuándo se retienen tus horas?</strong> Al publicar no se bloquea nada. Las horas
-                    pasan a Escrow solo cuando aceptas a un ayudante.
+                    <strong>¿Cuándo se reservan tus horas?</strong> Al publicar no se bloquea nada. Las horas
+                    se reservan solo cuando aceptas a un ayudante, y se pagan al confirmar el servicio.
                 </p>
                 <p>
                     Saldo disponible ahora: <strong>{formatHours(availableHours)}</strong>

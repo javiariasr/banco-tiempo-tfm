@@ -58,7 +58,7 @@ async function AuditContent() {
             <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-2">
                 <h2 className="text-base font-bold text-slate-900">Conservación global de horas</h2>
                 <p className="text-sm text-slate-700">
-                    Emitidas {fmt(global.emitted)} = en circulación {fmt(global.circulating)} + retenidas{' '}
+                    Emitidas {fmt(global.emitted)} = en circulación {fmt(global.circulating)} + reservadas{' '}
                     {fmt(global.held)} + Fondo Comunitario {fmt(global.fund)}
                 </p>
                 <p className="text-xs text-slate-500">
@@ -112,7 +112,7 @@ async function AuditContent() {
                                             <td className="font-semibold text-red-700">{fmtDiff(d.diffAvailable)}</td>
                                         </tr>
                                         <tr className="border-t border-slate-100">
-                                            <td className="py-1.5 text-xs text-slate-500">Retenido</td>
+                                            <td className="py-1.5 text-xs text-slate-500">Reservado</td>
                                             <td>{fmt(d.storedHeld)}</td>
                                             <td>{fmt(d.ledgerHeld)}</td>
                                             <td className="font-semibold text-red-700">{fmtDiff(d.diffHeld)}</td>
@@ -125,8 +125,8 @@ async function AuditContent() {
                 )}
 
                 <p className="text-xs text-slate-500">
-                    Fórmulas: disponible = bono de bienvenida − retenciones + devoluciones + cobros; retenido =
-                    retenciones − devoluciones − pagos.
+                    Fórmulas: disponible = bono de bienvenida − reservas + devoluciones + cobros; reservado =
+                    reservas − devoluciones − pagos.
                 </p>
             </section>
         </div>

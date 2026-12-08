@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
-import { ExchangeStatus, HelpOfferStatus, HelpRequestStatus, TransactionType } from '@prisma/client';
+import { ExchangeStatus, HelpOfferStatus, HelpRequestStatus } from '@prisma/client';
 import Navbar from '@/components/Navbar';
 import { getPendingReminderInfo } from '@/lib/exchange-reminders';
 import { acceptExchange, completeExchange, cancelExchange } from './actions';
@@ -16,27 +16,20 @@ import {
 } from '@/lib/exchange-display';
 import { hasStarted } from '@/lib/workshops';
 import { HELP_OFFER_STATUS_BADGES, HELP_REQUEST_STATUS_BADGES } from '@/lib/help-requests';
-import { formatHours, formatHoursLong } from '@/lib/format';
+import { formatHours } from '@/lib/format';
 import ConfirmButton from '@/components/ConfirmButton';
 import SubmitButton from '@/components/SubmitButton';
+import HoursExplainer from '@/components/HoursExplainer';
+import { MINUS, TRANSACTION_LABELS, displayTransactionDescription, exchangeHoursLabel } from '@/lib/hours-vocabulary';
 
 const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
-    PENDING: { label: '⏳ Pendiente (Escrow)', style: 'bg-amber-100 text-amber-800' },
+    PENDING: { label: '⏳ Pendiente de respuesta', style: 'bg-amber-100 text-amber-800' },
     ACCEPTED: { label: '🤝 Aceptado', style: 'bg-blue-100 text-blue-800' },
     COMPLETED: { label: '✅ Completado', style: 'bg-emerald-100 text-emerald-800' },
     CANCELLED: { label: '❌ Cancelado', style: 'bg-slate-100 text-slate-600' },
     DISPUTED: { label: '⚠️ En disputa', style: 'bg-red-100 text-red-800' },
 };
 
-const TX_LABELS: Record<TransactionType, { label: string; sign: string; color: string }> = {
-    WELCOME_BONUS: { label: 'Bono bienvenida', sign: '+', color: 'text-emerald-700' },
-    ESCROW_HOLD: { label: 'Retención Escrow', sign: '-', color: 'text-amber-700' },
-    ESCROW_RELEASE: { label: 'Liberación Escrow', sign: '+', color: 'text-blue-600' },
-    INCOME: { label: 'Horas ganadas', sign: '+', color: 'text-emerald-700' },
-    EXPENSE: { label: 'Horas gastadas', sign: '-', color: 'text-red-600' },
-    // Los asientos del fondo no tienen usuario: nunca aparecen en el historial personal
-    COMMUNITY_RESERVE: { label: 'Fondo Comunitario', sign: '+', color: 'text-violet-600' },
-};
 
 async function ExchangesDashboard() {
     await connection();
@@ -122,10 +115,11 @@ async function ExchangesDashboard() {
                             </p>
                         </div>
                         <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
-                            <p className="text-xs text-slate-500">Retenido (Escrow)</p>
+                            <p className="text-xs text-slate-500">Horas reservadas</p>
                             <p className="text-xl font-bold text-amber-700">
                                 {formatHours(dbUser.heldHours)}
                             </p>
+                            <HoursExplainer id="exchanges" label="¿Qué son?" />
                         </div>
                     </div>
                 )}
@@ -290,7 +284,7 @@ async function ExchangesDashboard() {
                                                           : `Solicitado por ${ex.requester.name}`}
                                                     {' · '}
                                                     <span className="font-semibold text-slate-700">
-                                                        {formatHoursLong(ex.hoursAmount)}
+                                                        {exchangeHoursLabel(ex.status, ex.hoursAmount)}
                                                     </span>
                                                 </p>
                                             </div>
@@ -318,8 +312,8 @@ async function ExchangesDashboard() {
                                                 </p>
                                                 <p className="text-amber-800">
                                                     {isRequester
-                                                        ? `Tus ${formatHours(ex.hoursAmount)} siguen retenidas de forma segura en Escrow. Si hay indisponibilidad o vacaciones y prefieres no esperar, puedes cancelarla manualmente abajo.`
-                                                        : 'Esta solicitud lleva más de 72 h esperando tu respuesta. Acéptala o recházala manualmente para liberar las horas retenidas.'}
+                                                        ? `Tus ${formatHours(ex.hoursAmount)} siguen reservadas y a salvo. Si hay indisponibilidad o vacaciones y prefieres no esperar, puedes cancelarla abajo y recuperarlas.`
+                                                        : 'Esta solicitud lleva más de 72 h esperando tu respuesta. Acéptala o recházala para que el solicitante recupere sus horas reservadas.'}
                                                 </p>
                                             </div>
                                         )}
@@ -395,12 +389,20 @@ async function ExchangesDashboard() {
                             <p className="p-6 text-sm text-slate-500">Sin movimientos registrados.</p>
                         ) : (
                             transactions.map((tx) => {
-                                const meta = TX_LABELS[tx.type];
+                                const meta = TRANSACTION_LABELS[tx.type];
                                 return (
                                     <div key={tx.id} className="p-4 flex items-start justify-between gap-3">
                                         <div className="space-y-0.5">
                                             <p className="text-xs font-semibold text-slate-800">{meta.label}</p>
-                                            <p className="text-xs text-slate-500 line-clamp-2">{tx.description}</p>
+                                            <p className="text-xs text-slate-600 line-clamp-2">
+                                                {tx.exchangeId ? (
+                                                    <Link href={`/exchanges/${tx.exchangeId}`} className="hover:text-indigo-700 hover:underline">
+                                                        {displayTransactionDescription(tx.description, tx.type)}
+                                                    </Link>
+                                                ) : (
+                                                    displayTransactionDescription(tx.description, tx.type)
+                                                )}
+                                            </p>
                                             <p className="text-xs text-slate-500">
                                                 {new Date(tx.createdAt).toLocaleDateString('es-ES', {
                                                     day: '2-digit',
@@ -410,8 +412,8 @@ async function ExchangesDashboard() {
                                                 })}
                                             </p>
                                         </div>
-                                        <span className={`text-sm font-bold whitespace-nowrap ${meta.color}`}>
-                                            {meta.sign}
+                                        <span className={`text-sm font-bold whitespace-nowrap ${meta.outgoing ? 'text-rose-700' : 'text-emerald-700'}`}>
+                                            {meta.outgoing ? MINUS : '+'}
                                             {formatHours(tx.amount)}
                                         </span>
                                     </div>

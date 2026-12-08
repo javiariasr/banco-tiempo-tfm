@@ -14,6 +14,7 @@ import { toggleServiceStatus, requestExchange } from './actions';
 import Alert from '@/components/Alert';
 import { formatHours, formatHoursLong, formatRating } from '@/lib/format';
 import SubmitButton from '@/components/SubmitButton';
+import HoursExplainer from '@/components/HoursExplainer';
 
 async function ServiceDetailContent({
     params,
@@ -266,6 +267,12 @@ async function ServiceDetailContent({
                                         >
                                             Solicitar intercambio ({formatHours(service.hoursCost)})
                                         </SubmitButton>
+                                        {/* Qué pasa con las horas, justo antes de comprometerse (Hito 5, S-02) */}
+                                        <p className="mt-2 text-xs text-slate-600">
+                                            Reservaremos {formatHours(service.hoursCost)} de tu saldo. Solo se pagan cuando
+                                            confirmes que el servicio se ha hecho; si se cancela, vuelven a ti.{' '}
+                                            <HoursExplainer id="service" label="¿Cómo funciona?" />
+                                        </p>
                                     </form>
                                 ) : (
                                     <div className="p-3 rounded-lg bg-red-50 border border-red-100 text-xs text-red-700">

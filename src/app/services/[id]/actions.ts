@@ -157,7 +157,7 @@ export async function requestExchange(serviceId: string) {
                 exchangeId: newExchange.id,
                 type: TransactionType.ESCROW_HOLD,
                 amount: service.hoursCost,
-                description: `Retención Escrow por solicitud: ${service.title}`,
+                description: `Reserva por solicitud: ${service.title}`,
             },
         });
 

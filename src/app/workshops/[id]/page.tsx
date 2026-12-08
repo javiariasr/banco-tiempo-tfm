@@ -16,6 +16,7 @@ import Alert from '@/components/Alert';
 import { formatRating } from '@/lib/format';
 import ConfirmButton from '@/components/ConfirmButton';
 import SubmitButton from '@/components/SubmitButton';
+import HoursExplainer from '@/components/HoursExplainer';
 
 const dateFormatter = new Intl.DateTimeFormat('es-ES', {
     weekday: 'long',
@@ -124,7 +125,7 @@ async function WorkshopDetail({
             )}
             {booked === '1' && (
                 <Alert variant="success">
-                    ✓ Plaza reservada. Hemos retenido {formatHours(workshop.durationHours)} de tu saldo; se pagan
+                    ✓ Plaza reservada. Hemos reservado {formatHours(workshop.durationHours)} de tu saldo; se pagan
                     cuando confirmes, después del taller, que se ha celebrado.
                 </Alert>
             )}
@@ -325,6 +326,11 @@ async function WorkshopDetail({
                                     >
                                         👥 Reservar plaza ({formatHours(workshop.durationHours)})
                                     </SubmitButton>
+                                    <p className="mt-2 text-xs text-slate-600">
+                                        Reservaremos {formatHours(workshop.durationHours)} de tu saldo. Se pagan cuando
+                                        confirmes, después del taller, que se ha celebrado; si cancelas antes, vuelven a ti.{' '}
+                                        <HoursExplainer id="workshop" label="¿Cómo funciona?" />
+                                    </p>
                                 </form>
                             ) : (
                                 <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">

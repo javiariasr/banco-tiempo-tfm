@@ -306,7 +306,7 @@ export async function acceptOffer(offerId: string) {
                     exchangeId: exchange.id,
                     type: TransactionType.ESCROW_HOLD,
                     amount: request.hoursOffered,
-                    description: `Retención Escrow por petición de ayuda: ${request.title}`,
+                    description: `Reserva por petición de ayuda: ${request.title}`,
                 },
             });
 

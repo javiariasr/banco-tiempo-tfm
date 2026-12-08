@@ -26,15 +26,15 @@ const RESOLUTION_LABELS: Record<
 > = {
     RESOLVED_REFUND: {
         title: 'Disputa resuelta: reembolso al solicitante',
-        summary: 'Se ha devuelto el 100 % de las horas retenidas al solicitante.',
+        summary: 'Se ha devuelto el 100 % de las horas reservadas al solicitante.',
     },
     RESOLVED_RELEASE: {
         title: 'Disputa resuelta: liberación al proveedor',
-        summary: 'Se ha liberado el 100 % de las horas retenidas al proveedor.',
+        summary: 'Se ha liberado el 100 % de las horas reservadas al proveedor.',
     },
     RESOLVED_SPLIT: {
         title: 'Disputa resuelta: reparto 50 / 50',
-        summary: 'Las horas retenidas se han repartido a partes iguales (50 % / 50 %).',
+        summary: 'Las horas reservadas se han repartido a partes iguales (50 % / 50 %).',
     },
 };
 
@@ -89,7 +89,7 @@ export async function resolveDispute(disputeId: string, formData: FormData) {
 
             if (exchange.requester.heldHours + 1e-6 < hours) {
                 throw new Error(
-                    'Saldo retenido inconsistente en el solicitante para resolver esta disputa.'
+                    'Saldo reservado inconsistente en el solicitante para resolver esta disputa.'
                 );
             }
 

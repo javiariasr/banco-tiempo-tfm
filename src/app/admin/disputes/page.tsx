@@ -69,7 +69,7 @@ async function AdminDisputesContent({
                         🛡️ Moderación y Resolución de Disputas
                     </h1>
                     <p className="text-sm text-slate-500 mt-1">
-                        Revisa incidencias activas y resuelve atómicamente el saldo en custodia (Escrow).
+                        Revisa las incidencias abiertas y decide qué pasa con las horas reservadas (operación atómica).
                     </p>
                 </div>
 
@@ -156,7 +156,7 @@ async function AdminDisputesContent({
                                                 <span className="font-semibold text-slate-700">
                                                     {dispute.openedBy.name}
                                                 </span>{' '}
-                                                · En custodia:{' '}
+                                                · Reservadas:{' '}
                                                 <span className="font-bold text-amber-700">
                                                     {formatHours(exchange.hoursAmount)}
                                                 </span>

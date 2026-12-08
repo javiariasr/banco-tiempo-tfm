@@ -323,7 +323,7 @@ export async function openDispute(exchangeId: string, formData: FormData) {
                 userId: otherUserId,
                 type: NotificationType.EXCHANGE_DISPUTED,
                 title: 'Incidencia abierta en intercambio',
-                body: `${actorName} ha abierto una disputa en «${getExchangeTitle(exchange)}». El Escrow queda congelado hasta revisión.`,
+                body: `${actorName} ha abierto una disputa en «${getExchangeTitle(exchange)}». Las horas reservadas quedan congeladas hasta que la moderación lo revise.`,
                 link: `/exchanges/${exchangeId}`,
             },
             tx

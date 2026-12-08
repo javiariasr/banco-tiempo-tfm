@@ -299,7 +299,7 @@ async function HelpRequestDetail({
                                 {formatHoursLong(helpRequest.hoursOffered)}
                             </p>
                             <p className="text-xs text-slate-500 mt-1">
-                                Se retienen en Escrow cuando el autor elige ayudante y se pagan al confirmar el servicio.
+                                Se reservan del saldo del autor cuando elige ayudante y se pagan al confirmar el servicio.
                             </p>
                         </div>
 

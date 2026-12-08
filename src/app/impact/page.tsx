@@ -113,7 +113,7 @@ async function ImpactContent() {
                     <div>
                         <h2 className="text-base font-bold text-slate-900">Masa de horas</h2>
                         <p className="text-xs text-slate-500 mt-0.5">
-                            Horas disponibles para gastar, horas retenidas en Escrow por intercambios en curso y horas
+                            Horas disponibles para gastar, horas reservadas en intercambios en curso y horas
                             del Fondo Comunitario.
                         </p>
                     </div>
@@ -130,7 +130,7 @@ async function ImpactContent() {
                 <div
                     className="flex h-4 rounded-full overflow-hidden bg-slate-100 gap-[2px]"
                     role="img"
-                    aria-label={`En circulación ${fmtHours(money.circulating)}, retenidas ${fmtHours(money.held)}, Fondo Comunitario ${fmtHours(money.fund)}`}
+                    aria-label={`En circulación ${fmtHours(money.circulating)}, reservadas ${fmtHours(money.held)}, Fondo Comunitario ${fmtHours(money.fund)}`}
                 >
                     <div
                         className="h-full bg-indigo-500"
@@ -141,7 +141,7 @@ async function ImpactContent() {
                         <div
                             className="h-full bg-amber-400"
                             style={{ width: `${pct(money.held)}%` }}
-                            title={`Retenidas en Escrow: ${fmtHours(money.held)}`}
+                            title={`Reservadas: ${fmtHours(money.held)}`}
                         />
                     )}
                     {money.fund > 0 && (
@@ -160,7 +160,7 @@ async function ImpactContent() {
                     </p>
                     <p className="flex items-center gap-2 text-slate-700">
                         <span className="w-3 h-3 rounded-sm bg-amber-400" />
-                        Retenidas (Escrow): <strong>{fmtHours(money.held)}</strong>
+                        Reservadas: <strong>{fmtHours(money.held)}</strong>
                     </p>
                     <p className="flex items-center gap-2 text-slate-700">
                         <span className="w-3 h-3 rounded-sm bg-violet-500" />
@@ -177,7 +177,7 @@ async function ImpactContent() {
                     <strong>Comprobación de conservación:</strong> las únicas horas que entran en el sistema son las
                     del bono de bienvenida; los intercambios solo las mueven de una persona a otra (o al Fondo
                     Comunitario, en los talleres). Por eso siempre debe cumplirse{' '}
-                    <em>emitidas = en circulación + retenidas + fondo</em> ({fmtHours(money.emitted)} ={' '}
+                    <em>emitidas = en circulación + reservadas + fondo</em> ({fmtHours(money.emitted)} ={' '}
                     {fmtHours(money.circulating)} + {fmtHours(money.held)} + {fmtHours(money.fund)}).
                 </p>
             </section>
