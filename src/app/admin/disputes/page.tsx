@@ -10,6 +10,7 @@ import { resolveDispute } from './actions';
 import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 import Alert from '@/components/Alert';
 import { formatHours } from '@/lib/format';
+import ConfirmButton from '@/components/ConfirmButton';
 
 const DISPUTE_BADGES: Record<DisputeStatus, { label: string; style: string }> = {
     OPEN: { label: 'Abierta', style: 'bg-red-100 text-red-800' },
@@ -196,30 +197,39 @@ async function AdminDisputesContent({
                                         </div>
 
                                         <div className="flex flex-wrap gap-2">
-                                            <button
-                                                type="submit"
+                                            <ConfirmButton
+                                                tone="neutral"
                                                 name="resolution"
                                                 value={DisputeStatus.RESOLVED_REFUND}
-                                                className="tap bg-white border border-slate-300 text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-slate-100 transition cursor-pointer"
+                                                className="text-xs font-semibold px-3.5 py-2 rounded-lg"
+                                                question={`¿Devolver las ${formatHours(exchange.hoursAmount)} a ${exchange.requester.name}? Se cierra la disputa y no se puede deshacer.`}
+                                                confirmLabel="Sí, reembolsar"
+                                                pendingLabel="Resolviendo…"
                                             >
                                                 ↩️ Reembolso 100 % al solicitante ({formatHours(exchange.hoursAmount)})
-                                            </button>
-                                            <button
-                                                type="submit"
+                                            </ConfirmButton>
+                                            <ConfirmButton
+                                                tone="primary"
                                                 name="resolution"
                                                 value={DisputeStatus.RESOLVED_RELEASE}
-                                                className="tap bg-emerald-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-emerald-700 transition cursor-pointer"
+                                                className="text-xs font-semibold px-3.5 py-2 rounded-lg"
+                                                question={`¿Pagar las ${formatHours(exchange.hoursAmount)} a ${exchange.provider.name}? Se cierra la disputa y no se puede deshacer.`}
+                                                confirmLabel="Sí, liberar"
+                                                pendingLabel="Resolviendo…"
                                             >
                                                 ✅ Liberar 100 % al proveedor ({formatHours(exchange.hoursAmount)})
-                                            </button>
-                                            <button
-                                                type="submit"
+                                            </ConfirmButton>
+                                            <ConfirmButton
+                                                tone="neutral"
                                                 name="resolution"
                                                 value={DisputeStatus.RESOLVED_SPLIT}
-                                                className="tap bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                                                className="text-xs font-semibold px-3.5 py-2 rounded-lg"
+                                                question={`¿Repartir a partes iguales? ${halfShare} para ${exchange.requester.name} y ${halfShare} para ${exchange.provider.name}. Se cierra la disputa y no se puede deshacer.`}
+                                                confirmLabel="Sí, repartir"
+                                                pendingLabel="Resolviendo…"
                                             >
                                                 ⚖️ Reparto 50 / 50 ({halfShare} / {halfShare})
-                                            </button>
+                                            </ConfirmButton>
                                         </div>
                                     </form>
                                 </div>

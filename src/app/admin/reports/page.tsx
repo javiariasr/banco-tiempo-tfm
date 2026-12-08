@@ -9,6 +9,7 @@ import { prisma } from '@/lib/prisma';
 import { REPORT_NOTE_MAX, REPORT_REASON_LABELS, REPORT_STATUS_BADGES } from '@/lib/reports';
 import { resolveReport } from './actions';
 import Alert from '@/components/Alert';
+import ConfirmButton from '@/components/ConfirmButton';
 
 const dateFormatter = new Intl.DateTimeFormat('es-ES', {
     dateStyle: 'medium',
@@ -174,23 +175,28 @@ async function AdminReportsContent({
                                             />
                                         </label>
                                         <div className="flex flex-col sm:flex-row gap-2">
-                                            <button
-                                                type="submit"
+                                            <ConfirmButton
+                                                tone="neutral"
                                                 name="decision"
                                                 value="dismiss"
-                                                className="tap flex-1 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                                className="flex-1 py-2.5 rounded-lg text-sm font-semibold"
+                                                question="¿Desestimar la denuncia? El contenido sigue publicado y avisaremos a quien denunció."
+                                                confirmLabel="Sí, desestimar"
+                                                pendingLabel="Resolviendo…"
                                             >
                                                 Desestimar
-                                            </button>
-                                            <button
-                                                type="submit"
+                                            </ConfirmButton>
+                                            <ConfirmButton
                                                 name="decision"
                                                 value="remove"
                                                 disabled={!content.canRemove}
-                                                className="tap flex-1 py-2.5 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                                                className="flex-1 py-2.5 rounded-lg text-sm font-semibold"
+                                                question={`¿Retirar «${content.title}»? Dejará de estar publicado y avisaremos a su autor. No se puede deshacer.`}
+                                                confirmLabel="Sí, retirar"
+                                                pendingLabel="Retirando…"
                                             >
                                                 🚫 Retirar contenido
-                                            </button>
+                                            </ConfirmButton>
                                         </div>
                                         {!content.canRemove && content.stateLabel === 'Con intercambio en marcha' && (
                                             <p className="text-xs text-amber-700">

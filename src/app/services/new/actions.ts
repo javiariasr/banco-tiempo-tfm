@@ -4,9 +4,13 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
-import { ServiceModality } from '@prisma/client';
+import { parseServiceForm, type ServiceFormState } from '@/lib/service-form';
 
-export async function createService(formData: FormData) {
+/**
+ * Alta de servicio. Con useActionState: si algo no es válido devuelve los
+ * errores por campo y el formulario conserva lo escrito (Hito 5, S-04).
+ */
+export async function createService(_prev: ServiceFormState, formData: FormData): Promise<ServiceFormState> {
     const supabase = await createClient();
     const {
         data: { user },
@@ -16,30 +20,17 @@ export async function createService(formData: FormData) {
         redirect('/login');
     }
 
-    const title = (formData.get('title') as string).trim();
-    const description = (formData.get('description') as string).trim();
-    const category = formData.get('category') as string;
-    const hoursCost = parseFloat(formData.get('hoursCost') as string);
-    const modality =
-        formData.get('modality') === 'IN_PERSON'
-            ? ServiceModality.IN_PERSON
-            : ServiceModality.ONLINE;
-
-    if (!title || !description || isNaN(hoursCost) || hoursCost <= 0) {
-        redirect('/services/new?error=' + encodeURIComponent('Por favor, revisa los datos del formulario.'));
+    const { data, errors } = parseServiceForm(formData);
+    if (!data) {
+        return { errors, message: 'Revisa los campos marcados.' };
     }
 
-    await prisma.service.create({
-        data: {
-            title,
-            description,
-            category,
-            hoursCost,
-            modality,
-            providerId: user.id,
-        },
+    const service = await prisma.service.create({
+        data: { ...data, providerId: user.id },
+        select: { id: true },
     });
 
     revalidatePath('/');
-    redirect('/');
+    revalidatePath(`/users/${user.id}`);
+    redirect(`/services/${service.id}?created=1`);
 }

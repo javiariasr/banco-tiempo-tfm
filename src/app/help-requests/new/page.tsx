@@ -10,6 +10,7 @@ import { HELP_REQUEST_CATEGORIES, HELP_REQUEST_HOURS_OPTIONS } from '@/lib/help-
 import { createHelpRequest } from '../actions';
 import Alert from '@/components/Alert';
 import { formatHours } from '@/lib/format';
+import SubmitButton from '@/components/SubmitButton';
 
 const inputClass =
     'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500';
@@ -145,12 +146,12 @@ async function FormContent({
                         >
                             Cancelar
                         </Link>
-                        <button
-                            type="submit"
+                        <SubmitButton
+                            pendingLabel="Publicando…"
                             className="tap bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
                         >
                             Publicar petición
-                        </button>
+                        </SubmitButton>
                     </div>
                 </form>
             )}

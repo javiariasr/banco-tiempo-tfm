@@ -14,6 +14,8 @@ import { cancelExchange } from '@/app/exchanges/actions';
 import { bookWorkshop, cancelWorkshop } from '../actions';
 import Alert from '@/components/Alert';
 import { formatRating } from '@/lib/format';
+import ConfirmButton from '@/components/ConfirmButton';
+import SubmitButton from '@/components/SubmitButton';
 
 const dateFormatter = new Intl.DateTimeFormat('es-ES', {
     weekday: 'long',
@@ -254,12 +256,16 @@ async function WorkshopDetail({
                             {isProvider ? (
                                 !isCancelled && !started ? (
                                     <form action={cancelWorkshop.bind(null, workshop.id)} className="space-y-2">
-                                        <button
-                                            type="submit"
-                                            className="tap w-full py-2 px-4 rounded-lg text-sm font-medium border border-red-300 text-red-700 hover:bg-red-50 transition cursor-pointer"
+                                        <ConfirmButton
+                                            className="w-full py-2 px-4 rounded-lg text-sm font-medium"
+                                            question={`¿Cancelar el taller? Se devolverán las horas a ${
+                                                workshop.bookedCount === 1 ? 'la persona' : `las ${workshop.bookedCount} personas`
+                                            } con reserva y recibirán un aviso. No se puede deshacer.`}
+                                            confirmLabel="Sí, cancelar el taller"
+                                            pendingLabel="Cancelando…"
                                         >
                                             Cancelar el taller
-                                        </button>
+                                        </ConfirmButton>
                                         <p className="text-xs text-slate-500">
                                             Se devolverán las horas a todas las personas con reserva y recibirán un aviso.
                                         </p>
@@ -282,12 +288,14 @@ async function WorkshopDetail({
                                     </Link>
                                     {!started && myBooking.status === ExchangeStatus.ACCEPTED && (
                                         <form action={cancelExchange.bind(null, myBooking.id)}>
-                                            <button
-                                                type="submit"
-                                                className="tap w-full py-2 px-4 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                                            <ConfirmButton
+                                                className="w-full py-2 px-4 rounded-lg text-sm font-medium"
+                                                question={`¿Cancelar tu reserva? Recuperarás ${formatHours(workshop.durationHours)} y tu plaza quedará libre para otra persona.`}
+                                                confirmLabel="Sí, cancelar"
+                                                pendingLabel="Cancelando…"
                                             >
                                                 Cancelar mi reserva
-                                            </button>
+                                            </ConfirmButton>
                                             <p className="text-xs text-slate-500 mt-2">
                                                 Puedes cancelar hasta que empiece el taller y recuperas tus horas.
                                             </p>
@@ -311,12 +319,12 @@ async function WorkshopDetail({
                                 </Link>
                             ) : hasEnoughHours ? (
                                 <form action={bookWorkshop.bind(null, workshop.id)}>
-                                    <button
-                                        type="submit"
+                                    <SubmitButton
+                                        pendingLabel="Reservando…"
                                         className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
                                     >
                                         👥 Reservar plaza ({formatHours(workshop.durationHours)})
-                                    </button>
+                                    </SubmitButton>
                                 </form>
                             ) : (
                                 <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">

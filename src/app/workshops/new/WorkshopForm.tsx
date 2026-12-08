@@ -5,6 +5,7 @@ import Link from 'next/link';
 import CommunityFundExplainer from '@/components/CommunityFundExplainer';
 import { computeWorkshopSplit, formatHours, WORKSHOP_LIMITS } from '@/lib/workshop-rules';
 import { createWorkshop } from '../actions';
+import SubmitButton from '@/components/SubmitButton';
 
 const inputClass =
     'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500';
@@ -176,12 +177,12 @@ export default function WorkshopForm({ categories }: { categories: string[] }) {
                 >
                     Cancelar
                 </Link>
-                <button
-                    type="submit"
+                <SubmitButton
+                    pendingLabel="Publicando…"
                     className="tap bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
                 >
                     Publicar taller
-                </button>
+                </SubmitButton>
             </div>
         </form>
     );

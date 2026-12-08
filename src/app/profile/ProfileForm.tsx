@@ -4,6 +4,7 @@ import { useState, useMemo } from 'react';
 import { updateProfile } from './actions';
 import Alert from '@/components/Alert';
 import { formatHours, formatRating } from '@/lib/format';
+import SubmitButton from '@/components/SubmitButton';
 
 export interface UniversityOption {
     id: string;
@@ -253,12 +254,12 @@ export default function ProfileForm({
                     </div>
 
                     <div className="pt-2 flex justify-end">
-                        <button
-                            type="submit"
+                        <SubmitButton
+                            pendingLabel="Guardando…"
                             className="tap bg-indigo-600 text-white py-2.5 px-6 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
                         >
                             Guardar cambios
-                        </button>
+                        </SubmitButton>
                     </div>
                 </form>
             </div>

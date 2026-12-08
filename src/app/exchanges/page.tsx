@@ -16,7 +16,9 @@ import {
 } from '@/lib/exchange-display';
 import { hasStarted } from '@/lib/workshops';
 import { HELP_OFFER_STATUS_BADGES, HELP_REQUEST_STATUS_BADGES } from '@/lib/help-requests';
-import { formatHours, formatNumber } from '@/lib/format';
+import { formatHours, formatHoursLong } from '@/lib/format';
+import ConfirmButton from '@/components/ConfirmButton';
+import SubmitButton from '@/components/SubmitButton';
 
 const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
     PENDING: { label: '⏳ Pendiente (Escrow)', style: 'bg-amber-100 text-amber-800' },
@@ -233,6 +235,15 @@ async function ExchangesDashboard() {
                                     isWorkshop && ex.scheduledAt ? hasStarted(ex.scheduledAt) : false;
                                 const canComplete = isRequester && (!isWorkshop || workshopStarted);
                                 const canCancel = !isWorkshop || (isRequester && !workshopStarted);
+                                // Preguntas de confirmación (Hito 5, G-01)
+                                const otherName = isRequester ? ex.provider.name : ex.requester.name;
+                                const hoursLabel = formatHours(ex.hoursAmount);
+                                const cancelQuestion = isRequester
+                                    ? `¿${isWorkshop ? 'Cancelar tu reserva' : 'Cancelar el intercambio'}? Recuperarás ${hoursLabel} y avisaremos a ${otherName}. No se puede deshacer.`
+                                    : `¿${ex.status === ExchangeStatus.PENDING ? 'Rechazar la solicitud' : 'Cancelar el intercambio'}? Se devolverán ${hoursLabel} a ${otherName} y le avisaremos. No se puede deshacer.`;
+                                const completeQuestion = isWorkshop
+                                    ? `¿Confirmas que el taller se ha celebrado? Se pagarán tus ${hoursLabel} reservadas y no se puede deshacer.`
+                                    : `¿Confirmas que ${otherName} ha realizado el servicio? Se le pagarán tus ${hoursLabel} reservadas y no se puede deshacer.`;
                                 const needsMyReview =
                                     ex.status === ExchangeStatus.COMPLETED &&
                                     ex.reviews.length === 0;
@@ -279,7 +290,7 @@ async function ExchangesDashboard() {
                                                           : `Solicitado por ${ex.requester.name}`}
                                                     {' · '}
                                                     <span className="font-semibold text-slate-700">
-                                                        {formatNumber(ex.hoursAmount)} horas
+                                                        {formatHoursLong(ex.hoursAmount)}
                                                     </span>
                                                 </p>
                                             </div>
@@ -323,37 +334,38 @@ async function ExchangesDashboard() {
                                             <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
                                                 {isProvider && ex.status === ExchangeStatus.PENDING && (
                                                     <form action={acceptExchange.bind(null, ex.id)}>
-                                                        <button
-                                                            type="submit"
+                                                        <SubmitButton
+                                                            pendingLabel="Aceptando…"
                                                             className="tap bg-indigo-600 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
                                                         >
                                                             ✓ Aceptar solicitud
-                                                        </button>
+                                                        </SubmitButton>
                                                     </form>
                                                 )}
 
                                                 {canComplete && (
                                                     <form action={completeExchange.bind(null, ex.id)}>
-                                                        <button
-                                                            type="submit"
-                                                            className="tap bg-emerald-600 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-emerald-700 transition cursor-pointer"
+                                                        <ConfirmButton
+                                                            tone="primary"
+                                                            className="text-xs font-medium px-3.5 py-2 rounded-lg"
+                                                            question={completeQuestion}
+                                                            confirmLabel="Sí, pagar"
+                                                            pendingLabel="Pagando…"
                                                         >
                                                             {isWorkshop
                                                                 ? '✅ Confirmar asistencia (Liberar pago)'
                                                                 : '✅ Confirmar servicio realizado (Liberar pago)'}
-                                                        </button>
+                                                        </ConfirmButton>
                                                     </form>
                                                 )}
 
                                                 {canCancel && (
                                                 <form action={cancelExchange.bind(null, ex.id)}>
-                                                    <button
-                                                        type="submit"
-                                                        className={`tap text-xs font-medium px-3.5 py-2 rounded-lg transition cursor-pointer ${
-                                                            isStalePending
-                                                                ? 'bg-amber-600 text-white hover:bg-amber-700'
-                                                                : 'bg-white border border-slate-300 text-slate-700 hover:bg-red-50 hover:text-red-700 hover:border-red-200'
-                                                        }`}
+                                                    <ConfirmButton
+                                                        className="text-xs font-medium px-3.5 py-2 rounded-lg"
+                                                        question={cancelQuestion}
+                                                        confirmLabel={isProvider && ex.status === ExchangeStatus.PENDING ? 'Sí, rechazar' : 'Sí, cancelar'}
+                                                        pendingLabel="Cancelando…"
                                                     >
                                                         {isStalePending
                                                             ? isRequester
@@ -362,7 +374,7 @@ async function ExchangesDashboard() {
                                                             : isWorkshop
                                                               ? 'Cancelar mi reserva'
                                                               : 'Cancelar intercambio'}
-                                                    </button>
+                                                    </ConfirmButton>
                                                 </form>
                                                 )}
                                             </div>

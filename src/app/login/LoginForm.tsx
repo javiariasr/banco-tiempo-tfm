@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo } from 'react';
 import { login, signup } from './actions';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
 import Alert from '@/components/Alert';
+import SubmitButton from '@/components/SubmitButton';
 
 export interface UniversityOption {
     id: string;
@@ -157,12 +158,12 @@ export default function LoginForm({
                         />
                     </div>
 
-                    <button
-                        type="submit"
+                    <SubmitButton
+                        pendingLabel="Entrando…"
                         className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
                     >
                         Entrar en ChronoShare
-                    </button>
+                    </SubmitButton>
                 </form>
             ) : (
                 <form action={signup} className="space-y-4">
@@ -292,12 +293,12 @@ export default function LoginForm({
                         )}
                     </div>
 
-                    <button
-                        type="submit"
+                    <SubmitButton
+                        pendingLabel="Creando tu cuenta…"
                         className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
                     >
-                        Registrarse y recibir 5.0 horas
-                    </button>
+                        Registrarse y recibir 5 horas
+                    </SubmitButton>
                 </form>
             )}
         </div>

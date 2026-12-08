@@ -12,18 +12,19 @@ import { getUserBadges } from '@/lib/badges';
 import ReportButton from '@/components/ReportButton';
 import { toggleServiceStatus, requestExchange } from './actions';
 import Alert from '@/components/Alert';
-import { formatHours, formatNumber, formatRating } from '@/lib/format';
+import { formatHours, formatHoursLong, formatRating } from '@/lib/format';
+import SubmitButton from '@/components/SubmitButton';
 
 async function ServiceDetailContent({
     params,
     searchParams,
 }: {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ updated?: string; reported?: string; error?: string }>;
+    searchParams: Promise<{ created?: string; updated?: string; reported?: string; error?: string }>;
 }) {
     await connection();
     const { id } = await params;
-    const { updated, reported, error } = await searchParams;
+    const { created, updated, reported, error } = await searchParams;
 
     const service = await prisma.service.findUnique({
         where: { id },
@@ -94,6 +95,12 @@ async function ServiceDetailContent({
                     ← Volver al Marketplace
                 </Link>
             </div>
+
+            {created === '1' && (
+                <Alert variant="success">
+                    ✓ Servicio publicado. Ya aparece en el marketplace; te avisaremos cuando alguien lo solicite.
+                </Alert>
+            )}
 
             {updated === '1' && (
                 <Alert variant="success">
@@ -200,7 +207,7 @@ async function ServiceDetailContent({
                         <div className="flex items-baseline justify-between">
                             <span className="text-sm text-slate-500">Coste del servicio</span>
                             <span className="text-2xl font-bold text-indigo-600">
-                                {formatNumber(service.hoursCost)} horas
+                                {formatHoursLong(service.hoursCost)}
                             </span>
                         </div>
 
@@ -215,8 +222,8 @@ async function ServiceDetailContent({
                                 </Link>
                                 {!isBlocked && (
                                 <form action={toggleAction}>
-                                    <button
-                                        type="submit"
+                                    <SubmitButton
+                                        pendingLabel="Guardando…"
                                         className={`tap w-full py-2.5 px-4 rounded-lg text-sm font-medium transition cursor-pointer ${service.status === ServiceStatus.ACTIVE
                                             ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
                                             : 'bg-emerald-600 text-white hover:bg-emerald-700'
@@ -225,7 +232,7 @@ async function ServiceDetailContent({
                                         {service.status === ServiceStatus.ACTIVE
                                             ? '⏸ Pausar anuncio'
                                             : '▶ Reactivar anuncio'}
-                                    </button>
+                                    </SubmitButton>
                                 </form>
                                 )}
                             </div>
@@ -253,12 +260,12 @@ async function ServiceDetailContent({
                                     </div>
                                 ) : hasEnoughHours ? (
                                     <form action={requestExchange.bind(null, service.id)}>
-                                        <button
-                                            type="submit"
+                                        <SubmitButton
+                                            pendingLabel="Enviando solicitud…"
                                             className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
                                         >
                                             Solicitar intercambio ({formatHours(service.hoursCost)})
-                                        </button>
+                                        </SubmitButton>
                                     </form>
                                 ) : (
                                     <div className="p-3 rounded-lg bg-red-50 border border-red-100 text-xs text-red-700">
@@ -351,7 +358,7 @@ export default function ServiceDetailPage({
     searchParams,
 }: {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ updated?: string; reported?: string; error?: string }>;
+    searchParams: Promise<{ created?: string; updated?: string; reported?: string; error?: string }>;
 }) {
     return (
         <div className="min-h-screen bg-slate-50">

@@ -22,3 +22,8 @@ export function formatHours(hours: number): string {
 export function formatRating(value: number): string {
     return ratingFormat.format(value);
 }
+
+/** Para frases: 1 → «1 hora»; 1.5 → «1,5 horas» */
+export function formatHoursLong(hours: number): string {
+    return `${formatNumber(hours)} ${hours === 1 ? 'hora' : 'horas'}`;
+}

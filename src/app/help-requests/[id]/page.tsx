@@ -18,7 +18,9 @@ import ReportButton from '@/components/ReportButton';
 import { HELP_OFFER_STATUS_BADGES, HELP_REQUEST_STATUS_BADGES } from '@/lib/help-requests';
 import { acceptOffer, closeHelpRequest, offerHelp, withdrawOffer } from '../actions';
 import Alert from '@/components/Alert';
-import { formatHours, formatNumber, formatRating } from '@/lib/format';
+import { formatHours, formatHoursLong, formatRating } from '@/lib/format';
+import ConfirmButton from '@/components/ConfirmButton';
+import SubmitButton from '@/components/SubmitButton';
 
 const dateFormatter = new Intl.DateTimeFormat('es-ES', {
     day: 'numeric',
@@ -39,12 +41,12 @@ function OfferForm({ requestId, again }: { requestId: string; again: boolean }) 
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
             </label>
-            <button
-                type="submit"
+            <SubmitButton
+                pendingLabel="Enviando…"
                 className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
             >
                 {again ? 'Volver a ofrecerme' : '🙋 Ofrecer ayuda'}
-            </button>
+            </SubmitButton>
         </form>
     );
 }
@@ -264,12 +266,12 @@ async function HelpRequestDetail({
                                                         </span>
                                                         {canAccept && (
                                                             <form action={acceptOffer.bind(null, offer.id)}>
-                                                                <button
-                                                                    type="submit"
+                                                                <SubmitButton
+                                                                    pendingLabel="Aceptando…"
                                                                     className="tap bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-emerald-700 transition cursor-pointer"
                                                                 >
                                                                     Aceptar ({formatHours(helpRequest.hoursOffered)})
-                                                                </button>
+                                                                </SubmitButton>
                                                             </form>
                                                         )}
                                                     </div>
@@ -294,7 +296,7 @@ async function HelpRequestDetail({
                         <div>
                             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ofrece</p>
                             <p className="text-2xl font-bold text-indigo-600 mt-1">
-                                {formatNumber(helpRequest.hoursOffered)} horas
+                                {formatHoursLong(helpRequest.hoursOffered)}
                             </p>
                             <p className="text-xs text-slate-500 mt-1">
                                 Se retienen en Escrow cuando el autor elige ayudante y se pagan al confirmar el servicio.
@@ -322,12 +324,14 @@ async function HelpRequestDetail({
                         ) : isOwner ? (
                             isOpen && (
                                 <form action={closeHelpRequest.bind(null, helpRequest.id)} className="pt-2 border-t border-slate-100">
-                                    <button
-                                        type="submit"
-                                        className="tap w-full py-2 px-4 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                                    <ConfirmButton
+                                        className="w-full py-2 px-4 rounded-lg text-sm font-medium"
+                                        question="¿Cerrar la petición? Dejará de aparecer en el tablón y no admitirá más ofertas. No se puede reabrir."
+                                        confirmLabel="Sí, cerrar"
+                                        pendingLabel="Cerrando…"
                                     >
                                         🔒 Cerrar petición
-                                    </button>
+                                    </ConfirmButton>
                                     <p className="text-xs text-slate-500 mt-2">
                                         Dejará de aparecer en el tablón y no admitirá más ofertas.
                                     </p>
@@ -346,12 +350,14 @@ async function HelpRequestDetail({
                                 {myOffer.status === HelpOfferStatus.PENDING &&
                                     (isOpen ? (
                                         <form action={withdrawOffer.bind(null, myOffer.id)}>
-                                            <button
-                                                type="submit"
-                                                className="tap w-full py-2 px-4 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                                            <ConfirmButton
+                                                className="w-full py-2 px-4 rounded-lg text-sm font-medium"
+                                                question="¿Retirar tu oferta? El autor dejará de verla entre las propuestas."
+                                                confirmLabel="Sí, retirar"
+                                                pendingLabel="Retirando…"
                                             >
                                                 Retirar mi oferta
-                                            </button>
+                                            </ConfirmButton>
                                         </form>
                                     ) : (
                                         <p className="text-xs text-slate-500">

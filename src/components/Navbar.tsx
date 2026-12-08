@@ -7,6 +7,7 @@ import { signout } from '@/app/login/actions';
 import NotificationBell from '@/components/NotificationBell';
 import MobileTabBar from '@/components/MobileTabBar';
 import { formatHours } from '@/lib/format';
+import SubmitButton from '@/components/SubmitButton';
 
 export default async function Navbar() {
     await connection();
@@ -159,12 +160,12 @@ export default async function Navbar() {
                                 <span className="hidden xl:inline">{dbUser.name}</span>
                             </Link>
                             <form action={signout} className="hidden lg:block">
-                                <button
-                                    type="submit"
+                                <SubmitButton
+                                    pendingLabel="Saliendo…"
                                     className="text-sm text-slate-500 hover:text-red-600 transition px-2 py-1 cursor-pointer"
                                 >
                                     Salir
-                                </button>
+                                </SubmitButton>
                             </form>
 
                             {/* Menú ☰ (solo móvil): ventana emergente nativa, se cierra tocando fuera */}
@@ -211,12 +212,12 @@ export default async function Navbar() {
                                     </Link>
                                 )}
                                 <form action={signout} className="border-t border-slate-100 mt-1 pt-1">
-                                    <button
-                                        type="submit"
+                                    <SubmitButton
+                                        pendingLabel="Saliendo…"
                                         className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left text-red-700 hover:bg-red-50 cursor-pointer"
                                     >
                                         <span aria-hidden>↩️</span> Cerrar sesión
-                                    </button>
+                                    </SubmitButton>
                                 </form>
                             </div>
                         </>

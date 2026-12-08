@@ -15,7 +15,9 @@ import { exchangeOriginSelect, getExchangeModality, getExchangeTitle } from '@/l
 import CommunityFundExplainer from '@/components/CommunityFundExplainer';
 import { computeWorkshopSplit, formatHours, hasStarted } from '@/lib/workshops';
 import Alert from '@/components/Alert';
-import { formatNumber } from '@/lib/format';
+import { formatHoursLong } from '@/lib/format';
+import ConfirmButton from '@/components/ConfirmButton';
+import SubmitButton from '@/components/SubmitButton';
 
 const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
     PENDING: { label: '⏳ Pendiente (Horas retenidas)', style: 'bg-amber-100 text-amber-800' },
@@ -104,6 +106,14 @@ async function ExchangeRoomContent({
 
     const myReview = exchange.reviews.find((r) => r.authorId === user.id);
     const otherUserName = isRequester ? exchange.provider.name : exchange.requester.name;
+    // Preguntas de confirmación (Hito 5, G-01): dicen qué pasa con las horas y a quién afecta
+    const hoursLabel = formatHours(exchange.hoursAmount);
+    const cancelQuestion = isRequester
+        ? `¿${workshop ? 'Cancelar tu reserva' : 'Cancelar el intercambio'}? Recuperarás ${hoursLabel} y avisaremos a ${otherUserName}. No se puede deshacer.`
+        : `¿${exchange.status === ExchangeStatus.PENDING ? 'Rechazar la solicitud' : 'Cancelar el intercambio'}? Se devolverán ${hoursLabel} a ${otherUserName} y le avisaremos. No se puede deshacer.`;
+    const completeQuestion = workshop
+        ? `¿Confirmas que el taller se ha celebrado? Se pagarán tus ${hoursLabel} reservadas y no se puede deshacer.`
+        : `¿Confirmas que ${otherUserName} ha realizado el servicio? Se le pagarán tus ${hoursLabel} reservadas y no se puede deshacer.`;
     const formattedScheduledAt = exchange.scheduledAt
         ? new Intl.DateTimeFormat('es-ES', {
               dateStyle: 'full',
@@ -159,23 +169,25 @@ async function ExchangeRoomContent({
                     <div className="flex flex-wrap gap-2">
                         {isProvider && (
                             <form action={acceptExchange.bind(null, exchange.id)}>
-                                <button
-                                    type="submit"
+                                <SubmitButton
+                                    pendingLabel="Aceptando…"
                                     className="tap bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
                                 >
                                     ✓ Aceptar solicitud
-                                </button>
+                                </SubmitButton>
                             </form>
                         )}
                         <form action={cancelExchange.bind(null, exchange.id)}>
-                            <button
-                                type="submit"
-                                className="tap bg-amber-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-amber-700 transition cursor-pointer"
+                            <ConfirmButton
+                                className="text-xs font-semibold px-3.5 py-2 rounded-lg"
+                                question={cancelQuestion}
+                                confirmLabel={isRequester ? 'Sí, cancelar' : 'Sí, rechazar'}
+                                pendingLabel={isRequester ? 'Cancelando…' : 'Rechazando…'}
                             >
                                 {isRequester
                                     ? `Cancelar y recuperar ${formatHours(exchange.hoursAmount)}`
                                     : 'Rechazar solicitud'}
-                            </button>
+                            </ConfirmButton>
                         </form>
                     </div>
                 </div>
@@ -217,7 +229,7 @@ async function ExchangeRoomContent({
                                   : `Solicitante: ${exchange.requester.name}`}
                             {' · '}
                             <span className="font-semibold text-indigo-600">
-                                {formatNumber(exchange.hoursAmount)} horas en juego
+                                {formatHoursLong(exchange.hoursAmount)} en juego
                             </span>
                         </p>
                     </div>
@@ -226,34 +238,39 @@ async function ExchangeRoomContent({
                         <div className="flex flex-wrap gap-2">
                             {isProvider && exchange.status === ExchangeStatus.PENDING && (
                                 <form action={acceptExchange.bind(null, exchange.id)}>
-                                    <button
-                                        type="submit"
+                                    <SubmitButton
+                                        pendingLabel="Aceptando…"
                                         className="tap bg-indigo-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
                                     >
                                         ✓ Aceptar solicitud
-                                    </button>
+                                    </SubmitButton>
                                 </form>
                             )}
 
                             {canComplete && (
                                 <form action={completeExchange.bind(null, exchange.id)}>
-                                    <button
-                                        type="submit"
-                                        className="tap bg-emerald-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-emerald-700 transition cursor-pointer"
+                                    <ConfirmButton
+                                        tone="primary"
+                                        className="text-xs font-medium px-4 py-2 rounded-lg"
+                                        question={completeQuestion}
+                                        confirmLabel="Sí, pagar"
+                                        pendingLabel="Pagando…"
                                     >
                                         {workshop ? '✅ Confirmar asistencia y pagar' : '✅ Confirmar entrega y pagar'}
-                                    </button>
+                                    </ConfirmButton>
                                 </form>
                             )}
 
                             {canCancel && (
                                 <form action={cancelExchange.bind(null, exchange.id)}>
-                                    <button
-                                        type="submit"
-                                        className="tap bg-white border border-slate-300 text-slate-700 text-xs font-medium px-4 py-2 rounded-lg hover:bg-red-50 hover:text-red-700 transition cursor-pointer"
+                                    <ConfirmButton
+                                        className="text-xs font-medium px-4 py-2 rounded-lg"
+                                        question={cancelQuestion}
+                                        confirmLabel={isProvider && exchange.status === ExchangeStatus.PENDING ? 'Sí, rechazar' : 'Sí, cancelar'}
+                                        pendingLabel="Cancelando…"
                                     >
                                         {workshop ? 'Cancelar mi reserva' : 'Cancelar'}
-                                    </button>
+                                    </ConfirmButton>
                                 </form>
                             )}
                         </div>
@@ -430,12 +447,12 @@ async function ExchangeRoomContent({
                                 </div>
                             </div>
 
-                            <button
-                                type="submit"
+                            <SubmitButton
+                                pendingLabel="Publicando…"
                                 className="tap bg-indigo-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
                             >
                                 Publicar valoración
-                            </button>
+                            </SubmitButton>
                         </form>
                     )}
                 </div>
@@ -496,12 +513,12 @@ async function ExchangeRoomContent({
                         placeholder="Escribe un mensaje para coordinar el servicio..."
                         className="flex-1 min-w-0 rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
-                    <button
-                        type="submit"
+                    <SubmitButton
+                        pendingLabel="Enviando…"
                         className="tap shrink-0 bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-600 transition cursor-pointer"
                     >
                         Enviar
-                    </button>
+                    </SubmitButton>
                 </form>
             </div>
 
@@ -559,7 +576,7 @@ async function ExchangeRoomContent({
                             <p className="text-xs text-slate-600">
                                 Al abrir una disputa, el intercambio pasará a estado{' '}
                                 <strong>En disputa</strong> y las{' '}
-                                <strong>{formatNumber(exchange.hoursAmount)} horas</strong> en
+                                <strong>{formatHoursLong(exchange.hoursAmount)}</strong> en
                                 custodia quedarán congeladas hasta que un administrador revise el caso.
                             </p>
                             <div>
@@ -580,12 +597,12 @@ async function ExchangeRoomContent({
                                     className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-red-500"
                                 />
                             </div>
-                            <button
-                                type="submit"
+                            <SubmitButton
+                                pendingLabel="Enviando…"
                                 className="tap bg-red-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-red-700 transition cursor-pointer"
                             >
                                 Enviar disputa y congelar Escrow
-                            </button>
+                            </SubmitButton>
                         </form>
                     </details>
                 )
