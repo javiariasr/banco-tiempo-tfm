@@ -114,7 +114,7 @@ export default function LoginForm({
 
                 <div className="relative flex items-center justify-center">
                     <div className="border-t border-slate-200 w-full" />
-                    <span className="bg-white px-3 text-xs text-slate-400 uppercase tracking-wider">
+                    <span className="bg-white px-3 text-xs text-slate-400 uppercase tracking-wider whitespace-nowrap">
                         o con correo
                     </span>
                     <div className="border-t border-slate-200 w-full" />

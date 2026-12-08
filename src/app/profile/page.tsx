@@ -136,14 +136,14 @@ export default function ProfilePage({
             </Suspense>
 
             <main className="max-w-3xl mx-auto px-4 py-8 space-y-6">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <h1 className="text-2xl font-bold text-slate-900">Mi Perfil</h1>
                         <p className="text-sm text-slate-500">
                             Gestiona tu información pública, centro universitario e historial de horas
                         </p>
                     </div>
-                    <Link href="/" className="tap text-sm text-indigo-600 hover:underline">
+                    <Link href="/" className="tap shrink-0 text-sm text-indigo-600 hover:underline">
                         ← Volver al Marketplace
                     </Link>
                 </div>

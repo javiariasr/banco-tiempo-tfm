@@ -52,7 +52,7 @@ export default function TransactionHistory({
 }) {
     return (
         <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-5">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 className="text-lg font-bold text-slate-900">
                         Historial de movimientos de tiempo
@@ -61,7 +61,7 @@ export default function TransactionHistory({
                         Registro auditado de tus horas ganadas, invertidas y retenidas en garantía (Escrow).
                     </p>
                 </div>
-                <span className="text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
+                <span className="shrink-0 whitespace-nowrap text-xs font-medium text-slate-500 bg-slate-100 px-2.5 py-1 rounded-full">
                     {transactions.length} {transactions.length === 1 ? 'movimiento' : 'movimientos'}
                 </span>
             </div>

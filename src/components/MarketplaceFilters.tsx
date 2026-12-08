@@ -148,7 +148,7 @@ export default function MarketplaceFilters({
                         aria-label="Buscar en el marketplace"
                         value={searchText}
                         onChange={(e) => setSearchText(e.target.value)}
-                        placeholder="Buscar clases, Excel, inglés..."
+                        placeholder="Buscar: Excel, inglés…"
                         className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                     />
                     <button
@@ -166,9 +166,9 @@ export default function MarketplaceFilters({
                     {/* Selector de Modalidad */}
                     <div className="inline-flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
                         {[
-                            { value: 'ALL', label: 'Todas las modalidades' },
-                            { value: 'ONLINE', label: '💻 Online' },
-                            { value: 'IN_PERSON', label: '📍 Presencial' },
+                            { value: 'ALL', label: 'Todas', fullLabel: 'Todas las modalidades' },
+                            { value: 'ONLINE', label: '💻 Online', fullLabel: '💻 Online' },
+                            { value: 'IN_PERSON', label: '📍 Presencial', fullLabel: '📍 Presencial' },
                         ].map((option) => (
                             <button
                                 key={option.value}
@@ -179,7 +179,8 @@ export default function MarketplaceFilters({
                                         : 'text-slate-600 hover:text-slate-900'
                                     }`}
                             >
-                                {option.label}
+                                <span className="sm:hidden">{option.label}</span>
+                                <span className="hidden sm:inline">{option.fullLabel}</span>
                             </button>
                         ))}
                     </div>
@@ -194,7 +195,7 @@ export default function MarketplaceFilters({
                                 campusCenterId: null,
                             })
                         }
-                        className="max-w-xs sm:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
+                        className="w-full sm:w-auto max-w-full sm:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
                     >
                         <option value="">🎓 Todas las universidades ({universities.length})</option>
                         {universities.map((u) => (
@@ -213,7 +214,7 @@ export default function MarketplaceFilters({
                             onChange={(e) =>
                                 updateFilters({ campusCenterId: e.target.value || null })
                             }
-                            className="max-w-xs sm:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                            className="w-full sm:w-auto max-w-full sm:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none"
                         >
                             <option value="">
                                 {loadingCenters
