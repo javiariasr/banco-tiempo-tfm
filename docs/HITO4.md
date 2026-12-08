@@ -177,4 +177,7 @@ WIDTHS=320,390 VERBOSE=1 npm run check:mobile          # otros anchos, mostrando
 | `npx tsc --noEmit` | ✅ Sin errores |
 | `npm run check:mobile` (320, 360, 390 y 768 px) | ✅ 84 comprobaciones sin errores ni avisos |
 | Auditoría del libro mayor tras `seed:demo-admin` | ✅ Emitidas = en circulación + retenidas + fondo |
-| Prueba manual en iPhone (Safari, `next dev` por la red local) | ⏳ Pendiente de la prueba final |
+| Prueba manual en iPhone (Safari, `next dev` por la red local) | ✅ Navegación, campana, filtros, registro, perfil y formularios |
+| Prueba manual en Android | ⏳ **Pendiente:** todavía no se ha probado en un dispositivo Android real |
+
+> **Android:** el ancho típico de Android (360 px) solo se ha comprobado mediante emulación en Chrome headless (`npm run check:mobile`), no en un dispositivo real. Antes de la versión final hay que probar en Android al menos la barra inferior (y su convivencia con la barra de navegación del sistema), el menú ☰ (`popover`), los selectores nativos de fecha y el teclado sobre el chat.
