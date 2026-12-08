@@ -3,8 +3,10 @@ import {
     HelpRequestStatus,
     ServiceStatus,
     TransactionType,
+    WorkshopStatus,
 } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
+import { getCommunityFundBalance } from '@/lib/workshops';
 
 /**
  * Métricas agregadas y anónimas para el dashboard público de impacto (/impact).
@@ -37,11 +39,15 @@ export interface ImpactStats {
         activeServices: number;
         openHelpRequests: number;
         resolvedHelpRequests: number;
+        /** Talleres con fecha pasada y al menos una asistencia confirmada. */
+        workshopsHeld: number;
+        upcomingWorkshops: number;
     };
     money: {
         emitted: number;
         circulating: number;
         held: number;
+        fund: number;
         balanced: boolean;
     };
     byCategory: { category: string; hours: number; exchanges: number }[];
@@ -91,6 +97,7 @@ export async function getImpactStats(): Promise<ImpactStats> {
                     providerId: true,
                     service: { select: { category: true } },
                     helpRequest: { select: { category: true } },
+                    workshop: { select: { category: true } },
                     requester: { select: { universityId: true, campusCenterId: true } },
                     provider: { select: { universityId: true, campusCenterId: true } },
                 },
@@ -104,6 +111,18 @@ export async function getImpactStats(): Promise<ImpactStats> {
                 _sum: { amount: true },
             }),
         ]);
+    const [fund, workshopsHeld, upcomingWorkshops] = await Promise.all([
+        getCommunityFundBalance(),
+        prisma.workshop.count({
+            where: {
+                scheduledAt: { lte: new Date() },
+                exchanges: { some: { status: ExchangeStatus.COMPLETED } },
+            },
+        }),
+        prisma.workshop.count({
+            where: { status: WorkshopStatus.OPEN, scheduledAt: { gt: new Date() } },
+        }),
+    ]);
 
     const activeUsers = new Set<string>();
     const resolvedHelpRequests = new Set<string>();
@@ -131,7 +150,7 @@ export async function getImpactStats(): Promise<ImpactStats> {
         activeUsers.add(ex.providerId);
         if (ex.helpRequestId) resolvedHelpRequests.add(ex.helpRequestId);
 
-        const category = ex.service?.category ?? ex.helpRequest?.category ?? 'Otros';
+        const category = ex.service?.category ?? ex.helpRequest?.category ?? ex.workshop?.category ?? 'Otros';
         const cat = categories.get(category) ?? { hours: 0, exchanges: 0 };
         cat.hours += ex.hoursAmount;
         cat.exchanges += 1;
@@ -181,13 +200,16 @@ export async function getImpactStats(): Promise<ImpactStats> {
             activeServices,
             openHelpRequests,
             resolvedHelpRequests: resolvedHelpRequests.size,
+            workshopsHeld,
+            upcomingWorkshops,
         },
         money: {
             emitted: emittedHours,
             circulating,
             held,
+            fund,
             // Tolerancia por la aritmética en coma flotante de los saldos
-            balanced: Math.abs(emittedHours - (circulating + held)) < 0.001,
+            balanced: Math.abs(emittedHours - (circulating + held + fund)) < 0.001,
         },
         byCategory: [...categories.entries()]
             .map(([category, v]) => ({ category, ...v }))

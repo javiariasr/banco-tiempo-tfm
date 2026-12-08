@@ -33,6 +33,7 @@ enum TransactionType {
   ESCROW_RELEASE
   INCOME
   EXPENSE
+  COMMUNITY_RESERVE // Excedente de un taller que va al Fondo Comunitario (sin usuario)
 }
 
 enum NotificationType {
@@ -52,6 +53,13 @@ enum NotificationType {
   REPORT_CREATED
   REPORT_RESOLVED
   CONTENT_REMOVED
+  WORKSHOP_BOOKED
+  WORKSHOP_CANCELLED
+}
+
+enum WorkshopStatus {
+  OPEN
+  CANCELLED
 }
 
 enum ReportReason {
@@ -125,6 +133,7 @@ model User {
   helpOffers       HelpOffer[]    @relation("HelpOfferHelper")
   reportsMade      Report[]       @relation("ReportAuthor")
   reportsResolved  Report[]       @relation("ReportResolver")
+  workshops        Workshop[]
 
   @@index([universityId])
   @@index([campusCenterId])
@@ -200,6 +209,10 @@ model Exchange {
   helpRequestId String?
   helpRequest   HelpRequest? @relation(fields: [helpRequestId], references: [id], onDelete: Cascade)
 
+  // Reserva de plaza en un taller grupal (tercer origen posible)
+  workshopId String?
+  workshop   Workshop? @relation(fields: [workshopId], references: [id], onDelete: Cascade)
+
   requesterId String
   requester   User   @relation("RequesterExchanges", fields: [requesterId], references: [id], onDelete: Cascade)
 
@@ -215,6 +228,7 @@ model Exchange {
   @@index([providerId])
   @@index([status])
   @@index([helpRequestId])
+  @@index([workshopId])
 }
 
 model Message {
@@ -257,8 +271,9 @@ model Transaction {
   description String
   createdAt   DateTime        @default(now())
 
-  userId String
-  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Opcional: los asientos COMMUNITY_RESERVE pertenecen al Fondo Comunitario, no a un usuario
+  userId String?
+  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   exchangeId String?
   exchange   Exchange? @relation(fields: [exchangeId], references: [id], onDelete: SetNull)
@@ -378,4 +393,31 @@ model Report {
   @@index([status])
   @@index([serviceId])
   @@index([helpRequestId])
+}
+
+// Taller grupal (1 ponente → N asistentes). Cada reserva es un Exchange con
+// workshopId. bookedCount se incrementa de forma condicionada para no vender
+// más plazas que maxParticipants y queda congelado al empezar el taller: es el
+// N con el que se reparte el pago entre ponente y Fondo Comunitario.
+model Workshop {
+  id              String          @id @default(uuid())
+  title           String
+  description     String
+  category        String
+  modality        ServiceModality @default(ONLINE)
+  durationHours   Float
+  maxParticipants Int
+  bookedCount     Int             @default(0)
+  scheduledAt     DateTime
+  status          WorkshopStatus  @default(OPEN)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  providerId String
+  provider   User   @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  exchanges Exchange[]
+
+  @@index([status, scheduledAt])
+  @@index([providerId])
 }

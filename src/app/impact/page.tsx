@@ -4,6 +4,7 @@ import { connection } from 'next/server';
 import Navbar from '@/components/Navbar';
 import { getImpactStats, MIN_ACTIVE_USERS_FOR_RANKING, type RankingEntry } from '@/lib/impact';
 import { BADGE_DEFINITIONS } from '@/lib/badges';
+import CommunityFundExplainer from '@/components/CommunityFundExplainer';
 
 // Página PÚBLICA: solo muestra cifras agregadas y anónimas, sin datos personales.
 
@@ -75,8 +76,9 @@ async function ImpactContent() {
     const stats = await getImpactStats();
     const { totals, money } = stats;
 
-    const totalMass = money.circulating + money.held;
-    const circulatingPct = totalMass > 0 ? (money.circulating / totalMass) * 100 : 100;
+    const totalMass = money.circulating + money.held + money.fund;
+    const pct = (h: number) => (totalMass > 0 ? (h / totalMass) * 100 : 0);
+    const circulatingPct = totalMass > 0 ? pct(money.circulating) : 100;
     const maxMonth = Math.max(...stats.byMonth.map((m) => m.hours), 0.0001);
 
     return (
@@ -111,7 +113,8 @@ async function ImpactContent() {
                     <div>
                         <h2 className="text-base font-bold text-slate-900">Masa de horas</h2>
                         <p className="text-xs text-slate-500 mt-0.5">
-                            Horas disponibles para gastar frente a horas retenidas en Escrow por intercambios en curso.
+                            Horas disponibles para gastar, horas retenidas en Escrow por intercambios en curso y horas
+                            del Fondo Comunitario.
                         </p>
                     </div>
                     <span
@@ -127,7 +130,7 @@ async function ImpactContent() {
                 <div
                     className="flex h-4 rounded-full overflow-hidden bg-slate-100 gap-[2px]"
                     role="img"
-                    aria-label={`En circulación ${fmtHours(money.circulating)}, retenidas ${fmtHours(money.held)}`}
+                    aria-label={`En circulación ${fmtHours(money.circulating)}, retenidas ${fmtHours(money.held)}, Fondo Comunitario ${fmtHours(money.fund)}`}
                 >
                     <div
                         className="h-full bg-indigo-500"
@@ -137,13 +140,20 @@ async function ImpactContent() {
                     {money.held > 0 && (
                         <div
                             className="h-full bg-amber-400"
-                            style={{ width: `${100 - circulatingPct}%` }}
+                            style={{ width: `${pct(money.held)}%` }}
                             title={`Retenidas en Escrow: ${fmtHours(money.held)}`}
+                        />
+                    )}
+                    {money.fund > 0 && (
+                        <div
+                            className="h-full bg-violet-500"
+                            style={{ width: `${pct(money.fund)}%` }}
+                            title={`Fondo Comunitario: ${fmtHours(money.fund)}`}
                         />
                     )}
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-sm">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
                     <p className="flex items-center gap-2 text-slate-700">
                         <span className="w-3 h-3 rounded-sm bg-indigo-500" />
                         En circulación: <strong>{fmtHours(money.circulating)}</strong>
@@ -152,6 +162,12 @@ async function ImpactContent() {
                         <span className="w-3 h-3 rounded-sm bg-amber-400" />
                         Retenidas (Escrow): <strong>{fmtHours(money.held)}</strong>
                     </p>
+                    <p className="flex items-center gap-2 text-slate-700">
+                        <span className="w-3 h-3 rounded-sm bg-violet-500" />
+                        <a href="#fondo-comunitario" className="hover:underline">
+                            Fondo Comunitario: <strong>{fmtHours(money.fund)}</strong>
+                        </a>
+                    </p>
                     <p className="text-slate-700">
                         Emitidas (bono de bienvenida): <strong>{fmtHours(money.emitted)}</strong>
                     </p>
@@ -159,9 +175,35 @@ async function ImpactContent() {
 
                 <p className="text-xs text-slate-500 bg-slate-50 rounded-lg p-3">
                     <strong>Comprobación de conservación:</strong> las únicas horas que entran en el sistema son las
-                    del bono de bienvenida; los intercambios solo las mueven de una persona a otra. Por eso siempre
-                    debe cumplirse <em>emitidas = en circulación + retenidas</em> ({fmtHours(money.emitted)} ={' '}
-                    {fmtHours(money.circulating)} + {fmtHours(money.held)}).
+                    del bono de bienvenida; los intercambios solo las mueven de una persona a otra (o al Fondo
+                    Comunitario, en los talleres). Por eso siempre debe cumplirse{' '}
+                    <em>emitidas = en circulación + retenidas + fondo</em> ({fmtHours(money.emitted)} ={' '}
+                    {fmtHours(money.circulating)} + {fmtHours(money.held)} + {fmtHours(money.fund)}).
+                </p>
+            </section>
+
+            {/* Fondo Comunitario: saldo y explicación */}
+            <section id="fondo-comunitario" className="scroll-mt-24 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                    <div className="bg-white rounded-2xl border border-violet-200 p-5 shadow-2xs">
+                        <p className="text-xs font-semibold text-violet-700 uppercase tracking-wider">
+                            💜 Saldo del Fondo Comunitario
+                        </p>
+                        <p className="text-3xl font-bold text-violet-700 mt-1">{fmtHours(money.fund)}</p>
+                        <p className="text-xs text-slate-500 mt-1">Horas de toda la comunidad, no de una persona.</p>
+                    </div>
+                    <StatTile label="Talleres celebrados" value={String(totals.workshopsHeld)} />
+                    <StatTile
+                        label="Talleres próximos"
+                        value={String(totals.upcomingWorkshops)}
+                        hint="con plazas para reservar"
+                    />
+                </div>
+                <CommunityFundExplainer id="que-es-el-fondo" />
+                <p className="text-sm text-center">
+                    <Link href="/?tab=workshops" className="text-indigo-600 font-medium hover:underline">
+                        Ver los talleres próximos →
+                    </Link>
                 </p>
             </section>
 

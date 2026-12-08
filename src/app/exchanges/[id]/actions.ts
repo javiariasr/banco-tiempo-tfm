@@ -104,6 +104,11 @@ export async function scheduleExchange(exchangeId: string, formData: FormData) {
         redirect('/exchanges');
     }
 
+    // En las reservas de taller la fecha la fija el taller, no cada asistente
+    if (exchange.workshop) {
+        redirect(`/exchanges/${exchangeId}`);
+    }
+
     const isRequester = exchange.requesterId === user.id;
     const recipientId = isRequester ? exchange.providerId : exchange.requesterId;
     const actorName = isRequester ? exchange.requester.name : exchange.provider.name;

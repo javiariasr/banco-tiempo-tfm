@@ -11,6 +11,9 @@ import { prisma } from '@/lib/prisma';
  *   disponible = WELCOME_BONUS − ESCROW_HOLD + ESCROW_RELEASE + INCOME
  *   retenido   = ESCROW_HOLD − ESCROW_RELEASE − EXPENSE
  *
+ * Los asientos COMMUNITY_RESERVE no tienen usuario: son el saldo del Fondo
+ * Comunitario y entran solo en la comprobación global.
+ *
  * Nunca corrige nada: solo informa. Cualquier ajuste lo decide un administrador.
  */
 
@@ -37,6 +40,7 @@ export interface LedgerAuditResult {
         emitted: number;
         circulating: number;
         held: number;
+        fund: number;
         balanced: boolean;
     };
 }
@@ -55,7 +59,13 @@ export async function auditLedger(): Promise<LedgerAuditResult> {
     ]);
 
     const perUser = new Map<string, { byType: Partial<Record<TransactionType, number>>; count: number }>();
+    let fund = 0;
     for (const row of sums) {
+        if (row.userId === null) {
+            // Asientos del Fondo Comunitario
+            if (row.type === TransactionType.COMMUNITY_RESERVE) fund += row._sum.amount ?? 0;
+            continue;
+        }
         const entry = perUser.get(row.userId) ?? { byType: {}, count: 0 };
         entry.byType[row.type] = row._sum.amount ?? 0;
         entry.count += row._count._all;
@@ -113,7 +123,8 @@ export async function auditLedger(): Promise<LedgerAuditResult> {
             emitted,
             circulating,
             held,
-            balanced: Math.abs(emitted - (circulating + held)) < TOLERANCE,
+            fund,
+            balanced: Math.abs(emitted - (circulating + held + fund)) < TOLERANCE,
         },
     };
 }

@@ -14,6 +14,7 @@ import {
 import { createNotification } from '@/lib/notifications';
 import { transitionExchangeStatus } from '@/lib/exchange-state';
 import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
+import { computeWorkshopSplit, formatHours, hasStarted } from '@/lib/workshops';
 
 // 1. El proveedor acepta la solicitud (pasa de PENDING a ACCEPTED)
 export async function acceptExchange(exchangeId: string) {
@@ -95,6 +96,24 @@ export async function completeExchange(exchangeId: string) {
             throw new Error('No se puede completar este intercambio.');
         }
 
+        // Reserva de taller: solo se confirma una vez celebrado, y el pago se reparte
+        // entre el ponente y el Fondo Comunitario según las plazas reservadas (N),
+        // que quedan congeladas al empezar el taller.
+        let providerAmount = exchange.hoursAmount;
+        let fundAmount = 0;
+        if (exchange.workshopId) {
+            const workshop = await tx.workshop.findUnique({
+                where: { id: exchange.workshopId },
+                select: { scheduledAt: true, bookedCount: true },
+            });
+            if (!workshop || !hasStarted(workshop.scheduledAt)) {
+                throw new Error('Solo puedes confirmar tu asistencia cuando el taller haya empezado.');
+            }
+            const split = computeWorkshopSplit(exchange.hoursAmount, workshop.bookedCount);
+            providerAmount = split.providerPerBooking;
+            fundAmount = split.fundPerBooking;
+        }
+
         // Marcar como COMPLETED de forma condicionada ANTES de mover horas: si una
         // cancelación o disputa concurrente cambió el estado, se aborta sin pagar.
         const completed = await transitionExchangeStatus(
@@ -113,10 +132,10 @@ export async function completeExchange(exchangeId: string) {
             data: { heldHours: { decrement: exchange.hoursAmount } },
         });
 
-        // b) Acreditar horas disponibles al proveedor
+        // b) Acreditar horas disponibles al proveedor (en talleres, su parte)
         await tx.user.update({
             where: { id: exchange.providerId },
-            data: { availableHours: { increment: exchange.hoursAmount } },
+            data: { availableHours: { increment: providerAmount } },
         });
 
         // c) Registrar ambos asientos contables en el libro mayor
@@ -133,9 +152,21 @@ export async function completeExchange(exchangeId: string) {
                     userId: exchange.providerId,
                     exchangeId: exchange.id,
                     type: TransactionType.INCOME,
-                    amount: exchange.hoursAmount,
+                    amount: providerAmount,
                     description: `Cobro recibido por: ${getExchangeTitle(exchange)}`,
                 },
+                // Excedente del taller al Fondo Comunitario (asiento sin usuario)
+                ...(fundAmount > 0
+                    ? [
+                        {
+                            userId: null,
+                            exchangeId: exchange.id,
+                            type: TransactionType.COMMUNITY_RESERVE,
+                            amount: fundAmount,
+                            description: `Aportación al Fondo Comunitario del taller: ${getExchangeTitle(exchange)}`,
+                        },
+                    ]
+                    : []),
             ],
         });
 
@@ -145,7 +176,9 @@ export async function completeExchange(exchangeId: string) {
                 userId: exchange.providerId,
                 type: NotificationType.EXCHANGE_COMPLETED,
                 title: 'Intercambio completado',
-                body: `${exchange.requester.name} ha confirmado «${getExchangeTitle(exchange)}». Has recibido +${exchange.hoursAmount.toFixed(1)} h.`,
+                body: fundAmount > 0
+                    ? `${exchange.requester.name} ha confirmado su asistencia a «${getExchangeTitle(exchange)}». Has recibido +${formatHours(providerAmount)} y ${formatHours(fundAmount)} han ido al Fondo Comunitario.`
+                    : `${exchange.requester.name} ha confirmado «${getExchangeTitle(exchange)}». Has recibido +${formatHours(providerAmount)}.`,
                 link: `/exchanges/${exchange.id}`,
             },
             tx
@@ -184,6 +217,21 @@ export async function cancelExchange(exchangeId: string) {
             throw new Error('No se puede cancelar este intercambio.');
         }
 
+        // Reserva de taller: solo el asistente puede cancelarla, y solo antes de que
+        // empiece (el ponente cancela el taller completo desde su ficha).
+        if (exchange.workshopId) {
+            const workshop = await tx.workshop.findUnique({
+                where: { id: exchange.workshopId },
+                select: { scheduledAt: true },
+            });
+            if (exchange.requesterId !== user.id) {
+                throw new Error('Para cancelar una reserva de tu taller, cancela el taller completo desde su ficha.');
+            }
+            if (!workshop || hasStarted(workshop.scheduledAt)) {
+                throw new Error('El taller ya ha empezado: la reserva no se puede cancelar. Si hubo un problema, abre una incidencia.');
+            }
+        }
+
         // Marcar como CANCELLED de forma condicionada ANTES de devolver horas
         const cancelled = await transitionExchangeStatus(
             tx,
@@ -193,6 +241,14 @@ export async function cancelExchange(exchangeId: string) {
         );
         if (!cancelled) {
             throw new Error('El intercambio cambió de estado y no puede cancelarse.');
+        }
+
+        // Reserva de taller cancelada: se libera la plaza
+        if (exchange.workshopId) {
+            await tx.workshop.updateMany({
+                where: { id: exchange.workshopId, bookedCount: { gt: 0 } },
+                data: { bookedCount: { decrement: 1 } },
+            });
         }
 
         // Si el intercambio nació del tablón «Busco ayuda», la petición vuelve a

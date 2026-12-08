@@ -58,7 +58,7 @@ async function AuditContent() {
                 <h2 className="text-base font-bold text-slate-900">Conservación global de horas</h2>
                 <p className="text-sm text-slate-700">
                     Emitidas {fmt(global.emitted)} = en circulación {fmt(global.circulating)} + retenidas{' '}
-                    {fmt(global.held)}
+                    {fmt(global.held)} + Fondo Comunitario {fmt(global.fund)}
                 </p>
                 <p className="text-xs text-slate-500">
                     Puede cuadrar en total aunque haya saldos individuales descuadrados (por ejemplo, si una persona

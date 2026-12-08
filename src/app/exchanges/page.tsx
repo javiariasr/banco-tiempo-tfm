@@ -8,7 +8,13 @@ import { ExchangeStatus, HelpOfferStatus, HelpRequestStatus, TransactionType } f
 import Navbar from '@/components/Navbar';
 import { getPendingReminderInfo } from '@/lib/exchange-reminders';
 import { acceptExchange, completeExchange, cancelExchange } from './actions';
-import { exchangeOriginSelect, getExchangeTitle, isHelpRequestExchange } from '@/lib/exchange-display';
+import {
+    exchangeOriginSelect,
+    getExchangeTitle,
+    isHelpRequestExchange,
+    isWorkshopExchange,
+} from '@/lib/exchange-display';
+import { hasStarted } from '@/lib/workshops';
 import { HELP_OFFER_STATUS_BADGES, HELP_REQUEST_STATUS_BADGES } from '@/lib/help-requests';
 
 const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
@@ -25,6 +31,8 @@ const TX_LABELS: Record<TransactionType, { label: string; sign: string; color: s
     ESCROW_RELEASE: { label: 'Liberación Escrow', sign: '+', color: 'text-blue-600' },
     INCOME: { label: 'Horas ganadas', sign: '+', color: 'text-emerald-600' },
     EXPENSE: { label: 'Horas gastadas', sign: '-', color: 'text-red-600' },
+    // Los asientos del fondo no tienen usuario: nunca aparecen en el historial personal
+    COMMUNITY_RESERVE: { label: 'Fondo Comunitario', sign: '+', color: 'text-violet-600' },
 };
 
 async function ExchangesDashboard() {
@@ -217,6 +225,13 @@ async function ExchangesDashboard() {
                                     isOver72h: isStalePending,
                                     elapsedLabel,
                                 } = getPendingReminderInfo(ex.status, ex.createdAt);
+                                // Reservas de taller: se confirman después de empezar y solo
+                                // el asistente puede cancelarlas (antes del inicio)
+                                const isWorkshop = isWorkshopExchange(ex);
+                                const workshopStarted =
+                                    isWorkshop && ex.scheduledAt ? hasStarted(ex.scheduledAt) : false;
+                                const canComplete = isRequester && (!isWorkshop || workshopStarted);
+                                const canCancel = !isWorkshop || (isRequester && !workshopStarted);
                                 const needsMyReview =
                                     ex.status === ExchangeStatus.COMPLETED &&
                                     ex.reviews.length === 0;
@@ -239,6 +254,11 @@ async function ExchangesDashboard() {
                                                             🙋 Busco ayuda
                                                         </span>
                                                     )}
+                                                    {isWorkshop && (
+                                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-violet-50 text-violet-700">
+                                                            👥 Taller
+                                                        </span>
+                                                    )}
                                                     {needsMyReview && (
                                                         <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
                                                             ⭐ Pendiente de valorar
@@ -249,9 +269,13 @@ async function ExchangesDashboard() {
                                                     {getExchangeTitle(ex)}
                                                 </h3>
                                                 <p className="text-xs text-slate-500 mt-0.5">
-                                                    {isRequester
-                                                        ? `Solicitado a ${ex.provider.name}`
-                                                        : `Solicitado por ${ex.requester.name}`}
+                                                    {isWorkshop
+                                                        ? isRequester
+                                                            ? `Taller de ${ex.provider.name}`
+                                                            : `Reserva de ${ex.requester.name}`
+                                                        : isRequester
+                                                          ? `Solicitado a ${ex.provider.name}`
+                                                          : `Solicitado por ${ex.requester.name}`}
                                                     {' · '}
                                                     <span className="font-semibold text-slate-700">
                                                         {ex.hoursAmount.toFixed(1)} horas
@@ -289,7 +313,12 @@ async function ExchangesDashboard() {
                                         )}
 
                                         {/* Botones de acción según el rol y estado */}
-                                        {isActive && (
+                                        {isActive && isWorkshop && isRequester && !workshopStarted && (
+                                            <p className="text-xs text-slate-500">
+                                                Podrás confirmar tu asistencia cuando empiece el taller.
+                                            </p>
+                                        )}
+                                        {isActive && (canComplete || canCancel || (isProvider && ex.status === ExchangeStatus.PENDING)) && (
                                             <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
                                                 {isProvider && ex.status === ExchangeStatus.PENDING && (
                                                     <form action={acceptExchange.bind(null, ex.id)}>
@@ -302,17 +331,20 @@ async function ExchangesDashboard() {
                                                     </form>
                                                 )}
 
-                                                {isRequester && (
+                                                {canComplete && (
                                                     <form action={completeExchange.bind(null, ex.id)}>
                                                         <button
                                                             type="submit"
                                                             className="bg-emerald-600 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-emerald-700 transition cursor-pointer"
                                                         >
-                                                            ✅ Confirmar servicio realizado (Liberar pago)
+                                                            {isWorkshop
+                                                                ? '✅ Confirmar asistencia (Liberar pago)'
+                                                                : '✅ Confirmar servicio realizado (Liberar pago)'}
                                                         </button>
                                                     </form>
                                                 )}
 
+                                                {canCancel && (
                                                 <form action={cancelExchange.bind(null, ex.id)}>
                                                     <button
                                                         type="submit"
@@ -326,9 +358,12 @@ async function ExchangesDashboard() {
                                                             ? isRequester
                                                                 ? `Cancelar y recuperar ${ex.hoursAmount.toFixed(1)} h`
                                                                 : 'Rechazar solicitud'
-                                                            : 'Cancelar intercambio'}
+                                                            : isWorkshop
+                                                              ? 'Cancelar mi reserva'
+                                                              : 'Cancelar intercambio'}
                                                     </button>
                                                 </form>
+                                                )}
                                             </div>
                                         )}
                                     </div>
