@@ -36,27 +36,48 @@ export default function LoginPage({
     searchParams: Promise<{ error?: string; mode?: string }>;
 }) {
     return (
-        <main
-            id="main"
-            tabIndex={-1}
-            className="min-h-screen bg-slate-50 flex flex-col items-center justify-center px-4 py-12"
-        >
-            <div className="mb-6 text-center space-y-1">
-                <Link href="/" className="tap text-2xl font-extrabold text-indigo-600 tracking-tight">
-                    ⏳ ChronoShare
-                </Link>
-                <p className="text-xs text-slate-500">
-                    Comunidad universitaria y vecinal de intercambio de tiempo
-                </p>
+        <main id="main" tabIndex={-1} className="min-h-screen bg-slate-50 px-4 py-10 lg:py-16">
+            <div className="mx-auto w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
+                {/* Propuesta de valor: qué se obtiene al entrar (Hito 5, L-01) */}
+                <div className="space-y-5 text-center lg:text-left">
+                    <Link href="/" className="tap text-2xl font-extrabold text-indigo-600 tracking-tight">
+                        ⏳ ChronoShare
+                    </Link>
+                    <p className="text-lg lg:text-2xl font-bold text-slate-900 lg:leading-snug">
+                        Enseña lo que sabes y aprende lo que necesitas, pagando con tiempo.
+                    </p>
+                    <ul className="hidden lg:block space-y-3 text-slate-700">
+                        <li className="flex gap-3">
+                            <span aria-hidden="true">🎁</span>
+                            <span>
+                                <strong>5 h de regalo</strong> al crear la cuenta, para tu primer intercambio.
+                            </span>
+                        </li>
+                        <li className="flex gap-3">
+                            <span aria-hidden="true">🔒</span>
+                            <span>
+                                <strong>Horas protegidas:</strong> solo se pagan cuando confirmas que el servicio se ha hecho.
+                            </span>
+                        </li>
+                        <li className="flex gap-3">
+                            <span aria-hidden="true">🎓</span>
+                            <span>
+                                <strong>Comunidad universitaria y vecinal:</strong> filtra por tu universidad o tu campus.
+                            </span>
+                        </li>
+                    </ul>
+                </div>
+
+                <div className="flex flex-col items-center">
+                    <Suspense fallback={<div className="text-sm text-slate-500">Cargando acceso...</div>}>
+                        <LoginContent searchParams={searchParams} />
+                    </Suspense>
+
+                    <Link href="/" className="tap mt-6 text-sm font-medium text-slate-600 hover:text-indigo-600 transition">
+                        ← Volver al marketplace
+                    </Link>
+                </div>
             </div>
-
-            <Suspense fallback={<div className="text-sm text-slate-500">Cargando acceso...</div>}>
-                <LoginContent searchParams={searchParams} />
-            </Suspense>
-
-            <Link href="/" className="tap mt-6 text-sm font-medium text-slate-600 hover:text-indigo-600 transition">
-                ← Volver al marketplace
-            </Link>
         </main>
     );
 }

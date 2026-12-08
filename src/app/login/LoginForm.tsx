@@ -5,6 +5,7 @@ import { login, signup } from './actions';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
 import Alert from '@/components/Alert';
 import SubmitButton from '@/components/SubmitButton';
+import PasswordInput from '@/components/PasswordInput';
 
 export interface UniversityOption {
     id: string;
@@ -147,10 +148,9 @@ export default function LoginForm({
                         <label htmlFor="login-password" className="block text-sm font-medium text-slate-700 mb-1">
                             Contraseña
                         </label>
-                        <input
+                        <PasswordInput
                             id="login-password"
                             name="password"
-                            type="password"
                             required
                             placeholder="••••••••"
                             autoComplete="current-password"
@@ -201,24 +201,38 @@ export default function LoginForm({
 
                     <div>
                         <label htmlFor="signup-password" className="block text-sm font-medium text-slate-700 mb-1">
-                            Contraseña (mín. 6 caracteres) *
+                            Contraseña *
                         </label>
-                        <input
+                        <PasswordInput
                             id="signup-password"
                             name="password"
-                            type="password"
                             required
                             minLength={6}
+                            aria-describedby="signup-password-hint"
                             autoComplete="new-password"
                             placeholder="••••••••"
                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                         />
+                        <p id="signup-password-hint" className="mt-1 text-xs text-slate-600">
+                            Al menos 6 caracteres.
+                        </p>
                     </div>
 
-                    <div className="pt-2 border-t border-slate-100 space-y-3">
+                    {/* Afiliación opcional, plegada para que el registro sea corto (Hito 5, L-02) */}
+                    <details className="group rounded-xl border border-slate-200">
+                        <summary className="tap-area cursor-pointer list-none flex min-h-11 items-center justify-between gap-3 px-3.5 text-sm font-medium text-slate-800">
+                            <span>
+                                🎓 Añadir mi universidad o comunidad{' '}
+                                <span className="text-xs font-normal text-slate-500">(opcional, puedes hacerlo después)</span>
+                            </span>
+                            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="size-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180">
+                                <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clipRule="evenodd" />
+                            </svg>
+                        </summary>
+                    <div className="px-3.5 pb-3.5 pt-1 space-y-3">
                         <div>
                             <label htmlFor="signup-university" className="block text-sm font-medium text-slate-700 mb-1">
-                                Universidad <span className="text-xs font-normal text-slate-500">(opcional)</span>
+                                Universidad
                             </label>
                             <input
                                 aria-label="Filtrar la lista de universidades por nombre o siglas"
@@ -251,8 +265,7 @@ export default function LoginForm({
 
                         <div>
                             <label htmlFor="signup-campuscenterid" className="block text-sm font-medium text-slate-700 mb-1">
-                                Centro / Facultad / Campus{' '}
-                                <span className="text-xs font-normal text-slate-500">(opcional)</span>
+                                Centro / Facultad / Campus
                             </label>
                             <select
                                 id="signup-campuscenterid"
@@ -292,6 +305,7 @@ export default function LoginForm({
                             </div>
                         )}
                     </div>
+                    </details>
 
                     <SubmitButton
                         pendingLabel="Creando tu cuenta…"

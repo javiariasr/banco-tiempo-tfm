@@ -15,30 +15,32 @@ export default function HoursExplainer({ id, label = '¿Cómo funcionan las hora
             >
                 {label}
             </button>
-            <div
+            {/* Solo contenido «de frase» (span): el botón se usa dentro de párrafos y un
+                div o un ol ahí dentro sería HTML inválido (y rompe la hidratación). */}
+            <span
                 id={popoverId}
                 popover="auto"
                 role="dialog"
                 aria-label="Cómo funcionan las horas"
-                className="m-auto w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-xl backdrop:bg-slate-900/30"
+                className="m-auto w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-xl backdrop:bg-slate-900/30 whitespace-normal"
             >
-                <p className="text-base font-bold text-slate-900">⏱️ Cómo funcionan las horas</p>
-                <ol className="mt-3 space-y-2.5 text-sm text-slate-700">
-                    <li>
+                <span className="block text-base font-bold text-slate-900">⏱️ Cómo funcionan las horas</span>
+                <span role="list" className="mt-3 block space-y-2.5 text-sm text-slate-700">
+                    <span role="listitem" className="block">
                         <strong>1. Al pedir un servicio</strong> reservamos sus horas de tu saldo. Siguen siendo tuyas: aparecen como{' '}
                         <em>reservadas</em>.
-                    </li>
-                    <li>
+                    </span>
+                    <span role="listitem" className="block">
                         <strong>2. Solo se pagan</strong> cuando confirmas que el servicio se ha hecho.
-                    </li>
-                    <li>
+                    </span>
+                    <span role="listitem" className="block">
                         <strong>3. Si se cancela</strong>, las horas vuelven a tu saldo disponible.
-                    </li>
-                </ol>
-                <p className="mt-3 text-xs text-slate-600">
+                    </span>
+                </span>
+                <span className="mt-3 block text-xs text-slate-600">
                     Si hay un problema, puedes abrir una incidencia: las horas quedan congeladas hasta que la moderación lo
                     revise.
-                </p>
+                </span>
                 <button
                     type="button"
                     popoverTarget={popoverId}
@@ -47,7 +49,7 @@ export default function HoursExplainer({ id, label = '¿Cómo funcionan las hora
                 >
                     Entendido
                 </button>
-            </div>
+            </span>
         </>
     );
 }

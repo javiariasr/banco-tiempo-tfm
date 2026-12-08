@@ -222,3 +222,35 @@ export async function getImpactStats(): Promise<ImpactStats> {
         centers: toRanking(centers, new Map(centerNames.map((c) => [c.id, c.name]))),
     };
 }
+
+export interface LandingStats {
+    hoursExchanged: number;
+    completedExchanges: number;
+    registeredUsers: number;
+    universities: number;
+    activeServices: number;
+}
+
+/**
+ * Cifras en vivo para la portada de visitantes (Hito 5, M-01). Solo agregados,
+ * para que la portada cargue rápido; las mismas definiciones que /impact.
+ */
+export async function getLandingStats(): Promise<LandingStats> {
+    const [completed, registeredUsers, universities, activeServices] = await Promise.all([
+        prisma.exchange.aggregate({
+            where: { status: ExchangeStatus.COMPLETED },
+            _sum: { hoursAmount: true },
+            _count: true,
+        }),
+        prisma.user.count(),
+        prisma.university.count({ where: { users: { some: {} } } }),
+        prisma.service.count({ where: { status: ServiceStatus.ACTIVE } }),
+    ]);
+    return {
+        hoursExchanged: completed._sum.hoursAmount ?? 0,
+        completedExchanges: completed._count,
+        registeredUsers,
+        universities,
+        activeServices,
+    };
+}
