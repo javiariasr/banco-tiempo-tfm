@@ -1,0 +1,67 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 1493,
+ "sw": 390,
+ "contrast": [
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 11,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "3 personas se han ofrecido",
+   "cls": "text-[11px] text-slate-400 mt-3"
+  },
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 11,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "🏛️ Facultad de Filología",
+   "cls": "text-[11px] text-slate-400 truncate mt-0.5"
+  },
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 11,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "Sin ofertas todavía",
+   "cls": "text-[11px] text-slate-400 mt-3"
+  },
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 11,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "🏛️ Universidad Alfonso X El Sabio",
+   "cls": "text-[11px] text-slate-400 truncate mt-0.5"
+  }
+ ],
+ "contrastCount": 4,
+ "tiny": [
+  "11px «3 personas se han ofrecido»",
+  "11px «🏛️ Facultad de Filología»",
+  "11px «Sin ofertas todavía»",
+  "11px «🏛️ Universidad Alfonso X El Sabio»"
+ ],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 22,
+ "headings": [
+  "H1 Marketplace de Talento y Tiempo",
+  "H2 Ayuda para montar un armario de IKEA",
+  "H2 Quiero preparar examen de Filosofía"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 1,
+  "header": 1,
+  "footer": 0
+ },
+ "imgsNoAlt": 0,
+ "titles": [
+  "a «📊 Impacto» title=«Impacto de la comunidad»"
+ ],
+ "url": "http://localhost:3000/?tab=requests"
+}

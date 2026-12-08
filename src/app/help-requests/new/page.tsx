@@ -8,6 +8,9 @@ import Navbar from '@/components/Navbar';
 import PublishIntentTabs from '@/components/PublishIntentTabs';
 import { HELP_REQUEST_CATEGORIES, HELP_REQUEST_HOURS_OPTIONS } from '@/lib/help-requests';
 import { createHelpRequest } from '../actions';
+import Alert from '@/components/Alert';
+import { formatHours } from '@/lib/format';
+import SubmitButton from '@/components/SubmitButton';
 
 const inputClass =
     'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500';
@@ -53,29 +56,30 @@ async function FormContent({
 
             <div className="p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-900 space-y-1">
                 <p>
-                    <strong>¿Cuándo se retienen tus horas?</strong> Al publicar no se bloquea nada. Las horas
-                    pasan a Escrow solo cuando aceptas a un ayudante.
+                    <strong>¿Cuándo se reservan tus horas?</strong> Al publicar no se bloquea nada. Las horas
+                    se reservan solo cuando aceptas a un ayudante, y se pagan al confirmar el servicio.
                 </p>
                 <p>
-                    Saldo disponible ahora: <strong>{availableHours.toFixed(1)} h</strong>
+                    Saldo disponible ahora: <strong>{formatHours(availableHours)}</strong>
                 </p>
             </div>
 
             {error && (
-                <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-sm text-red-700">
+                <Alert variant="error">
                     {error}
-                </div>
+                </Alert>
             )}
 
             {availableHours < 0.5 ? (
                 <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-sm text-amber-800">
-                    Necesitas al menos 0.5 h disponibles para pedir ayuda. Publica un servicio para ganar horas.
+                    Necesitas al menos 0,5 h disponibles para pedir ayuda. Publica un servicio para ganar horas.
                 </div>
             ) : (
                 <form action={createHelpRequest} className="space-y-5">
                     <div>
-                        <label className="block text-sm font-medium text-slate-700">¿Qué necesitas?</label>
+                        <label htmlFor="help-title" className="block text-sm font-medium text-slate-700">¿Qué necesitas?</label>
                         <input
+                            id="help-title"
                             name="title"
                             type="text"
                             required
@@ -87,8 +91,9 @@ async function FormContent({
                     </div>
 
                     <div>
-                        <label className="block text-sm font-medium text-slate-700">Descripción</label>
+                        <label htmlFor="help-description" className="block text-sm font-medium text-slate-700">Descripción</label>
                         <textarea
+                            id="help-description"
                             name="description"
                             required
                             minLength={15}
@@ -101,8 +106,9 @@ async function FormContent({
 
                     <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                         <div>
-                            <label className="block text-sm font-medium text-slate-700">Categoría</label>
-                            <select name="category" defaultValue="Académico" className={inputClass}>
+                            <label htmlFor="help-category" className="block text-sm font-medium text-slate-700">Categoría</label>
+                            <select
+                                id="help-category" name="category" defaultValue="Académico" className={inputClass}>
                                 {HELP_REQUEST_CATEGORIES.map((cat) => (
                                     <option key={cat} value={cat}>
                                         {cat}
@@ -112,19 +118,21 @@ async function FormContent({
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-slate-700">Horas que ofreces</label>
-                            <select name="hoursOffered" defaultValue="1" className={inputClass}>
+                            <label htmlFor="help-hoursoffered" className="block text-sm font-medium text-slate-700">Horas que ofreces</label>
+                            <select
+                                id="help-hoursoffered" name="hoursOffered" defaultValue="1" className={inputClass}>
                                 {HELP_REQUEST_HOURS_OPTIONS.map((h) => (
                                     <option key={h} value={h} disabled={h > availableHours}>
-                                        {h.toFixed(1)} h{h > availableHours ? ' (sin saldo)' : ''}
+                                        {formatHours(h)}{h > availableHours ? ' (sin saldo)' : ''}
                                     </option>
                                 ))}
                             </select>
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-slate-700">Modalidad</label>
-                            <select name="modality" defaultValue="ONLINE" className={inputClass}>
+                            <label htmlFor="help-modality" className="block text-sm font-medium text-slate-700">Modalidad</label>
+                            <select
+                                id="help-modality" name="modality" defaultValue="ONLINE" className={inputClass}>
                                 <option value="ONLINE">💻 Online</option>
                                 <option value="IN_PERSON">📍 Presencial</option>
                             </select>
@@ -138,12 +146,12 @@ async function FormContent({
                         >
                             Cancelar
                         </Link>
-                        <button
-                            type="submit"
+                        <SubmitButton
+                            pendingLabel="Publicando…"
                             className="tap bg-indigo-600 text-white px-5 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
                         >
                             Publicar petición
-                        </button>
+                        </SubmitButton>
                     </div>
                 </form>
             )}
@@ -162,7 +170,7 @@ export default function NewHelpRequestPage({
                 <Navbar />
             </Suspense>
 
-            <main className="px-4 py-8">
+            <main id="main" tabIndex={-1} className="px-4 py-8">
                 <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando formulario...</div>}>
                     <FormContent searchParams={searchParams} />
                 </Suspense>

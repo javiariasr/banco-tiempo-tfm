@@ -6,6 +6,8 @@ import { prisma } from '@/lib/prisma';
 import { signout } from '@/app/login/actions';
 import NotificationBell from '@/components/NotificationBell';
 import MobileTabBar from '@/components/MobileTabBar';
+import { formatHours } from '@/lib/format';
+import SubmitButton from '@/components/SubmitButton';
 
 export default async function Navbar() {
     await connection();
@@ -96,9 +98,9 @@ export default async function Navbar() {
                     {dbUser ? (
                         <>
                             <div className="hidden lg:flex items-center gap-2 bg-indigo-50 whitespace-nowrap text-indigo-800 px-3 py-1.5 rounded-full text-xs font-semibold border border-indigo-100">
-                                <span>⏱️ {dbUser.availableHours.toFixed(1)}h disp.</span>
+                                <span>⏱️ {formatHours(dbUser.availableHours)} disponibles</span>
                                 {dbUser.heldHours > 0 && (
-                                    <span className="text-amber-700">({dbUser.heldHours.toFixed(1)}h ret.)</span>
+                                    <span className="text-amber-800">· {formatHours(dbUser.heldHours)} reservadas</span>
                                 )}
                             </div>
 
@@ -110,7 +112,7 @@ export default async function Navbar() {
                                 {pendingActionsCount > 0 && (
                                     <span
                                         title={`${pendingActionsCount} ${pendingActionsCount === 1 ? 'acción pendiente' : 'acciones pendientes'}`}
-                                        className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-amber-500 text-white text-[11px] font-bold leading-none"
+                                        className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-amber-400 text-amber-950 text-xs font-bold leading-none"
                                     >
                                         {pendingActionsCount}
                                     </span>
@@ -135,7 +137,7 @@ export default async function Navbar() {
                                     <span>🛡️</span>
                                     <span className="hidden lg:inline">Moderación</span>
                                     {moderationCount > 0 && (
-                                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-[11px] font-bold leading-none">
+                                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-xs font-bold leading-none">
                                             {moderationCount}
                                         </span>
                                     )}
@@ -158,12 +160,12 @@ export default async function Navbar() {
                                 <span className="hidden xl:inline">{dbUser.name}</span>
                             </Link>
                             <form action={signout} className="hidden lg:block">
-                                <button
-                                    type="submit"
+                                <SubmitButton
+                                    pendingLabel="Saliendo…"
                                     className="text-sm text-slate-500 hover:text-red-600 transition px-2 py-1 cursor-pointer"
                                 >
                                     Salir
-                                </button>
+                                </SubmitButton>
                             </form>
 
                             {/* Menú ☰ (solo móvil): ventana emergente nativa, se cierra tocando fuera */}
@@ -186,11 +188,11 @@ export default async function Navbar() {
                                 <div className="px-3 py-2.5 border-b border-slate-100">
                                     <p className="font-semibold text-slate-900 truncate">{dbUser.name}</p>
                                     <p className="text-xs text-slate-500 mt-0.5">
-                                        ⏱️ <strong className="text-indigo-700">{dbUser.availableHours.toFixed(1)} h</strong> disponibles
+                                        ⏱️ <strong className="text-indigo-700">{formatHours(dbUser.availableHours)}</strong> disponibles
                                         {dbUser.heldHours > 0 && (
                                             <>
                                                 {' · '}
-                                                <span className="text-amber-700">{dbUser.heldHours.toFixed(1)} h retenidas</span>
+                                                <span className="text-amber-800">{formatHours(dbUser.heldHours)} reservadas</span>
                                             </>
                                         )}
                                     </p>
@@ -203,19 +205,19 @@ export default async function Navbar() {
                                         <span aria-hidden>🛡️</span>
                                         <span className="flex-1">Moderación</span>
                                         {moderationCount > 0 && (
-                                            <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-[11px] font-bold leading-none">
+                                            <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-xs font-bold leading-none">
                                                 {moderationCount}
                                             </span>
                                         )}
                                     </Link>
                                 )}
                                 <form action={signout} className="border-t border-slate-100 mt-1 pt-1">
-                                    <button
-                                        type="submit"
+                                    <SubmitButton
+                                        pendingLabel="Saliendo…"
                                         className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left text-red-700 hover:bg-red-50 cursor-pointer"
                                     >
                                         <span aria-hidden>↩️</span> Cerrar sesión
-                                    </button>
+                                    </SubmitButton>
                                 </form>
                             </div>
                         </>

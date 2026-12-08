@@ -4,10 +4,10 @@ import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
-import { ExchangeStatus, HelpOfferStatus, HelpRequestStatus, TransactionType } from '@prisma/client';
+import { ExchangeStatus, HelpOfferStatus, HelpRequestStatus } from '@prisma/client';
 import Navbar from '@/components/Navbar';
 import { getPendingReminderInfo } from '@/lib/exchange-reminders';
-import { acceptExchange, completeExchange, cancelExchange } from './actions';
+import { acceptExchange, completeExchange } from './actions';
 import {
     exchangeOriginSelect,
     getExchangeTitle,
@@ -16,24 +16,21 @@ import {
 } from '@/lib/exchange-display';
 import { hasStarted } from '@/lib/workshops';
 import { HELP_OFFER_STATUS_BADGES, HELP_REQUEST_STATUS_BADGES } from '@/lib/help-requests';
+import { formatHours } from '@/lib/format';
+import ConfirmButton from '@/components/ConfirmButton';
+import SubmitButton from '@/components/SubmitButton';
+import HoursExplainer from '@/components/HoursExplainer';
+import { MINUS, TRANSACTION_LABELS, displayTransactionDescription, exchangeHoursLabel } from '@/lib/hours-vocabulary';
+import { getNextStep } from '@/lib/exchange-steps';
 
 const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
-    PENDING: { label: '⏳ Pendiente (Escrow)', style: 'bg-amber-100 text-amber-800' },
+    PENDING: { label: '⏳ Pendiente de respuesta', style: 'bg-amber-100 text-amber-800' },
     ACCEPTED: { label: '🤝 Aceptado', style: 'bg-blue-100 text-blue-800' },
     COMPLETED: { label: '✅ Completado', style: 'bg-emerald-100 text-emerald-800' },
     CANCELLED: { label: '❌ Cancelado', style: 'bg-slate-100 text-slate-600' },
     DISPUTED: { label: '⚠️ En disputa', style: 'bg-red-100 text-red-800' },
 };
 
-const TX_LABELS: Record<TransactionType, { label: string; sign: string; color: string }> = {
-    WELCOME_BONUS: { label: 'Bono bienvenida', sign: '+', color: 'text-emerald-600' },
-    ESCROW_HOLD: { label: 'Retención Escrow', sign: '-', color: 'text-amber-600' },
-    ESCROW_RELEASE: { label: 'Liberación Escrow', sign: '+', color: 'text-blue-600' },
-    INCOME: { label: 'Horas ganadas', sign: '+', color: 'text-emerald-600' },
-    EXPENSE: { label: 'Horas gastadas', sign: '-', color: 'text-red-600' },
-    // Los asientos del fondo no tienen usuario: nunca aparecen en el historial personal
-    COMMUNITY_RESERVE: { label: 'Fondo Comunitario', sign: '+', color: 'text-violet-600' },
-};
 
 async function ExchangesDashboard() {
     await connection();
@@ -99,6 +96,129 @@ async function ExchangesDashboard() {
         }),
     ]);
 
+    // Tarjetas con su próximo paso, agrupadas por lo que piden (Hito 5, X-02)
+    const now = new Date();
+    const cards = exchanges.map((ex) => {
+        const isRequester = ex.requesterId === user.id;
+        const isWorkshop = isWorkshopExchange(ex);
+        const workshopStarted = isWorkshop && ex.scheduledAt ? hasStarted(ex.scheduledAt, now) : false;
+        const { isOver72h, elapsedLabel } = getPendingReminderInfo(ex.status, ex.createdAt);
+        const otherName = isRequester ? ex.provider.name : ex.requester.name;
+        const nextStep = getNextStep({
+            status: ex.status,
+            hoursAmount: ex.hoursAmount,
+            scheduledAt: ex.scheduledAt,
+            isRequester,
+            otherName,
+            isWorkshop,
+            workshopStarted,
+            stalePendingLabel: isOver72h ? elapsedLabel : null,
+            hasMyReview: ex.reviews.length > 0,
+            now,
+        });
+        // Acción rápida en la tarjeta solo cuando toca ahora; el resto, en la sala
+        const quickAccept = !isRequester && ex.status === ExchangeStatus.PENDING;
+        const quickComplete =
+            isRequester &&
+            ex.status === ExchangeStatus.ACCEPTED &&
+            (isWorkshop ? workshopStarted : Boolean(ex.scheduledAt && ex.scheduledAt <= now));
+        return { ex, isRequester, isWorkshop, otherName, nextStep, quickAccept, quickComplete };
+    });
+    const needsAction = cards.filter((c) => c.nextStep.tone === 'action');
+    const inProgress = cards.filter(
+        (c) =>
+            c.nextStep.tone !== 'action' &&
+            (c.ex.status === ExchangeStatus.PENDING ||
+                c.ex.status === ExchangeStatus.ACCEPTED ||
+                c.ex.status === ExchangeStatus.DISPUTED)
+    );
+    const history = cards.filter((c) => !needsAction.includes(c) && !inProgress.includes(c));
+
+    const renderCard = ({ ex, isRequester, isWorkshop, otherName, nextStep, quickAccept, quickComplete }: (typeof cards)[number]) => {
+        const badge = STATUS_BADGES[ex.status];
+        const hoursLabel = formatHours(ex.hoursAmount);
+        const completeQuestion = isWorkshop
+            ? `¿Confirmas que el taller se ha celebrado? Se pagarán las horas reservadas (${hoursLabel}) y no se puede deshacer.`
+            : `¿Confirmas que ${otherName} ha realizado el servicio? Se le pagarán las horas reservadas (${hoursLabel}) y no se puede deshacer.`;
+        return (
+            <article
+                key={ex.id}
+                className="relative bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3 hover:border-indigo-300 transition"
+            >
+                <div className="flex flex-wrap items-center gap-1.5">
+                    <span className={`text-xs font-semibold px-2.5 py-1 rounded-md ${badge.style}`}>{badge.label}</span>
+                    {isHelpRequestExchange(ex) && (
+                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700">
+                            🙋 Busco ayuda
+                        </span>
+                    )}
+                    {isWorkshop && (
+                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-violet-50 text-violet-700">
+                            👥 Taller
+                        </span>
+                    )}
+                </div>
+                <div>
+                    <h3 className="text-base font-bold text-slate-900">
+                        {/* Enlace «estirado»: toda la tarjeta abre la sala; los botones quedan por encima */}
+                        <Link
+                            href={`/exchanges/${ex.id}`}
+                            className="after:absolute after:inset-0 after:rounded-2xl hover:text-indigo-700"
+                        >
+                            {getExchangeTitle(ex)}
+                        </Link>
+                    </h3>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                        {isWorkshop
+                            ? isRequester
+                                ? `Taller de ${ex.provider.name}`
+                                : `Reserva de ${ex.requester.name}`
+                            : isRequester
+                              ? `Solicitado a ${ex.provider.name}`
+                              : `Solicitado por ${ex.requester.name}`}
+                        {' · '}
+                        <span className="font-semibold text-slate-700">{exchangeHoursLabel(ex.status, ex.hoursAmount)}</span>
+                    </p>
+                </div>
+                <p
+                    className={`text-sm ${
+                        nextStep.tone === 'action' ? 'font-semibold text-indigo-800' : 'text-slate-700'
+                    }`}
+                >
+                    {nextStep.tone === 'action' ? '👉 ' : ''}
+                    {nextStep.title}
+                </p>
+                {(quickAccept || quickComplete) && (
+                    <div className="relative z-10 flex flex-wrap gap-2 pt-1">
+                        {quickAccept && (
+                            <form action={acceptExchange.bind(null, ex.id)}>
+                                <SubmitButton
+                                    pendingLabel="Aceptando…"
+                                    className="tap bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                                >
+                                    ✓ Aceptar solicitud
+                                </SubmitButton>
+                            </form>
+                        )}
+                        {quickComplete && (
+                            <form action={completeExchange.bind(null, ex.id)}>
+                                <ConfirmButton
+                                    tone="primary"
+                                    className="text-xs font-semibold px-3.5 py-2 rounded-lg"
+                                    question={completeQuestion}
+                                    confirmLabel="Sí, pagar"
+                                    pendingLabel="Pagando…"
+                                >
+                                    {isWorkshop ? '✅ Confirmar asistencia y pagar' : '✅ Confirmar entrega y pagar'}
+                                </ConfirmButton>
+                            </form>
+                        )}
+                    </div>
+                )}
+            </article>
+        );
+    };
+
     return (
         <div className="max-w-6xl mx-auto space-y-8">
             {/* Cabecera y Resumen de Monedero */}
@@ -115,14 +235,15 @@ async function ExchangesDashboard() {
                         <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
                             <p className="text-xs text-slate-500">Saldo disponible</p>
                             <p className="text-xl font-bold text-indigo-600">
-                                {dbUser.availableHours.toFixed(1)}h
+                                {formatHours(dbUser.availableHours)}
                             </p>
                         </div>
                         <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
-                            <p className="text-xs text-slate-500">Retenido (Escrow)</p>
-                            <p className="text-xl font-bold text-amber-600">
-                                {dbUser.heldHours.toFixed(1)}h
+                            <p className="text-xs text-slate-500">Horas reservadas</p>
+                            <p className="text-xl font-bold text-amber-700">
+                                {formatHours(dbUser.heldHours)}
                             </p>
+                            <HoursExplainer id="exchanges" label="¿Qué son?" />
                         </div>
                     </div>
                 )}
@@ -137,7 +258,7 @@ async function ExchangesDashboard() {
 
                             {myHelpRequests.length > 0 && (
                                 <div className="space-y-2">
-                                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                                         Mis peticiones
                                     </p>
                                     <ul className="divide-y divide-slate-100">
@@ -152,17 +273,17 @@ async function ExchangesDashboard() {
                                                         className="text-sm font-medium text-slate-800 hover:text-indigo-600 truncate"
                                                     >
                                                         {req.title}{' '}
-                                                        <span className="text-xs text-slate-400">
-                                                            ({req.hoursOffered.toFixed(1)} h)
+                                                        <span className="text-xs text-slate-500">
+                                                            ({formatHours(req.hoursOffered)})
                                                         </span>
                                                     </Link>
                                                     <div className="flex items-center gap-2">
                                                         {pending > 0 && (
-                                                            <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white">
+                                                            <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-amber-400 text-amber-950">
                                                                 {pending} {pending === 1 ? 'oferta' : 'ofertas'} por revisar
                                                             </span>
                                                         )}
-                                                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${statusBadge.style}`}>
+                                                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${statusBadge.style}`}>
                                                             {statusBadge.label}
                                                         </span>
                                                     </div>
@@ -175,7 +296,7 @@ async function ExchangesDashboard() {
 
                             {myHelpOffers.length > 0 && (
                                 <div className="space-y-2">
-                                    <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                                         Me he ofrecido a ayudar
                                     </p>
                                     <ul className="divide-y divide-slate-100">
@@ -186,12 +307,12 @@ async function ExchangesDashboard() {
                                                     className="text-sm font-medium text-slate-800 hover:text-indigo-600 truncate"
                                                 >
                                                     {offer.request.title}{' '}
-                                                    <span className="text-xs text-slate-400">
-                                                        ({offer.request.hoursOffered.toFixed(1)} h)
+                                                    <span className="text-xs text-slate-500">
+                                                        ({formatHours(offer.request.hoursOffered)})
                                                     </span>
                                                 </Link>
                                                 <span
-                                                    className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${HELP_OFFER_STATUS_BADGES[offer.status].style}`}
+                                                    className={`text-xs font-semibold px-2 py-0.5 rounded-md ${HELP_OFFER_STATUS_BADGES[offer.status].style}`}
                                                 >
                                                     {HELP_OFFER_STATUS_BADGES[offer.status].label}
                                                 </span>
@@ -213,162 +334,35 @@ async function ExchangesDashboard() {
                             </Link>
                         </div>
                     ) : (
-                        <div className="space-y-4">
-                            {exchanges.map((ex) => {
-                                const isRequester = ex.requesterId === user.id;
-                                const isProvider = ex.providerId === user.id;
-                                const badge = STATUS_BADGES[ex.status];
-                                const isActive =
-                                    ex.status === ExchangeStatus.PENDING ||
-                                    ex.status === ExchangeStatus.ACCEPTED;
-                                const {
-                                    isOver72h: isStalePending,
-                                    elapsedLabel,
-                                } = getPendingReminderInfo(ex.status, ex.createdAt);
-                                // Reservas de taller: se confirman después de empezar y solo
-                                // el asistente puede cancelarlas (antes del inicio)
-                                const isWorkshop = isWorkshopExchange(ex);
-                                const workshopStarted =
-                                    isWorkshop && ex.scheduledAt ? hasStarted(ex.scheduledAt) : false;
-                                const canComplete = isRequester && (!isWorkshop || workshopStarted);
-                                const canCancel = !isWorkshop || (isRequester && !workshopStarted);
-                                const needsMyReview =
-                                    ex.status === ExchangeStatus.COMPLETED &&
-                                    ex.reviews.length === 0;
-
-                                return (
-                                    <div
-                                        key={ex.id}
-                                        className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4"
-                                    >
-                                        <div className="flex flex-wrap items-start justify-between gap-2">
-                                            <div>
-                                                <div className="flex flex-wrap items-center gap-1.5">
-                                                    <span
-                                                        className={`text-xs font-semibold px-2.5 py-1 rounded-md ${badge.style}`}
-                                                    >
-                                                        {badge.label}
-                                                    </span>
-                                                    {isHelpRequestExchange(ex) && (
-                                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700">
-                                                            🙋 Busco ayuda
-                                                        </span>
-                                                    )}
-                                                    {isWorkshop && (
-                                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-violet-50 text-violet-700">
-                                                            👥 Taller
-                                                        </span>
-                                                    )}
-                                                    {needsMyReview && (
-                                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-50 text-amber-800 border border-amber-200">
-                                                            ⭐ Pendiente de valorar
-                                                        </span>
-                                                    )}
-                                                </div>
-                                                <h3 className="text-base font-bold text-slate-900 mt-2">
-                                                    {getExchangeTitle(ex)}
-                                                </h3>
-                                                <p className="text-xs text-slate-500 mt-0.5">
-                                                    {isWorkshop
-                                                        ? isRequester
-                                                            ? `Taller de ${ex.provider.name}`
-                                                            : `Reserva de ${ex.requester.name}`
-                                                        : isRequester
-                                                          ? `Solicitado a ${ex.provider.name}`
-                                                          : `Solicitado por ${ex.requester.name}`}
-                                                    {' · '}
-                                                    <span className="font-semibold text-slate-700">
-                                                        {ex.hoursAmount.toFixed(1)} horas
-                                                    </span>
-                                                </p>
-                                            </div>
-
-                                            <Link
-                                                href={`/exchanges/${ex.id}`}
-                                                className={`tap text-xs font-semibold px-3 py-1.5 rounded-lg transition ${
-                                                    needsMyReview
-                                                        ? 'bg-amber-500 text-white hover:bg-amber-600'
-                                                        : 'bg-slate-100 text-slate-800 hover:bg-slate-200'
-                                                }`}
-                                            >
-                                                {needsMyReview
-                                                    ? '⭐ Valorar / Chat'
-                                                    : '💬 Abrir sala / Chat'}
-                                            </Link>
-                                        </div>
-
-                                        {/* Aviso si lleva > 72h en PENDING sin cancelación automática */}
-                                        {isStalePending && (
-                                            <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 space-y-1">
-                                                <p className="font-semibold">
-                                                    ⌛ Solicitud pendiente desde hace{' '}
-                                                    {elapsedLabel} (más de 72 h)
-                                                </p>
-                                                <p className="text-amber-800">
-                                                    {isRequester
-                                                        ? `Tus ${ex.hoursAmount.toFixed(1)} h siguen retenidas de forma segura en Escrow. Si hay indisponibilidad o vacaciones y prefieres no esperar, puedes cancelarla manualmente abajo.`
-                                                        : 'Esta solicitud lleva más de 72 h esperando tu respuesta. Acéptala o recházala manualmente para liberar las horas retenidas.'}
-                                                </p>
-                                            </div>
-                                        )}
-
-                                        {/* Botones de acción según el rol y estado */}
-                                        {isActive && isWorkshop && isRequester && !workshopStarted && (
-                                            <p className="text-xs text-slate-500">
-                                                Podrás confirmar tu asistencia cuando empiece el taller.
-                                            </p>
-                                        )}
-                                        {isActive && (canComplete || canCancel || (isProvider && ex.status === ExchangeStatus.PENDING)) && (
-                                            <div className="pt-3 border-t border-slate-100 flex flex-wrap gap-2">
-                                                {isProvider && ex.status === ExchangeStatus.PENDING && (
-                                                    <form action={acceptExchange.bind(null, ex.id)}>
-                                                        <button
-                                                            type="submit"
-                                                            className="tap bg-indigo-600 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
-                                                        >
-                                                            ✓ Aceptar solicitud
-                                                        </button>
-                                                    </form>
-                                                )}
-
-                                                {canComplete && (
-                                                    <form action={completeExchange.bind(null, ex.id)}>
-                                                        <button
-                                                            type="submit"
-                                                            className="tap bg-emerald-600 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-emerald-700 transition cursor-pointer"
-                                                        >
-                                                            {isWorkshop
-                                                                ? '✅ Confirmar asistencia (Liberar pago)'
-                                                                : '✅ Confirmar servicio realizado (Liberar pago)'}
-                                                        </button>
-                                                    </form>
-                                                )}
-
-                                                {canCancel && (
-                                                <form action={cancelExchange.bind(null, ex.id)}>
-                                                    <button
-                                                        type="submit"
-                                                        className={`tap text-xs font-medium px-3.5 py-2 rounded-lg transition cursor-pointer ${
-                                                            isStalePending
-                                                                ? 'bg-amber-600 text-white hover:bg-amber-700'
-                                                                : 'bg-white border border-slate-300 text-slate-700 hover:bg-red-50 hover:text-red-700 hover:border-red-200'
-                                                        }`}
-                                                    >
-                                                        {isStalePending
-                                                            ? isRequester
-                                                                ? `Cancelar y recuperar ${ex.hoursAmount.toFixed(1)} h`
-                                                                : 'Rechazar solicitud'
-                                                            : isWorkshop
-                                                              ? 'Cancelar mi reserva'
-                                                              : 'Cancelar intercambio'}
-                                                    </button>
-                                                </form>
-                                                )}
-                                            </div>
-                                        )}
-                                    </div>
-                                );
-                            })}
+                        <div className="space-y-6">
+                            {needsAction.length > 0 && (
+                                <section aria-labelledby="ex-action" className="space-y-3">
+                                    <h3 id="ex-action" className="text-sm font-bold text-indigo-800 uppercase tracking-wider">
+                                        Requieren tu acción ({needsAction.length})
+                                    </h3>
+                                    {needsAction.map(renderCard)}
+                                </section>
+                            )}
+                            {inProgress.length > 0 && (
+                                <section aria-labelledby="ex-progress" className="space-y-3">
+                                    <h3 id="ex-progress" className="text-sm font-bold text-slate-700 uppercase tracking-wider">
+                                        En curso ({inProgress.length})
+                                    </h3>
+                                    {inProgress.map(renderCard)}
+                                </section>
+                            )}
+                            {history.length > 0 && (
+                                <details className="group space-y-3">
+                                    <summary className="tap-area cursor-pointer list-none flex min-h-11 items-center justify-between gap-3 text-sm font-bold text-slate-700 uppercase tracking-wider">
+                                        <span>Historial ({history.length})</span>
+                                        <span className="text-xs font-medium normal-case tracking-normal text-indigo-700">
+                                            <span className="group-open:hidden">Ver</span>
+                                            <span className="hidden group-open:inline">Ocultar</span>
+                                        </span>
+                                    </summary>
+                                    <div className="space-y-3 pt-1">{history.map(renderCard)}</div>
+                                </details>
+                            )}
                         </div>
                     )}
                 </div>
@@ -382,13 +376,21 @@ async function ExchangesDashboard() {
                             <p className="p-6 text-sm text-slate-500">Sin movimientos registrados.</p>
                         ) : (
                             transactions.map((tx) => {
-                                const meta = TX_LABELS[tx.type];
+                                const meta = TRANSACTION_LABELS[tx.type];
                                 return (
                                     <div key={tx.id} className="p-4 flex items-start justify-between gap-3">
                                         <div className="space-y-0.5">
                                             <p className="text-xs font-semibold text-slate-800">{meta.label}</p>
-                                            <p className="text-xs text-slate-500 line-clamp-2">{tx.description}</p>
-                                            <p className="text-[11px] text-slate-400">
+                                            <p className="text-xs text-slate-600 line-clamp-2">
+                                                {tx.exchangeId ? (
+                                                    <Link href={`/exchanges/${tx.exchangeId}`} className="hover:text-indigo-700 hover:underline">
+                                                        {displayTransactionDescription(tx.description, tx.type)}
+                                                    </Link>
+                                                ) : (
+                                                    displayTransactionDescription(tx.description, tx.type)
+                                                )}
+                                            </p>
+                                            <p className="text-xs text-slate-500">
                                                 {new Date(tx.createdAt).toLocaleDateString('es-ES', {
                                                     day: '2-digit',
                                                     month: 'short',
@@ -397,9 +399,9 @@ async function ExchangesDashboard() {
                                                 })}
                                             </p>
                                         </div>
-                                        <span className={`text-sm font-bold whitespace-nowrap ${meta.color}`}>
-                                            {meta.sign}
-                                            {tx.amount.toFixed(1)}h
+                                        <span className={`text-sm font-bold whitespace-nowrap ${meta.outgoing ? 'text-rose-700' : 'text-emerald-700'}`}>
+                                            {meta.outgoing ? MINUS : '+'}
+                                            {formatHours(tx.amount)}
                                         </span>
                                     </div>
                                 );
@@ -419,7 +421,7 @@ export default function ExchangesPage() {
                 <Navbar />
             </Suspense>
 
-            <main className="px-4 py-8">
+            <main id="main" tabIndex={-1} className="px-4 py-8">
                 <Suspense
                     fallback={
                         <div className="text-center text-sm text-slate-500">

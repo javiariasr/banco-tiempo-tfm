@@ -15,5 +15,5 @@ export const HELP_REQUEST_STATUS_BADGES: Record<HelpRequestStatus, { label: stri
 export const HELP_OFFER_STATUS_BADGES: Record<HelpOfferStatus, { label: string; style: string }> = {
     PENDING: { label: '⏳ Pendiente', style: 'bg-amber-100 text-amber-800' },
     ACCEPTED: { label: '✅ Elegida', style: 'bg-emerald-100 text-emerald-800' },
-    WITHDRAWN: { label: '↩️ Retirada', style: 'bg-slate-100 text-slate-500' },
+    WITHDRAWN: { label: '↩️ Retirada', style: 'bg-slate-100 text-slate-600' },
 };

@@ -8,6 +8,9 @@ import { requireAdminUser } from '@/lib/admin';
 import { prisma } from '@/lib/prisma';
 import { resolveDispute } from './actions';
 import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
+import Alert from '@/components/Alert';
+import { formatHours } from '@/lib/format';
+import ConfirmButton from '@/components/ConfirmButton';
 
 const DISPUTE_BADGES: Record<DisputeStatus, { label: string; style: string }> = {
     OPEN: { label: 'Abierta', style: 'bg-red-100 text-red-800' },
@@ -66,7 +69,7 @@ async function AdminDisputesContent({
                         🛡️ Moderación y Resolución de Disputas
                     </h1>
                     <p className="text-sm text-slate-500 mt-1">
-                        Revisa incidencias activas y resuelve atómicamente el saldo en custodia (Escrow).
+                        Revisa las incidencias abiertas y decide qué pasa con las horas reservadas (operación atómica).
                     </p>
                 </div>
 
@@ -77,13 +80,13 @@ async function AdminDisputesContent({
                     </div>
                     <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
                         <p className="text-xs text-slate-500">Horas congeladas</p>
-                        <p className="text-xl font-bold text-amber-600">
-                            {frozenHoursTotal.toFixed(1)}h
+                        <p className="text-xl font-bold text-amber-700">
+                            {formatHours(frozenHoursTotal)}
                         </p>
                     </div>
                     <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
                         <p className="text-xs text-slate-500">Resueltas</p>
-                        <p className="text-xl font-bold text-emerald-600">
+                        <p className="text-xl font-bold text-emerald-700">
                             {resolvedDisputes.length}
                         </p>
                     </div>
@@ -91,15 +94,15 @@ async function AdminDisputesContent({
             </div>
 
             {resolved === '1' && (
-                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
+                <Alert variant="success">
                     ✓ Disputa resuelta atómicamente. Los saldos y notificaciones se han actualizado.
-                </div>
+                </Alert>
             )}
 
             {error && (
-                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
+                <Alert variant="error">
                     ⚠️ {error}
-                </div>
+                </Alert>
             )}
 
             {/* Disputas abiertas */}
@@ -116,7 +119,7 @@ async function AdminDisputesContent({
                     <div className="space-y-4">
                         {openDisputes.map((dispute) => {
                             const { exchange } = dispute;
-                            const halfShare = (exchange.hoursAmount / 2).toFixed(2);
+                            const halfShare = formatHours(exchange.hoursAmount / 2);
                             return (
                                 <div
                                     key={dispute.id}
@@ -130,7 +133,7 @@ async function AdminDisputesContent({
                                                 >
                                                     {DISPUTE_BADGES[dispute.status].label}
                                                 </span>
-                                                <span className="text-xs text-slate-400">
+                                                <span className="text-xs text-slate-500">
                                                     {dateFormatter.format(dispute.createdAt)}
                                                 </span>
                                             </div>
@@ -153,9 +156,9 @@ async function AdminDisputesContent({
                                                 <span className="font-semibold text-slate-700">
                                                     {dispute.openedBy.name}
                                                 </span>{' '}
-                                                · En custodia:{' '}
+                                                · Reservadas:{' '}
                                                 <span className="font-bold text-amber-700">
-                                                    {exchange.hoursAmount.toFixed(1)} h
+                                                    {formatHours(exchange.hoursAmount)}
                                                 </span>
                                             </p>
                                         </div>
@@ -194,30 +197,39 @@ async function AdminDisputesContent({
                                         </div>
 
                                         <div className="flex flex-wrap gap-2">
-                                            <button
-                                                type="submit"
+                                            <ConfirmButton
+                                                tone="neutral"
                                                 name="resolution"
                                                 value={DisputeStatus.RESOLVED_REFUND}
-                                                className="tap bg-white border border-slate-300 text-slate-800 text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-slate-100 transition cursor-pointer"
+                                                className="text-xs font-semibold px-3.5 py-2 rounded-lg"
+                                                question={`¿Devolver las horas reservadas (${formatHours(exchange.hoursAmount)}) a ${exchange.requester.name}? Se cierra la disputa y no se puede deshacer.`}
+                                                confirmLabel="Sí, reembolsar"
+                                                pendingLabel="Resolviendo…"
                                             >
-                                                ↩️ Reembolso 100 % al solicitante ({exchange.hoursAmount.toFixed(1)} h)
-                                            </button>
-                                            <button
-                                                type="submit"
+                                                ↩️ Reembolso 100 % al solicitante ({formatHours(exchange.hoursAmount)})
+                                            </ConfirmButton>
+                                            <ConfirmButton
+                                                tone="primary"
                                                 name="resolution"
                                                 value={DisputeStatus.RESOLVED_RELEASE}
-                                                className="tap bg-emerald-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-emerald-700 transition cursor-pointer"
+                                                className="text-xs font-semibold px-3.5 py-2 rounded-lg"
+                                                question={`¿Pagar las horas reservadas (${formatHours(exchange.hoursAmount)}) a ${exchange.provider.name}? Se cierra la disputa y no se puede deshacer.`}
+                                                confirmLabel="Sí, liberar"
+                                                pendingLabel="Resolviendo…"
                                             >
-                                                ✅ Liberar 100 % al proveedor ({exchange.hoursAmount.toFixed(1)} h)
-                                            </button>
-                                            <button
-                                                type="submit"
+                                                ✅ Liberar 100 % al proveedor ({formatHours(exchange.hoursAmount)})
+                                            </ConfirmButton>
+                                            <ConfirmButton
+                                                tone="neutral"
                                                 name="resolution"
                                                 value={DisputeStatus.RESOLVED_SPLIT}
-                                                className="tap bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                                                className="text-xs font-semibold px-3.5 py-2 rounded-lg"
+                                                question={`¿Repartir a partes iguales? ${halfShare} para ${exchange.requester.name} y ${halfShare} para ${exchange.provider.name}. Se cierra la disputa y no se puede deshacer.`}
+                                                confirmLabel="Sí, repartir"
+                                                pendingLabel="Resolviendo…"
                                             >
-                                                ⚖️ Reparto 50 / 50 ({halfShare} h / {halfShare} h)
-                                            </button>
+                                                ⚖️ Reparto 50 / 50 ({halfShare} / {halfShare})
+                                            </ConfirmButton>
                                         </div>
                                     </form>
                                 </div>
@@ -244,7 +256,7 @@ async function AdminDisputesContent({
                                     <div className="space-y-1">
                                         <div className="flex items-center gap-2">
                                             <span
-                                                className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${badge.style}`}
+                                                className={`text-xs font-semibold px-2 py-0.5 rounded-md ${badge.style}`}
                                             >
                                                 {badge.label}
                                             </span>
@@ -252,7 +264,7 @@ async function AdminDisputesContent({
                                                 {getExchangeTitle(dispute.exchange)}
                                             </span>
                                             <span className="text-xs text-slate-500">
-                                                ({dispute.exchange.hoursAmount.toFixed(1)} h)
+                                                ({formatHours(dispute.exchange.hoursAmount)})
                                             </span>
                                         </div>
                                         <p className="text-xs text-slate-500">
@@ -299,7 +311,7 @@ export default function AdminDisputesPage({
                 <Navbar />
             </Suspense>
 
-            <main className="px-4 py-8">
+            <main id="main" tabIndex={-1} className="px-4 py-8">
                 <Suspense
                     fallback={
                         <div className="text-center text-sm text-slate-500">

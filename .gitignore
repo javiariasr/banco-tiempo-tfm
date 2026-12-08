@@ -42,3 +42,6 @@ next-env.d.ts
 
 # context handoff notes
 docs/gemini-code-1796304667461.md
+
+# informes HTML de Lighthouse (pesados; se regeneran con npm run lighthouse)
+/docs/lighthouse/*/html/

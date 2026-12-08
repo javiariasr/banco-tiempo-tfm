@@ -15,6 +15,7 @@ import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { createNotification } from '@/lib/notifications';
 import { HELP_REQUEST_CATEGORIES } from '@/lib/help-requests';
+import { formatHours } from '@/lib/format';
 
 /**
  * Errores de negocio cuyo mensaje se puede mostrar tal cual al usuario. Cualquier
@@ -305,7 +306,7 @@ export async function acceptOffer(offerId: string) {
                     exchangeId: exchange.id,
                     type: TransactionType.ESCROW_HOLD,
                     amount: request.hoursOffered,
-                    description: `Retención Escrow por petición de ayuda: ${request.title}`,
+                    description: `Reserva por petición de ayuda: ${request.title}`,
                 },
             });
 
@@ -315,7 +316,7 @@ export async function acceptOffer(offerId: string) {
                     userId: offer.helperId,
                     type: NotificationType.HELP_OFFER_ACCEPTED,
                     title: '¡Te han elegido para ayudar!',
-                    body: `${request.requester.name} ha aceptado tu oferta para «${request.title}» (${request.hoursOffered.toFixed(1)} h).`,
+                    body: `${request.requester.name} ha aceptado tu oferta para «${request.title}» (${formatHours(request.hoursOffered)}).`,
                     link: `/exchanges/${exchange.id}`,
                 },
                 tx

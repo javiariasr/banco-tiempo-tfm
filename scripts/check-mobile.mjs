@@ -14,6 +14,7 @@
  *
  *   AVISOS (solo informativos)
  *   - Botones o enlaces de menos de 44 px de alto (zona táctil pequeña).
+ *   - Zonas táctiles ampliadas con tap-area que pisan otro control (Hito 5).
  *
  * SOLO LECTURA: navega con GET y únicamente envía el formulario de inicio de
  * sesión. No pulsa botones ni modifica datos.
@@ -178,7 +179,8 @@ const CHECK_SCRIPT = `(() => {
         const s = getComputedStyle(el);
         if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
         const r = el.getBoundingClientRect();
-        return r.width > 0 && r.height > 0;
+        // Ocultos visualmente para lectores de pantalla (sr-only: 1 × 1 px)
+        return r.width > 1 && r.height > 1;
     };
     // Dentro de un contenedor con scroll horizontal, salirse es intencionado
     const inScroller = (el) => {
@@ -230,6 +232,40 @@ const CHECK_SCRIPT = `(() => {
                 ? -(parseFloat(after.top) || 0) - (parseFloat(after.bottom) || 0)
                 : 0;
             if (r.height + extra < 43.5) warnings.push('Zona táctil de ' + Math.round(r.height) + ' px de alto: ' + describe(el));
+        }
+        // Zonas táctiles ampliadas (tap-area) que pisan otro control: el toque
+        // puede activar el que no es (WCAG 2.5.8; Lighthouse «target-size»)
+        // Las capas fijas (barra inferior, cabecera pegajosa) se superponen al
+        // contenido según el desplazamiento: no son un solape real de diseño.
+        const inFixedLayer = (el) => {
+            for (let p = el; p && p !== document.body; p = p.parentElement) {
+                const pos = getComputedStyle(p).position;
+                if (pos === 'fixed' || pos === 'sticky') return true;
+            }
+            return false;
+        };
+        const targets = [...document.querySelectorAll('button, a[href], [role=button], summary, input, select, textarea')]
+            .filter((el) => isVisible(el) && !inClosedPopover(el) && !inFixedLayer(el));
+        for (const el of targets) {
+            const after = getComputedStyle(el, '::after');
+            if (after.content === 'none' || after.position !== 'absolute') continue;
+            const r = el.getBoundingClientRect();
+            const zone = {
+                top: r.top + (parseFloat(after.top) || 0),
+                bottom: r.bottom - (parseFloat(after.bottom) || 0),
+                left: r.left + (parseFloat(after.left) || 0),
+                right: r.right - (parseFloat(after.right) || 0),
+            };
+            for (const other of targets) {
+                if (other === el || el.contains(other) || other.contains(el)) continue;
+                const o = other.getBoundingClientRect();
+                const overlapX = Math.min(zone.right, o.right) - Math.max(zone.left, o.left);
+                const overlapY = Math.min(zone.bottom, o.bottom) - Math.max(zone.top, o.top);
+                if (overlapX > 1 && overlapY > 1) {
+                    warnings.push('Zona táctil ampliada de ' + describe(el) + ' pisa ' + describe(other));
+                    break;
+                }
+            }
         }
     }
     const links = [...document.querySelectorAll('a[href^="/"]')].map((a) => new URL(a.href).pathname);

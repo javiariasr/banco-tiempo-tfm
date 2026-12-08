@@ -192,7 +192,7 @@ export default function MarketplaceFilters({
                                 campusCenterId: null,
                             })
                         }
-                        className="w-full sm:w-auto max-w-full sm:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 focus:border-indigo-500 focus:outline-none"
+                        className="w-full sm:w-auto max-w-full sm:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                     >
                         <option value="">🎓 Todas las universidades ({universities.length})</option>
                         {universities.map((u) => (
@@ -211,7 +211,7 @@ export default function MarketplaceFilters({
                             onChange={(e) =>
                                 updateFilters({ campusCenterId: e.target.value || null })
                             }
-                            className="w-full sm:w-auto max-w-full sm:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                            className="w-full sm:w-auto max-w-full sm:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                         >
                             <option value="">
                                 {loadingCenters

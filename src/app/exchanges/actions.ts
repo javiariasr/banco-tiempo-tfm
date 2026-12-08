@@ -285,7 +285,7 @@ export async function cancelExchange(exchangeId: string) {
                 exchangeId: exchange.id,
                 type: TransactionType.ESCROW_RELEASE,
                 amount: exchange.hoursAmount,
-                description: `Devolución Escrow por cancelación: ${getExchangeTitle(exchange)}`,
+                description: `Devolución por cancelación: ${getExchangeTitle(exchange)}`,
             },
         });
 

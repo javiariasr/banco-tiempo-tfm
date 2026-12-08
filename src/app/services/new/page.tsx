@@ -7,11 +7,7 @@ import Navbar from '@/components/Navbar';
 import PublishIntentTabs from '@/components/PublishIntentTabs';
 import NewServiceForm from './NewServiceForm';
 
-async function FormContent({
-    searchParams,
-}: {
-    searchParams: Promise<{ error?: string }>;
-}) {
+async function FormContent() {
     await connection();
     const supabase = await createClient();
     const {
@@ -21,8 +17,6 @@ async function FormContent({
     if (!user) {
         redirect('/login');
     }
-
-    const { error } = await searchParams;
 
     return (
         <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
@@ -38,25 +32,21 @@ async function FormContent({
 
             <PublishIntentTabs active="offer" />
 
-            <NewServiceForm serverError={error} />
+            <NewServiceForm />
         </div>
     );
 }
 
-export default function NewServicePage({
-    searchParams,
-}: {
-    searchParams: Promise<{ error?: string }>;
-}) {
+export default function NewServicePage() {
     return (
         <div className="min-h-screen bg-slate-50">
             <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
                 <Navbar />
             </Suspense>
 
-            <main className="px-4 py-8">
+            <main id="main" tabIndex={-1} className="px-4 py-8">
                 <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando formulario...</div>}>
-                    <FormContent searchParams={searchParams} />
+                    <FormContent />
                 </Suspense>
             </main>
         </div>

@@ -2,6 +2,7 @@
 
 import { useState, useSyncExternalStore } from 'react';
 import { scheduleExchange } from './actions';
+import SubmitButton from '@/components/SubmitButton';
 
 const emptySubscribe = () => () => {};
 
@@ -69,12 +70,12 @@ export default function ScheduleForm({
                 />
             </div>
 
-            <button
-                type="submit"
+            <SubmitButton
+                pendingLabel="Guardando…"
                 className="min-h-11 lg:min-h-0 bg-indigo-600 text-white text-xs font-medium px-4 py-2.5 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
             >
                 {initialScheduledAt ? 'Actualizar fecha' : 'Guardar fecha'}
-            </button>
+            </SubmitButton>
         </form>
     );
 }

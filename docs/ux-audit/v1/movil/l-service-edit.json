@@ -1,0 +1,41 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 987,
+ "sw": 390,
+ "contrast": [
+  {
+   "ratio": 2.13,
+   "need": 4.5,
+   "size": 10,
+   "color": "rgb(255, 255, 255)",
+   "text": "2",
+   "cls": "absolute -top-1 -right-1 inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 roun"
+  }
+ ],
+ "contrastCount": 1,
+ "tiny": [
+  "11px «Inicio»",
+  "10px «2»",
+  "11px «Intercambios»",
+  "11px «Publicar»",
+  "11px «Impacto»",
+  "11px «Perfil»"
+ ],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 17,
+ "headings": [
+  "H1 Editar servicio"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 2,
+  "header": 1,
+  "footer": 0
+ },
+ "imgsNoAlt": 0,
+ "titles": [],
+ "url": "http://localhost:3000/services/f6f1c5a7-b190-4dba-870c-0cde7066387e/edit"
+}

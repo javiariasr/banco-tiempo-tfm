@@ -1,6 +1,7 @@
 import { ReportReason } from '@prisma/client';
 import { createReport, type ReportTargetType } from '@/app/reports/actions';
 import { REPORT_DETAILS_MAX, REPORT_REASON_LABELS } from '@/lib/reports';
+import SubmitButton from '@/components/SubmitButton';
 
 /**
  * Botón «Denunciar» con formulario en una ventana emergente (API popover):
@@ -18,7 +19,7 @@ export default function ReportButton({
 }) {
     if (alreadyReported) {
         return (
-            <p className="text-xs text-slate-400 text-center">
+            <p className="text-xs text-slate-500 text-center">
                 ⚑ Ya has denunciado este contenido. Lo está revisando moderación.
             </p>
         );
@@ -86,12 +87,12 @@ export default function ReportButton({
                         >
                             Cancelar
                         </button>
-                        <button
-                            type="submit"
+                        <SubmitButton
+                            pendingLabel="Enviando…"
                             className="tap flex-1 py-2.5 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 cursor-pointer"
                         >
                             Enviar denuncia
-                        </button>
+                        </SubmitButton>
                     </div>
                 </form>
             </div>

@@ -104,7 +104,7 @@ export default function CommunityFundExplainer({
                             </tbody>
                         </table>
                     </div>
-                    <p className="text-[11px] text-slate-500">
+                    <p className="text-xs text-slate-600">
                         El ponente nunca pasa de {formatHours(PROVIDER_CAP_MULTIPLIER * durationHours)}. Las cifras se
                         redondean a centésimas de hora y los restos del redondeo van al fondo.
                     </p>

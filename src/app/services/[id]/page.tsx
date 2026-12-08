@@ -11,17 +11,21 @@ import BadgeIcons from '@/components/BadgeIcons';
 import { getUserBadges } from '@/lib/badges';
 import ReportButton from '@/components/ReportButton';
 import { toggleServiceStatus, requestExchange } from './actions';
+import Alert from '@/components/Alert';
+import { formatHours, formatHoursLong, formatRating } from '@/lib/format';
+import SubmitButton from '@/components/SubmitButton';
+import HoursExplainer from '@/components/HoursExplainer';
 
 async function ServiceDetailContent({
     params,
     searchParams,
 }: {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ updated?: string; reported?: string; error?: string }>;
+    searchParams: Promise<{ created?: string; updated?: string; reported?: string; error?: string }>;
 }) {
     await connection();
     const { id } = await params;
-    const { updated, reported, error } = await searchParams;
+    const { created, updated, reported, error } = await searchParams;
 
     const service = await prisma.service.findUnique({
         where: { id },
@@ -93,26 +97,32 @@ async function ServiceDetailContent({
                 </Link>
             </div>
 
+            {created === '1' && (
+                <Alert variant="success">
+                    ✓ Servicio publicado. Ya aparece en el marketplace; te avisaremos cuando alguien lo solicite.
+                </Alert>
+            )}
+
             {updated === '1' && (
-                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
+                <Alert variant="success">
                     ✓ Los cambios del servicio se han guardado correctamente.
-                </div>
+                </Alert>
             )}
 
             {reported === '1' && (
-                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
+                <Alert variant="success">
                     ✓ Denuncia enviada. El equipo de moderación la revisará. Gracias por ayudar a cuidar la comunidad.
-                </div>
+                </Alert>
             )}
 
             {error && (
-                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+                <Alert variant="error">
                     {error}
-                </div>
+                </Alert>
             )}
 
             {isBlocked && (
-                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
+                <div className="p-3.5 rounded-xl border text-sm bg-red-50 border-red-200 text-red-800">
                     🚫 Este servicio ha sido retirado por el equipo de moderación y no admite nuevas solicitudes.
                     {isOwner && ' Si crees que es un error, contacta con la administración.'}
                 </div>
@@ -143,9 +153,9 @@ async function ServiceDetailContent({
                     <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{service.title}</h1>
 
                     <div className="prose prose-slate max-w-none">
-                        <h3 className="text-sm font-semibold text-slate-700 uppercase tracking-wider">
+                        <h2 className="text-sm font-semibold text-slate-700 uppercase tracking-wider">
                             Descripción del servicio
-                        </h3>
+                        </h2>
                         <p className="text-slate-600 whitespace-pre-line mt-2 leading-relaxed">
                             {service.description}
                         </p>
@@ -153,9 +163,9 @@ async function ServiceDetailContent({
 
                     {/* Reseñas del proveedor */}
                     <div className="pt-6 border-t border-slate-100 space-y-4">
-                        <h3 className="text-base font-bold text-slate-900">
+                        <h2 className="text-base font-bold text-slate-900">
                             Valoraciones de {service.provider.name} ({service.provider.ratingCount})
-                        </h3>
+                        </h2>
 
                         <ReputationSummary
                             providerId={service.provider.id}
@@ -180,7 +190,7 @@ async function ServiceDetailContent({
                                             >
                                                 {review.author.name}
                                             </Link>
-                                            <span className="text-amber-600 font-medium">{'⭐'.repeat(review.rating)}</span>
+                                            <span className="text-amber-700 font-medium">{'⭐'.repeat(review.rating)}</span>
                                         </div>
                                         {review.comment && (
                                             <p className="text-sm text-slate-600">{review.comment}</p>
@@ -198,7 +208,7 @@ async function ServiceDetailContent({
                         <div className="flex items-baseline justify-between">
                             <span className="text-sm text-slate-500">Coste del servicio</span>
                             <span className="text-2xl font-bold text-indigo-600">
-                                {service.hoursCost.toFixed(1)} horas
+                                {formatHoursLong(service.hoursCost)}
                             </span>
                         </div>
 
@@ -213,8 +223,8 @@ async function ServiceDetailContent({
                                 </Link>
                                 {!isBlocked && (
                                 <form action={toggleAction}>
-                                    <button
-                                        type="submit"
+                                    <SubmitButton
+                                        pendingLabel="Guardando…"
                                         className={`tap w-full py-2.5 px-4 rounded-lg text-sm font-medium transition cursor-pointer ${service.status === ServiceStatus.ACTIVE
                                             ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
                                             : 'bg-emerald-600 text-white hover:bg-emerald-700'
@@ -223,7 +233,7 @@ async function ServiceDetailContent({
                                         {service.status === ServiceStatus.ACTIVE
                                             ? '⏸ Pausar anuncio'
                                             : '▶ Reactivar anuncio'}
-                                    </button>
+                                    </SubmitButton>
                                 </form>
                                 )}
                             </div>
@@ -239,7 +249,7 @@ async function ServiceDetailContent({
                                 <div className="text-xs text-slate-500 flex justify-between">
                                     <span>Tu saldo disponible:</span>
                                     <span className="font-semibold text-slate-800">
-                                        {currentUser.availableHours.toFixed(1)}h
+                                        {formatHours(currentUser.availableHours)}
                                     </span>
                                 </div>
 
@@ -251,12 +261,18 @@ async function ServiceDetailContent({
                                     </div>
                                 ) : hasEnoughHours ? (
                                     <form action={requestExchange.bind(null, service.id)}>
-                                        <button
-                                            type="submit"
+                                        <SubmitButton
+                                            pendingLabel="Enviando solicitud…"
                                             className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
                                         >
-                                            Solicitar intercambio ({service.hoursCost.toFixed(1)}h)
-                                        </button>
+                                            Solicitar intercambio ({formatHours(service.hoursCost)})
+                                        </SubmitButton>
+                                        {/* Qué pasa con las horas, justo antes de comprometerse (Hito 5, S-02) */}
+                                        <p className="mt-2 text-xs text-slate-600">
+                                            Reservaremos {formatHours(service.hoursCost)} de tu saldo. Solo se pagan cuando
+                                            confirmes que el servicio se ha hecho; si se cancela, vuelven a ti.{' '}
+                                            <HoursExplainer id="service" label="¿Cómo funciona?" />
+                                        </p>
                                     </form>
                                 ) : (
                                     <div className="p-3 rounded-lg bg-red-50 border border-red-100 text-xs text-red-700">
@@ -274,9 +290,9 @@ async function ServiceDetailContent({
 
                     {/* Ficha del proveedor */}
                     <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-3">
-                        <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                        <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                             Ofrecido por
-                        </h3>
+                        </h2>
                         <div className="space-y-1.5">
                             <Link
                                 href={`/users/${service.provider.id}`}
@@ -315,7 +331,7 @@ async function ServiceDetailContent({
 
                             <p className="text-xs text-slate-600 pt-1">
                                 {service.provider.ratingCount > 0
-                                    ? `⭐ ${service.provider.ratingAvg.toFixed(1)} (${service.provider.ratingCount} valoraciones)`
+                                    ? `⭐ ${formatRating(service.provider.ratingAvg)} (${service.provider.ratingCount} valoraciones)`
                                     : 'Sin valoraciones todavía'}
                             </p>
                             {providerBadges.some((b) => b.earned) && (
@@ -349,7 +365,7 @@ export default function ServiceDetailPage({
     searchParams,
 }: {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ updated?: string; reported?: string; error?: string }>;
+    searchParams: Promise<{ created?: string; updated?: string; reported?: string; error?: string }>;
 }) {
     return (
         <div className="min-h-screen bg-slate-50">
@@ -357,7 +373,7 @@ export default function ServiceDetailPage({
                 <Navbar />
             </Suspense>
 
-            <main className="px-4 py-8">
+            <main id="main" tabIndex={-1} className="px-4 py-8">
                 <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando ficha del servicio...</div>}>
                     <ServiceDetailContent params={params} searchParams={searchParams} />
                 </Suspense>

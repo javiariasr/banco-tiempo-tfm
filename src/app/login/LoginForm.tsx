@@ -3,6 +3,9 @@
 import { useState, useEffect, useMemo } from 'react';
 import { login, signup } from './actions';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
+import Alert from '@/components/Alert';
+import SubmitButton from '@/components/SubmitButton';
+import PasswordInput from '@/components/PasswordInput';
 
 export interface UniversityOption {
     id: string;
@@ -70,10 +73,14 @@ export default function LoginForm({
 
     return (
         <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+            <h1 className="text-xl font-bold text-slate-900 text-center">
+                {mode === 'login' ? 'Entra en ChronoShare' : 'Crea tu cuenta y recibe 5 horas'}
+            </h1>
             <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl text-sm font-medium">
                 <button
                     type="button"
                     onClick={() => setMode('login')}
+                    aria-pressed={mode === 'login'}
                     className={`tap py-2 rounded-lg transition cursor-pointer ${mode === 'login'
                         ? 'bg-white text-slate-900 shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900'
@@ -84,6 +91,7 @@ export default function LoginForm({
                 <button
                     type="button"
                     onClick={() => setMode('signup')}
+                    aria-pressed={mode === 'signup'}
                     className={`tap py-2 rounded-lg transition cursor-pointer ${mode === 'signup'
                         ? 'bg-white text-slate-900 shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900'
@@ -94,9 +102,9 @@ export default function LoginForm({
             </div>
 
             {errorMessage && (
-                <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700">
+                <Alert variant="error">
                     {errorMessage}
-                </div>
+                </Alert>
             )}
 
             <div className="space-y-4">
@@ -110,7 +118,7 @@ export default function LoginForm({
 
                 <div className="relative flex items-center justify-center">
                     <div className="border-t border-slate-200 w-full" />
-                    <span className="bg-white px-3 text-xs text-slate-400 uppercase tracking-wider whitespace-nowrap">
+                    <span className="bg-white px-3 text-xs text-slate-500 uppercase tracking-wider whitespace-nowrap">
                         o con correo
                     </span>
                     <div className="border-t border-slate-200 w-full" />
@@ -132,7 +140,7 @@ export default function LoginForm({
                             autoComplete="email"
                             autoCapitalize="none"
                             spellCheck={false}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                         />
                     </div>
 
@@ -140,23 +148,22 @@ export default function LoginForm({
                         <label htmlFor="login-password" className="block text-sm font-medium text-slate-700 mb-1">
                             Contraseña
                         </label>
-                        <input
+                        <PasswordInput
                             id="login-password"
                             name="password"
-                            type="password"
                             required
                             placeholder="••••••••"
                             autoComplete="current-password"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                         />
                     </div>
 
-                    <button
-                        type="submit"
+                    <SubmitButton
+                        pendingLabel="Entrando…"
                         className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
                     >
                         Entrar en ChronoShare
-                    </button>
+                    </SubmitButton>
                 </form>
             ) : (
                 <form action={signup} className="space-y-4">
@@ -171,7 +178,7 @@ export default function LoginForm({
                             required
                             autoComplete="name"
                             placeholder="Ej. Laura García"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                         />
                     </div>
 
@@ -188,46 +195,62 @@ export default function LoginForm({
                             autoComplete="email"
                             autoCapitalize="none"
                             spellCheck={false}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                         />
                     </div>
 
                     <div>
                         <label htmlFor="signup-password" className="block text-sm font-medium text-slate-700 mb-1">
-                            Contraseña (mín. 6 caracteres) *
+                            Contraseña *
                         </label>
-                        <input
+                        <PasswordInput
                             id="signup-password"
                             name="password"
-                            type="password"
                             required
                             minLength={6}
+                            aria-describedby="signup-password-hint"
                             autoComplete="new-password"
                             placeholder="••••••••"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                         />
+                        <p id="signup-password-hint" className="mt-1 text-xs text-slate-600">
+                            Al menos 6 caracteres.
+                        </p>
                     </div>
 
-                    <div className="pt-2 border-t border-slate-100 space-y-3">
+                    {/* Afiliación opcional, plegada para que el registro sea corto (Hito 5, L-02) */}
+                    <details className="group rounded-xl border border-slate-200">
+                        <summary className="tap-area cursor-pointer list-none flex min-h-11 items-center justify-between gap-3 px-3.5 text-sm font-medium text-slate-800">
+                            <span>
+                                🎓 Añadir mi universidad o comunidad{' '}
+                                <span className="text-xs font-normal text-slate-500">(opcional, puedes hacerlo después)</span>
+                            </span>
+                            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="size-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180">
+                                <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clipRule="evenodd" />
+                            </svg>
+                        </summary>
+                    <div className="px-3.5 pb-3.5 pt-1 space-y-3">
                         <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-1">
-                                Universidad <span className="text-xs font-normal text-slate-400">(opcional)</span>
+                            <label htmlFor="signup-university" className="block text-sm font-medium text-slate-700 mb-1">
+                                Universidad
                             </label>
                             <input
+                                aria-label="Filtrar la lista de universidades por nombre o siglas"
                                 type="text"
                                 value={uniFilter}
                                 onChange={(e) => setUniFilter(e.target.value)}
                                 placeholder="🔍 Filtrar universidad por nombre o siglas (ej. UCM, UNED)..."
-                                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs mb-1.5 focus:bg-white focus:border-indigo-500 focus:outline-none"
+                                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs mb-1.5 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                             />
                             <select
+                                id="signup-university"
                                 name="universityId"
                                 value={selectedUniversityId}
                                 onChange={(e) => {
                                     setSelectedUniversityId(e.target.value);
                                     setSelectedCenterId('');
                                 }}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                             >
                                 <option value="">
                                     — Selecciona una universidad ({filteredUniversities.length}) —
@@ -241,16 +264,16 @@ export default function LoginForm({
                         </div>
 
                         <div>
-                            <label className="block text-sm font-medium text-slate-700 mb-1">
-                                Centro / Facultad / Campus{' '}
-                                <span className="text-xs font-normal text-slate-400">(opcional)</span>
+                            <label htmlFor="signup-campuscenterid" className="block text-sm font-medium text-slate-700 mb-1">
+                                Centro / Facultad / Campus
                             </label>
                             <select
+                                id="signup-campuscenterid"
                                 name="campusCenterId"
                                 value={selectedCenterId}
                                 onChange={(e) => setSelectedCenterId(e.target.value)}
                                 disabled={!selectedUniversityId || loadingCenters}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none"
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                             >
                                 <option value="">
                                     {!selectedUniversityId
@@ -269,25 +292,27 @@ export default function LoginForm({
 
                         {!selectedUniversityId && (
                             <div>
-                                <label className="block text-xs font-medium text-slate-600 mb-1">
+                                <label htmlFor="signup-universityorarea" className="block text-xs font-medium text-slate-600 mb-1">
                                     ¿No perteneces a una universidad? Indica tu barrio, asociación o centro
                                 </label>
                                 <input
+                                    id="signup-universityorarea"
                                     name="universityOrArea"
                                     type="text"
                                     placeholder="Ej. Asociación Vecinal Centro, Escuela de Idiomas..."
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                                 />
                             </div>
                         )}
                     </div>
+                    </details>
 
-                    <button
-                        type="submit"
+                    <SubmitButton
+                        pendingLabel="Creando tu cuenta…"
                         className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
                     >
-                        Registrarse y recibir 5.0 horas
-                    </button>
+                        Registrarse y recibir 5 horas
+                    </SubmitButton>
                 </form>
             )}
         </div>

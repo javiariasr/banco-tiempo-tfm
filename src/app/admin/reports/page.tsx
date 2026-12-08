@@ -8,6 +8,8 @@ import { requireAdminUser } from '@/lib/admin';
 import { prisma } from '@/lib/prisma';
 import { REPORT_NOTE_MAX, REPORT_REASON_LABELS, REPORT_STATUS_BADGES } from '@/lib/reports';
 import { resolveReport } from './actions';
+import Alert from '@/components/Alert';
+import ConfirmButton from '@/components/ConfirmButton';
 
 const dateFormatter = new Intl.DateTimeFormat('es-ES', {
     dateStyle: 'medium',
@@ -70,14 +72,14 @@ async function AdminReportsContent({
             </div>
 
             {resolved === '1' && (
-                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
+                <Alert variant="success">
                     ✓ Denuncia resuelta. Se ha notificado a las personas implicadas.
-                </div>
+                </Alert>
             )}
             {error && (
-                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
+                <Alert variant="error">
                     ⚠️ {error}
-                </div>
+                </Alert>
             )}
 
             <section className="space-y-4">
@@ -136,7 +138,7 @@ async function AdminReportsContent({
                                                 {content.stateLabel}
                                             </span>
                                         )}
-                                        <span className="text-slate-400">{dateFormatter.format(report.createdAt)}</span>
+                                        <span className="text-slate-500">{dateFormatter.format(report.createdAt)}</span>
                                     </div>
 
                                     <div>
@@ -173,23 +175,28 @@ async function AdminReportsContent({
                                             />
                                         </label>
                                         <div className="flex flex-col sm:flex-row gap-2">
-                                            <button
-                                                type="submit"
+                                            <ConfirmButton
+                                                tone="neutral"
                                                 name="decision"
                                                 value="dismiss"
-                                                className="tap flex-1 py-2.5 rounded-lg border border-slate-300 text-sm font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                                                className="flex-1 py-2.5 rounded-lg text-sm font-semibold"
+                                                question="¿Desestimar la denuncia? El contenido sigue publicado y avisaremos a quien denunció."
+                                                confirmLabel="Sí, desestimar"
+                                                pendingLabel="Resolviendo…"
                                             >
                                                 Desestimar
-                                            </button>
-                                            <button
-                                                type="submit"
+                                            </ConfirmButton>
+                                            <ConfirmButton
                                                 name="decision"
                                                 value="remove"
                                                 disabled={!content.canRemove}
-                                                className="tap flex-1 py-2.5 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer"
+                                                className="flex-1 py-2.5 rounded-lg text-sm font-semibold"
+                                                question={`¿Retirar «${content.title}»? Dejará de estar publicado y avisaremos a su autor. No se puede deshacer.`}
+                                                confirmLabel="Sí, retirar"
+                                                pendingLabel="Retirando…"
                                             >
                                                 🚫 Retirar contenido
-                                            </button>
+                                            </ConfirmButton>
                                         </div>
                                         {!content.canRemove && content.stateLabel === 'Con intercambio en marcha' && (
                                             <p className="text-xs text-amber-700">
@@ -217,7 +224,7 @@ async function AdminReportsContent({
                             return (
                                 <li key={report.id} className="p-4 space-y-1">
                                     <div className="flex flex-wrap items-center gap-2">
-                                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${badge.style}`}>
+                                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${badge.style}`}>
                                             {badge.label}
                                         </span>
                                         <span className="text-sm font-semibold text-slate-900">{title}</span>
@@ -251,7 +258,7 @@ export default function AdminReportsPage({
                 <Navbar />
             </Suspense>
 
-            <main className="px-4 py-8">
+            <main id="main" tabIndex={-1} className="px-4 py-8">
                 <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando denuncias...</div>}>
                     <AdminReportsContent searchParams={searchParams} />
                 </Suspense>

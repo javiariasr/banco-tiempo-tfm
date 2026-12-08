@@ -5,9 +5,10 @@ import Navbar from '@/components/Navbar';
 import AdminNav from '@/components/AdminNav';
 import { requireAdminUser } from '@/lib/admin';
 import { auditLedger } from '@/lib/ledger-audit';
+import { formatHours } from '@/lib/format';
 
-const fmt = (h: number) => `${h.toFixed(1)} h`;
-const fmtDiff = (h: number) => (Math.abs(h) < 0.001 ? '—' : `${h > 0 ? '+' : ''}${h.toFixed(1)} h`);
+const fmt = (h: number) => `${formatHours(h)}`;
+const fmtDiff = (h: number) => (Math.abs(h) < 0.001 ? '—' : `${h > 0 ? '+' : ''}${formatHours(h)}`);
 
 async function AuditContent() {
     await connection();
@@ -42,13 +43,13 @@ async function AuditContent() {
                 </div>
                 <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
                     <p className="text-xs text-slate-500">Saldos descuadrados</p>
-                    <p className={`text-xl font-bold ${audit.discrepancies.length ? 'text-red-600' : 'text-emerald-600'}`}>
+                    <p className={`text-xl font-bold ${audit.discrepancies.length ? 'text-red-600' : 'text-emerald-700'}`}>
                         {audit.discrepancies.length}
                     </p>
                 </div>
                 <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
                     <p className="text-xs text-slate-500">Conservación global</p>
-                    <p className={`text-xl font-bold ${global.balanced ? 'text-emerald-600' : 'text-red-600'}`}>
+                    <p className={`text-xl font-bold ${global.balanced ? 'text-emerald-700' : 'text-red-600'}`}>
                         {global.balanced ? '✅ Cuadra' : '⚠️ Descuadre'}
                     </p>
                 </div>
@@ -57,7 +58,7 @@ async function AuditContent() {
             <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-2">
                 <h2 className="text-base font-bold text-slate-900">Conservación global de horas</h2>
                 <p className="text-sm text-slate-700">
-                    Emitidas {fmt(global.emitted)} = en circulación {fmt(global.circulating)} + retenidas{' '}
+                    Emitidas {fmt(global.emitted)} = en circulación {fmt(global.circulating)} + reservadas{' '}
                     {fmt(global.held)} + Fondo Comunitario {fmt(global.fund)}
                 </p>
                 <p className="text-xs text-slate-500">
@@ -111,7 +112,7 @@ async function AuditContent() {
                                             <td className="font-semibold text-red-700">{fmtDiff(d.diffAvailable)}</td>
                                         </tr>
                                         <tr className="border-t border-slate-100">
-                                            <td className="py-1.5 text-xs text-slate-500">Retenido</td>
+                                            <td className="py-1.5 text-xs text-slate-500">Reservado</td>
                                             <td>{fmt(d.storedHeld)}</td>
                                             <td>{fmt(d.ledgerHeld)}</td>
                                             <td className="font-semibold text-red-700">{fmtDiff(d.diffHeld)}</td>
@@ -124,8 +125,8 @@ async function AuditContent() {
                 )}
 
                 <p className="text-xs text-slate-500">
-                    Fórmulas: disponible = bono de bienvenida − retenciones + devoluciones + cobros; retenido =
-                    retenciones − devoluciones − pagos.
+                    Fórmulas: disponible = bono de bienvenida − reservas + devoluciones + cobros; reservado =
+                    reservas − devoluciones − pagos.
                 </p>
             </section>
         </div>
@@ -139,7 +140,7 @@ export default function AdminAuditPage() {
                 <Navbar />
             </Suspense>
 
-            <main className="px-4 py-8">
+            <main id="main" tabIndex={-1} className="px-4 py-8">
                 <Suspense fallback={<div className="text-center text-sm text-slate-500">Auditando...</div>}>
                     <AuditContent />
                 </Suspense>

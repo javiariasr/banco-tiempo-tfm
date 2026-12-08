@@ -1,4 +1,5 @@
 import { ServiceModality } from '@prisma/client';
+import { formatHours } from '@/lib/format';
 
 export interface ExchangeCalendarDetails {
     exchangeId: string;
@@ -33,7 +34,7 @@ function buildEventDescription(details: ExchangeCalendarDetails): string {
     const modalityLabel =
         details.modality === ServiceModality.ONLINE ? 'Online' : 'Presencial';
     const lines = [
-        `Intercambio de banco de tiempo en ChronoShare (${details.hoursAmount.toFixed(1)} h).`,
+        `Intercambio de banco de tiempo en ChronoShare (${formatHours(details.hoursAmount)}).`,
         `Con: ${details.otherUserName}`,
         `Modalidad: ${modalityLabel}`,
     ];

@@ -30,7 +30,7 @@ export default function BadgeIcons({
     }
 
     return (
-        <span className={withNames ? 'inline-flex flex-wrap items-center gap-1.5' : 'inline-flex items-center align-middle'}>
+        <span className={withNames ? 'inline-flex flex-wrap items-center gap-1.5' : 'inline-flex items-center gap-1 align-middle'}>
             {earned.map((badge) => {
                 const popoverId = `badge-${uid}-${badge.key}`;
                 return (
@@ -42,7 +42,7 @@ export default function BadgeIcons({
                             aria-label={`Insignia ${badge.name}: ${badge.summary}`}
                             className={
                                 withNames
-                                    ? 'tap-area inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 cursor-pointer'
+                                    ? 'tap-area inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 cursor-pointer'
                                     : // Zona táctil más grande que el emoji (mínimo ~24 px)
                                     'tap-area inline-flex items-center justify-center min-w-6 min-h-6 -my-1 rounded-md leading-none hover:bg-amber-50 cursor-pointer'
                             }

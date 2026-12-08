@@ -1,0 +1,12 @@
+{
+  "_comentario": "Identificadores de la base de datos demo usados en la auditoría UX/UI (v1 y v2). Cuenta de evaluación admin@gmail.com.",
+  "admin": "7f3e63a4-caf1-4296-b37a-62941835a113",
+  "own": "f6f1c5a7-b190-4dba-870c-0cde7066387e",
+  "other": "a2b64157-9903-4e85-881b-454b14b10192",
+  "otherUser": "f5edb174-381c-4803-8b94-8a52fa31f7d9",
+  "exAccepted": "d300e3f5-2206-44aa-b030-632b34970548",
+  "exWorkshop": "1e6dda70-50f5-42eb-9a94-8f7649a1d976",
+  "exCompleted": "796053a4-4669-49d8-8438-33a0f3a2d736",
+  "exCompletedProv": "2165264a-945e-4a6f-99b0-3e65d58e2775",
+  "ucm": "7b69b5a2-be4d-48d5-be33-816e8dba58d4"
+}

@@ -180,7 +180,7 @@ export async function bookWorkshop(workshopId: string) {
                     exchangeId: exchange.id,
                     type: TransactionType.ESCROW_HOLD,
                     amount: workshop.durationHours,
-                    description: `Retención Escrow por reserva en el taller: ${workshop.title}`,
+                    description: `Reserva de plaza en el taller: ${workshop.title}`,
                 },
             });
 
@@ -265,7 +265,7 @@ export async function cancelWorkshop(workshopId: string) {
                         exchangeId: booking.id,
                         type: TransactionType.ESCROW_RELEASE,
                         amount: booking.hoursAmount,
-                        description: `Devolución Escrow por cancelación del taller: ${workshop.title}`,
+                        description: `Devolución por cancelación del taller: ${workshop.title}`,
                     },
                 });
                 await createNotification(

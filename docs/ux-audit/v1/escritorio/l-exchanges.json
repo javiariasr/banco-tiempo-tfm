@@ -1,0 +1,132 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 945,
+ "sw": 1440,
+ "contrast": [
+  {
+   "ratio": 2.13,
+   "need": 4.5,
+   "size": 11,
+   "color": "rgb(255, 255, 255)",
+   "text": "2",
+   "cls": "inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-amber-500 text-"
+  },
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 11,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "08 dic, 14:41",
+   "cls": "text-[11px] text-slate-400"
+  },
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 11,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "07 dic, 14:08",
+   "cls": "text-[11px] text-slate-400"
+  },
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 11,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "05 dic, 14:08",
+   "cls": "text-[11px] text-slate-400"
+  },
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 11,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "04 dic, 16:06",
+   "cls": "text-[11px] text-slate-400"
+  },
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 11,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "29 nov, 14:08",
+   "cls": "text-[11px] text-slate-400"
+  },
+  {
+   "ratio": 3.2,
+   "need": 4.5,
+   "size": 14,
+   "color": "lab(60.3514 40.5624 87.1228)",
+   "text": "-2.0h",
+   "cls": "text-sm font-bold whitespace-nowrap text-amber-600"
+  },
+  {
+   "ratio": 3.2,
+   "need": 4.5,
+   "size": 14,
+   "color": "lab(60.3514 40.5624 87.1228)",
+   "text": "-1.0h",
+   "cls": "text-sm font-bold whitespace-nowrap text-amber-600"
+  },
+  {
+   "ratio": 3.65,
+   "need": 4.5,
+   "size": 14,
+   "color": "lab(55.0481 -49.9246 15.93)",
+   "text": "+5.0h",
+   "cls": "text-sm font-bold whitespace-nowrap text-emerald-600"
+  },
+  {
+   "ratio": 3.65,
+   "need": 4.5,
+   "size": 14,
+   "color": "lab(55.0481 -49.9246 15.93)",
+   "text": "+1.0h",
+   "cls": "text-sm font-bold whitespace-nowrap text-emerald-600"
+  },
+  {
+   "ratio": 4.5,
+   "need": 4.5,
+   "size": 12,
+   "color": "lab(47.2709 42.9082 69.2966)",
+   "text": "(2.0h ret.)",
+   "cls": "text-amber-700"
+  }
+ ],
+ "contrastCount": 11,
+ "tiny": [
+  "11px «2»",
+  "11px «08 dic, 14:41»",
+  "11px «07 dic, 14:08»",
+  "11px «05 dic, 14:08»",
+  "11px «04 dic, 16:06»",
+  "11px «29 nov, 14:08»"
+ ],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 14,
+ "headings": [
+  "H1 Mis Intercambios y Monedero",
+  "H2 Actividad de Intercambios",
+  "H3 Organización y técnicas de estudio para el primer curso",
+  "H3 Excel para el TFG: tablas dinámicas y gráficos",
+  "H3 Conversación en inglés (B2-C1)",
+  "H3 Organización y técnicas de estudio para el primer curso",
+  "H2 Extracto de Horas"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 2,
+  "header": 1,
+  "footer": 0
+ },
+ "imgsNoAlt": 0,
+ "titles": [
+  "a «📊 Impacto» title=«Impacto de la comunidad»",
+  "span «2» title=«2 acciones pendientes»",
+  "a «🛡️ Moderación» title=«Moderación: disputas, denuncias y auditoría»",
+  "a «👤 admin admin» title=«Editar mi perfil»"
+ ],
+ "url": "http://localhost:3000/exchanges"
+}

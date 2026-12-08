@@ -4,12 +4,21 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
-import { ServiceStatus, ServiceModality, ExchangeStatus, TransactionType, NotificationType } from '@prisma/client';
+import { ServiceStatus, ExchangeStatus, TransactionType, NotificationType } from '@prisma/client';
 import { createNotification } from '@/lib/notifications';
+import { formatHours } from '@/lib/format';
 
-const ALLOWED_CATEGORIES = ['Académico', 'Idiomas', 'Tecnología', 'Hogar', 'Otros'];
+import { parseServiceForm, type ServiceFormState } from '@/lib/service-form';
 
-export async function updateService(serviceId: string, formData: FormData) {
+/**
+ * Edición de servicio. Con useActionState: si algo no es válido devuelve los
+ * errores por campo y el formulario conserva lo escrito (Hito 5, S-04).
+ */
+export async function updateService(
+    serviceId: string,
+    _prev: ServiceFormState,
+    formData: FormData
+): Promise<ServiceFormState> {
     const supabase = await createClient();
     const {
         data: { user },
@@ -28,41 +37,14 @@ export async function updateService(serviceId: string, formData: FormData) {
         redirect('/');
     }
 
-    const title = String(formData.get('title') || '').trim();
-    const description = String(formData.get('description') || '').trim();
-    const category = String(formData.get('category') || '').trim();
-    const modalityRaw = String(formData.get('modality') || '');
-    const hoursCostRaw = Number(formData.get('hoursCost'));
-
-    if (title.length < 5 || title.length > 100) {
-        redirect(`/services/${serviceId}/edit?error=${encodeURIComponent('El título debe tener entre 5 y 100 caracteres.')}`);
-    }
-
-    if (description.length < 15 || description.length > 1500) {
-        redirect(`/services/${serviceId}/edit?error=${encodeURIComponent('La descripción debe tener entre 15 y 1500 caracteres.')}`);
-    }
-
-    if (!ALLOWED_CATEGORIES.includes(category)) {
-        redirect(`/services/${serviceId}/edit?error=${encodeURIComponent('Selecciona una categoría válida.')}`);
-    }
-
-    if (modalityRaw !== ServiceModality.ONLINE && modalityRaw !== ServiceModality.IN_PERSON) {
-        redirect(`/services/${serviceId}/edit?error=${encodeURIComponent('Selecciona una modalidad válida.')}`);
-    }
-
-    if (Number.isNaN(hoursCostRaw) || hoursCostRaw < 0.5 || hoursCostRaw > 10) {
-        redirect(`/services/${serviceId}/edit?error=${encodeURIComponent('El coste debe estar entre 0.5 y 10 horas.')}`);
+    const { data, errors } = parseServiceForm(formData);
+    if (!data) {
+        return { errors, message: 'Revisa los campos marcados.' };
     }
 
     await prisma.service.update({
         where: { id: serviceId },
-        data: {
-            title,
-            description,
-            category,
-            modality: modalityRaw,
-            hoursCost: Math.round(hoursCostRaw * 2) / 2,
-        },
+        data,
     });
 
     revalidatePath('/');
@@ -175,7 +157,7 @@ export async function requestExchange(serviceId: string) {
                 exchangeId: newExchange.id,
                 type: TransactionType.ESCROW_HOLD,
                 amount: service.hoursCost,
-                description: `Retención Escrow por solicitud: ${service.title}`,
+                description: `Reserva por solicitud: ${service.title}`,
             },
         });
 
@@ -185,7 +167,7 @@ export async function requestExchange(serviceId: string) {
                 userId: service.providerId,
                 type: NotificationType.EXCHANGE_REQUESTED,
                 title: 'Nueva solicitud de intercambio',
-                body: `${requester.name} ha solicitado «${service.title}» (${service.hoursCost.toFixed(1)} h).`,
+                body: `${requester.name} ha solicitado «${service.title}» (${formatHours(service.hoursCost)}).`,
                 link: `/exchanges/${newExchange.id}`,
             },
             tx

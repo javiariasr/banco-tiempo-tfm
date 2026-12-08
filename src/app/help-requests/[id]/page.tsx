@@ -17,6 +17,10 @@ import { getBadgesForUsers } from '@/lib/badges';
 import ReportButton from '@/components/ReportButton';
 import { HELP_OFFER_STATUS_BADGES, HELP_REQUEST_STATUS_BADGES } from '@/lib/help-requests';
 import { acceptOffer, closeHelpRequest, offerHelp, withdrawOffer } from '../actions';
+import Alert from '@/components/Alert';
+import { formatHours, formatHoursLong, formatRating } from '@/lib/format';
+import ConfirmButton from '@/components/ConfirmButton';
+import SubmitButton from '@/components/SubmitButton';
 
 const dateFormatter = new Intl.DateTimeFormat('es-ES', {
     day: 'numeric',
@@ -37,12 +41,12 @@ function OfferForm({ requestId, again }: { requestId: string; again: boolean }) 
                     className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                 />
             </label>
-            <button
-                type="submit"
+            <SubmitButton
+                pendingLabel="Enviando…"
                 className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
             >
                 {again ? 'Volver a ofrecerme' : '🙋 Ofrecer ayuda'}
-            </button>
+            </SubmitButton>
         </form>
     );
 }
@@ -155,29 +159,29 @@ async function HelpRequestDetail({
             </div>
 
             {reported === '1' && (
-                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
+                <Alert variant="success">
                     ✓ Denuncia enviada. El equipo de moderación la revisará. Gracias por ayudar a cuidar la comunidad.
-                </div>
+                </Alert>
             )}
             {removedByModeration && (
-                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-800">
+                <div className="p-3.5 rounded-xl border text-sm bg-red-50 border-red-200 text-red-800">
                     🚫 Esta petición ha sido retirada por el equipo de moderación.
                 </div>
             )}
             {created === '1' && (
-                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
+                <Alert variant="success">
                     ✓ Petición publicada. Te avisaremos cuando alguien se ofrezca.
-                </div>
+                </Alert>
             )}
             {offered === '1' && (
-                <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-sm text-emerald-800">
+                <Alert variant="success">
                     ✓ Oferta enviada. El autor recibirá una notificación.
-                </div>
+                </Alert>
             )}
             {error && (
-                <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-sm text-red-700">
+                <Alert variant="error">
                     {error}
-                </div>
+                </Alert>
             )}
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -200,7 +204,7 @@ async function HelpRequestDetail({
                         </div>
 
                         <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{helpRequest.title}</h1>
-                        <p className="text-xs text-slate-400">
+                        <p className="text-xs text-slate-500">
                             Publicada el {dateFormatter.format(helpRequest.createdAt)}
                         </p>
                         <p className="text-slate-700 text-sm sm:text-base whitespace-pre-line leading-relaxed">
@@ -217,7 +221,7 @@ async function HelpRequestDetail({
 
                             {isOpen && pendingOffersCount > 0 && !hasEnoughHours && (
                                 <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
-                                    Ahora mismo no tienes {helpRequest.hoursOffered.toFixed(1)} h disponibles: no
+                                    Ahora mismo no tienes {formatHours(helpRequest.hoursOffered)} disponibles: no
                                     podrás aceptar ninguna oferta hasta recuperar saldo.
                                 </div>
                             )}
@@ -244,7 +248,7 @@ async function HelpRequestDetail({
                                                         </Link>
                                                         <p className="text-xs text-slate-500">
                                                             {offer.helper.ratingCount > 0
-                                                                ? `⭐ ${offer.helper.ratingAvg.toFixed(1)} (${offer.helper.ratingCount})`
+                                                                ? `⭐ ${formatRating(offer.helper.ratingAvg)} (${offer.helper.ratingCount})`
                                                                 : 'Nuevo miembro'}
                                                             {offer.helper.university
                                                                 ? ` · 🎓 ${offer.helper.university.acronym || offer.helper.university.name}`
@@ -257,17 +261,17 @@ async function HelpRequestDetail({
                                                         )}
                                                     </div>
                                                     <div className="flex items-center gap-2">
-                                                        <span className={`text-[11px] font-semibold px-2 py-0.5 rounded-md ${badge.style}`}>
+                                                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${badge.style}`}>
                                                             {badge.label}
                                                         </span>
                                                         {canAccept && (
                                                             <form action={acceptOffer.bind(null, offer.id)}>
-                                                                <button
-                                                                    type="submit"
+                                                                <SubmitButton
+                                                                    pendingLabel="Aceptando…"
                                                                     className="tap bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-emerald-700 transition cursor-pointer"
                                                                 >
-                                                                    Aceptar ({helpRequest.hoursOffered.toFixed(1)} h)
-                                                                </button>
+                                                                    Aceptar ({formatHours(helpRequest.hoursOffered)})
+                                                                </SubmitButton>
                                                             </form>
                                                         )}
                                                     </div>
@@ -290,12 +294,12 @@ async function HelpRequestDetail({
                 <div className="space-y-6">
                     <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
                         <div>
-                            <p className="text-xs font-semibold text-slate-400 uppercase tracking-wider">Ofrece</p>
+                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ofrece</p>
                             <p className="text-2xl font-bold text-indigo-600 mt-1">
-                                {helpRequest.hoursOffered.toFixed(1)} horas
+                                {formatHoursLong(helpRequest.hoursOffered)}
                             </p>
                             <p className="text-xs text-slate-500 mt-1">
-                                Se retienen en Escrow cuando el autor elige ayudante y se pagan al confirmar el servicio.
+                                Se reservan del saldo del autor cuando elige ayudante y se pagan al confirmar el servicio.
                             </p>
                         </div>
 
@@ -320,13 +324,15 @@ async function HelpRequestDetail({
                         ) : isOwner ? (
                             isOpen && (
                                 <form action={closeHelpRequest.bind(null, helpRequest.id)} className="pt-2 border-t border-slate-100">
-                                    <button
-                                        type="submit"
-                                        className="tap w-full py-2 px-4 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                                    <ConfirmButton
+                                        className="w-full py-2 px-4 rounded-lg text-sm font-medium"
+                                        question="¿Cerrar la petición? Dejará de aparecer en el tablón y no admitirá más ofertas. No se puede reabrir."
+                                        confirmLabel="Sí, cerrar"
+                                        pendingLabel="Cerrando…"
                                     >
                                         🔒 Cerrar petición
-                                    </button>
-                                    <p className="text-[11px] text-slate-400 mt-2">
+                                    </ConfirmButton>
+                                    <p className="text-xs text-slate-500 mt-2">
                                         Dejará de aparecer en el tablón y no admitirá más ofertas.
                                     </p>
                                 </form>
@@ -344,12 +350,14 @@ async function HelpRequestDetail({
                                 {myOffer.status === HelpOfferStatus.PENDING &&
                                     (isOpen ? (
                                         <form action={withdrawOffer.bind(null, myOffer.id)}>
-                                            <button
-                                                type="submit"
-                                                className="tap w-full py-2 px-4 rounded-lg text-sm font-medium border border-slate-300 text-slate-700 hover:bg-slate-50 transition cursor-pointer"
+                                            <ConfirmButton
+                                                className="w-full py-2 px-4 rounded-lg text-sm font-medium"
+                                                question="¿Retirar tu oferta? El autor dejará de verla entre las propuestas."
+                                                confirmLabel="Sí, retirar"
+                                                pendingLabel="Retirando…"
                                             >
                                                 Retirar mi oferta
-                                            </button>
+                                            </ConfirmButton>
                                         </form>
                                     ) : (
                                         <p className="text-xs text-slate-500">
@@ -384,7 +392,7 @@ async function HelpRequestDetail({
 
                     {/* Ficha del autor */}
                     <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-3">
-                        <h3 className="text-xs font-semibold text-slate-400 uppercase tracking-wider">
+                        <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                             Publicado por
                         </h3>
                         <Link
@@ -401,7 +409,7 @@ async function HelpRequestDetail({
                         )}
                         <p className="text-xs text-slate-500">
                             {requester.ratingCount > 0
-                                ? `⭐ ${requester.ratingAvg.toFixed(1)} (${requester.ratingCount} valoraciones)`
+                                ? `⭐ ${formatRating(requester.ratingAvg)} (${requester.ratingCount} valoraciones)`
                                 : 'Nuevo miembro'}
                         </p>
                         {badgesByUser.get(requester.id)?.some((b) => b.earned) && (
@@ -430,7 +438,7 @@ export default function HelpRequestPage({
                 <Navbar />
             </Suspense>
 
-            <main className="px-4 py-8">
+            <main id="main" tabIndex={-1} className="px-4 py-8">
                 <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando petición...</div>}>
                     <HelpRequestDetail params={params} searchParams={searchParams} />
                 </Suspense>
