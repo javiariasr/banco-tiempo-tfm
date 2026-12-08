@@ -1,0 +1,47 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 1349,
+ "sw": 390,
+ "contrast": [
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 12,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "Ofrecido por",
+   "cls": "text-xs font-semibold text-slate-400 uppercase tracking-wider"
+  },
+  {
+   "ratio": 3.06,
+   "need": 4.5,
+   "size": 12,
+   "color": "lab(60.3514 40.5624 87.1228)",
+   "text": "⭐⭐⭐⭐⭐",
+   "cls": "text-amber-600 font-medium"
+  }
+ ],
+ "contrastCount": 2,
+ "tiny": [],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 10,
+ "headings": [
+  "H1 Conversación en Inglés y preparación B2/C1",
+  "H3 DESCRIPCIÓN DEL SERVICIO",
+  "H3 Valoraciones de Carlos Ruiz (2)",
+  "H3 OFRECIDO POR"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 1,
+  "header": 1,
+  "footer": 0
+ },
+ "imgsNoAlt": 0,
+ "titles": [
+  "a «📊 Impacto» title=«Impacto de la comunidad»"
+ ],
+ "url": "http://localhost:3000/services/a2b64157-9903-4e85-881b-454b14b10192"
+}

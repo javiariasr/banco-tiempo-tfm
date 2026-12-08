@@ -1,0 +1,49 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 900,
+ "sw": 1440,
+ "contrast": [
+  {
+   "ratio": 2.13,
+   "need": 4.5,
+   "size": 11,
+   "color": "rgb(255, 255, 255)",
+   "text": "2",
+   "cls": "inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-amber-500 text-"
+  },
+  {
+   "ratio": 4.5,
+   "need": 4.5,
+   "size": 12,
+   "color": "lab(47.2709 42.9082 69.2966)",
+   "text": "(2.0h ret.)",
+   "cls": "text-amber-700"
+  }
+ ],
+ "contrastCount": 2,
+ "tiny": [
+  "11px «2»"
+ ],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 28,
+ "headings": [
+  "H1 Marketplace de Talento y Tiempo"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 2,
+  "header": 1,
+  "footer": 0
+ },
+ "imgsNoAlt": 0,
+ "titles": [
+  "a «📊 Impacto» title=«Impacto de la comunidad»",
+  "span «2» title=«2 acciones pendientes»",
+  "a «🛡️ Moderación» title=«Moderación: disputas, denuncias y auditoría»",
+  "a «👤 admin admin» title=«Editar mi perfil»"
+ ],
+ "url": "http://localhost:3000/?category=Idiomas&modality=ONLINE&universityId=7b69b5a2-be4d-48d5-be33-816e8dba58d4&q=ingl"
+}

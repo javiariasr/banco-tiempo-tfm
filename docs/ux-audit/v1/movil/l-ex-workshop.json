@@ -1,0 +1,79 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 1853,
+ "sw": 390,
+ "contrast": [
+  {
+   "ratio": 2.13,
+   "need": 4.5,
+   "size": 10,
+   "color": "rgb(255, 255, 255)",
+   "text": "2",
+   "cls": "absolute -top-1 -right-1 inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 roun"
+  },
+  {
+   "ratio": 2.51,
+   "need": 4.5,
+   "size": 12,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "Aún no hay mensajes. Escribe abajo para acordar día, hora o ",
+   "cls": "text-xs text-slate-400 text-center py-6"
+  },
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 12,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "Desplegar",
+   "cls": "text-xs text-slate-400 group-open:hidden"
+  },
+  {
+   "ratio": 4.34,
+   "need": 4.5,
+   "size": 12,
+   "color": "lab(48.0876 -2.03595 -16.5814)",
+   "text": "Cálculo con 3 asistentes a día de hoy (puede cambiar hasta q",
+   "cls": "text-xs text-slate-500"
+  },
+  {
+   "ratio": 4.34,
+   "need": 4.5,
+   "size": 11,
+   "color": "lab(48.0876 -2.03595 -16.5814)",
+   "text": "El ponente nunca pasa de 5 h. Las cifras se redondean a cent",
+   "cls": "text-[11px] text-slate-500"
+  }
+ ],
+ "contrastCount": 5,
+ "tiny": [
+  "11px «Inicio»",
+  "10px «2»",
+  "11px «Intercambios»",
+  "11px «Publicar»",
+  "11px «Impacto»",
+  "11px «Perfil»",
+  "11px «El ponente nunca pasa de 5 h. Las cifras»"
+ ],
+ "unlabeled": [
+  "input «Escribe un mensaje para coordinar el servicio...» (solo placeholder)"
+ ],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 17,
+ "headings": [
+  "H1 Excel para el TFG: tablas dinámicas y gráficos",
+  "H2 📅 Agenda de la sesión",
+  "H2 💜 ¿Qué es el Fondo Comunitario?",
+  "H2 Chat de coordinación con Irene Molina"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 2,
+  "header": 1,
+  "footer": 0
+ },
+ "imgsNoAlt": 0,
+ "titles": [],
+ "url": "http://localhost:3000/exchanges/1e6dda70-50f5-42eb-9a94-8f7649a1d976"
+}

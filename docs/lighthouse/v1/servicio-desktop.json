@@ -1,0 +1,5279 @@
+{
+ "lighthouseVersion": "13.7.0",
+ "requestedUrl": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+ "mainDocumentUrl": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+ "finalDisplayedUrl": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+ "finalUrl": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+ "fetchTime": "2026-12-08T16:23:11.241Z",
+ "gatherMode": "navigation",
+ "runWarnings": [],
+ "userAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+ "environment": {
+  "networkUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/158.0.0.0 Safari/537.36",
+  "hostUserAgent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+  "benchmarkIndex": 3432.5,
+  "credits": {
+   "axe-core": "4.14.1"
+  }
+ },
+ "audits": {
+  "is-on-https": {
+   "id": "is-on-https",
+   "title": "Usa HTTPS",
+   "description": "Todos los sitios deberían estar protegidos con el protocolo HTTPS, incluso los que no gestionen datos sensibles. Esto incluye evitar el [contenido mixto](https://developers.google.com/web/fundamentals/security/prevent-mixed-content/what-is-mixed-content), en el que algunos recursos se cargan mediante HTTP a pesar de que la solicitud inicial se haya servido mediante HTTPS. HTTPS evita que los intrusos manipulen o escuchen de forma pasiva las comunicaciones entre tu aplicación y tus usuarios. Además, es un requisito previo para poder usar HTTP/2 y las APIs de muchas plataformas web nuevas. [Más información sobre HTTPS](https://developer.chrome.com/docs/lighthouse/pwa/is-on-https/)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "url",
+      "valueType": "url",
+      "label": "URL poco segura"
+     },
+     {
+      "key": "resolution",
+      "valueType": "text",
+      "label": "Resolución de solicitudes"
+     }
+    ],
+    "items": []
+   }
+  },
+  "redirects-http": {
+   "id": "redirects-http",
+   "title": "Redirige el tráfico HTTP a HTTPS",
+   "description": "Asegúrate de redirigir todo el tráfico HTTP a HTTPS para habilitar funciones web seguras para todos los usuarios. [Más información](https://developer.chrome.com/docs/lighthouse/pwa/redirects-http/)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "first-contentful-paint": {
+   "id": "first-contentful-paint",
+   "title": "First Contentful Paint",
+   "description": "El primer renderizado con contenido indica el momento en el que se renderiza el primer texto o la primera imagen. [Más información sobre la métrica Primer renderizado con contenido](https://developer.chrome.com/docs/lighthouse/performance/first-contentful-paint/)",
+   "score": 1,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 217.894,
+   "numericUnit": "millisecond",
+   "displayValue": "0,2 s",
+   "scoringOptions": {
+    "p10": 934,
+    "median": 1600
+   }
+  },
+  "largest-contentful-paint": {
+   "id": "largest-contentful-paint",
+   "title": "Renderizado del mayor elemento con contenido",
+   "description": "El renderizado del mayor elemento con contenido indica el tiempo que se tarda en dibujar el texto o la imagen de mayor tamaño. [Más información sobre la métrica Renderizado del mayor elemento con contenido](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-largest-contentful-paint/)",
+   "score": 0.99,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 670.894,
+   "numericUnit": "millisecond",
+   "displayValue": "0,7 s",
+   "scoringOptions": {
+    "p10": 1200,
+    "median": 2400
+   }
+  },
+  "speed-index": {
+   "id": "speed-index",
+   "title": "Speed Index",
+   "description": "Speed Index indica la rapidez con la que se puede ver el contenido de una página. [Más información sobre la métrica Speed Index](https://developer.chrome.com/docs/lighthouse/performance/speed-index/)",
+   "score": 1,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 405.68742260751975,
+   "numericUnit": "millisecond",
+   "displayValue": "0,4 s",
+   "scoringOptions": {
+    "p10": 1311,
+    "median": 2300
+   }
+  },
+  "total-blocking-time": {
+   "id": "total-blocking-time",
+   "title": "Total Blocking Time",
+   "description": "Suma de los periodos, en milisegundos, entre FCP y Time to Interactive cuando la duración de la tarea excede los 50 ms. [Más información sobre la métrica Total Blocking Time](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-total-blocking-time/)",
+   "score": 1,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 17,
+   "numericUnit": "millisecond",
+   "displayValue": "20 ms",
+   "scoringOptions": {
+    "p10": 150,
+    "median": 350
+   }
+  },
+  "max-potential-fid": {
+   "id": "max-potential-fid",
+   "title": "Latencia potencial máxima de la primera interacción",
+   "description": "La latencia potencial máxima de la primera interacción que podrían experimentar los usuarios es la duración de la tarea más larga. [Más información sobre la métrica Latencia potencial máxima de la primera interacción](https://developer.chrome.com/docs/lighthouse/performance/lighthouse-max-potential-fid/)",
+   "score": 0.99,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 67,
+   "numericUnit": "millisecond",
+   "displayValue": "70 ms"
+  },
+  "cumulative-layout-shift": {
+   "id": "cumulative-layout-shift",
+   "title": "Cambios de diseño acumulados",
+   "description": "Los cambios de diseño acumulados miden el movimiento de los elementos visibles dentro del viewport. [Más información sobre la métrica Cambios de diseño acumulados](https://web.dev/articles/cls)",
+   "score": 1,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 0,
+   "numericUnit": "unitless",
+   "displayValue": "0",
+   "scoringOptions": {
+    "p10": 0.1,
+    "median": 0.25
+   },
+   "details": {
+    "type": "debugdata",
+    "items": [
+     {
+      "cumulativeLayoutShiftMainFrame": 0,
+      "newEngineResult": {
+       "cumulativeLayoutShift": 0,
+       "cumulativeLayoutShiftMainFrame": 0
+      },
+      "newEngineResultDiffered": false
+     }
+    ]
+   }
+  },
+  "errors-in-console": {
+   "id": "errors-in-console",
+   "title": "No se ha registrado en la consola ningún error del navegador",
+   "description": "Los errores registrados en la consola indican que hay problemas sin resolver. Pueden proceder de solicitudes fallidas de la red y otros errores del navegador. [Más información sobre estos errores en la auditoría de diagnóstico de la consola](https://developer.chrome.com/docs/lighthouse/best-practices/errors-in-console/)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "sourceLocation",
+      "valueType": "source-location",
+      "label": "Fuente"
+     },
+     {
+      "key": "description",
+      "valueType": "code",
+      "label": "Descripción"
+     }
+    ],
+    "items": []
+   }
+  },
+  "server-response-time": {
+   "id": "server-response-time",
+   "title": "El tiempo de respuesta inicial del servidor fue breve",
+   "description": "Mantén breve el tiempo de respuesta del servidor para el documento principal, puesto que todas las demás solicitudes dependen de él. [Más información sobre la métrica Tiempo hasta el primer byte](https://developer.chrome.com/docs/lighthouse/performance/time-to-first-byte/)",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 8,
+   "numericUnit": "millisecond",
+   "displayValue": "El documento raíz ha tardado 10 ms",
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   },
+   "details": {
+    "type": "opportunity",
+    "headings": [
+     {
+      "key": "url",
+      "valueType": "url",
+      "label": "URL"
+     },
+     {
+      "key": "responseTime",
+      "valueType": "timespanMs",
+      "label": "Duración"
+     }
+    ],
+    "items": [
+     {
+      "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+      "responseTime": 8
+     }
+    ],
+    "overallSavingsMs": 0
+   },
+   "guidanceLevel": 1
+  },
+  "interactive": {
+   "id": "interactive",
+   "title": "Tiempo necesario para interactuar",
+   "description": "La métrica Time to Interactive mide el tiempo que tarda una página en ser totalmente interactiva. [Más información sobre la métrica Time to Interactive](https://developer.chrome.com/docs/lighthouse/performance/interactive/)",
+   "score": 1,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 670.894,
+   "numericUnit": "millisecond",
+   "displayValue": "0,7 s"
+  },
+  "user-timings": {
+   "id": "user-timings",
+   "title": "Medidas y marcas de User Timing",
+   "description": "Te recomendamos que uses la API User Timing en tu aplicación para calcular su rendimiento real durante las principales experiencias de usuario. [Más información sobre las marcas de User Timings](https://developer.chrome.com/docs/lighthouse/performance/user-timings/)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "name",
+      "valueType": "text",
+      "label": "Nombre"
+     },
+     {
+      "key": "timingType",
+      "valueType": "text",
+      "label": "Tipo"
+     },
+     {
+      "key": "startTime",
+      "valueType": "ms",
+      "granularity": 0.01,
+      "label": "Hora de inicio"
+     },
+     {
+      "key": "duration",
+      "valueType": "ms",
+      "granularity": 0.01,
+      "label": "Duración"
+     }
+    ],
+    "items": []
+   },
+   "guidanceLevel": 2
+  },
+  "redirects": {
+   "id": "redirects",
+   "title": "Evita que haya varias redirecciones de página",
+   "description": "Las redirecciones provocan retrasos adicionales antes de que la página se pueda cargar. [Consulta cómo evitar las redirecciones de página](https://developer.chrome.com/docs/lighthouse/performance/redirects/).",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 0,
+   "numericUnit": "millisecond",
+   "displayValue": "",
+   "metricSavings": {
+    "LCP": 0,
+    "FCP": 0
+   },
+   "details": {
+    "type": "opportunity",
+    "headings": [],
+    "items": [],
+    "overallSavingsMs": 0
+   },
+   "guidanceLevel": 2
+  },
+  "image-aspect-ratio": {
+   "id": "image-aspect-ratio",
+   "title": "Muestra imágenes con la relación de aspecto adecuada",
+   "description": "Las dimensiones de las imágenes mostradas deberían mantener su relación de aspecto natural. [Más información sobre la relación de aspecto de imagen](https://developer.chrome.com/docs/lighthouse/best-practices/image-aspect-ratio/)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "label": ""
+     },
+     {
+      "key": "url",
+      "valueType": "url",
+      "label": "URL"
+     },
+     {
+      "key": "displayedAspectRatio",
+      "valueType": "text",
+      "label": "Relación de aspecto (mostrada)"
+     },
+     {
+      "key": "actualAspectRatio",
+      "valueType": "text",
+      "label": "Relación de aspecto (real)"
+     }
+    ],
+    "items": []
+   }
+  },
+  "image-size-responsive": {
+   "id": "image-size-responsive",
+   "title": "Muestra imágenes con una resolución adecuada",
+   "description": "Para maximizar la claridad de la imagen, las dimensiones normales de la imagen deberían ser proporcionales al tamaño de la pantalla y a la proporción de píxeles. [Consulta cómo proporcionar imágenes adaptables](https://web.dev/articles/serve-responsive-images)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "label": ""
+     },
+     {
+      "key": "url",
+      "valueType": "url",
+      "label": "URL"
+     },
+     {
+      "key": "displayedSize",
+      "valueType": "text",
+      "label": "Tamaño mostrado"
+     },
+     {
+      "key": "actualSize",
+      "valueType": "text",
+      "label": "Tamaño real"
+     },
+     {
+      "key": "expectedSize",
+      "valueType": "text",
+      "label": "Tamaño esperado"
+     }
+    ],
+    "items": []
+   }
+  },
+  "deprecations": {
+   "id": "deprecations",
+   "title": "Evita las API obsoletas",
+   "description": "Las APIs obsoletas se eliminarán del navegador en el futuro. [Más información sobre las APIs obsoletas](https://developer.chrome.com/docs/lighthouse/best-practices/deprecations/)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "value",
+      "valueType": "text",
+      "label": "Desactivación/Advertencia"
+     },
+     {
+      "key": "source",
+      "valueType": "source-location",
+      "label": "Fuente"
+     }
+    ],
+    "items": []
+   }
+  },
+  "third-party-cookies": {
+   "id": "third-party-cookies",
+   "title": "No usa cookies de terceros",
+   "description": "Las cookies de terceros podrían estar bloqueadas en algunos contextos. [Más información sobre cómo prepararse para las restricciones de las cookies de terceros](https://privacysandbox.google.com/cookies/prepare/overview)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "name",
+      "valueType": "text",
+      "label": "Nombre"
+     },
+     {
+      "key": "url",
+      "valueType": "url",
+      "label": "URL"
+     }
+    ],
+    "items": []
+   }
+  },
+  "mainthread-work-breakdown": {
+   "id": "mainthread-work-breakdown",
+   "title": "Minimiza el trabajo del hilo principal",
+   "description": "Te recomendamos que reduzcas el tiempo de análisis, compilación y ejecución de JavaScript. Para ello, puedes utilizar cargas útiles de JavaScript más pequeñas. [Consulta cómo minimizar el trabajo del hilo principal](https://developer.chrome.com/docs/lighthouse/performance/mainthread-work-breakdown/)",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 371.0320000000002,
+   "numericUnit": "millisecond",
+   "displayValue": "0,4 s",
+   "metricSavings": {
+    "TBT": 0
+   },
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "groupLabel",
+      "valueType": "text",
+      "label": "Categoría"
+     },
+     {
+      "key": "duration",
+      "valueType": "ms",
+      "granularity": 1,
+      "label": "Duración"
+     }
+    ],
+    "items": [
+     {
+      "group": "scriptEvaluation",
+      "groupLabel": "Script Evaluation",
+      "duration": 137.47299999999996
+     },
+     {
+      "group": "other",
+      "groupLabel": "Other",
+      "duration": 107.42200000000021
+     },
+     {
+      "group": "styleLayout",
+      "groupLabel": "Style & Layout",
+      "duration": 84.58699999999999
+     },
+     {
+      "group": "scriptParseCompile",
+      "groupLabel": "Script Parsing & Compilation",
+      "duration": 34.425
+     },
+     {
+      "group": "parseHTML",
+      "groupLabel": "Parse HTML & CSS",
+      "duration": 5.399999999999999
+     },
+     {
+      "group": "paintCompositeRender",
+      "groupLabel": "Rendering",
+      "duration": 1.7249999999999999
+     }
+    ],
+    "sortedBy": [
+     "duration"
+    ]
+   },
+   "guidanceLevel": 1
+  },
+  "bootup-time": {
+   "id": "bootup-time",
+   "title": "Tiempo de ejecución de JavaScript",
+   "description": "Te recomendamos que reduzcas el tiempo de análisis, compilación y ejecución de JavaScript. Para ello, puedes utilizar cargas útiles de JavaScript más pequeñas. [Consulta cómo reducir el tiempo de ejecución de JavaScript](https://developer.chrome.com/docs/lighthouse/performance/bootup-time/)",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 116.48400000000008,
+   "numericUnit": "millisecond",
+   "displayValue": "0,1 s",
+   "metricSavings": {
+    "TBT": 0
+   },
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "url",
+      "valueType": "url",
+      "label": "URL"
+     },
+     {
+      "key": "total",
+      "granularity": 1,
+      "valueType": "ms",
+      "label": "Tiempo de CPU total"
+     },
+     {
+      "key": "scripting",
+      "granularity": 1,
+      "valueType": "ms",
+      "label": "Evaluación del script"
+     },
+     {
+      "key": "scriptParseCompile",
+      "granularity": 1,
+      "valueType": "ms",
+      "label": "Análisis del script"
+     }
+    ],
+    "items": [
+     {
+      "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+      "total": 115.86099999999996,
+      "scripting": 12.84299999999998,
+      "scriptParseCompile": 4.010999999999998
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+      "total": 99.90900000000009,
+      "scripting": 87.0710000000001,
+      "scriptParseCompile": 9.331
+     },
+     {
+      "url": "Unattributable",
+      "total": 91.8630000000001,
+      "scripting": 3.228,
+      "scriptParseCompile": 0
+     }
+    ],
+    "summary": {
+     "wastedMs": 116.48400000000008
+    },
+    "sortedBy": [
+     "total"
+    ]
+   },
+   "guidanceLevel": 1
+  },
+  "diagnostics": {
+   "id": "diagnostics",
+   "title": "Diagnostics",
+   "description": "Collection of useful page vitals.",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "details": {
+    "type": "debugdata",
+    "items": [
+     {
+      "numRequests": 23,
+      "numScripts": 10,
+      "numStylesheets": 1,
+      "numFonts": 2,
+      "numTasks": 471,
+      "numTasksOver10ms": 6,
+      "numTasksOver25ms": 4,
+      "numTasksOver50ms": 2,
+      "numTasksOver100ms": 0,
+      "numTasksOver500ms": 0,
+      "rtt": 0.574,
+      "throughput": 3357290.7071429915,
+      "maxRtt": 0.574,
+      "maxServerLatency": 8.947,
+      "totalByteWeight": 309794,
+      "totalTaskTime": 371.0319999999992,
+      "mainDocumentTransferSize": 10292
+     }
+    ]
+   }
+  },
+  "network-requests": {
+   "id": "network-requests",
+   "title": "Network Requests",
+   "description": "Lists the network requests that were made during page load.",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "url",
+      "valueType": "url",
+      "label": "URL"
+     },
+     {
+      "key": "protocol",
+      "valueType": "text",
+      "label": "Protocol"
+     },
+     {
+      "key": "networkRequestTime",
+      "valueType": "ms",
+      "granularity": 1,
+      "label": "Network Request Time"
+     },
+     {
+      "key": "networkEndTime",
+      "valueType": "ms",
+      "granularity": 1,
+      "label": "Network End Time"
+     },
+     {
+      "key": "transferSize",
+      "valueType": "bytes",
+      "displayUnit": "kb",
+      "granularity": 1,
+      "label": "Transfer Size"
+     },
+     {
+      "key": "resourceSize",
+      "valueType": "bytes",
+      "displayUnit": "kb",
+      "granularity": 1,
+      "label": "Resource Size"
+     },
+     {
+      "key": "statusCode",
+      "valueType": "text",
+      "label": "Status Code"
+     },
+     {
+      "key": "mimeType",
+      "valueType": "text",
+      "label": "MIME Type"
+     },
+     {
+      "key": "resourceType",
+      "valueType": "text",
+      "label": "Resource Type"
+     }
+    ],
+    "items": [
+     {
+      "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 0,
+      "networkRequestTime": 2.0240000039339066,
+      "networkEndTime": 740.5450000017881,
+      "finished": true,
+      "transferSize": 10292,
+      "resourceSize": 26564,
+      "statusCode": 200,
+      "mimeType": "text/html",
+      "resourceType": "Document",
+      "priority": "VeryHigh",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 68.24400000274181,
+      "networkRequestTime": 69.11300000175834,
+      "networkEndTime": 87.19100000336766,
+      "finished": true,
+      "transferSize": 23408,
+      "resourceSize": 23108,
+      "statusCode": 200,
+      "mimeType": "font/woff2",
+      "resourceType": "Font",
+      "priority": "High",
+      "isLinkPreload": true,
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 68.57000000402331,
+      "networkRequestTime": 69.54500000178814,
+      "networkEndTime": 93.74900000542402,
+      "finished": true,
+      "transferSize": 29588,
+      "resourceSize": 29288,
+      "statusCode": 200,
+      "mimeType": "font/woff2",
+      "resourceType": "Font",
+      "priority": "High",
+      "isLinkPreload": true,
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/2glqawoi0gqcg.css",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 69.33200000226498,
+      "networkRequestTime": 79.4620000012219,
+      "networkEndTime": 101.37700000405312,
+      "finished": true,
+      "transferSize": 11155,
+      "resourceSize": 52441,
+      "statusCode": 200,
+      "mimeType": "text/css",
+      "resourceType": "Stylesheet",
+      "priority": "VeryHigh",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/310vm2bl3xxpt.js",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 69.47399999946356,
+      "networkRequestTime": 80.36700000241399,
+      "networkEndTime": 100.30900000408292,
+      "finished": true,
+      "transferSize": 2354,
+      "resourceSize": 5364,
+      "statusCode": 200,
+      "mimeType": "application/javascript",
+      "resourceType": "Script",
+      "priority": "Low",
+      "isLinkPreload": true,
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/1fr7q7fdd2uen.js",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 69.56400000303984,
+      "networkRequestTime": 81.14200000464916,
+      "networkEndTime": 103.9130000025034,
+      "finished": true,
+      "transferSize": 8118,
+      "resourceSize": 29913,
+      "statusCode": 200,
+      "mimeType": "application/javascript",
+      "resourceType": "Script",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 69.67400000244379,
+      "networkRequestTime": 82.19100000336766,
+      "networkEndTime": 140.3040000014007,
+      "finished": true,
+      "transferSize": 72232,
+      "resourceSize": 229318,
+      "statusCode": 200,
+      "mimeType": "application/javascript",
+      "resourceType": "Script",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/3xtwi3odwn8u2.js",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 69.73200000077486,
+      "networkRequestTime": 87.69200000166893,
+      "networkEndTime": 133.97400000318885,
+      "finished": true,
+      "transferSize": 46941,
+      "resourceSize": 169873,
+      "statusCode": 200,
+      "mimeType": "application/javascript",
+      "resourceType": "Script",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 69.8230000026524,
+      "networkRequestTime": 94.25400000438094,
+      "networkEndTime": 115.48100000247359,
+      "finished": true,
+      "transferSize": 4305,
+      "resourceSize": 9974,
+      "statusCode": 200,
+      "mimeType": "application/javascript",
+      "resourceType": "Script",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/0wj0noag-9_fs.js",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 69.90000000223517,
+      "networkRequestTime": 101.88500000163913,
+      "networkEndTime": 118.01300000399351,
+      "finished": true,
+      "transferSize": 4009,
+      "resourceSize": 14262,
+      "statusCode": 200,
+      "mimeType": "application/javascript",
+      "resourceType": "Script",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/1iv03lrwx8gay.js",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 69.95700000599027,
+      "networkRequestTime": 102.27300000190735,
+      "networkEndTime": 119.0730000026524,
+      "finished": true,
+      "transferSize": 4066,
+      "resourceSize": 9270,
+      "statusCode": 200,
+      "mimeType": "application/javascript",
+      "resourceType": "Script",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/0tcwxdp8zsxn5.js",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 70.01800000295043,
+      "networkRequestTime": 104.36300000175834,
+      "networkEndTime": 161.0650000013411,
+      "finished": true,
+      "transferSize": 71987,
+      "resourceSize": 269981,
+      "statusCode": 200,
+      "mimeType": "application/javascript",
+      "resourceType": "Script",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/?_rsc=BXThv-FOJapraG_3",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 303.0490000024438,
+      "networkRequestTime": 303.87300000339746,
+      "networkEndTime": 320.3500000014901,
+      "finished": true,
+      "transferSize": 678,
+      "resourceSize": 397,
+      "statusCode": 200,
+      "mimeType": "text/x-component",
+      "resourceType": "Fetch",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/impact?_rsc=BXThv-FOJapraG_3",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 303.374000005424,
+      "networkRequestTime": 304.31100000068545,
+      "networkEndTime": 321.1090000011027,
+      "finished": true,
+      "transferSize": 696,
+      "resourceSize": 449,
+      "statusCode": 200,
+      "mimeType": "text/x-component",
+      "resourceType": "Fetch",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/login?_rsc=BXThv-FOJapraG_3",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 303.56100000068545,
+      "networkRequestTime": 304.60200000181794,
+      "networkEndTime": 321.5380000025034,
+      "finished": true,
+      "transferSize": 695,
+      "resourceSize": 448,
+      "statusCode": 200,
+      "mimeType": "text/x-component",
+      "resourceType": "Fetch",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/?_rsc=Hk19clE86DCJbSKy",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 326.13100000470877,
+      "networkRequestTime": 327.1060000024736,
+      "networkEndTime": 348.32400000467896,
+      "finished": true,
+      "transferSize": 2305,
+      "resourceSize": 4392,
+      "statusCode": 200,
+      "mimeType": "text/x-component",
+      "resourceType": "Fetch",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/impact?_rsc=tnFutubYg4CD6JOZ",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 329.4040000028908,
+      "networkRequestTime": 330.4130000062287,
+      "networkEndTime": 349.062000002712,
+      "finished": true,
+      "transferSize": 2064,
+      "resourceSize": 4068,
+      "statusCode": 200,
+      "mimeType": "text/x-component",
+      "resourceType": "Fetch",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/login?_rsc=zoYO3bLl6j5cs1LA",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 332.5840000025928,
+      "networkRequestTime": 333.55800000205636,
+      "networkEndTime": 349.902000002563,
+      "finished": true,
+      "transferSize": 2179,
+      "resourceSize": 4380,
+      "statusCode": 200,
+      "mimeType": "text/x-component",
+      "resourceType": "Fetch",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/3596z1e_deds-.js",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 357.1680000051856,
+      "networkRequestTime": 358.4950000010431,
+      "networkEndTime": 363.68900000303984,
+      "finished": true,
+      "transferSize": 3249,
+      "resourceSize": 8892,
+      "statusCode": 200,
+      "mimeType": "application/javascript",
+      "resourceType": "Script",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/users/cc225685-a1cf-4722-8045-d7699d039cee?_rsc=BXThv-FOJapraG_3",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 781.167000003159,
+      "networkRequestTime": 781.9230000041425,
+      "networkEndTime": 797.7050000019372,
+      "finished": true,
+      "transferSize": 687,
+      "resourceSize": 526,
+      "statusCode": 200,
+      "mimeType": "text/x-component",
+      "resourceType": "Fetch",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/favicon.ico?favicon.117ezoe8m31dk.ico",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 781.6579999998212,
+      "networkRequestTime": 782.3380000032485,
+      "networkEndTime": 797.1310000047088,
+      "finished": true,
+      "transferSize": 2936,
+      "resourceSize": 15086,
+      "statusCode": 200,
+      "mimeType": "image/x-icon",
+      "resourceType": "Other",
+      "priority": "High",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/users/cc225685-a1cf-4722-8045-d7699d039cee?_rsc=5A1wsY83gOgbJUKm",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 802.7450000010431,
+      "networkRequestTime": 804.0400000028312,
+      "networkEndTime": 813.3400000035763,
+      "finished": true,
+      "transferSize": 2189,
+      "resourceSize": 4619,
+      "statusCode": 200,
+      "mimeType": "text/x-component",
+      "resourceType": "Fetch",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/1zqn6p3_8uv3x.js",
+      "sessionTargetType": "page",
+      "protocol": "http/1.1",
+      "cache": "none",
+      "rendererStartTime": 815.7129999995232,
+      "networkRequestTime": 816.9000000022352,
+      "networkEndTime": 822.3700000047684,
+      "finished": true,
+      "transferSize": 3661,
+      "resourceSize": 7934,
+      "statusCode": 200,
+      "mimeType": "application/javascript",
+      "resourceType": "Script",
+      "priority": "Low",
+      "experimentalFromMainFrame": true,
+      "entity": "localhost"
+     }
+    ],
+    "debugData": {
+     "type": "debugdata",
+     "networkStartTimeTs": 17929268220.999996,
+     "initiators": [
+      {
+       "type": "parser",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "lineNumber": 0,
+       "columnNumber": 302
+      },
+      {
+       "type": "parser",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "lineNumber": 0,
+       "columnNumber": 400
+      },
+      {
+       "type": "parser",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "lineNumber": 0,
+       "columnNumber": 461
+      },
+      {
+       "type": "parser",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "lineNumber": 0,
+       "columnNumber": 531
+      },
+      {
+       "type": "parser",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "lineNumber": 0,
+       "columnNumber": 601
+      },
+      {
+       "type": "parser",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "lineNumber": 0,
+       "columnNumber": 681
+      },
+      {
+       "type": "parser",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "lineNumber": 0,
+       "columnNumber": 751
+      },
+      {
+       "type": "parser",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "lineNumber": 0,
+       "columnNumber": 821
+      },
+      {
+       "type": "parser",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "lineNumber": 0,
+       "columnNumber": 891
+      }
+     ]
+    }
+   }
+  },
+  "network-rtt": {
+   "id": "network-rtt",
+   "title": "Tiempos de ida y vuelta de la red",
+   "description": "Los tiempos de ida y vuelta (RTT) de la red afectan mucho al rendimiento. Un RTT alto hasta un origen indica que usar servidores más cercanos al usuario podría mejorar el rendimiento. [Más información sobre el tiempo de ida y vuelta](https://hpbn.co/primer-on-latency-and-bandwidth/)",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "numericValue": 0.574,
+   "numericUnit": "millisecond",
+   "displayValue": "0 ms",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "origin",
+      "valueType": "text",
+      "label": "URL"
+     },
+     {
+      "key": "rtt",
+      "valueType": "ms",
+      "granularity": 1,
+      "label": "Duración"
+     }
+    ],
+    "items": [
+     {
+      "origin": "http://localhost:3457",
+      "rtt": 0.574
+     }
+    ],
+    "sortedBy": [
+     "rtt"
+    ]
+   }
+  },
+  "network-server-latency": {
+   "id": "network-server-latency",
+   "title": "Latencias de backend del servidor",
+   "description": "La latencia del servidor puede afectar al rendimiento del sitio web. Una latencia del servidor alta en un origen indica que el servidor está sobrecargado o que su rendimiento de backend es bajo. [Más información sobre el tiempo de respuesta del servidor](https://hpbn.co/primer-on-web-performance/#analyzing-the-resource-waterfall)",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "numericValue": 8.947,
+   "numericUnit": "millisecond",
+   "displayValue": "10 ms",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "origin",
+      "valueType": "text",
+      "label": "URL"
+     },
+     {
+      "key": "serverResponseTime",
+      "valueType": "ms",
+      "granularity": 1,
+      "label": "Duración"
+     }
+    ],
+    "items": [
+     {
+      "origin": "http://localhost:3457",
+      "serverResponseTime": 8.947
+     }
+    ],
+    "sortedBy": [
+     "serverResponseTime"
+    ]
+   }
+  },
+  "main-thread-tasks": {
+   "id": "main-thread-tasks",
+   "title": "Tasks",
+   "description": "Lists the toplevel main thread tasks that executed during page load.",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "startTime",
+      "valueType": "ms",
+      "granularity": 1,
+      "label": "Start Time"
+     },
+     {
+      "key": "duration",
+      "valueType": "ms",
+      "granularity": 1,
+      "label": "End Time"
+     }
+    ],
+    "items": [
+     {
+      "duration": 12.74,
+      "startTime": 16.569
+     },
+     {
+      "duration": 37.866,
+      "startTime": 29.331
+     },
+     {
+      "duration": 10.188,
+      "startTime": 67.229
+     },
+     {
+      "duration": 57.474,
+      "startTime": 118.275
+     },
+     {
+      "duration": 8.284,
+      "startTime": 185.827
+     },
+     {
+      "duration": 66.942,
+      "startTime": 194.223
+     },
+     {
+      "duration": 7.459,
+      "startTime": 261.19
+     },
+     {
+      "duration": 5.829,
+      "startTime": 269.94
+     },
+     {
+      "duration": 8.273,
+      "startTime": 276.004
+     },
+     {
+      "duration": 5.069,
+      "startTime": 300.459
+     },
+     {
+      "duration": 32.277,
+      "startTime": 744.314
+     },
+     {
+      "duration": 5.742,
+      "startTime": 1779.696
+     }
+    ]
+   }
+  },
+  "metrics": {
+   "id": "metrics",
+   "title": "Metrics",
+   "description": "Collects all available metrics.",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "numericValue": 671,
+   "numericUnit": "millisecond",
+   "details": {
+    "type": "debugdata",
+    "items": [
+     {
+      "firstContentfulPaint": 218,
+      "largestContentfulPaint": 671,
+      "interactive": 671,
+      "speedIndex": 406,
+      "totalBlockingTime": 17,
+      "maxPotentialFID": 67,
+      "cumulativeLayoutShift": 0,
+      "cumulativeLayoutShiftMainFrame": 0,
+      "timeToFirstByte": 129,
+      "observedTimeOrigin": 0,
+      "observedTimeOriginTs": 17929266619,
+      "observedNavigationStart": 0,
+      "observedNavigationStartTs": 17929266619,
+      "observedFirstPaint": 211,
+      "observedFirstPaintTs": 17929477861,
+      "observedFirstContentfulPaint": 211,
+      "observedFirstContentfulPaintTs": 17929477861,
+      "observedFirstContentfulPaintAllFrames": 211,
+      "observedFirstContentfulPaintAllFramesTs": 17929477861,
+      "observedLargestContentfulPaint": 831,
+      "observedLargestContentfulPaintTs": 17930097347,
+      "observedLargestContentfulPaintAllFrames": 831,
+      "observedLargestContentfulPaintAllFramesTs": 17930097347,
+      "observedTraceEnd": 3133,
+      "observedTraceEndTs": 17932399848,
+      "observedLoad": 748,
+      "observedLoadTs": 17930014716,
+      "observedDomContentLoaded": 0,
+      "observedDomContentLoadedTs": 17929266697,
+      "observedCumulativeLayoutShift": 0,
+      "observedCumulativeLayoutShiftMainFrame": 0,
+      "observedFirstVisualChange": 212,
+      "observedFirstVisualChangeTs": 17929478619,
+      "observedLastVisualChange": 832,
+      "observedLastVisualChangeTs": 17930098619,
+      "observedSpeedIndex": 336,
+      "observedSpeedIndexTs": 17929602878
+     },
+     {
+      "lcpInvalidated": false
+     }
+    ]
+   }
+  },
+  "resource-summary": {
+   "id": "resource-summary",
+   "title": "Resources Summary",
+   "description": "Aggregates all network requests and groups them by type",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "label",
+      "valueType": "text",
+      "label": "Tipo de recurso"
+     },
+     {
+      "key": "requestCount",
+      "valueType": "numeric",
+      "label": "Solicitudes"
+     },
+     {
+      "key": "transferSize",
+      "valueType": "bytes",
+      "label": "Tamaño de la transferencia"
+     }
+    ],
+    "items": [
+     {
+      "resourceType": "total",
+      "label": "Total",
+      "requestCount": 23,
+      "transferSize": 309794
+     },
+     {
+      "resourceType": "script",
+      "label": "Script",
+      "requestCount": 10,
+      "transferSize": 220922
+     },
+     {
+      "resourceType": "font",
+      "label": "Fuente",
+      "requestCount": 2,
+      "transferSize": 52996
+     },
+     {
+      "resourceType": "other",
+      "label": "Otros",
+      "requestCount": 9,
+      "transferSize": 14429
+     },
+     {
+      "resourceType": "stylesheet",
+      "label": "Hoja de estilo",
+      "requestCount": 1,
+      "transferSize": 11155
+     },
+     {
+      "resourceType": "document",
+      "label": "Documento",
+      "requestCount": 1,
+      "transferSize": 10292
+     },
+     {
+      "resourceType": "image",
+      "label": "Imagen",
+      "requestCount": 0,
+      "transferSize": 0
+     },
+     {
+      "resourceType": "media",
+      "label": "Contenido multimedia",
+      "requestCount": 0,
+      "transferSize": 0
+     },
+     {
+      "resourceType": "third-party",
+      "label": "Recursos externos",
+      "requestCount": 0,
+      "transferSize": 0
+     }
+    ]
+   }
+  },
+  "layout-shifts": {
+   "id": "layout-shifts",
+   "title": "Evitar cambios de diseño importantes",
+   "description": "Estos son los mayores cambios de diseño que se han observado en la página. Cada entrada de la tabla representa un solo cambio de diseño y muestra el elemento que más ha cambiado. Debajo de cada elemento se indican las posibles causas que han provocado el cambio de diseño. Puede que algunos de estos cambios de diseño no se incluyan en el valor de la métrica de CLS debido a la [normalización](https://web.dev/articles/cls#what_is_cls). [Descubre cómo mejorar el CLS](https://web.dev/articles/optimize-cls)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable",
+   "metricSavings": {
+    "CLS": 0
+   },
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "extra"
+      },
+      "label": "Elemento"
+     },
+     {
+      "key": "score",
+      "valueType": "numeric",
+      "subItemsHeading": {
+       "key": "cause",
+       "valueType": "text"
+      },
+      "granularity": 0.001,
+      "label": "Puntuación del cambio de diseño"
+     }
+    ],
+    "items": []
+   },
+   "guidanceLevel": 2
+  },
+  "long-tasks": {
+   "id": "long-tasks",
+   "title": "Evita tareas largas del hilo principal",
+   "description": "Enumera las tareas más largas del hilo principal, lo que es útil para identificar las que más contribuyen a la latencia. [Consulta cómo evitar tareas largas del hilo principal](https://web.dev/articles/optimize-long-tasks)",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "displayValue": "1 tarea larga encontrada",
+   "metricSavings": {
+    "TBT": 0
+   },
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "url",
+      "valueType": "url",
+      "label": "URL"
+     },
+     {
+      "key": "startTime",
+      "valueType": "ms",
+      "granularity": 1,
+      "label": "Hora de inicio"
+     },
+     {
+      "key": "duration",
+      "valueType": "ms",
+      "granularity": 1,
+      "label": "Duración"
+     }
+    ],
+    "items": [
+     {
+      "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+      "duration": 67,
+      "startTime": 558.894
+     }
+    ],
+    "sortedBy": [
+     "duration"
+    ],
+    "skipSumming": [
+     "startTime"
+    ],
+    "debugData": {
+     "type": "debugdata",
+     "urls": [
+      "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js"
+     ],
+     "tasks": [
+      {
+       "urlIndex": 0,
+       "startTime": 558.9,
+       "duration": 67,
+       "other": 67,
+       "scriptEvaluation": 0
+      }
+     ]
+    }
+   },
+   "guidanceLevel": 1
+  },
+  "non-composited-animations": {
+   "id": "non-composited-animations",
+   "title": "Evita las animaciones no compuestas",
+   "description": "Las animaciones no compuestas pueden aparecer entrecortadas e incrementar el CLS. [Consulta cómo evitar las animaciones no compuestas](https://developer.chrome.com/docs/lighthouse/performance/non-composited-animations/)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable",
+   "metricSavings": {
+    "CLS": 0
+   },
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "failureReason",
+       "valueType": "text"
+      },
+      "label": "Elemento"
+     }
+    ],
+    "items": []
+   },
+   "guidanceLevel": 2
+  },
+  "unsized-images": {
+   "id": "unsized-images",
+   "title": "Los elementos de imagen tienen `width` y `height` explícitos",
+   "description": "En los elementos de imagen, especifica un ancho y una altura explícitos para reducir los cambios de diseño y mejorar el CLS. [Consulta cómo configurar las dimensiones de una imagen](https://web.dev/articles/optimize-cls#images_without_dimensions)",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "metricSavings": {
+    "CLS": 0
+   },
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "label": ""
+     },
+     {
+      "key": "url",
+      "valueType": "url",
+      "label": "URL"
+     }
+    ],
+    "items": []
+   },
+   "guidanceLevel": 4
+  },
+  "valid-source-maps": {
+   "id": "valid-source-maps",
+   "title": "La página tiene mapas de origen válidos",
+   "description": "Los mapas de origen traducen el código minificado al código fuente original. Esto ayuda a los desarrolladores a depurar en producción. Además, Lighthouse puede proporcionar sugerencias adicionales. Plantéate desplegar mapas de origen para disfrutar de estas ventajas. [Más información sobre los mapas de origen](https://developer.chrome.com/docs/devtools/javascript/source-maps/)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "scriptUrl",
+      "valueType": "url",
+      "subItemsHeading": {
+       "key": "error"
+      },
+      "label": "URL"
+     },
+     {
+      "key": "sourceMapUrl",
+      "valueType": "url",
+      "label": "URL de mapa"
+     }
+    ],
+    "items": []
+   }
+  },
+  "csp-xss": {
+   "id": "csp-xss",
+   "title": "Asegura que la CSP sea efectiva frente a ataques XSS",
+   "description": "Una política de seguridad de contenido (CSP) sólida reduce considerablemente el riesgo de ataques de cross-site scripting (XSS). [Consulta cómo usar una CSP para prevenir XSS](https://developer.chrome.com/docs/lighthouse/best-practices/csp-xss/)",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "description",
+      "valueType": "text",
+      "subItemsHeading": {
+       "key": "description"
+      },
+      "label": "Descripción"
+     },
+     {
+      "key": "directive",
+      "valueType": "code",
+      "subItemsHeading": {
+       "key": "directive"
+      },
+      "label": "Directiva"
+     },
+     {
+      "key": "severity",
+      "valueType": "text",
+      "subItemsHeading": {
+       "key": "severity"
+      },
+      "label": "Gravedad"
+     }
+    ],
+    "items": [
+     {
+      "severity": "Alta",
+      "description": "No se ha encontrado ninguna CSP en el modo obligatorio"
+     }
+    ]
+   }
+  },
+  "has-hsts": {
+   "id": "has-hsts",
+   "title": "Usa una política de HSTS sólida",
+   "description": "La implementación del encabezado HSTS reduce considerablemente el riesgo de cambiar las conexiones HTTP a versiones inferiores y de recibir ataques de eavesdropping. Se recomienda implementarlo por fases, empezando con un valor de max-age bajo. [Más información sobre usar una política de HSTS sólida](https://developer.chrome.com/docs/lighthouse/best-practices/has-hsts)",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "description",
+      "valueType": "text",
+      "subItemsHeading": {
+       "key": "description"
+      },
+      "label": "Descripción"
+     },
+     {
+      "key": "directive",
+      "valueType": "code",
+      "subItemsHeading": {
+       "key": "directive"
+      },
+      "label": "Directiva"
+     },
+     {
+      "key": "severity",
+      "valueType": "text",
+      "subItemsHeading": {
+       "key": "severity"
+      },
+      "label": "Gravedad"
+     }
+    ],
+    "items": [
+     {
+      "severity": "Alta",
+      "description": "No se han encontrado encabezados HSTS"
+     }
+    ]
+   }
+  },
+  "origin-isolation": {
+   "id": "origin-isolation",
+   "title": "Asegúrate de que el aislamiento de orígenes sea adecuado con COOP",
+   "description": "La política de apertura de orígenes cruzados (COOP) se puede usar para aislar la ventana de nivel superior de otros documentos, como ventanas emergentes. [Más información sobre cómo implementar el encabezado COOP](https://web.dev/articles/why-coop-coep#coop)",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "description",
+      "valueType": "text",
+      "subItemsHeading": {
+       "key": "description"
+      },
+      "label": "Descripción"
+     },
+     {
+      "key": "directive",
+      "valueType": "code",
+      "subItemsHeading": {
+       "key": "directive"
+      },
+      "label": "Directiva"
+     },
+     {
+      "key": "severity",
+      "valueType": "text",
+      "subItemsHeading": {
+       "key": "severity"
+      },
+      "label": "Gravedad"
+     }
+    ],
+    "items": [
+     {
+      "description": "No se han encontrado encabezados COOP",
+      "severity": "Alta"
+     }
+    ]
+   }
+  },
+  "clickjacking-mitigation": {
+   "id": "clickjacking-mitigation",
+   "title": "Mitiga el secuestro de clics con XFO o CSP",
+   "description": "El encabezado `X-Frame-Options` (XFO) o la directiva `frame-ancestors` en el encabezado `Content-Security-Policy` (CSP) controlan dónde se puede insertar una página. Pueden mitigar los ataques de secuestro de clics impidiendo que algunos o todos los sitios puedan insertar la página. [Más información sobre cómo mitigar el secuestro de clics](https://developer.chrome.com/docs/lighthouse/best-practices/clickjacking-mitigation)",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "description",
+      "valueType": "text",
+      "subItemsHeading": {
+       "key": "description"
+      },
+      "label": "Descripción"
+     },
+     {
+      "key": "severity",
+      "valueType": "text",
+      "subItemsHeading": {
+       "key": "severity"
+      },
+      "label": "Gravedad"
+     }
+    ],
+    "items": [
+     {
+      "severity": "Alta",
+      "description": "No se han encontrado políticas de control de marcos"
+     }
+    ]
+   }
+  },
+  "trusted-types-xss": {
+   "id": "trusted-types-xss",
+   "title": "Mitigar el XSS basado en DOM con Trusted Types",
+   "description": "La directiva `require-trusted-types-for` del encabezado `Content-Security-Policy` (CSP) indica a los user-agents que controlen los datos que se pasan a las funciones de sumidero de XSS basado en DOM. [Consulta más información sobre cómo mitigar el XSS basado en DOM con Trusted Types](https://developer.chrome.com/docs/lighthouse/best-practices/trusted-types-xss).",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "description",
+      "valueType": "text",
+      "subItemsHeading": {
+       "key": "description"
+      },
+      "label": "Descripción"
+     },
+     {
+      "key": "severity",
+      "valueType": "text",
+      "subItemsHeading": {
+       "key": "severity"
+      },
+      "label": "Gravedad"
+     }
+    ],
+    "items": [
+     {
+      "severity": "Alta",
+      "description": "No se ha encontrado ningún encabezado `Content-Security-Policy` con la directiva Trusted Types"
+     }
+    ]
+   }
+  },
+  "accesskeys": {
+   "id": "accesskeys",
+   "title": "Los valores de `[accesskey]` son únicos",
+   "description": "Las claves de acceso permiten a los usuarios dirigirse rápidamente a una parte concreta de la página. Para facilitar una navegación correcta, las claves de acceso deben ser únicas. [Más información sobre las claves de acceso](https://dequeuniversity.com/rules/axe/4.14/accesskeys)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "aria-allowed-attr": {
+   "id": "aria-allowed-attr",
+   "title": "Los atributos `[aria-*]` coinciden con sus funciones",
+   "description": "Cada `role` de ARIA admite un subconjunto determinado de atributos `aria-*`. Si no coinciden, los atributos `aria-*` se invalidarán. [Consulta cómo asociar atributos ARIA a sus funciones](https://dequeuniversity.com/rules/axe/4.14/aria-allowed-attr)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "aria-allowed-role": {
+   "id": "aria-allowed-role",
+   "title": "Usa roles de ARIA solo en elementos compatibles",
+   "description": "Hay muchos elementos HTML a los que solo se les pueden asignar determinados roles de ARIA. Usar roles de ARIA si no están permitidos puede afectar a la accesibilidad de la página web. [Más información sobre los roles de ARIA](https://dequeuniversity.com/rules/axe/4.14/aria-allowed-role)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "aria-command-name": {
+   "id": "aria-command-name",
+   "title": "Los elementos `button`, `link` y `menuitem` tienen nombres accesibles",
+   "description": "Si un elemento no tiene un nombre accesible, los lectores de pantalla lo leen diciendo un nombre genérico, lo que hace que el elemento no resulte útil a los usuarios que necesitan lectores de pantalla. [Consulta cómo hacer que los elementos de comando sean más accesibles](https://dequeuniversity.com/rules/axe/4.14/aria-command-name)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "aria-conditional-attr": {
+   "id": "aria-conditional-attr",
+   "title": "Los atributos ARIA se usan como se especifica para la función del elemento",
+   "description": "Algunos atributos de ARIA solo se permiten en un elemento si se cumplen ciertas condiciones. [Más información sobre los atributos ARIA condicionales](https://dequeuniversity.com/rules/axe/4.14/aria-conditional-attr)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "aria-deprecated-role": {
+   "id": "aria-deprecated-role",
+   "title": "No se han usado roles de ARIA obsoletos",
+   "description": "Es posible que la tecnología asistencial no procese correctamente los roles de ARIA obsoletos. [Más información sobre los roles de ARIA obsoletos](https://dequeuniversity.com/rules/axe/4.14/aria-deprecated-role)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "aria-dialog-name": {
+   "id": "aria-dialog-name",
+   "title": "Los elementos con `role=\"dialog\"` o `role=\"alertdialog\"` tienen nombres accesibles.",
+   "description": "Los elementos del cuadro de diálogo de ARIA sin nombres accesibles pueden impedir que los usuarios de lectores de pantalla distingan la finalidad de esos elementos. [Consulta cómo hacer que los elementos del cuadro de diálogo de ARIA sean más accesibles](https://dequeuniversity.com/rules/axe/4.14/aria-dialog-name).",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "aria-hidden-body": {
+   "id": "aria-hidden-body",
+   "title": "`[aria-hidden=\"true\"]` no se encuentra en el documento `<body>`",
+   "description": "Las tecnologías asistenciales, como los lectores de pantalla, funcionan de forma inestable cuando se establece `aria-hidden=\"true\"` en el documento `<body>`. [Consulta cómo afecta `aria-hidden` al cuerpo del documento](https://dequeuniversity.com/rules/axe/4.14/aria-hidden-body)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "aria-hidden-focus": {
+   "id": "aria-hidden-focus",
+   "title": "Los elementos `[aria-hidden=\"true\"]` no contienen ningún elemento inferior seleccionable",
+   "description": "Los elementos inferiores enfocables que están dentro de un elemento `[aria-hidden=\"true\"]` evitan que esos elementos interactivos estén disponibles para los usuarios de tecnologías asistenciales, como lectores de pantalla. [Consulta cómo `aria-hidden` afecta a los elementos enfocables](https://dequeuniversity.com/rules/axe/4.14/aria-hidden-focus).",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "aria-input-field-name": {
+   "id": "aria-input-field-name",
+   "title": "Los campos de entrada ARIA tienen nombres accesibles",
+   "description": "Si un campo de entrada no tiene un nombre accesible, los lectores de pantalla lo leerán en voz alta con un nombre genérico, lo que hace que el campo no resulte útil a los usuarios que necesitan lectores de pantalla. [Más información sobre las etiquetas de campos de entrada](https://dequeuniversity.com/rules/axe/4.14/aria-input-field-name)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "aria-meter-name": {
+   "id": "aria-meter-name",
+   "title": "Los elementos `meter` de ARIA tienen nombres accesibles",
+   "description": "Si un elemento medidor no tiene un nombre accesible, los lectores de pantalla lo leen diciendo un nombre genérico, lo que hace que no resulte útil para los usuarios que necesitan lectores de pantalla. [Consulta cómo asignar un nombre a los elementos `meter`](https://dequeuniversity.com/rules/axe/4.14/aria-meter-name).",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "aria-progressbar-name": {
+   "id": "aria-progressbar-name",
+   "title": "Los elementos `progressbar` de ARIA tienen nombres accesibles",
+   "description": "Si un elemento `progressbar` no tiene un nombre accesible, los lectores de pantalla lo leen diciendo un nombre genérico, lo que hace que no resulte útil a los usuarios que necesitan lectores de pantalla. [Consulta cómo etiquetar elementos `progressbar`](https://dequeuniversity.com/rules/axe/4.14/aria-progressbar-name)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "aria-prohibited-attr": {
+   "id": "aria-prohibited-attr",
+   "title": "Los elementos solo usan atributos ARIA permitidos",
+   "description": "El uso de atributos ARIA en funciones donde están prohibidos puede impedir que se comunique información importante a los usuarios de tecnologías asistenciales. [Más información sobre los roles de ARIA prohibidos](https://dequeuniversity.com/rules/axe/4.14/aria-prohibited-attr)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "aria-required-attr": {
+   "id": "aria-required-attr",
+   "title": "Todos los elementos `[role]` tienen los atributos `[aria-*]` obligatorios",
+   "description": "Algunas funciones de ARIA incluyen atributos obligatorios que describen el estado del elemento a los lectores de pantalla. [Más información sobre las funciones y los atributos obligatorios](https://dequeuniversity.com/rules/axe/4.14/aria-required-attr)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "aria-required-children": {
+   "id": "aria-required-children",
+   "title": "Los elementos con un `[role]` ARIA que requieren que los elementos secundarios contengan un `[role]` específico tienen todos los elementos secundarios necesarios.",
+   "description": "Algunas funciones principales de ARIA deben contener funciones secundarias específicas para llevar a cabo las funciones de accesibilidad correspondientes. [Más información sobre las funciones y los elementos secundarios obligatorios](https://dequeuniversity.com/rules/axe/4.14/aria-required-children)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "aria-required-parent": {
+   "id": "aria-required-parent",
+   "title": "Los atributos `[role]` están incluidos en los elementos principales correspondientes",
+   "description": "Algunas funciones secundarias de ARIA se deben incluir dentro de funciones principales concretas para poder llevar a cabo las funciones de accesibilidad correspondientes. [Más información sobre las funciones de ARIA y el elemento superior obligatorio](https://dequeuniversity.com/rules/axe/4.14/aria-required-parent)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "aria-roles": {
+   "id": "aria-roles",
+   "title": "Los valores de `[role]` son válidos",
+   "description": "Las funciones de ARIA deben tener valores válidos para realizar las funciones de accesibilidad correspondientes. [Más información sobre las funciones de ARIA válidas](https://dequeuniversity.com/rules/axe/4.14/aria-roles)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "aria-text": {
+   "id": "aria-text",
+   "title": "Los elementos con el atributo `role=text` no tienen descendientes enfocables.",
+   "description": "Añadir `role=text` alrededor de un nodo de texto dividido por etiquetas permite que VoiceOver lo trate como una sola frase, pero no se anunciarán los descendientes enfocables de ese elemento. [Obtén más información sobre el atributo `role=text`](https://dequeuniversity.com/rules/axe/4.14/aria-text).",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "aria-toggle-field-name": {
+   "id": "aria-toggle-field-name",
+   "title": "Los campos de interruptores ARIA tienen nombres accesibles",
+   "description": "Si un campo de interruptor no tiene un nombre accesible, los lectores de pantalla lo leerán en voz alta con un nombre genérico, lo que hace que el campo no resulte útil a los usuarios que necesitan lectores de pantalla. [Más información sobre los campos de interruptores](https://dequeuniversity.com/rules/axe/4.14/aria-toggle-field-name)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "aria-tooltip-name": {
+   "id": "aria-tooltip-name",
+   "title": "Los elementos `tooltip` de ARIA tienen nombres accesibles",
+   "description": "Si un elemento de descripción emergente no tiene un nombre accesible, los lectores de pantalla lo leen diciendo un nombre genérico, lo que hace que no resulte útil para los usuarios que necesitan lectores de pantalla. [Consulta cómo asignar un nombre a los elementos `tooltip`](https://dequeuniversity.com/rules/axe/4.14/aria-tooltip-name).",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "aria-treeitem-name": {
+   "id": "aria-treeitem-name",
+   "title": "Los elementos `treeitem` de ARIA tienen nombres accesibles",
+   "description": "Si un elemento `treeitem` no tiene un nombre accesible, los lectores de pantalla lo leen diciendo un nombre genérico, lo que hace que no resulte útil a los usuarios que necesitan lectores de pantalla. [Más información sobre cómo etiquetar elementos `treeitem`](https://dequeuniversity.com/rules/axe/4.14/aria-treeitem-name)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "aria-valid-attr-value": {
+   "id": "aria-valid-attr-value",
+   "title": "Los atributos `[aria-*]` tienen valores válidos",
+   "description": "Las tecnologías asistenciales, como los lectores de pantalla, no pueden interpretar los atributos ARIA cuyos valores no sean válidos. [Más información sobre los valores válidos de los atributos ARIA](https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr-value)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "aria-valid-attr": {
+   "id": "aria-valid-attr",
+   "title": "Los atributos `[aria-*]` son válidos y están bien escritos",
+   "description": "Las tecnologías asistenciales, como los lectores de pantalla, no pueden interpretar los atributos ARIA con nombres no válidos. [Más información sobre los atributos ARIA válidos](https://dequeuniversity.com/rules/axe/4.14/aria-valid-attr)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "button-name": {
+   "id": "button-name",
+   "title": "Los botones tienen nombres accesibles",
+   "description": "Si un botón no tiene un nombre accesible, los lectores de pantalla lo leerán en voz alta como \"botón\", lo que hace que el botón no resulte útil a los usuarios que necesitan lectores de pantalla. [Consulta cómo hacer que los botones sean más accesibles](https://dequeuniversity.com/rules/axe/4.14/button-name)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "bypass": {
+   "id": "bypass",
+   "title": "La página contiene un encabezado, un enlace de omisión o una región de punto de referencia",
+   "description": "Incluir maneras de omitir el contenido repetitivo permite a los usuarios con teclado navegar por la página de forma más eficaz. [Más información sobre cómo omitir bloques](https://dequeuniversity.com/rules/axe/4.14/bypass)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "color-contrast": {
+   "id": "color-contrast",
+   "title": "Los colores de fondo y de primer plano no tienen una relación de contraste adecuada.",
+   "description": "Los textos con poco contraste resultan difíciles o imposibles de leer para muchos usuarios. [Consulta cómo crear suficiente contraste de color](https://dequeuniversity.com/rules/axe/4.14/color-contrast)",
+   "score": 0,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": [
+     {
+      "node": {
+       "type": "node",
+       "lhId": "1-0-H3",
+       "path": "1,HTML,1,BODY,4,DIV,3,MAIN,1,DIV,1,DIV,1,DIV,1,DIV,0,H3",
+       "selector": "div.grid > div.space-y-6 > div.bg-white > h3.text-xs",
+       "boundingRect": {
+        "top": 336,
+        "bottom": 352,
+        "left": 865,
+        "right": 1098,
+        "width": 233,
+        "height": 16
+       },
+       "snippet": "<h3 class=\"text-xs font-semibold text-slate-400 uppercase tracking-wider\">",
+       "nodeLabel": "OFRECIDO POR",
+       "explanation": "Fix any of the following:\n  Element has insufficient color contrast of 2.63 (foreground color: #90a1b9, background color: #ffffff, font size: 9.0pt (12px), font weight: normal). Expected contrast ratio of 4.5:1"
+      },
+      "subItems": {
+       "type": "subitems",
+       "items": [
+        {
+         "relatedNode": {
+          "type": "node",
+          "lhId": "1-1-DIV",
+          "path": "1,HTML,1,BODY,4,DIV,3,MAIN,1,DIV,1,DIV,1,DIV,1,DIV",
+          "selector": "div.max-w-4xl > div.grid > div.space-y-6 > div.bg-white",
+          "boundingRect": {
+           "top": 311,
+           "bottom": 544,
+           "left": 840,
+           "right": 1123,
+           "width": 283,
+           "height": 233
+          },
+          "snippet": "<div class=\"bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-3\">",
+          "nodeLabel": "OFRECIDO POR\nDolores Fuertes\n\n🎓\nUniversidad Complutense de Madrid (UCM)\n\n🏛️\nEscu…"
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "debugData": {
+     "type": "debugdata",
+     "impact": "serious",
+     "tags": [
+      "cat.color",
+      "wcag2aa",
+      "wcag143",
+      "TTv5",
+      "TT13.c",
+      "EN-301-549",
+      "EN-9.1.4.3",
+      "ACT",
+      "RGAAv4",
+      "RGAA-3.2.1"
+     ]
+    }
+   }
+  },
+  "definition-list": {
+   "id": "definition-list",
+   "title": "Los elementos `<dl>` contienen únicamente grupos de `<dt>` y `<dd>` o elementos `<script>`, `<template>` o `<div>` ordenados correctamente.",
+   "description": "Si las listas de definiciones no están bien marcadas, es posible que los lectores de pantalla las interpreten de forma confusa o imprecisa. [Consulta cómo estructurar las listas de definición correctamente](https://dequeuniversity.com/rules/axe/4.14/definition-list)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "dlitem": {
+   "id": "dlitem",
+   "title": "Los elementos de la lista de definiciones están incluidos dentro de elementos `<dl>`",
+   "description": "Los elementos de la lista de definiciones (`<dt>` y `<dd>`) deben estar incluidos en un elemento `<dl>` superior para asegurarte de que los lectores de pantalla puedan leerlos en voz alta correctamente. [Consulta cómo estructurar las listas de definición correctamente](https://dequeuniversity.com/rules/axe/4.14/dlitem)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "document-title": {
+   "id": "document-title",
+   "title": "El documento tiene un elemento `<title>`",
+   "description": "Los títulos proporcionan una idea general sobre la página a los usuarios de lectores de pantalla. Además, los usuarios de buscadores se basan principalmente en los títulos para determinar si una página es relevante para su búsqueda o no. [Más información sobre los títulos de documentos](https://dequeuniversity.com/rules/axe/4.14/document-title)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "duplicate-id-aria": {
+   "id": "duplicate-id-aria",
+   "title": "Los ID de ARIA son únicos",
+   "description": "El valor de un ID de ARIA debe ser único para evitar que las tecnologías asistenciales omitan otras instancias. [Consulta cómo corregir IDs de ARIA duplicados](https://dequeuniversity.com/rules/axe/4.14/duplicate-id-aria)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "empty-heading": {
+   "id": "empty-heading",
+   "title": "Todos los elementos <heading> incluyen contenido.",
+   "description": "Un <heading> sin contenido o con texto inaccesible impide que los usuarios de lectores de pantalla accedan a la información de la estructura de la página. [Obtén más información sobre los <heading>](https://dequeuniversity.com/rules/axe/4.14/empty-heading).",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "form-field-multiple-labels": {
+   "id": "form-field-multiple-labels",
+   "title": "Ningún campo de formulario tiene varias etiquetas",
+   "description": "Las tecnologías asistenciales, como los lectores de pantalla, pueden leer de forma confusa los campos de formulario que tienen varias etiquetas, ya que pueden usar la primera etiqueta, la última o todas. [Consulta cómo utilizar las etiquetas de formularios](https://dequeuniversity.com/rules/axe/4.14/form-field-multiple-labels)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "frame-title": {
+   "id": "frame-title",
+   "title": "Los elementos `<frame>` o `<iframe>` tienen un título",
+   "description": "Los usuarios de lectores de pantalla confían en que los títulos describan el contenido de los marcos. [Más información sobre los títulos de los marcos](https://dequeuniversity.com/rules/axe/4.14/frame-title)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "heading-order": {
+   "id": "heading-order",
+   "title": "Los elementos de encabezado no aparecen en orden secuencial descendente",
+   "description": "Los títulos ordenados correctamente que no saltan niveles transmiten la estructura semántica de la página, lo que facilita la navegación y la comprensión para los usuarios que usan tecnologías asistenciales. [Más información sobre el orden de los encabezados](https://dequeuniversity.com/rules/axe/4.14/heading-order)",
+   "score": 0,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": [
+     {
+      "node": {
+       "type": "node",
+       "lhId": "1-2-H3",
+       "path": "1,HTML,1,BODY,4,DIV,3,MAIN,1,DIV,1,DIV,0,DIV,2,DIV,0,H3",
+       "selector": "div.grid > div.lg:col-span-2 > div.prose > h3.text-sm",
+       "boundingRect": {
+        "top": 322,
+        "bottom": 342,
+        "left": 260,
+        "right": 783,
+        "width": 523,
+        "height": 20
+       },
+       "snippet": "<h3 class=\"text-sm font-semibold text-slate-700 uppercase tracking-wider\">",
+       "nodeLabel": "DESCRIPCIÓN DEL SERVICIO",
+       "explanation": "Fix any of the following:\n  Heading order invalid"
+      },
+      "subItems": {
+       "type": "subitems",
+       "items": [
+        {
+         "relatedNode": {
+          "type": "node",
+          "lhId": "1-3-H1",
+          "path": "1,HTML,1,BODY,4,DIV,3,MAIN,1,DIV,1,DIV,0,DIV,1,H1",
+          "selector": "div.max-w-4xl > div.grid > div.lg:col-span-2 > h1.text-2xl",
+          "boundingRect": {
+           "top": 226,
+           "bottom": 298,
+           "left": 260,
+           "right": 783,
+           "width": 523,
+           "height": 72
+          },
+          "snippet": "<h1 class=\"text-2xl sm:text-3xl font-bold text-slate-900\">",
+          "nodeLabel": "Retratos personalizados al óleo a partir de tus fotos favoritas"
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "debugData": {
+     "type": "debugdata",
+     "impact": "moderate",
+     "tags": [
+      "cat.semantics",
+      "best-practice"
+     ]
+    }
+   }
+  },
+  "html-has-lang": {
+   "id": "html-has-lang",
+   "title": "El elemento `<html>` tiene un atributo `[lang]`",
+   "description": "Si no se especifica ningún atributo `lang` en una página, el lector de pantalla asumirá que la página está en el idioma predeterminado que el usuario eligió al configurarlo. Si el idioma de la página es diferente del predeterminado, es posible que el lector de pantalla no lea correctamente el texto de la página. [Más información sobre el atributo `lang`](https://dequeuniversity.com/rules/axe/4.14/html-has-lang)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "html-lang-valid": {
+   "id": "html-lang-valid",
+   "title": "El atributo `[lang]` del elemento `<html>` tiene un valor válido",
+   "description": "Especificar un [idioma BCP 47](https://www.w3.org/International/questions/qa-choosing-language-tags#question) válido permite a los lectores de pantalla leer el texto correctamente en voz alta. [Consulta cómo utilizar el atributo `lang`](https://dequeuniversity.com/rules/axe/4.14/html-lang-valid)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "html-xml-lang-mismatch": {
+   "id": "html-xml-lang-mismatch",
+   "title": "El elemento `<html>` tiene un atributo `[xml:lang]` con el mismo idioma base que el atributo `[lang]`.",
+   "description": "Si la página web no indica un idioma de forma coherente, es posible que el lector de pantalla no lea correctamente el texto de la página. [Más información sobre el atributo `lang`](https://dequeuniversity.com/rules/axe/4.14/html-xml-lang-mismatch)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "identical-links-same-purpose": {
+   "id": "identical-links-same-purpose",
+   "title": "Los enlaces idénticos tienen la misma finalidad.",
+   "description": "Los enlaces con el mismo destino deben tener la misma descripción para que los usuarios puedan entender su finalidad y decidir si quieren seguirlo. [Obtén más información sobre los enlaces idénticos](https://dequeuniversity.com/rules/axe/4.14/identical-links-same-purpose).",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "image-alt": {
+   "id": "image-alt",
+   "title": "Los elementos de imagen tienen atributos `[alt]`",
+   "description": "Los elementos informativos deberían incluir textos alternativos cortos y descriptivos. Los elementos decorativos se pueden omitir usando un atributo \"alt\" vacío. [Más información sobre el atributo `alt`](https://dequeuniversity.com/rules/axe/4.14/image-alt)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "image-redundant-alt": {
+   "id": "image-redundant-alt",
+   "title": "Los elementos de imagen no tienen atributos `[alt]` que sean texto redundante.",
+   "description": "Los elementos informativos deberían incluir textos alternativos cortos y descriptivos. Si el texto alternativo es idéntico al texto situado junto a un enlace o una imagen, puede resultar confuso para los usuarios de lectores de pantalla, ya que el texto se leerá dos veces. [Más información sobre el atributo `alt`](https://dequeuniversity.com/rules/axe/4.14/image-redundant-alt)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "input-button-name": {
+   "id": "input-button-name",
+   "title": "Los botones de entrada tienen texto reconocible.",
+   "description": "Añadir texto reconocible y accesible a los botones de entrada puede ayudar a los usuarios de lectores de pantalla a entender la finalidad de estos botones. [Más información sobre los botones de entrada](https://dequeuniversity.com/rules/axe/4.14/input-button-name)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "input-image-alt": {
+   "id": "input-image-alt",
+   "title": "Los elementos `<input type=\"image\">` tienen texto `[alt]`",
+   "description": "Cuando se usa una imagen como botón `<input>`, resulta útil proporcionar un texto alternativo para permitir que los usuarios de lectores de pantalla entiendan cuál es la función del botón. [Más información sobre añadir texto alternativo a las imágenes](https://dequeuniversity.com/rules/axe/4.14/input-image-alt)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "label-content-name-mismatch": {
+   "id": "label-content-name-mismatch",
+   "title": "Los elementos con etiquetas de texto visibles tienen nombres accesibles que coinciden.",
+   "description": "Las etiquetas de texto visibles que no coincidan con el nombre accesible pueden confundir a los usuarios de lectores de pantalla. [Más información sobre nombres accesibles](https://dequeuniversity.com/rules/axe/4.14/label-content-name-mismatch)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "label": {
+   "id": "label",
+   "title": "Los elementos de formulario tienen etiquetas asociadas",
+   "description": "Las etiquetas facilitan que las tecnologías asistenciales, como los lectores de pantalla, puedan leer los controles de los formularios de forma correcta. [Más información sobre las etiquetas de elementos de formulario](https://dequeuniversity.com/rules/axe/4.14/label)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "landmark-one-main": {
+   "id": "landmark-one-main",
+   "title": "El documento tiene un punto de referencia principal.",
+   "description": "Los puntos de referencia principal ayudan a los usuarios de lectores de pantalla a desplazarse por una página web. [Obtén más información sobre los puntos de referencia](https://dequeuniversity.com/rules/axe/4.14/landmark-one-main).",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "link-name": {
+   "id": "link-name",
+   "title": "Los enlaces tienen nombres reconocibles",
+   "description": "Usar textos de enlace (y textos alternativos para las imágenes, si estas se usan como enlaces) que sean reconocibles, únicos y que se puedan seleccionar mejora la experiencia de navegación de los usuarios de lectores de pantalla. [Consulta cómo hacer que los enlaces sean accesibles](https://dequeuniversity.com/rules/axe/4.14/link-name)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "link-in-text-block": {
+   "id": "link-in-text-block",
+   "title": "Los enlaces se distinguen sin depender del color.",
+   "description": "Los textos con poco contraste resultan difíciles o imposibles de leer para muchos usuarios. Usar textos de enlace que sean reconocibles mejora la experiencia para los usuarios con baja visión. [Obtén más información sobre cómo crear enlaces distinguibles](https://dequeuniversity.com/rules/axe/4.14/link-in-text-block).",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "list": {
+   "id": "list",
+   "title": "Las listas contienen únicamente elementos `<li>` y elementos que admiten secuencias de comandos (`<script>` y `<template>`).",
+   "description": "Los lectores de pantalla leen las listas en voz alta de una forma concreta. Se recomienda utilizar una estructura de listas adecuada para que los lectores de pantalla puedan leer las listas de forma correcta. [Más información sobre estructuras de listas adecuadas](https://dequeuniversity.com/rules/axe/4.14/list)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "listitem": {
+   "id": "listitem",
+   "title": "Los elementos de lista (`<li>`) están incluidos dentro de elementos superiores `<ul>`, `<ol>` o `<menu>`",
+   "description": "Los lectores de pantalla requieren que los elementos de lista (`<li>`) estén incluidos dentro de un elemento superior`<ul>`, `<ol>` o `<menu>` para poder leerlos correctamente en voz alta. [Más información sobre estructuras de listas adecuadas](https://dequeuniversity.com/rules/axe/4.14/listitem)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "meta-refresh": {
+   "id": "meta-refresh",
+   "title": "El documento no usa `<meta http-equiv=\"refresh\">`",
+   "description": "Los usuarios no esperan que las páginas se actualicen automáticamente. Si es así, se les volverá a dirigir a la parte superior de la página. Esto puede dar lugar a una experiencia frustrante o confusa. [Más información sobre la etiqueta meta de actualización](https://dequeuniversity.com/rules/axe/4.14/meta-refresh)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "meta-viewport": {
+   "id": "meta-viewport",
+   "title": "`[user-scalable=\"no\"]` no se utiliza en el elemento `<meta name=\"viewport\">` y el valor del atributo `[maximum-scale]` no es inferior a 5.",
+   "description": "Inhabilitar el zoom provoca problemas a los usuarios con baja visión que necesitan ampliar la pantalla para poder ver correctamente el contenido de las páginas web. [Más información sobre la etiqueta meta de viewport](https://dequeuniversity.com/rules/axe/4.14/meta-viewport)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "object-alt": {
+   "id": "object-alt",
+   "title": "Los elementos `<object>` tienen texto alternativo",
+   "description": "Los lectores de pantalla no pueden traducir contenido que no sea texto. Si añades texto alternativo a los elementos `<object>`, los lectores de pantalla podrán transmitir su significado a los usuarios. [Más información sobre el texto alternativo de los elementos `object`](https://dequeuniversity.com/rules/axe/4.14/object-alt)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "select-name": {
+   "id": "select-name",
+   "title": "Los elementos <select> tienen elementos <label> asociados.",
+   "description": "Los elementos <form> sin <label> eficaz pueden causar experiencias frustrantes para los usuarios de lectores de pantalla. [Obtén más información sobre el elemento `select`](https://dequeuniversity.com/rules/axe/4.14/select-name).",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "skip-link": {
+   "id": "skip-link",
+   "title": "Los enlaces de salto son enfocables.",
+   "description": "Incluir un enlace de salto puede ayudar a los usuarios a ir directamente al contenido principal para ahorrar tiempo. [Más información sobre los enlaces de salto](https://dequeuniversity.com/rules/axe/4.14/skip-link)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "tabindex": {
+   "id": "tabindex",
+   "title": "No hay ningún elemento con un valor de `[tabindex]` superior a 0",
+   "description": "Si el valor es superior a 0, significa que el orden de navegación es explícito. Aunque técnicamente es válido, esto suele producir experiencias frustrantes para los usuarios que necesitan usar tecnologías asistenciales. [Más información sobre el atributo `tabindex`](https://dequeuniversity.com/rules/axe/4.14/tabindex)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "table-duplicate-name": {
+   "id": "table-duplicate-name",
+   "title": "Las tablas tienen contenido diferente en el atributo summary y en `<caption>`.",
+   "description": "El atributo summary debe describir la estructura de la tabla y `<caption>` debe tener el título en pantalla. Etiquetar las tablas de forma precisa ayuda a los usuarios de lectores de pantalla. [Más información sobre summary y caption](https://dequeuniversity.com/rules/axe/4.14/table-duplicate-name)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "table-fake-caption": {
+   "id": "table-fake-caption",
+   "title": "Las tablas usan `<caption>` en lugar de celdas con el atributo `[colspan]` para indicar un título.",
+   "description": "Los lectores de pantalla incluyen funciones para facilitar la navegación por las tablas. Si te aseguras de que las tablas usan el elemento de título correcto en lugar de celdas con el atributo `[colspan]`, es posible que mejore la experiencia de los usuarios de lectores de pantalla. [Más información sobre títulos](https://dequeuniversity.com/rules/axe/4.14/table-fake-caption)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "target-size": {
+   "id": "target-size",
+   "title": "Las áreas táctiles deben tener un tamaño y un espaciado suficientes.",
+   "description": "Las áreas táctiles con un tamaño y un espaciado suficientes ayudan a los usuarios con posibles dificultades para usar controles pequeños a activarlos. [Más información sobre las áreas táctiles](https://dequeuniversity.com/rules/axe/4.14/target-size)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "subItemsHeading": {
+       "key": "relatedNode",
+       "valueType": "node"
+      },
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "td-has-header": {
+   "id": "td-has-header",
+   "title": "Los elementos `<td>` de un elemento `<table>` grande tienen al menos un encabezado de tabla.",
+   "description": "Los lectores de pantalla incluyen funciones para facilitar la navegación por las tablas. Si te aseguras de que los elementos `<td>` de una tabla grande (3 o más celdas de ancho y alto) tienen un encabezado de tabla asociado, es posible que mejore la experiencia de los usuarios de lectores de pantalla. [Más información sobre los encabezados de tabla](https://dequeuniversity.com/rules/axe/4.14/td-has-header)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "td-headers-attr": {
+   "id": "td-headers-attr",
+   "title": "Las celdas de un elemento `<table>` que usan el atributo `[headers]` hacen referencia a otras celdas de la misma tabla.",
+   "description": "Los lectores de pantalla incluyen funciones para facilitar la navegación por las tablas. Asegurarse de que las celdas `<td>` que usan el atributo `[headers]` solo hacen referencia a otras celdas de la misma tabla mejora la experiencia de los usuarios de lectores de pantalla. [Más información sobre el atributo `headers`](https://dequeuniversity.com/rules/axe/4.14/td-headers-attr)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "th-has-data-cells": {
+   "id": "th-has-data-cells",
+   "title": "Los elementos `<th>` y los elementos con atributos `[role=\"columnheader\"/\"rowheader\"]` contienen las celdas de datos que describen.",
+   "description": "Los lectores de pantalla incluyen funciones para facilitar la navegación por las tablas. Si te aseguras de que los encabezados de las tablas siempre hagan referencia a un conjunto de celdas, puedes mejorar la experiencia de los usuarios de lectores de pantalla. [Más información sobre los encabezados de tabla](https://dequeuniversity.com/rules/axe/4.14/th-has-data-cells)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "valid-lang": {
+   "id": "valid-lang",
+   "title": "Los atributos `[lang]` tienen un valor válido",
+   "description": "Especificar un [idioma BCP 47](https://www.w3.org/International/questions/qa-choosing-language-tags#question) en los elementos ayuda a asegurar que los lectores de pantalla pronuncien correctamente las palabras del texto. [Consulta cómo utilizar el atributo `lang`](https://dequeuniversity.com/rules/axe/4.14/valid-lang)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "video-caption": {
+   "id": "video-caption",
+   "title": "Los elementos `<video>` contienen un elemento `<track>` con el atributo `[kind=\"captions\"]`",
+   "description": "Si un vídeo tiene subtítulos, los usuarios sordos o con problemas auditivos pueden acceder a la información con más facilidad. [Más información sobre los subtítulos de los vídeos](https://dequeuniversity.com/rules/axe/4.14/video-caption)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "custom-controls-labels": {
+   "id": "custom-controls-labels",
+   "title": "Custom controls have associated labels",
+   "description": "Custom interactive controls have associated labels, provided by aria-label or aria-labelledby. [Learn more about custom controls and labels](https://developer.chrome.com/docs/lighthouse/accessibility/custom-controls-labels/).",
+   "score": null,
+   "scoreDisplayMode": "manual"
+  },
+  "custom-controls-roles": {
+   "id": "custom-controls-roles",
+   "title": "Custom controls have ARIA roles",
+   "description": "Custom interactive controls have appropriate ARIA roles. [Learn how to add roles to custom controls](https://developer.chrome.com/docs/lighthouse/accessibility/custom-control-roles/).",
+   "score": null,
+   "scoreDisplayMode": "manual"
+  },
+  "focus-traps": {
+   "id": "focus-traps",
+   "title": "User focus is not accidentally trapped in a region",
+   "description": "A user can tab into and out of any control or region without accidentally trapping their focus. [Learn how to avoid focus traps](https://developer.chrome.com/docs/lighthouse/accessibility/focus-traps/).",
+   "score": null,
+   "scoreDisplayMode": "manual"
+  },
+  "focusable-controls": {
+   "id": "focusable-controls",
+   "title": "Interactive controls are keyboard focusable",
+   "description": "Custom interactive controls are keyboard focusable and display a focus indicator. [Learn how to make custom controls focusable](https://developer.chrome.com/docs/lighthouse/accessibility/focusable-controls/).",
+   "score": null,
+   "scoreDisplayMode": "manual"
+  },
+  "interactive-element-affordance": {
+   "id": "interactive-element-affordance",
+   "title": "Interactive elements indicate their purpose and state",
+   "description": "Interactive elements, such as links and buttons, should indicate their state and be distinguishable from non-interactive elements. [Learn how to decorate interactive elements with affordance hints](https://developer.chrome.com/docs/lighthouse/accessibility/interactive-element-affordance/).",
+   "score": null,
+   "scoreDisplayMode": "manual"
+  },
+  "logical-tab-order": {
+   "id": "logical-tab-order",
+   "title": "The page has a logical tab order",
+   "description": "Tabbing through the page follows the visual layout. Users cannot focus elements that are offscreen. [Learn more about logical tab ordering](https://developer.chrome.com/docs/lighthouse/accessibility/logical-tab-order/).",
+   "score": null,
+   "scoreDisplayMode": "manual"
+  },
+  "managed-focus": {
+   "id": "managed-focus",
+   "title": "The user's focus is directed to new content added to the page",
+   "description": "If new content, such as a dialog, is added to the page, the user's focus is directed to it. [Learn how to direct focus to new content](https://developer.chrome.com/docs/lighthouse/accessibility/managed-focus/).",
+   "score": null,
+   "scoreDisplayMode": "manual"
+  },
+  "offscreen-content-hidden": {
+   "id": "offscreen-content-hidden",
+   "title": "Offscreen content is hidden from assistive technology",
+   "description": "Offscreen content is hidden with display: none or aria-hidden=true. [Learn how to properly hide offscreen content](https://developer.chrome.com/docs/lighthouse/accessibility/offscreen-content-hidden/).",
+   "score": null,
+   "scoreDisplayMode": "manual"
+  },
+  "use-landmarks": {
+   "id": "use-landmarks",
+   "title": "HTML5 landmark elements are used to improve navigation",
+   "description": "Landmark elements (`<main>`, `<nav>`, etc.) are used to improve the keyboard navigation of the page for assistive technology. [Learn more about landmark elements](https://developer.chrome.com/docs/lighthouse/accessibility/use-landmarks/).",
+   "score": null,
+   "scoreDisplayMode": "manual"
+  },
+  "visual-order-follows-dom": {
+   "id": "visual-order-follows-dom",
+   "title": "Visual order on the page follows DOM order",
+   "description": "DOM order matches the visual order, improving navigation for assistive technology. [Learn more about DOM and visual ordering](https://developer.chrome.com/docs/lighthouse/accessibility/visual-order-follows-dom/).",
+   "score": null,
+   "scoreDisplayMode": "manual"
+  },
+  "autocomplete-valid": {
+   "id": "autocomplete-valid",
+   "title": "`autocomplete` atributos se usan correctamente",
+   "description": "Los valores del atributo `autocomplete` deben ser válidos y aplicarse correctamente para que los lectores de pantalla funcionen correctamente. [Más información sobre los valores de autocompletar válidos](https://dequeuniversity.com/rules/axe/4.14/autocomplete-valid)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "presentation-role-conflict": {
+   "id": "presentation-role-conflict",
+   "title": "Los elementos con `role=\"none\"` o `role=\"presentation\"` no tienen conflictos",
+   "description": "Hay ciertos casos en los que el rol semántico de un elemento con `role=\"none\"` o `role=\"presentation\"` no se resuelve como ninguno o presentación. Para asegurarte de que el elemento permanece excluido del árbol de accesibilidad, no debes añadirle ningún atributo ARIA global ni hacerlo enfocable. [Más información sobre el conflicto de roles de presentación](https://dequeuniversity.com/rules/axe/4.14/presentation-role-conflict)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "svg-img-alt": {
+   "id": "svg-img-alt",
+   "title": "Los elementos SVG con el rol `img` tienen una alternativa de texto accesible",
+   "description": "Asegura que los elementos SVG con un rol `img`, `graphics-document` o `graphics-symbol` tengan una alternativa de texto accesible. [Más información sobre el texto alternativo de SVG](https://dequeuniversity.com/rules/axe/4.14/svg-img-alt)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "total-byte-weight": {
+   "id": "total-byte-weight",
+   "title": "Evita cargas útiles de red de gran tamaño",
+   "description": "Si la carga útil de la red es muy grande, los usuarios consumen más datos móviles y las páginas tardan más en cargarse. [Consulta cómo reducir el tamaño de la carga útil](https://developer.chrome.com/docs/lighthouse/performance/total-byte-weight/)",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 309794,
+   "numericUnit": "byte",
+   "displayValue": "Tamaño total: 303 KiB",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "url",
+      "valueType": "url",
+      "label": "URL"
+     },
+     {
+      "key": "totalBytes",
+      "valueType": "bytes",
+      "label": "Tamaño de la transferencia"
+     }
+    ],
+    "items": [
+     {
+      "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+      "totalBytes": 72232
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/0tcwxdp8zsxn5.js",
+      "totalBytes": 71987
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/3xtwi3odwn8u2.js",
+      "totalBytes": 46941
+     },
+     {
+      "url": "http://localhost:3457/_next/static/media/605ce01b664af129-s.p.0wgildi0cnwt9.woff2",
+      "totalBytes": 29588
+     },
+     {
+      "url": "http://localhost:3457/_next/static/media/07a39a8a4660cc7c-s.p.0r6juujl39pe6.woff2",
+      "totalBytes": 23408
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/2glqawoi0gqcg.css",
+      "totalBytes": 11155
+     },
+     {
+      "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+      "totalBytes": 10292
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/1fr7q7fdd2uen.js",
+      "totalBytes": 8118
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/turbopack-2u1d16houkiyo.js",
+      "totalBytes": 4305
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/1iv03lrwx8gay.js",
+      "totalBytes": 4066
+     }
+    ],
+    "sortedBy": [
+     "totalBytes"
+    ]
+   },
+   "guidanceLevel": 1
+  },
+  "unminified-css": {
+   "id": "unminified-css",
+   "title": "Minifica los archivos CSS",
+   "description": "Si minificas los archivos CSS, se puede reducir el tamaño de la carga útil de la red. [Consulta cómo minificar archivos CSS](https://developer.chrome.com/docs/lighthouse/performance/unminified-css/)",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 0,
+   "numericUnit": "millisecond",
+   "displayValue": "",
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   },
+   "details": {
+    "type": "opportunity",
+    "headings": [],
+    "items": [],
+    "overallSavingsMs": 0,
+    "overallSavingsBytes": 0,
+    "sortedBy": [
+     "wastedBytes"
+    ],
+    "debugData": {
+     "type": "debugdata",
+     "metricSavings": {
+      "FCP": 0,
+      "LCP": 0
+     }
+    }
+   },
+   "guidanceLevel": 3
+  },
+  "unminified-javascript": {
+   "id": "unminified-javascript",
+   "title": "Minifica los recursos JavaScript",
+   "description": "Si minificas los archivos de JavaScript, se puede reducir el tamaño de la carga útil y el tiempo de análisis del script. [Consulta cómo minificar JavaScript](https://developer.chrome.com/docs/lighthouse/performance/unminified-javascript/)",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 0,
+   "numericUnit": "millisecond",
+   "displayValue": "",
+   "warnings": [],
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   },
+   "details": {
+    "type": "opportunity",
+    "headings": [],
+    "items": [],
+    "overallSavingsMs": 0,
+    "overallSavingsBytes": 0,
+    "sortedBy": [
+     "wastedBytes"
+    ],
+    "debugData": {
+     "type": "debugdata",
+     "metricSavings": {
+      "FCP": 0,
+      "LCP": 0
+     }
+    }
+   },
+   "guidanceLevel": 3
+  },
+  "unused-css-rules": {
+   "id": "unused-css-rules",
+   "title": "Reduce el contenido CSS que no se use",
+   "description": "Reduce las reglas que no se usen de las hojas de estilo y retrasa las reglas CSS que no se utilicen para el contenido de la parte visible a primera vista. Así, se reducirán los bytes consumidos por la actividad de red. [Consulta cómo reducir el contenido de CSS que no se use](https://developer.chrome.com/docs/lighthouse/performance/unused-css-rules/)",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 0,
+   "numericUnit": "millisecond",
+   "displayValue": "",
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   },
+   "details": {
+    "type": "opportunity",
+    "headings": [],
+    "items": [],
+    "overallSavingsMs": 0,
+    "overallSavingsBytes": 0,
+    "sortedBy": [
+     "wastedBytes"
+    ],
+    "debugData": {
+     "type": "debugdata",
+     "metricSavings": {
+      "FCP": 0,
+      "LCP": 0
+     }
+    }
+   },
+   "guidanceLevel": 1
+  },
+  "unused-javascript": {
+   "id": "unused-javascript",
+   "title": "Reduce el contenido JavaScript que no se use",
+   "description": "Reduce el contenido JavaScript que no se use y retrasa la carga de secuencias de comandos hasta que se necesiten. Así, se reducirán los bytes consumidos por la actividad de red. [Consulta cómo reducir el contenido de JavaScript que no se use](https://developer.chrome.com/docs/lighthouse/performance/unused-javascript/)",
+   "score": 0,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 150,
+   "numericUnit": "millisecond",
+   "displayValue": "Ahorro estimado de 97 KiB",
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 150
+   },
+   "details": {
+    "type": "opportunity",
+    "headings": [
+     {
+      "key": "url",
+      "valueType": "url",
+      "subItemsHeading": {
+       "key": "source",
+       "valueType": "code"
+      },
+      "label": "URL"
+     },
+     {
+      "key": "totalBytes",
+      "valueType": "bytes",
+      "subItemsHeading": {
+       "key": "sourceBytes"
+      },
+      "label": "Tamaño de la transferencia"
+     },
+     {
+      "key": "wastedBytes",
+      "valueType": "bytes",
+      "subItemsHeading": {
+       "key": "sourceWastedBytes"
+      },
+      "label": "Ahorro estimado"
+     }
+    ],
+    "items": [
+     {
+      "url": "http://localhost:3457/_next/static/chunks/0tcwxdp8zsxn5.js",
+      "totalBytes": 71506,
+      "wastedBytes": 70280,
+      "wastedPercent": 98.28634379207638
+     },
+     {
+      "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+      "totalBytes": 71852,
+      "wastedBytes": 29513,
+      "wastedPercent": 41.074839306116395
+     }
+    ],
+    "overallSavingsMs": 150,
+    "overallSavingsBytes": 99793,
+    "sortedBy": [
+     "wastedBytes"
+    ],
+    "debugData": {
+     "type": "debugdata",
+     "metricSavings": {
+      "FCP": 0,
+      "LCP": 150
+     }
+    }
+   },
+   "guidanceLevel": 1
+  },
+  "doctype": {
+   "id": "doctype",
+   "title": "La página tiene el DOCTYPE de HTML",
+   "description": "Especificar un DOCTYPE evita que el navegador cambie al modo Quirks. [Más información sobre la declaración de DOCTYPE](https://developer.chrome.com/docs/lighthouse/best-practices/doctype/)",
+   "score": 1,
+   "scoreDisplayMode": "binary"
+  },
+  "charset": {
+   "id": "charset",
+   "title": "El conjunto de caracteres está definido correctamente",
+   "description": "Es necesario declarar una codificación de caracteres. Puedes hacerlo utilizando una etiqueta `<meta>` situada en los primeros 1024 bytes del código HTML o en el encabezado de respuesta HTTP Content-Type. [Más información sobre cómo declarar la codificación de caracteres](https://developer.chrome.com/docs/lighthouse/best-practices/charset/)",
+   "score": 1,
+   "scoreDisplayMode": "binary"
+  },
+  "geolocation-on-start": {
+   "id": "geolocation-on-start",
+   "title": "Evita solicitar el permiso de geolocalización al cargar la página",
+   "description": "Los usuarios dudan o desconfían de los sitios que solicitan su ubicación sin contexto. Como alternativa, puedes vincular la solicitud a una acción del usuario. [Más información sobre el permiso de geolocalización](https://developer.chrome.com/docs/lighthouse/best-practices/geolocation-on-start/) También puedes usar el [elemento `<geolocation>`](https://developer.chrome.com/blog/geolocation-html-element).",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "source",
+      "valueType": "source-location",
+      "label": "Fuente"
+     }
+    ],
+    "items": []
+   }
+  },
+  "inspector-issues": {
+   "id": "inspector-issues",
+   "title": "No hay ningún problema en el panel `Issues` de las herramientas para desarrolladores de Chrome",
+   "description": "Los problemas registrados en el panel `Issues` de las herramientas para desarrolladores de Chrome indican que hay errores sin resolver. Pueden proceder de solicitudes fallidas de red, controles de seguridad insuficientes y otros errores del navegador. Abre el panel Issues de las herramientas para desarrolladores de Chrome para obtener más información sobre cada error.",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "issueType",
+      "valueType": "text",
+      "subItemsHeading": {
+       "key": "url",
+       "valueType": "url"
+      },
+      "label": "Tipo de problema"
+     }
+    ],
+    "items": []
+   }
+  },
+  "js-libraries": {
+   "id": "js-libraries",
+   "title": "Bibliotecas de JavaScript detectadas",
+   "description": "Todas las bibliotecas frontend de JavaScript detectadas en la página. [Más información sobre esta auditoría de diagnóstico de detección de bibliotecas de JavaScript](https://developer.chrome.com/docs/lighthouse/best-practices/js-libraries/)",
+   "score": null,
+   "scoreDisplayMode": "notApplicable"
+  },
+  "notification-on-start": {
+   "id": "notification-on-start",
+   "title": "Evita solicitar el permiso de notificación al cargar la página",
+   "description": "Los usuarios dudan o desconfían de los sitios que solicitan enviar notificaciones sin contexto. Como alternativa, puedes vincular la solicitud a los gestos de los usuarios. [Más información sobre cómo obtener permiso para recibir notificaciones de forma responsable](https://developer.chrome.com/docs/lighthouse/best-practices/notification-on-start/)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "source",
+      "valueType": "source-location",
+      "label": "Fuente"
+     }
+    ],
+    "items": []
+   }
+  },
+  "paste-preventing-inputs": {
+   "id": "paste-preventing-inputs",
+   "title": "Permite que los usuarios peguen texto en campos de entrada",
+   "description": "Impedir que los usuarios peguen datos afecta negativamente a la experiencia de usuario y reduce la seguridad porque bloquea los gestores de contraseñas.[Más información sobre los campos de entrada fáciles de usar](https://developer.chrome.com/docs/lighthouse/best-practices/paste-preventing-inputs/)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "label": "Elementos con errores"
+     }
+    ],
+    "items": []
+   }
+  },
+  "baseline": {
+   "id": "baseline",
+   "title": "Funciones de Baseline",
+   "description": "Muestra las funciones web que se usan en la página y su estado de Baseline a fecha de 2026-11-26. [Más información sobre Baseline](https://developer.chrome.com/docs/lighthouse/best-practices/baseline-features)",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "featureId",
+      "valueType": "link",
+      "label": "Funciones web"
+     },
+     {
+      "key": "displayStatus",
+      "valueType": "baseline-status",
+      "label": "Estado de Baseline"
+     },
+     {
+      "key": "source",
+      "valueType": "source-location",
+      "label": "Fuente"
+     }
+    ],
+    "items": [
+     {
+      "featureId": {
+       "type": "link",
+       "text": "font-metric-overrides",
+       "url": "https://webstatus.dev/features/font-metric-overrides"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "limited",
+       "displayString": "Limited Availability"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "referencetarget",
+       "url": "https://webstatus.dev/features/referencetarget"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "limited",
+       "displayString": "Limited Availability"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+       "urlProvider": "network",
+       "line": 0,
+       "column": 7354
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "scrollend",
+       "url": "https://webstatus.dev/features/scrollend"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "low",
+       "displayString": "Newly Available (2025-12-12)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+       "urlProvider": "network",
+       "line": 0,
+       "column": 176110
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "fetch-priority",
+       "url": "https://webstatus.dev/features/fetch-priority"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "low",
+       "displayString": "Newly Available (2024-10-29)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "relative-color",
+       "url": "https://webstatus.dev/features/relative-color"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "low",
+       "displayString": "Newly Available (2024-09-16)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "backdrop-filter",
+       "url": "https://webstatus.dev/features/backdrop-filter"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "low",
+       "displayString": "Newly Available (2024-09-16)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "registered-custom-properties",
+       "url": "https://webstatus.dev/features/registered-custom-properties"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "low",
+       "displayString": "Newly Available (2024-07-09)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "has",
+       "url": "https://webstatus.dev/features/has"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2023-12-19)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "aria-attribute-reflection",
+       "url": "https://webstatus.dev/features/aria-attribute-reflection"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2023-10-24)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+       "urlProvider": "network",
+       "line": 0,
+       "column": 7133
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "contain-intrinsic-size",
+       "url": "https://webstatus.dev/features/contain-intrinsic-size"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2023-09-18)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "lab",
+       "url": "https://webstatus.dev/features/lab"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2023-05-09)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "color-mix",
+       "url": "https://webstatus.dev/features/color-mix"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2023-05-09)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "cascade-layers",
+       "url": "https://webstatus.dev/features/cascade-layers"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2022-03-14)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "focus-visible",
+       "url": "https://webstatus.dev/features/focus-visible"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2022-03-14)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "color-scheme",
+       "url": "https://webstatus.dev/features/color-scheme"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2022-02-03)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "logical-properties",
+       "url": "https://webstatus.dev/features/logical-properties"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2021-09-20)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "file-selector-button",
+       "url": "https://webstatus.dev/features/file-selector-button"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2021-04-26)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "where",
+       "url": "https://webstatus.dev/features/where"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2021-01-21)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "is",
+       "url": "https://webstatus.dev/features/is"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2021-01-21)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "not",
+       "url": "https://webstatus.dev/features/not"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2021-01-21)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "clip-path",
+       "url": "https://webstatus.dev/features/clip-path"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2021-01-21)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "nullish-coalescing",
+       "url": "https://webstatus.dev/features/nullish-coalescing"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2020-09-16)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": 1,
+       "column": 6313
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "logical-assignments",
+       "url": "https://webstatus.dev/features/logical-assignments"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2020-09-16)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": 1,
+       "column": 6313
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "intersection-observer",
+       "url": "https://webstatus.dev/features/intersection-observer"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2019-03-25)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/_next/static/chunks/3xtwi3odwn8u2.js",
+       "urlProvider": "network",
+       "line": 0,
+       "column": 12919
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "aborting",
+       "url": "https://webstatus.dev/features/aborting"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2019-03-25)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+       "urlProvider": "network",
+       "line": 0,
+       "column": 62888
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "grid",
+       "url": "https://webstatus.dev/features/grid"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2017-10-17)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "template",
+       "url": "https://webstatus.dev/features/template"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2015-11-12)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "flexbox",
+       "url": "https://webstatus.dev/features/flexbox"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2015-09-30)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": -2,
+       "column": -2
+      }
+     },
+     {
+      "featureId": {
+       "type": "link",
+       "text": "request-animation-frame",
+       "url": "https://webstatus.dev/features/request-animation-frame"
+      },
+      "displayStatus": {
+       "type": "baseline-status",
+       "status": "high",
+       "displayString": "Widely Available (2015-07-29)"
+      },
+      "source": {
+       "type": "source-location",
+       "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+       "urlProvider": "network",
+       "line": 0,
+       "column": 1830
+      }
+     }
+    ]
+   }
+  },
+  "bf-cache": {
+   "id": "bf-cache",
+   "title": "La página no ha impedido la restauración de la caché de páginas completas",
+   "description": "Muchos desplazamientos consisten en volver a una página anterior o regresar a una página posterior. La caché de páginas completas (bfcache) puede acelerar estos desplazamientos de regreso. [Más información sobre la caché de páginas completas](https://developer.chrome.com/docs/lighthouse/performance/bf-cache/)",
+   "score": 1,
+   "scoreDisplayMode": "binary",
+   "guidanceLevel": 4
+  },
+  "cache-insight": {
+   "id": "cache-insight",
+   "title": "Usar tiempos de vida de caché eficientes",
+   "description": "Una duración en caché más larga puede aumentar el número de visitas repetidas a tu página. [Consulta más información sobre el almacenamiento en caché](https://developer.chrome.com/docs/performance/insights/cache).",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 0,
+   "numericUnit": "byte",
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   },
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "url",
+      "valueType": "url",
+      "label": "Solicitud"
+     },
+     {
+      "key": "cacheLifetimeMs",
+      "valueType": "ms",
+      "label": "Tiempo de vida en caché",
+      "displayUnit": "duration"
+     },
+     {
+      "key": "totalBytes",
+      "valueType": "bytes",
+      "label": "Tamaño de la transferencia",
+      "displayUnit": "kb",
+      "granularity": 1
+     }
+    ],
+    "items": [],
+    "debugData": {
+     "type": "debugdata",
+     "wastedBytes": 0
+    }
+   },
+   "guidanceLevel": 3
+  },
+  "cls-culprits-insight": {
+   "id": "cls-culprits-insight",
+   "title": "Causantes de los cambios de diseño",
+   "description": "Los cambios de diseño se producen cuando los elementos se mueven sin que el usuario interactúe con ellos. [Investiga las causas de los cambios de diseño](https://developer.chrome.com/docs/performance/insights/cls-culprit), como la adición o eliminación de elementos o el cambio de fuentes a medida que se carga la página.",
+   "score": 1,
+   "scoreDisplayMode": "numeric",
+   "metricSavings": {
+    "CLS": 0
+   },
+   "details": {
+    "type": "list",
+    "items": []
+   },
+   "guidanceLevel": 3
+  },
+  "document-latency-insight": {
+   "id": "document-latency-insight",
+   "title": "Latencia de solicitud del documento",
+   "description": "La primera solicitud de red es la más importante. [Reduce la latencia](https://developer.chrome.com/docs/performance/insights/document-latency) evitando las redirecciones, asegurándote de que el servidor responda rápido y habilitando la compresión de texto.",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 0,
+   "numericUnit": "millisecond",
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   },
+   "details": {
+    "type": "checklist",
+    "items": {
+     "noRedirects": {
+      "label": "Evita las redirecciones",
+      "value": true
+     },
+     "serverResponseIsFast": {
+      "label": "El servidor responde rápidamente (observado: 8 ms)",
+      "value": true
+     },
+     "usesCompression": {
+      "label": "Aplica compresión de texto",
+      "value": true
+     }
+    },
+    "debugData": {
+     "type": "debugdata",
+     "redirectDuration": 0,
+     "serverResponseTime": 8,
+     "uncompressedResponseBytes": 0,
+     "wastedBytes": 0
+    }
+   },
+   "guidanceLevel": 3
+  },
+  "dom-size-insight": {
+   "id": "dom-size-insight",
+   "title": "Optimizar tamaño del DOM",
+   "description": "Un DOM de gran tamaño puede aumentar la duración de los cálculos de estilo y redistribución del diseño, lo que afecta a la capacidad de respuesta de la página. Un DOM de gran tamaño también aumenta el uso de memoria. [Consulta cómo evitar un tamaño de DOM excesivo](https://developer.chrome.com/docs/performance/insights/dom-size).",
+   "score": 1,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 67,
+   "numericUnit": "element",
+   "metricSavings": {
+    "INP": 0
+   },
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "statistic",
+      "valueType": "text",
+      "label": "Estadística"
+     },
+     {
+      "key": "node",
+      "valueType": "node",
+      "label": "Elemento"
+     },
+     {
+      "key": "value",
+      "valueType": "numeric",
+      "label": "Valor"
+     }
+    ],
+    "items": [
+     {
+      "statistic": "Total de elementos",
+      "value": {
+       "type": "numeric",
+       "granularity": 1,
+       "value": 67
+      }
+     },
+     {
+      "statistic": "Profundidad de DOM",
+      "node": {
+       "type": "node",
+       "lhId": "page-3-SPAN",
+       "path": "1,HTML,1,BODY,4,DIV,3,MAIN,1,DIV,1,DIV,1,DIV,1,DIV,1,DIV,1,DIV,0,P,0,SPAN",
+       "selector": "div.space-y-1.5 > div.space-y-1 > p.text-xs > span",
+       "boundingRect": {
+        "top": 396,
+        "bottom": 412,
+        "left": 865,
+        "right": 880,
+        "width": 15,
+        "height": 16
+       },
+       "snippet": "<span>",
+       "nodeLabel": "🎓"
+      },
+      "value": {
+       "type": "numeric",
+       "granularity": 1,
+       "value": 10
+      }
+     },
+     {
+      "statistic": "La mayoría de los elementos secundarios",
+      "node": {
+       "type": "node",
+       "lhId": "page-2-BODY",
+       "path": "1,HTML,1,BODY",
+       "selector": "body.min-h-full",
+       "boundingRect": {
+        "top": 0,
+        "bottom": 940,
+        "left": 0,
+        "right": 1350,
+        "width": 1350,
+        "height": 940
+       },
+       "snippet": "<body class=\"min-h-full flex flex-col\">",
+       "nodeLabel": "body.min-h-full"
+      },
+      "value": {
+       "type": "numeric",
+       "granularity": 1,
+       "value": 13
+      }
+     }
+    ],
+    "debugData": {
+     "type": "debugdata",
+     "totalElements": 67,
+     "maxChildren": 13,
+     "maxDepth": 10
+    }
+   },
+   "guidanceLevel": 3
+  },
+  "duplicated-javascript-insight": {
+   "id": "duplicated-javascript-insight",
+   "title": "JavaScript duplicado",
+   "description": "Quita los [módulos de JavaScript grandes y duplicados](https://developer.chrome.com/docs/performance/insights/duplicated-javascript) de los paquetes para reducir el número de bytes innecesarios que consume la actividad de red",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 0,
+   "numericUnit": "byte",
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   },
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "source",
+      "valueType": "code",
+      "subItemsHeading": {
+       "key": "url",
+       "valueType": "url"
+      },
+      "label": "Fuente"
+     },
+     {
+      "key": "wastedBytes",
+      "valueType": "bytes",
+      "subItemsHeading": {
+       "key": "sourceTransferBytes"
+      },
+      "granularity": 10,
+      "label": "Bytes duplicados"
+     }
+    ],
+    "items": [],
+    "debugData": {
+     "type": "debugdata",
+     "wastedBytes": 0
+    }
+   },
+   "guidanceLevel": 2
+  },
+  "font-display-insight": {
+   "id": "font-display-insight",
+   "title": "Visualización de fuentes",
+   "description": "Te recomendamos asignar el valor swap o optional a [font-display](https://developer.chrome.com/docs/performance/insights/font-display) para asegurarte de que el texto se vea de forma coherente. swap se puede optimizar aún más para mitigar los cambios de diseño con [anulaciones de métricas de fuente](https://developer.chrome.com/blog/font-fallbacks).",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 0,
+   "numericUnit": "millisecond",
+   "metricSavings": {
+    "INP": 0
+   },
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "url",
+      "valueType": "url",
+      "label": "URL"
+     },
+     {
+      "key": "wastedMs",
+      "valueType": "ms",
+      "label": "Ahorro estimado"
+     }
+    ],
+    "items": [],
+    "skipSumming": [
+     "wastedMs"
+    ]
+   },
+   "guidanceLevel": 3
+  },
+  "forced-reflow-insight": {
+   "id": "forced-reflow-insight",
+   "title": "Redistribución forzada",
+   "description": "Se produce un reflow forzado cuando JavaScript consulta propiedades geométricas (como offsetWidth) después de que los estilos hayan sido invalidados por un cambio en el estado del DOM. Esto puede provocar un rendimiento deficiente. Consulta más información sobre los [reflows forzados](https://developer.chrome.com/docs/performance/insights/forced-reflow) y las posibles mitigaciones.",
+   "score": 1,
+   "scoreDisplayMode": "numeric",
+   "details": {
+    "type": "list",
+    "items": [
+     {
+      "type": "table",
+      "headings": [
+       {
+        "key": "source",
+        "valueType": "source-location",
+        "label": "Fuente"
+       },
+       {
+        "key": "reflowTime",
+        "valueType": "ms",
+        "granularity": 1,
+        "label": "Tiempo total de redistribución"
+       }
+      ],
+      "items": []
+     }
+    ]
+   },
+   "guidanceLevel": 3
+  },
+  "image-delivery-insight": {
+   "id": "image-delivery-insight",
+   "title": "Mejorar la entrega de imágenes",
+   "description": "Si se reduce el tiempo de descarga de las imágenes, se puede mejorar el tiempo de carga percibido de la página y el LCP. [Obtén más información sobre la optimización del tamaño de las imágenes](https://developer.chrome.com/docs/performance/insights/image-delivery).",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 0,
+   "numericUnit": "byte",
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   },
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "label": ""
+     },
+     {
+      "key": "url",
+      "valueType": "url",
+      "label": "URL",
+      "subItemsHeading": {
+       "key": "reason",
+       "valueType": "text"
+      }
+     },
+     {
+      "key": "totalBytes",
+      "valueType": "bytes",
+      "label": "Tamaño del recurso"
+     },
+     {
+      "key": "wastedBytes",
+      "valueType": "bytes",
+      "label": "Ahorro estimado",
+      "subItemsHeading": {
+       "key": "wastedBytes",
+       "valueType": "bytes"
+      }
+     }
+    ],
+    "items": [],
+    "debugData": {
+     "type": "debugdata",
+     "wastedBytes": 0
+    }
+   },
+   "guidanceLevel": 3
+  },
+  "inp-breakdown-insight": {
+   "id": "inp-breakdown-insight",
+   "title": "Desglose de INP",
+   "description": "Empieza a investigar [cómo mejorar la INP](https://developer.chrome.com/docs/performance/insights/inp-breakdown) analizando la subparte más larga",
+   "score": null,
+   "scoreDisplayMode": "notApplicable",
+   "guidanceLevel": 3
+  },
+  "lcp-breakdown-insight": {
+   "id": "lcp-breakdown-insight",
+   "title": "Desglose de LCP",
+   "description": "Cada [subparte tiene estrategias de mejora específicas](https://developer.chrome.com/docs/performance/insights/lcp-breakdown). Lo ideal es que la mayor parte del tiempo de LCP se dedique a cargar los recursos, no a los retrasos.",
+   "score": 1,
+   "scoreDisplayMode": "informative",
+   "metricSavings": {
+    "LCP": 0
+   },
+   "details": {
+    "type": "list",
+    "items": [
+     {
+      "type": "table",
+      "headings": [
+       {
+        "key": "label",
+        "valueType": "text",
+        "label": "Subparte"
+       },
+       {
+        "key": "duration",
+        "valueType": "ms",
+        "label": "Duración"
+       }
+      ],
+      "items": [
+       {
+        "subpart": "timeToFirstByte",
+        "label": "Time to First Byte",
+        "duration": 12.619
+       },
+       {
+        "subpart": "elementRenderDelay",
+        "label": "Retraso de renderizado de elementos",
+        "duration": 818.109
+       }
+      ]
+     },
+     {
+      "type": "node",
+      "lhId": "page-0-P",
+      "path": "1,HTML,1,BODY,4,DIV,3,MAIN,1,DIV,1,DIV,0,DIV,2,DIV,1,P",
+      "selector": "div.grid > div.lg:col-span-2 > div.prose > p.text-slate-600",
+      "boundingRect": {
+       "top": 350,
+       "bottom": 584,
+       "left": 260,
+       "right": 783,
+       "width": 523,
+       "height": 234
+      },
+      "snippet": "<p class=\"text-slate-600 whitespace-pre-line mt-2 leading-relaxed\">",
+      "nodeLabel": "¿Buscas un recuerdo único o un regalo especial? Transformo tus fotografías más …"
+     }
+    ]
+   },
+   "guidanceLevel": 3
+  },
+  "lcp-discovery-insight": {
+   "id": "lcp-discovery-insight",
+   "title": "Descubrimiento de solicitudes de LCP",
+   "description": "[Optimiza el LCP](https://developer.chrome.com/docs/performance/insights/lcp-discovery) haciendo descubrible la imagen de LCP desde el HTML directamente y evita la carga en diferido",
+   "score": null,
+   "scoreDisplayMode": "notApplicable",
+   "guidanceLevel": 3
+  },
+  "legacy-javascript-insight": {
+   "id": "legacy-javascript-insight",
+   "title": "JavaScript antiguo",
+   "description": "Los polyfills y los transforms permiten que los navegadores antiguos utilicen las nuevas funciones de JavaScript. Sin embargo, muchos de estos polyfills y transforms no son necesarios para los navegadores modernos. Te recomendamos que modifiques tu proceso de compilación de JavaScript para que no transpile las funciones de [Baseline](https://web.dev/articles/baseline-and-polyfills), a menos que sepas que debes admitir navegadores antiguos. [Descubre por qué la mayoría de los sitios pueden implementar código ES6+ sin transpilación](https://developer.chrome.com/docs/performance/insights/legacy-javascript).",
+   "score": 0.5,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 13915,
+   "numericUnit": "byte",
+   "displayValue": "Ahorro estimado de 14 KiB",
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   },
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "url",
+      "valueType": "url",
+      "subItemsHeading": {
+       "key": "location",
+       "valueType": "source-location"
+      },
+      "label": "URL"
+     },
+     {
+      "key": null,
+      "valueType": "code",
+      "subItemsHeading": {
+       "key": "signal"
+      },
+      "label": ""
+     },
+     {
+      "key": "wastedBytes",
+      "valueType": "bytes",
+      "label": "Bytes desperdiciados"
+     }
+    ],
+    "items": [
+     {
+      "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+      "wastedBytes": 13915,
+      "subItems": {
+       "type": "subitems",
+       "items": [
+        {
+         "signal": "Array.prototype.at",
+         "location": {
+          "type": "source-location",
+          "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+          "urlProvider": "network",
+          "line": 0,
+          "column": 1116
+         }
+        },
+        {
+         "signal": "Array.prototype.flat",
+         "location": {
+          "type": "source-location",
+          "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+          "urlProvider": "network",
+          "line": 0,
+          "column": 504
+         }
+        },
+        {
+         "signal": "Array.prototype.flatMap",
+         "location": {
+          "type": "source-location",
+          "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+          "urlProvider": "network",
+          "line": 0,
+          "column": 617
+         }
+        },
+        {
+         "signal": "Object.fromEntries",
+         "location": {
+          "type": "source-location",
+          "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+          "urlProvider": "network",
+          "line": 0,
+          "column": 993
+         }
+        },
+        {
+         "signal": "Object.hasOwn",
+         "location": {
+          "type": "source-location",
+          "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+          "urlProvider": "network",
+          "line": 0,
+          "column": 1251
+         }
+        },
+        {
+         "signal": "String.prototype.trimEnd",
+         "location": {
+          "type": "source-location",
+          "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+          "urlProvider": "network",
+          "line": 0,
+          "column": 246
+         }
+        },
+        {
+         "signal": "String.prototype.trimStart",
+         "location": {
+          "type": "source-location",
+          "url": "http://localhost:3457/_next/static/chunks/01t2i9pe5vz2-.js",
+          "urlProvider": "network",
+          "line": 0,
+          "column": 161
+         }
+        }
+       ]
+      }
+     }
+    ],
+    "debugData": {
+     "type": "debugdata",
+     "wastedBytes": 13915
+    }
+   },
+   "guidanceLevel": 2
+  },
+  "modern-http-insight": {
+   "id": "modern-http-insight",
+   "title": "HTTP moderno",
+   "description": "HTTP/2 y HTTP/3 ofrecen muchas ventajas con respecto a HTTP/1.1, como multiplexing. [Más información sobre el uso de HTTP moderno](https://developer.chrome.com/docs/performance/insights/modern-http)",
+   "score": 1,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 0,
+   "numericUnit": "millisecond",
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   },
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "url",
+      "valueType": "url",
+      "label": "URL"
+     },
+     {
+      "key": "protocol",
+      "valueType": "text",
+      "label": "Protocolo"
+     }
+    ],
+    "items": []
+   },
+   "guidanceLevel": 3
+  },
+  "network-dependency-tree-insight": {
+   "id": "network-dependency-tree-insight",
+   "title": "Árbol de dependencia de red",
+   "description": "[Evita encadenar solicitudes críticas](https://developer.chrome.com/docs/performance/insights/network-dependency-tree) reduciendo la longitud de las cadenas, disminuyendo el tamaño de los recursos o posponiendo la descarga de recursos innecesarios para mejorar la carga de la página",
+   "score": 0,
+   "scoreDisplayMode": "numeric",
+   "metricSavings": {
+    "LCP": 0
+   },
+   "details": {
+    "type": "list",
+    "items": [
+     {
+      "type": "list-section",
+      "value": {
+       "type": "network-tree",
+       "chains": {
+        "53F944D2CA28CE85686B27883BB382CA": {
+         "url": "http://localhost:3457/services/ca0e1920-92d1-4249-a913-b8079eeeb112",
+         "navStartToEndTime": 743,
+         "transferSize": 10292,
+         "isLongest": true,
+         "children": {
+          "69636.4": {
+           "url": "http://localhost:3457/_next/static/chunks/2glqawoi0gqcg.css",
+           "navStartToEndTime": 105,
+           "transferSize": 11155,
+           "children": {}
+          }
+         }
+        }
+       },
+       "longestChain": {
+        "duration": 743
+       }
+      }
+     },
+     {
+      "type": "list-section",
+      "title": "Orígenes preconectados",
+      "description": "Las sugerencias para [establecer conexión previamente](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) ayudan al navegador a establecer una conexión antes de que se cargue la página, lo que ahorra tiempo al hacer la primera solicitud a ese origen. A continuación se indican los orígenes con los que la página ha establecido conexión previamente.",
+      "value": {
+       "type": "text",
+       "value": "No hay orígenes con los que se haya establecido conexión previamente"
+      }
+     },
+     {
+      "type": "list-section",
+      "title": "Candidatos para establecer conexión previamente",
+      "description": "Añade sugerencias para [establecer conexión previamente](https://developer.chrome.com/docs/lighthouse/performance/uses-rel-preconnect/) con tus orígenes más importantes, pero intenta usar 4 como máximo",
+      "value": {
+       "type": "text",
+       "value": "No hay más orígenes que sean buenos candidatos para establecer conexión previamente"
+      }
+     }
+    ]
+   },
+   "guidanceLevel": 1
+  },
+  "render-blocking-insight": {
+   "id": "render-blocking-insight",
+   "title": "Solicitudes que bloquean el renderizado",
+   "description": "Las solicitudes están bloqueando el renderizado inicial de la página, lo que puede retrasar el LCP. [Si se posponen o se insertan](https://developer.chrome.com/docs/performance/insights/render-blocking), estas solicitudes de red pueden salir de la ruta crítica.",
+   "score": 0.5,
+   "scoreDisplayMode": "metricSavings",
+   "numericValue": 0,
+   "numericUnit": "millisecond",
+   "metricSavings": {
+    "FCP": 0,
+    "LCP": 0
+   },
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "url",
+      "valueType": "url",
+      "label": "URL"
+     },
+     {
+      "key": "totalBytes",
+      "valueType": "bytes",
+      "label": "Tamaño de la transferencia"
+     },
+     {
+      "key": "wastedMs",
+      "valueType": "timespanMs",
+      "label": "Duración"
+     }
+    ],
+    "items": [
+     {
+      "url": "http://localhost:3457/_next/static/chunks/2glqawoi0gqcg.css",
+      "totalBytes": 11155
+     }
+    ]
+   },
+   "guidanceLevel": 3
+  },
+  "third-parties-insight": {
+   "id": "third-parties-insight",
+   "title": "Terceros",
+   "description": "El código de terceros puede afectar mucho a la velocidad de carga. [Reduce y aplaza la carga del código de terceros](https://developer.chrome.com/docs/performance/insights/third-parties) para priorizar el contenido de tu página.",
+   "score": 1,
+   "scoreDisplayMode": "numeric",
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "entity",
+      "valueType": "text",
+      "label": "Tercero",
+      "subItemsHeading": {
+       "key": "url",
+       "valueType": "url"
+      }
+     },
+     {
+      "key": "transferSize",
+      "granularity": 1,
+      "valueType": "bytes",
+      "label": "Tamaño de la transferencia",
+      "subItemsHeading": {
+       "key": "transferSize"
+      }
+     },
+     {
+      "key": "mainThreadTime",
+      "granularity": 1,
+      "valueType": "ms",
+      "label": "Tiempo del hilo principal",
+      "subItemsHeading": {
+       "key": "mainThreadTime"
+      }
+     }
+    ],
+    "items": []
+   },
+   "guidanceLevel": 3
+  },
+  "viewport-insight": {
+   "id": "viewport-insight",
+   "title": "Optimizar viewport para móviles",
+   "description": "Las interacciones de toque pueden [retrasarse hasta 300 ms](https://developer.chrome.com/docs/performance/insights/viewport) si el viewport no está optimizado para móviles",
+   "score": 1,
+   "scoreDisplayMode": "numeric",
+   "numericValue": 0,
+   "numericUnit": "millisecond",
+   "metricSavings": {
+    "INP": 0
+   },
+   "details": {
+    "type": "table",
+    "headings": [
+     {
+      "key": "node",
+      "valueType": "node",
+      "label": ""
+     }
+    ],
+    "items": [
+     {
+      "node": {
+       "type": "node",
+       "lhId": "page-1-META",
+       "path": "1,HTML,0,HEAD,1,META",
+       "selector": "head > meta",
+       "boundingRect": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0,
+        "width": 0,
+        "height": 0
+       },
+       "snippet": "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1, viewport-fit=cover\">",
+       "nodeLabel": "head > meta"
+      }
+     }
+    ]
+   },
+   "guidanceLevel": 3
+  }
+ },
+ "configSettings": {
+  "output": [
+   "json",
+   "html"
+  ],
+  "maxWaitForFcp": 30000,
+  "maxWaitForLoad": 45000,
+  "pauseAfterFcpMs": 1000,
+  "pauseAfterLoadMs": 1000,
+  "networkQuietThresholdMs": 1000,
+  "cpuQuietThresholdMs": 1000,
+  "formFactor": "desktop",
+  "throttling": {
+   "rttMs": 40,
+   "throughputKbps": 10240,
+   "requestLatencyMs": 0,
+   "downloadThroughputKbps": 0,
+   "uploadThroughputKbps": 0,
+   "cpuSlowdownMultiplier": 1
+  },
+  "throttlingMethod": "simulate",
+  "screenEmulation": {
+   "mobile": false,
+   "width": 1350,
+   "height": 940,
+   "deviceScaleFactor": 1,
+   "disabled": false
+  },
+  "emulatedUserAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/136.0.0.0 Safari/537.36",
+  "auditMode": false,
+  "gatherMode": false,
+  "clearStorageTypes": [
+   "file_systems",
+   "shader_cache",
+   "service_workers",
+   "cache_storage"
+  ],
+  "disableStorageReset": false,
+  "debugNavigation": false,
+  "channel": "cli",
+  "usePassiveGathering": false,
+  "disableFullPageScreenshot": false,
+  "skipAboutBlank": false,
+  "blankPage": "about:blank",
+  "ignoreStatusCode": false,
+  "locale": "es",
+  "blockedUrlPatterns": null,
+  "additionalTraceCategories": null,
+  "extraHeaders": null,
+  "precomputedLanternData": null,
+  "onlyAudits": null,
+  "onlyCategories": [
+   "performance",
+   "accessibility",
+   "best-practices"
+  ],
+  "skipAudits": null
+ },
+ "categories": {
+  "performance": {
+   "title": "Rendimiento",
+   "supportedModes": [
+    "navigation",
+    "timespan",
+    "snapshot"
+   ],
+   "auditRefs": [
+    {
+     "id": "first-contentful-paint",
+     "weight": 10,
+     "group": "metrics",
+     "acronym": "FCP"
+    },
+    {
+     "id": "largest-contentful-paint",
+     "weight": 25,
+     "group": "metrics",
+     "acronym": "LCP"
+    },
+    {
+     "id": "total-blocking-time",
+     "weight": 30,
+     "group": "metrics",
+     "acronym": "TBT"
+    },
+    {
+     "id": "cumulative-layout-shift",
+     "weight": 25,
+     "group": "metrics",
+     "acronym": "CLS"
+    },
+    {
+     "id": "speed-index",
+     "weight": 10,
+     "group": "metrics",
+     "acronym": "SI"
+    },
+    {
+     "id": "cache-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "cls-culprits-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "document-latency-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "dom-size-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "duplicated-javascript-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "font-display-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "forced-reflow-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "image-delivery-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "inp-breakdown-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "lcp-breakdown-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "lcp-discovery-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "legacy-javascript-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "modern-http-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "network-dependency-tree-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "render-blocking-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "third-parties-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "viewport-insight",
+     "weight": 0,
+     "group": "insights"
+    },
+    {
+     "id": "interactive",
+     "weight": 0,
+     "group": "hidden",
+     "acronym": "TTI"
+    },
+    {
+     "id": "max-potential-fid",
+     "weight": 0,
+     "group": "hidden"
+    },
+    {
+     "id": "unminified-css",
+     "weight": 0,
+     "group": "diagnostics"
+    },
+    {
+     "id": "unminified-javascript",
+     "weight": 0,
+     "group": "diagnostics"
+    },
+    {
+     "id": "unused-css-rules",
+     "weight": 0,
+     "group": "diagnostics"
+    },
+    {
+     "id": "unused-javascript",
+     "weight": 0,
+     "group": "diagnostics"
+    },
+    {
+     "id": "total-byte-weight",
+     "weight": 0,
+     "group": "diagnostics"
+    },
+    {
+     "id": "user-timings",
+     "weight": 0,
+     "group": "diagnostics"
+    },
+    {
+     "id": "bootup-time",
+     "weight": 0,
+     "group": "diagnostics"
+    },
+    {
+     "id": "mainthread-work-breakdown",
+     "weight": 0,
+     "group": "diagnostics"
+    },
+    {
+     "id": "long-tasks",
+     "weight": 0,
+     "group": "diagnostics"
+    },
+    {
+     "id": "non-composited-animations",
+     "weight": 0,
+     "group": "diagnostics"
+    },
+    {
+     "id": "unsized-images",
+     "weight": 0,
+     "group": "diagnostics"
+    },
+    {
+     "id": "bf-cache",
+     "weight": 0,
+     "group": "diagnostics"
+    },
+    {
+     "id": "network-requests",
+     "weight": 0,
+     "group": "hidden"
+    },
+    {
+     "id": "network-rtt",
+     "weight": 0,
+     "group": "hidden"
+    },
+    {
+     "id": "network-server-latency",
+     "weight": 0,
+     "group": "hidden"
+    },
+    {
+     "id": "main-thread-tasks",
+     "weight": 0,
+     "group": "hidden"
+    },
+    {
+     "id": "diagnostics",
+     "weight": 0,
+     "group": "hidden"
+    },
+    {
+     "id": "metrics",
+     "weight": 0,
+     "group": "hidden"
+    },
+    {
+     "id": "screenshot-thumbnails",
+     "weight": 0,
+     "group": "hidden"
+    },
+    {
+     "id": "final-screenshot",
+     "weight": 0,
+     "group": "hidden"
+    },
+    {
+     "id": "script-treemap-data",
+     "weight": 0,
+     "group": "hidden"
+    },
+    {
+     "id": "resource-summary",
+     "weight": 0,
+     "group": "hidden"
+    },
+    {
+     "id": "redirects",
+     "weight": 0,
+     "group": "hidden"
+    },
+    {
+     "id": "server-response-time",
+     "weight": 0,
+     "group": "hidden"
+    },
+    {
+     "id": "layout-shifts",
+     "weight": 0,
+     "group": "hidden"
+    }
+   ],
+   "id": "performance",
+   "score": 1
+  },
+  "accessibility": {
+   "title": "Accesibilidad",
+   "description": "Estas comprobaciones permiten identificar oportunidades para [mejorar la accesibilidad de tu aplicación web](https://developer.chrome.com/docs/lighthouse/accessibility/). La detección automática solo puede detectar un subconjunto de problemas y no garantiza la accesibilidad de tu aplicación web, por lo que también te recomendamos que hagas [pruebas manuales](https://web.dev/articles/how-to-review).",
+   "manualDescription": "Estos elementos se ocupan de áreas que las herramientas de prueba automáticas no pueden analizar. Consulta más información sobre cómo [revisar la accesibilidad](https://web.dev/articles/how-to-review) en nuestra guía.",
+   "supportedModes": [
+    "navigation",
+    "snapshot"
+   ],
+   "auditRefs": [
+    {
+     "id": "accesskeys",
+     "weight": 0,
+     "group": "a11y-navigation"
+    },
+    {
+     "id": "aria-allowed-attr",
+     "weight": 10,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-command-name",
+     "weight": 0,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-conditional-attr",
+     "weight": 7,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-deprecated-role",
+     "weight": 1,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-dialog-name",
+     "weight": 0,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-hidden-body",
+     "weight": 10,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-hidden-focus",
+     "weight": 7,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-input-field-name",
+     "weight": 0,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-meter-name",
+     "weight": 0,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-progressbar-name",
+     "weight": 0,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-prohibited-attr",
+     "weight": 7,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-required-attr",
+     "weight": 10,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-required-children",
+     "weight": 0,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-required-parent",
+     "weight": 0,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-roles",
+     "weight": 10,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-text",
+     "weight": 0,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-toggle-field-name",
+     "weight": 0,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-tooltip-name",
+     "weight": 0,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-treeitem-name",
+     "weight": 0,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-valid-attr-value",
+     "weight": 10,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "aria-valid-attr",
+     "weight": 10,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "button-name",
+     "weight": 0,
+     "group": "a11y-names-labels"
+    },
+    {
+     "id": "bypass",
+     "weight": 0,
+     "group": "a11y-navigation"
+    },
+    {
+     "id": "color-contrast",
+     "weight": 7,
+     "group": "a11y-color-contrast"
+    },
+    {
+     "id": "definition-list",
+     "weight": 0,
+     "group": "a11y-tables-lists"
+    },
+    {
+     "id": "dlitem",
+     "weight": 0,
+     "group": "a11y-tables-lists"
+    },
+    {
+     "id": "document-title",
+     "weight": 7,
+     "group": "a11y-names-labels"
+    },
+    {
+     "id": "duplicate-id-aria",
+     "weight": 0,
+     "group": "a11y-aria"
+    },
+    {
+     "id": "form-field-multiple-labels",
+     "weight": 0,
+     "group": "a11y-names-labels"
+    },
+    {
+     "id": "frame-title",
+     "weight": 0,
+     "group": "a11y-names-labels"
+    },
+    {
+     "id": "heading-order",
+     "weight": 3,
+     "group": "a11y-navigation"
+    },
+    {
+     "id": "html-has-lang",
+     "weight": 7,
+     "group": "a11y-language"
+    },
+    {
+     "id": "html-lang-valid",
+     "weight": 7,
+     "group": "a11y-language"
+    },
+    {
+     "id": "html-xml-lang-mismatch",
+     "weight": 0,
+     "group": "a11y-language"
+    },
+    {
+     "id": "image-alt",
+     "weight": 0,
+     "group": "a11y-names-labels"
+    },
+    {
+     "id": "input-button-name",
+     "weight": 0,
+     "group": "a11y-names-labels"
+    },
+    {
+     "id": "input-image-alt",
+     "weight": 0,
+     "group": "a11y-names-labels"
+    },
+    {
+     "id": "label",
+     "weight": 0,
+     "group": "a11y-names-labels"
+    },
+    {
+     "id": "link-in-text-block",
+     "weight": 0,
+     "group": "a11y-color-contrast"
+    },
+    {
+     "id": "link-name",
+     "weight": 7,
+     "group": "a11y-names-labels"
+    },
+    {
+     "id": "list",
+     "weight": 0,
+     "group": "a11y-tables-lists"
+    },
+    {
+     "id": "listitem",
+     "weight": 0,
+     "group": "a11y-tables-lists"
+    },
+    {
+     "id": "meta-refresh",
+     "weight": 0,
+     "group": "a11y-best-practices"
+    },
+    {
+     "id": "meta-viewport",
+     "weight": 10,
+     "group": "a11y-best-practices"
+    },
+    {
+     "id": "object-alt",
+     "weight": 0,
+     "group": "a11y-names-labels"
+    },
+    {
+     "id": "select-name",
+     "weight": 0,
+     "group": "a11y-names-labels"
+    },
+    {
+     "id": "skip-link",
+     "weight": 0,
+     "group": "a11y-names-labels"
+    },
+    {
+     "id": "tabindex",
+     "weight": 0,
+     "group": "a11y-navigation"
+    },
+    {
+     "id": "target-size",
+     "weight": 7,
+     "group": "a11y-best-practices"
+    },
+    {
+     "id": "td-headers-attr",
+     "weight": 0,
+     "group": "a11y-tables-lists"
+    },
+    {
+     "id": "th-has-data-cells",
+     "weight": 0,
+     "group": "a11y-tables-lists"
+    },
+    {
+     "id": "valid-lang",
+     "weight": 0,
+     "group": "a11y-language"
+    },
+    {
+     "id": "video-caption",
+     "weight": 0,
+     "group": "a11y-audio-video"
+    },
+    {
+     "id": "landmark-one-main",
+     "weight": 3,
+     "group": "a11y-best-practices"
+    },
+    {
+     "id": "autocomplete-valid",
+     "weight": 0,
+     "group": "a11y-best-practices"
+    },
+    {
+     "id": "presentation-role-conflict",
+     "weight": 0,
+     "group": "a11y-best-practices"
+    },
+    {
+     "id": "svg-img-alt",
+     "weight": 0,
+     "group": "a11y-best-practices"
+    },
+    {
+     "id": "focusable-controls",
+     "weight": 0
+    },
+    {
+     "id": "interactive-element-affordance",
+     "weight": 0
+    },
+    {
+     "id": "logical-tab-order",
+     "weight": 0
+    },
+    {
+     "id": "visual-order-follows-dom",
+     "weight": 0
+    },
+    {
+     "id": "focus-traps",
+     "weight": 0
+    },
+    {
+     "id": "managed-focus",
+     "weight": 0
+    },
+    {
+     "id": "use-landmarks",
+     "weight": 0
+    },
+    {
+     "id": "offscreen-content-hidden",
+     "weight": 0
+    },
+    {
+     "id": "custom-controls-labels",
+     "weight": 0
+    },
+    {
+     "id": "custom-controls-roles",
+     "weight": 0
+    },
+    {
+     "id": "table-duplicate-name",
+     "weight": 0,
+     "group": "a11y-best-practices"
+    },
+    {
+     "id": "empty-heading",
+     "weight": 0,
+     "group": "a11y-best-practices"
+    },
+    {
+     "id": "aria-allowed-role",
+     "weight": 0,
+     "group": "a11y-best-practices"
+    },
+    {
+     "id": "image-redundant-alt",
+     "weight": 0,
+     "group": "a11y-names-labels"
+    },
+    {
+     "id": "identical-links-same-purpose",
+     "weight": 0,
+     "group": "a11y-best-practices"
+    },
+    {
+     "id": "label-content-name-mismatch",
+     "weight": 0,
+     "group": "hidden"
+    },
+    {
+     "id": "table-fake-caption",
+     "weight": 0,
+     "group": "hidden"
+    },
+    {
+     "id": "td-has-header",
+     "weight": 0,
+     "group": "hidden"
+    }
+   ],
+   "id": "accessibility",
+   "score": 0.93
+  },
+  "best-practices": {
+   "title": "Prácticas recomendadas",
+   "supportedModes": [
+    "navigation",
+    "timespan",
+    "snapshot"
+   ],
+   "auditRefs": [
+    {
+     "id": "is-on-https",
+     "weight": 5,
+     "group": "best-practices-trust-safety"
+    },
+    {
+     "id": "redirects-http",
+     "weight": 0,
+     "group": "best-practices-trust-safety"
+    },
+    {
+     "id": "geolocation-on-start",
+     "weight": 1,
+     "group": "best-practices-trust-safety"
+    },
+    {
+     "id": "notification-on-start",
+     "weight": 1,
+     "group": "best-practices-trust-safety"
+    },
+    {
+     "id": "csp-xss",
+     "weight": 0,
+     "group": "best-practices-trust-safety"
+    },
+    {
+     "id": "has-hsts",
+     "weight": 0,
+     "group": "best-practices-trust-safety"
+    },
+    {
+     "id": "origin-isolation",
+     "weight": 0,
+     "group": "best-practices-trust-safety"
+    },
+    {
+     "id": "clickjacking-mitigation",
+     "weight": 0,
+     "group": "best-practices-trust-safety"
+    },
+    {
+     "id": "trusted-types-xss",
+     "weight": 0,
+     "group": "best-practices-trust-safety"
+    },
+    {
+     "id": "paste-preventing-inputs",
+     "weight": 3,
+     "group": "best-practices-ux"
+    },
+    {
+     "id": "image-aspect-ratio",
+     "weight": 1,
+     "group": "best-practices-ux"
+    },
+    {
+     "id": "image-size-responsive",
+     "weight": 1,
+     "group": "best-practices-ux"
+    },
+    {
+     "id": "doctype",
+     "weight": 1,
+     "group": "best-practices-browser-compat"
+    },
+    {
+     "id": "charset",
+     "weight": 1,
+     "group": "best-practices-browser-compat"
+    },
+    {
+     "id": "baseline",
+     "weight": 0,
+     "group": "best-practices-browser-compat"
+    },
+    {
+     "id": "js-libraries",
+     "weight": 0,
+     "group": "best-practices-general"
+    },
+    {
+     "id": "deprecations",
+     "weight": 5,
+     "group": "best-practices-general"
+    },
+    {
+     "id": "third-party-cookies",
+     "weight": 5,
+     "group": "best-practices-general"
+    },
+    {
+     "id": "errors-in-console",
+     "weight": 1,
+     "group": "best-practices-general"
+    },
+    {
+     "id": "valid-source-maps",
+     "weight": 0,
+     "group": "best-practices-general"
+    },
+    {
+     "id": "inspector-issues",
+     "weight": 1,
+     "group": "best-practices-general"
+    }
+   ],
+   "id": "best-practices",
+   "score": 1
+  }
+ },
+ "categoryGroups": {
+  "metrics": {
+   "title": "Métricas"
+  },
+  "insights": {
+   "title": "Estadísticas",
+   "description": "Estas estadísticas también están disponibles en el panel Rendimiento de Chrome DevTools. [Graba una traza](https://developer.chrome.com/docs/devtools/performance/reference) para ver información más detallada."
+  },
+  "diagnostics": {
+   "title": "Diagnósticos",
+   "description": "Consulta más información sobre el rendimiento de tu aplicación. Estos datos no [afectan directamente](https://developer.chrome.com/docs/lighthouse/performance/performance-scoring/) a la puntuación del rendimiento."
+  },
+  "a11y-best-practices": {
+   "title": "Prácticas recomendadas",
+   "description": "Estos elementos destacan las prácticas recomendadas de accesibilidad más habituales."
+  },
+  "a11y-color-contrast": {
+   "title": "Contraste",
+   "description": "A continuación se indican consejos para facilitar la lectura del contenido."
+  },
+  "a11y-names-labels": {
+   "title": "Nombres y etiquetas",
+   "description": "A continuación se indican consejos para mejorar la semántica de los controles de tu aplicación. Estos consejos pueden mejorar la experiencia de los usuarios de tecnologías de asistencia, como los lectores de pantalla."
+  },
+  "a11y-navigation": {
+   "title": "Navegación",
+   "description": "Aquí tienes consejos para facilitar el desplazamiento con el teclado en tu aplicación."
+  },
+  "a11y-aria": {
+   "title": "ARIA",
+   "description": "A continuación se indican consejos para optimizar el uso de ARIA en tu aplicación, lo que puede mejorar la experiencia de los usuarios de tecnologías de asistencia, como los lectores de pantalla."
+  },
+  "a11y-language": {
+   "title": "Internacionalización y localización",
+   "description": "A continuación se indican consejos para que los usuarios con diversas configuraciones regionales puedan interpretar mejor el contenido de las páginas."
+  },
+  "a11y-audio-video": {
+   "title": "Audio y vídeo",
+   "description": "Aquí tienes consejos para proporcionar contenido alternativo para audio y vídeo. Así se puede mejorar la experiencia de los usuarios con dificultades auditivas o visuales."
+  },
+  "a11y-tables-lists": {
+   "title": "Tablas y listas",
+   "description": "A continuación se indican consejos para mejorar la lectura de datos en tablas o en listas con tecnología asistencial, como los lectores de pantalla."
+  },
+  "seo-mobile": {
+   "title": "Optimización para móviles",
+   "description": "Asegúrate de que tus páginas estén optimizadas para móviles de forma que los usuarios no tengan que pellizcar o ampliar la pantalla para poder leer su contenido. [Consulta cómo optimizar páginas para móviles](https://developers.google.com/search/mobile-sites/)."
+  },
+  "seo-content": {
+   "title": "Prácticas recomendadas de contenido",
+   "description": "Edita el código HTML de tu página web de forma que los rastreadores puedan entender mejor el contenido de tu aplicación."
+  },
+  "seo-crawl": {
+   "title": "Rastrear e indexar",
+   "description": "Para aparecer en los resultados de búsqueda, los rastreadores necesitan acceder a tu aplicación."
+  },
+  "best-practices-trust-safety": {
+   "title": "Confianza y seguridad"
+  },
+  "best-practices-ux": {
+   "title": "Experiencia de usuario"
+  },
+  "best-practices-browser-compat": {
+   "title": "Compatibilidad con navegadores"
+  },
+  "best-practices-general": {
+   "title": "General"
+  },
+  "webmcp": {
+   "title": "WebMCP",
+   "description": "Auditorías que validan la integración de WebMCP."
+  },
+  "agent-accessibility": {
+   "title": "Accesibilidad del agente",
+   "description": "Estas auditorías destacan las prácticas recomendadas para mejorar la accesibilidad del sitio web para los agentes de IA."
+  },
+  "agent-discoverability": {
+   "title": "Visibilidad para agentes",
+   "description": "Estas auditorías validan que los sitios web expongan recursos, documentación y catálogos visibles para los agentes de IA."
+  },
+  "hidden": {
+   "title": ""
+  }
+ },
+ "stackPacks": [],
+ "entities": [
+  {
+   "name": "localhost",
+   "origins": [
+    "http://localhost:3457"
+   ],
+   "isFirstParty": true,
+   "isUnrecognized": true
+  }
+ ]
+}

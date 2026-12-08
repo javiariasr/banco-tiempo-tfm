@@ -10,7 +10,9 @@
     "seed:demo": "tsx prisma/seed-demo.ts",
     "seed:demo-workshops": "tsx prisma/seed-demo-workshops.ts",
     "seed:demo-admin": "tsx prisma/seed-demo-admin.ts",
-    "check:mobile": "node scripts/check-mobile.mjs"
+    "check:mobile": "node scripts/check-mobile.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "audit:ux": "node scripts/audit-ux.mjs"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
