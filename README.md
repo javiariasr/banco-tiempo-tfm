@@ -23,7 +23,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Edición completa de servicios (`/services/[id]/edit`):** Modificación autenticada y validada en servidor de anuncios propios.
 * **Indicador de actividad pendiente en `Navbar`:** Contador dinámico en tiempo real de solicitudes pendientes de respuesta, intercambios en curso y valoraciones pendientes.
 
-### Hito 3 — Comunicación, Moderación y Comunidad *(en curso)*
+### Hito 3 — Comunicación, Moderación y Comunidad
 * **Notificaciones in-app en tiempo real:** Campana en `Navbar` con actualización instantánea mediante Supabase Realtime, emitidas en la misma transacción que la operación que las origina.
 * **Agenda de intercambios:** Programación de fecha, botón *«Añadir a Google Calendar»* y descarga de evento estándar `.ics` (RFC 5545).
 * **Sistema de disputas:** Cualquiera de las partes puede abrir una incidencia que congela el Escrow hasta la revisión de un moderador.
@@ -63,7 +63,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 ```text
 ├── docs/
 │   ├── HITO2.md                  # Memoria técnica detallada del Hito 2
-│   └── HITO3.md                  # Memoria técnica del Hito 3 (en curso)
+│   └── HITO3.md                  # Memoria técnica del Hito 3
 ├── prisma/
 │   ├── schema.prisma             # Esquema relacional (User, University, CampusCenter, Service, Exchange, Transaction, Review, Notification, Dispute, HelpRequest, HelpOffer, Report, Workshop)
 │   ├── seed-ruct.ts              # Script de carga del catálogo oficial RUCT
@@ -148,4 +148,4 @@ La cuenta de administrador da acceso a la consola de moderación `/admin/dispute
 ## 📄 Documentación Adicional
 
 * [Detalle técnico del Hito 2 (`docs/HITO2.md`)](./docs/HITO2.md)
-* [Detalle técnico del Hito 3, en curso (`docs/HITO3.md`)](./docs/HITO3.md)
+* [Detalle técnico del Hito 3 (`docs/HITO3.md`)](./docs/HITO3.md)

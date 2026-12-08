@@ -2,8 +2,8 @@
 
 **Proyecto:** ChronoShare — Plataforma Web de Banco de Tiempo Universitario  
 **Rama de integración:** `dev`  
-**Etiqueta de versión prevista:** `v0.3.0-hito3` (se aplicará al cerrar el hito completo)  
-**Estado:** Bloques 3.1 a 3.6 completados; el 3.5 está en su rama, pendiente de integrarse en `dev`
+**Etiqueta de versión:** `v0.3.0-hito3`  
+**Estado:** ✅ Completado — los seis bloques (3.1 a 3.6) integrados en `dev` y validados
 
 ---
 
