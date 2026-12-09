@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
+import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { formatHours } from '@/lib/format';
@@ -33,6 +34,9 @@ export default function HomeHero() {
 }
 
 async function MemberBalance() {
+    // Solo en cada petición: el cliente de Supabase lee la hora (caducidad del
+    // token) y con cacheComponents eso no puede ocurrir en un prerenderizado.
+    await connection();
     const supabase = await createClient();
     const {
         data: { user },
