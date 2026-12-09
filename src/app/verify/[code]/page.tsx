@@ -123,7 +123,7 @@ async function VerifyResult({ params }: { params: Promise<{ code: string }> }) {
 
 export default function VerifyCodePage({ params }: { params: Promise<{ code: string }> }) {
     return (
-        <PageShell width="form">
+        <PageShell width="form" allowPendingWelcome>
             <Suspense fallback={<DetailSkeleton label="Comprobando el certificado…" />}>
                 <VerifyResult params={params} />
             </Suspense>

@@ -11,7 +11,12 @@ import { BarChart3, Clock, LogOut, Menu, Plus, ShieldCheck, UserRound } from 'lu
 import { formatHours } from '@/lib/format';
 import SubmitButton from '@/components/SubmitButton';
 
-export default async function Navbar() {
+/**
+ * allowPendingWelcome: en las páginas que deben poder leerse antes de aceptar la
+ * privacidad (textos legales, que se abren desde /bienvenida, y /verify), una
+ * sesión de Google sin cuenta no se redirige; se ofrece «Terminar registro».
+ */
+export default async function Navbar({ allowPendingWelcome = false }: { allowPendingWelcome?: boolean } = {}) {
     await connection();
     const supabase = await createClient();
     const {
@@ -62,7 +67,8 @@ export default async function Navbar() {
         : [null, 0, 0, [], 0];
 
     // Sesión de Google sin cuenta creada (Hito 6.4): falta aceptar la privacidad
-    if (authUser && !dbUser) redirect('/bienvenida');
+    const pendingWelcome = Boolean(authUser && !dbUser);
+    if (pendingWelcome && !allowPendingWelcome) redirect('/bienvenida');
 
     const pendingActionsCount = pendingExchangesCount + pendingHelpOffersCount;
 
@@ -227,6 +233,13 @@ export default async function Navbar() {
                                 </form>
                             </div>
                         </>
+                    ) : pendingWelcome ? (
+                        <Link
+                            href="/bienvenida"
+                            className="tap whitespace-nowrap bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
+                        >
+                            Terminar registro
+                        </Link>
                     ) : (
                         <Link
                             href="/login"
