@@ -89,6 +89,11 @@ async function ServiceDetailContent({
 
     const toggleAction = toggleServiceStatus.bind(null, service.id);
 
+    // Barra fija «Solicitar» en móvil (Hito 5, S-01): en pantalla estrecha la tarjeta
+    // de acción queda bajo la descripción; la barra lleva a ella, donde se explica
+    // qué pasa con las horas antes de comprometerse.
+    const showStickyBar = !isOwner && (!currentUser || (isActive && hasEnoughHours));
+
     return (
         <div className="max-w-4xl mx-auto space-y-6">
             <div>
@@ -204,7 +209,7 @@ async function ServiceDetailContent({
 
                 {/* Columna lateral: Tarjeta de acción y perfil */}
                 <div className="space-y-6">
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
+                    <div id="solicitar" className="scroll-mt-20 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
                         <div className="flex items-baseline justify-between">
                             <span className="text-sm text-slate-500">Coste del servicio</span>
                             <span className="text-2xl font-bold text-indigo-600">
@@ -356,6 +361,41 @@ async function ServiceDetailContent({
                     </div>
                 </div>
             </div>
+            {showStickyBar && (
+                <div
+                    id="sticky-action-bar"
+                    className={`lg:hidden fixed inset-x-0 z-20 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-3 ${currentUser
+                        ? 'bottom-[calc(4rem+env(safe-area-inset-bottom))]'
+                        : 'bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'
+                        }`}
+                >
+                    <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
+                        <div className="min-w-0 text-sm leading-tight">
+                            <p className="font-bold text-indigo-700">{formatHoursLong(service.hoursCost)}</p>
+                            <p className="text-xs text-slate-600 truncate">
+                                {currentUser
+                                    ? `Tu saldo: ${formatHours(currentUser.availableHours)}`
+                                    : 'Necesitas una cuenta'}
+                            </p>
+                        </div>
+                        {currentUser ? (
+                            <a
+                                href="#solicitar"
+                                className="tap inline-flex shrink-0 items-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition"
+                            >
+                                Solicitar
+                            </a>
+                        ) : (
+                            <Link
+                                href="/login"
+                                className="tap inline-flex shrink-0 items-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition"
+                            >
+                                Inicia sesión para solicitar
+                            </Link>
+                        )}
+                    </div>
+                </div>
+            )}
         </div>
     );
 }

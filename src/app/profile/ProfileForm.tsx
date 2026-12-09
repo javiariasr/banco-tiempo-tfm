@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState } from 'react';
 import { updateProfile } from './actions';
 import Alert from '@/components/Alert';
 import { formatHours, formatRating } from '@/lib/format';
 import SubmitButton from '@/components/SubmitButton';
 import HoursExplainer from '@/components/HoursExplainer';
+import UniversityCombobox from '@/components/UniversityCombobox';
 
 export interface UniversityOption {
     id: string;
@@ -46,21 +47,11 @@ export default function ProfileForm({
     saved?: boolean;
     errorMessage?: string;
 }) {
-    const [uniFilter, setUniFilter] = useState('');
     const [selectedUniversityId, setSelectedUniversityId] = useState(profile.universityId);
     const [centers, setCenters] = useState<CampusCenterOption[]>(initialCenters);
     const [selectedCenterId, setSelectedCenterId] = useState(profile.campusCenterId);
     const [loadingCenters, setLoadingCenters] = useState(false);
 
-    const filteredUniversities = useMemo(() => {
-        const q = uniFilter.trim().toLowerCase();
-        if (!q) return universities;
-        return universities.filter(
-            (u) =>
-                u.name.toLowerCase().includes(q) ||
-                (u.acronym && u.acronym.toLowerCase().includes(q))
-        );
-    }, [universities, uniFilter]);
 
     const handleUniversityChange = async (newUniversityId: string) => {
         setSelectedUniversityId(newUniversityId);
@@ -182,33 +173,15 @@ export default function ProfileForm({
                         </h3>
 
                         <div>
-                            <label htmlFor="profile-university" className="block text-sm font-medium text-slate-700 mb-1">
-                                Universidad
-                            </label>
-                            <input type="hidden" name="universityId" value={selectedUniversityId} />
-                            <input
-                                aria-label="Filtrar la lista de universidades por nombre o siglas"
-                                type="text"
-                                value={uniFilter}
-                                onChange={(e) => setUniFilter(e.target.value)}
-                                placeholder="🔍 Filtrar universidad por nombre o siglas (ej. UCM, UNED, UPM)..."
-                                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs mb-1.5 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-                            />
-                            <select
+                            <UniversityCombobox
                                 id="profile-university"
+                                label="Universidad"
+                                name="universityId"
+                                universities={universities}
                                 value={selectedUniversityId}
-                                onChange={(e) => handleUniversityChange(e.target.value)}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-                            >
-                                <option value="">
-                                    — Ninguna / Comunidad no universitaria ({filteredUniversities.length} disponibles) —
-                                </option>
-                                {filteredUniversities.map((u) => (
-                                    <option key={u.id} value={u.id}>
-                                        {u.acronym ? `${u.acronym} — ${u.name}` : u.name}
-                                    </option>
-                                ))}
-                            </select>
+                                allLabel="Ninguna / comunidad no universitaria"
+                                onChange={handleUniversityChange}
+                            />
                         </div>
 
                         <div>

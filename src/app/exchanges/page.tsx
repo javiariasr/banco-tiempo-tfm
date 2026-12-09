@@ -270,10 +270,10 @@ async function ExchangesDashboard() {
                                                 <li key={req.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
                                                     <Link
                                                         href={`/help-requests/${req.id}`}
-                                                        className="text-sm font-medium text-slate-800 hover:text-indigo-600 truncate"
+                                                        className="tap flex items-center min-w-0 max-w-full text-sm font-medium text-slate-800 hover:text-indigo-600"
                                                     >
-                                                        {req.title}{' '}
-                                                        <span className="text-xs text-slate-500">
+                                                        <span className="truncate">{req.title}</span>
+                                                        <span className="ml-1 shrink-0 text-xs text-slate-500">
                                                             ({formatHours(req.hoursOffered)})
                                                         </span>
                                                     </Link>
@@ -304,10 +304,10 @@ async function ExchangesDashboard() {
                                             <li key={offer.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
                                                 <Link
                                                     href={`/help-requests/${offer.request.id}`}
-                                                    className="text-sm font-medium text-slate-800 hover:text-indigo-600 truncate"
+                                                    className="tap flex items-center min-w-0 max-w-full text-sm font-medium text-slate-800 hover:text-indigo-600"
                                                 >
-                                                    {offer.request.title}{' '}
-                                                    <span className="text-xs text-slate-500">
+                                                    <span className="truncate">{offer.request.title}</span>
+                                                    <span className="ml-1 shrink-0 text-xs text-slate-500">
                                                         ({formatHours(offer.request.hoursOffered)})
                                                     </span>
                                                 </Link>

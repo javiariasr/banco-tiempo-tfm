@@ -1,11 +1,12 @@
 'use client';
 
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useEffect } from 'react';
 import { login, signup } from './actions';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
 import Alert from '@/components/Alert';
 import SubmitButton from '@/components/SubmitButton';
 import PasswordInput from '@/components/PasswordInput';
+import UniversityCombobox from '@/components/UniversityCombobox';
 
 export interface UniversityOption {
     id: string;
@@ -30,7 +31,6 @@ export default function LoginForm({
     errorMessage?: string;
 }) {
     const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
-    const [uniFilter, setUniFilter] = useState('');
     const [selectedUniversityId, setSelectedUniversityId] = useState('');
     const [loadedCenters, setLoadedCenters] = useState<{
         universityId: string;
@@ -38,15 +38,6 @@ export default function LoginForm({
     } | null>(null);
     const [selectedCenterId, setSelectedCenterId] = useState('');
 
-    const filteredUniversities = useMemo(() => {
-        const q = uniFilter.trim().toLowerCase();
-        if (!q) return universities;
-        return universities.filter(
-            (u) =>
-                u.name.toLowerCase().includes(q) ||
-                (u.acronym && u.acronym.toLowerCase().includes(q))
-        );
-    }, [universities, uniFilter]);
 
     // Centros cargados junto con la universidad a la que pertenecen: la lista y
     // el estado «cargando» se derivan de ahí, sin cambiar estado dentro del efecto.
@@ -231,36 +222,18 @@ export default function LoginForm({
                         </summary>
                     <div className="px-3.5 pb-3.5 pt-1 space-y-3">
                         <div>
-                            <label htmlFor="signup-university" className="block text-sm font-medium text-slate-700 mb-1">
-                                Universidad
-                            </label>
-                            <input
-                                aria-label="Filtrar la lista de universidades por nombre o siglas"
-                                type="text"
-                                value={uniFilter}
-                                onChange={(e) => setUniFilter(e.target.value)}
-                                placeholder="🔍 Filtrar universidad por nombre o siglas (ej. UCM, UNED)..."
-                                className="w-full rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs mb-1.5 focus:bg-white focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-                            />
-                            <select
+                            <UniversityCombobox
                                 id="signup-university"
+                                label="Universidad"
                                 name="universityId"
+                                universities={universities}
                                 value={selectedUniversityId}
-                                onChange={(e) => {
-                                    setSelectedUniversityId(e.target.value);
+                                allLabel="Ninguna (comunidad no universitaria)"
+                                onChange={(id) => {
+                                    setSelectedUniversityId(id);
                                     setSelectedCenterId('');
                                 }}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-                            >
-                                <option value="">
-                                    — Selecciona una universidad ({filteredUniversities.length}) —
-                                </option>
-                                {filteredUniversities.map((u) => (
-                                    <option key={u.id} value={u.id}>
-                                        {u.acronym ? `${u.acronym} — ${u.name}` : u.name}
-                                    </option>
-                                ))}
-                            </select>
+                            />
                         </div>
 
                         <div>

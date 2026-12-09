@@ -191,6 +191,12 @@ const CHECK_SCRIPT = `(() => {
         return false;
     };
     const inClosedPopover = (el) => Boolean(el.closest('[popover]:not(:popover-open)'));
+    // Contenido de un <details> cerrado (salvo su <summary>): no se ve, pero Chrome
+    // puede seguir dándole caja y parecería que se solapa con lo que hay debajo.
+    const inClosedDetails = (el) => {
+        const d = el.closest('details:not([open])');
+        return Boolean(d) && el.closest('summary')?.parentElement !== d;
+    };
 
     const errors = [];
     const warnings = [];
@@ -245,7 +251,7 @@ const CHECK_SCRIPT = `(() => {
             return false;
         };
         const targets = [...document.querySelectorAll('button, a[href], [role=button], summary, input, select, textarea')]
-            .filter((el) => isVisible(el) && !inClosedPopover(el) && !inFixedLayer(el));
+            .filter((el) => isVisible(el) && !inClosedPopover(el) && !inClosedDetails(el) && !inFixedLayer(el));
         for (const el of targets) {
             const after = getComputedStyle(el, '::after');
             if (after.content === 'none' || after.position !== 'absolute') continue;

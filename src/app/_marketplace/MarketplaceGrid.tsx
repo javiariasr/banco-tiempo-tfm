@@ -36,6 +36,9 @@ const workshopDateFormatter = new Intl.DateTimeFormat('es-ES', {
   timeZone: 'Europe/Madrid',
 });
 
+/** Elementos por página del catálogo (Hito 5, M-05) */
+const PAGE_SIZE = 12;
+
 export type MarketplaceSearchParams = Promise<{
   q?: string;
   category?: string;
@@ -43,6 +46,8 @@ export type MarketplaceSearchParams = Promise<{
   universityId?: string;
   campusCenterId?: string;
   tab?: string;
+  /** Paginación acumulativa: la página N muestra los N × PAGE_SIZE primeros (Hito 5, M-05) */
+  page?: string;
 }>;
 
 /** Datos públicos del autor que se muestran en las tarjetas de ambas pestañas. */
@@ -144,7 +149,7 @@ function MarketplaceTabs({
   const buildHref = (tab: MarketplaceTab) => {
     const query = new URLSearchParams();
     Object.entries(params).forEach(([key, value]) => {
-      if (key !== 'tab' && value) query.set(key, value);
+      if (key !== 'tab' && key !== 'page' && value) query.set(key, value);
     });
     if (tab !== 'offers') query.set('tab', tab);
     const qs = query.toString();
@@ -183,6 +188,8 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
   const activeTab = parseTab(params.tab);
   const isRequestsTab = activeTab === 'requests';
   const isWorkshopsTab = activeTab === 'workshops';
+  const page = Math.min(Math.max(Number.parseInt(params.page ?? '1', 10) || 1, 1), 50);
+  const take = PAGE_SIZE * page;
 
   const activeCategory = category && category !== 'Todas' ? category : undefined;
   const activeModality =
@@ -214,47 +221,54 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
       }
       : undefined;
 
+  const serviceWhere: Prisma.ServiceWhereInput = {
+    status: ServiceStatus.ACTIVE,
+    ...commonWhere,
+    ...(authorWhere ? { provider: authorWhere } : {}),
+  };
+  const helpRequestWhere: Prisma.HelpRequestWhereInput = {
+    status: HelpRequestStatus.OPEN,
+    ...commonWhere,
+    ...(authorWhere ? { requester: authorWhere } : {}),
+  };
+  const workshopWhere: Prisma.WorkshopWhereInput = {
+    status: WorkshopStatus.OPEN,
+    scheduledAt: { gt: new Date() },
+    ...commonWhere,
+    ...(authorWhere ? { provider: authorWhere } : {}),
+  };
+
   const supabase = await createClient();
   const {
     data: { user: authUser },
   } = await supabase.auth.getUser();
 
-  const [services, helpRequests, workshops, universities, currentUser] = await Promise.all([
+  const [services, helpRequests, workshops, universities, currentUser, totalCount] = await Promise.all([
     activeTab !== 'offers'
       ? Promise.resolve([])
       : prisma.service.findMany({
-        where: {
-          status: ServiceStatus.ACTIVE,
-          ...commonWhere,
-          ...(authorWhere ? { provider: authorWhere } : {}),
-        },
+        where: serviceWhere,
         include: { provider: { select: authorCardSelect } },
         orderBy: { createdAt: 'desc' },
+        take,
       }),
     isRequestsTab
       ? prisma.helpRequest.findMany({
-        where: {
-          status: HelpRequestStatus.OPEN,
-          ...commonWhere,
-          ...(authorWhere ? { requester: authorWhere } : {}),
-        },
+        where: helpRequestWhere,
         include: {
           requester: { select: authorCardSelect },
           _count: { select: { offers: { where: { status: HelpOfferStatus.PENDING } } } },
         },
         orderBy: { createdAt: 'desc' },
+        take,
       })
       : Promise.resolve([]),
     isWorkshopsTab
       ? prisma.workshop.findMany({
-        where: {
-          status: WorkshopStatus.OPEN,
-          scheduledAt: { gt: new Date() },
-          ...commonWhere,
-          ...(authorWhere ? { provider: authorWhere } : {}),
-        },
+        where: workshopWhere,
         include: { provider: { select: authorCardSelect } },
         orderBy: { scheduledAt: 'asc' },
+        take,
       })
       : Promise.resolve([]),
     prisma.university.findMany({
@@ -285,6 +299,11 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
         },
       })
       : Promise.resolve(null),
+    isRequestsTab
+      ? prisma.helpRequest.count({ where: helpRequestWhere })
+      : isWorkshopsTab
+        ? prisma.workshop.count({ where: workshopWhere })
+        : prisma.service.count({ where: serviceWhere }),
   ]);
 
   // Insignias de todos los autores visibles, en una sola tanda de consultas
@@ -310,16 +329,23 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
       ? workshops.length
       : services.length;
   const resultLabel = isRequestsTab
-    ? resultCount === 1
+    ? totalCount === 1
       ? 'petición de ayuda abierta'
       : 'peticiones de ayuda abiertas'
     : isWorkshopsTab
-      ? resultCount === 1
+      ? totalCount === 1
         ? 'taller con fecha próxima'
         : 'talleres con fecha próxima'
-      : resultCount === 1
+      : totalCount === 1
         ? 'servicio disponible'
         : 'servicios disponibles';
+  // «Ver más»: la misma búsqueda con una página más
+  const nextPageParams = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (key !== 'page' && value) nextPageParams.set(key, value);
+  });
+  nextPageParams.set('page', String(page + 1));
+  const hasMore = resultCount < totalCount && page < 50;
   const tabHref = isRequestsTab ? '/?tab=requests' : isWorkshopsTab ? '/?tab=workshops' : '/';
 
   return (
@@ -369,7 +395,13 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
       {/* Contador de resultados */}
       <div className="flex items-center justify-between text-xs text-slate-500 px-1">
         <span>
-          Mostrando <strong className="text-slate-700">{resultCount}</strong> {resultLabel}
+          Mostrando <strong className="text-slate-700">{resultCount}</strong>
+          {totalCount > resultCount ? (
+            <>
+              {' '}de <strong className="text-slate-700">{totalCount}</strong>
+            </>
+          ) : null}{' '}
+          {resultLabel}
         </span>
       </div>
 
@@ -507,8 +539,18 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
                   </Link>
                 </div>
               </div>
-            ))}
+                        ))}
         </div>
+      )}
+
+      {hasMore && (
+        <Link
+          href={`/?${nextPageParams.toString()}`}
+          scroll={false}
+          className="tap flex w-full items-center justify-center rounded-xl border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition"
+        >
+          Ver más ({Math.min(PAGE_SIZE, totalCount - resultCount)} de {totalCount - resultCount} restantes)
+        </Link>
       )}
     </div>
   );
