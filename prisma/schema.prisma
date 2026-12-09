@@ -100,18 +100,22 @@ enum DisputeStatus {
 }
 
 model User {
-  id               String   @id @default(uuid())
-  email            String   @unique
-  name             String
-  bio              String?
-  universityOrArea String?
-  role             UserRole @default(USER)
-  availableHours   Float    @default(5.0)
-  heldHours        Float    @default(0.0)
-  ratingAvg        Float    @default(0.0)
-  ratingCount      Int      @default(0)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id                String    @id @default(uuid())
+  email             String    @unique
+  name              String
+  bio               String?
+  universityOrArea  String?
+  role              UserRole  @default(USER)
+  availableHours    Float     @default(5.0)
+  heldHours         Float     @default(0.0)
+  ratingAvg         Float     @default(0.0)
+  ratingCount       Int       @default(0)
+  // RGPD (Hito 6.4): consentimiento explícito y cuenta borrada a petición del
+  // usuario (se anonimiza en lugar de borrarse para no romper el libro mayor)
+  privacyAcceptedAt DateTime?
+  isAnonymized      Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   universityId String?
   university   University? @relation(fields: [universityId], references: [id], onDelete: SetNull)

@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 import { Prisma } from '@prisma/client';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
+import { hasAcceptedPrivacy, PRIVACY_REQUIRED_MESSAGE } from '@/lib/privacy';
+import { isAnonymizedAccount } from '@/lib/account-status';
 
 export async function login(formData: FormData) {
     const supabase = await createClient();
@@ -12,12 +14,19 @@ export async function login(formData: FormData) {
     const email = String(formData.get('email') || '').trim();
     const password = String(formData.get('password') || '');
 
-    const { error } = await supabase.auth.signInWithPassword({
+    const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
     });
 
     if (error) {
+        redirect(`/login?error=${encodeURIComponent('Credenciales incorrectas o usuario no encontrado.')}`);
+    }
+
+    // Cuenta borrada a petición de su titular (Hito 6.4): aunque Auth la
+    // conservara (p. ej. sin clave de servicio), no se puede volver a entrar.
+    if (await isAnonymizedAccount(data.user?.id)) {
+        await supabase.auth.signOut();
         redirect(`/login?error=${encodeURIComponent('Credenciales incorrectas o usuario no encontrado.')}`);
     }
 
@@ -41,6 +50,11 @@ export async function signup(formData: FormData) {
                 'Completa nombre, correo y una contraseña de al menos 6 caracteres.'
             )}`
         );
+    }
+
+    // Consentimiento explícito (Hito 6.4): se comprueba antes de crear nada en Auth
+    if (!hasAcceptedPrivacy(formData)) {
+        redirect(`/login?mode=signup&error=${encodeURIComponent(PRIVACY_REQUIRED_MESSAGE)}`);
     }
 
     let validUniversityId: string | null = null;
@@ -100,6 +114,7 @@ export async function signup(formData: FormData) {
                 campusCenterId: validCampusCenterId,
                 universityOrArea: resolvedLabel,
                 availableHours: 5.0,
+                privacyAcceptedAt: new Date(),
             },
         });
 

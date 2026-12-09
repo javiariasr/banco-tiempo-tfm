@@ -7,6 +7,7 @@ import Alert from '@/components/Alert';
 import SubmitButton from '@/components/SubmitButton';
 import PasswordInput from '@/components/PasswordInput';
 import UniversityCombobox from '@/components/UniversityCombobox';
+import PrivacyConsent from '@/components/PrivacyConsent';
 
 export interface UniversityOption {
     id: string;
@@ -25,10 +26,12 @@ export default function LoginForm({
     universities,
     initialMode = 'login',
     errorMessage,
+    noticeMessage,
 }: {
     universities: UniversityOption[];
     initialMode?: 'login' | 'signup';
     errorMessage?: string;
+    noticeMessage?: string;
 }) {
     const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
     const [selectedUniversityId, setSelectedUniversityId] = useState('');
@@ -91,6 +94,8 @@ export default function LoginForm({
                     Crear cuenta (+5h)
                 </button>
             </div>
+
+            {noticeMessage && <Alert variant="success">{noticeMessage}</Alert>}
 
             {errorMessage && (
                 <Alert variant="error">
@@ -279,6 +284,8 @@ export default function LoginForm({
                         )}
                     </div>
                     </details>
+
+                    <PrivacyConsent id="signup-privacy" />
 
                     <SubmitButton
                         pendingLabel="Creando tu cuenta…"

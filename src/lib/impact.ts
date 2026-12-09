@@ -102,7 +102,7 @@ export async function getImpactStats(): Promise<ImpactStats> {
                     provider: { select: { universityId: true, campusCenterId: true } },
                 },
             }),
-            prisma.user.count(),
+            prisma.user.count({ where: { isAnonymized: false } }), // miembros: sin cuentas borradas
             prisma.service.count({ where: { status: ServiceStatus.ACTIVE } }),
             prisma.helpRequest.count({ where: { status: HelpRequestStatus.OPEN } }),
             prisma.user.aggregate({ _sum: { availableHours: true, heldHours: true } }),
@@ -242,7 +242,7 @@ export async function getLandingStats(): Promise<LandingStats> {
             _sum: { hoursAmount: true },
             _count: true,
         }),
-        prisma.user.count(),
+        prisma.user.count({ where: { isAnonymized: false } }),
         prisma.university.count({ where: { users: { some: {} } } }),
         prisma.service.count({ where: { status: ServiceStatus.ACTIVE } }),
     ]);

@@ -10,6 +10,7 @@
     "seed:demo": "tsx prisma/seed-demo.ts",
     "seed:demo-workshops": "tsx prisma/seed-demo-workshops.ts",
     "seed:demo-admin": "tsx prisma/seed-demo-admin.ts",
+    "seed:demo-borrado": "tsx --env-file=.env prisma/seed-demo-borrado.ts",
     "check:mobile": "node scripts/check-mobile.mjs",
     "lighthouse": "node scripts/lighthouse.mjs",
     "audit:ux": "node scripts/audit-ux.mjs"

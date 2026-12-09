@@ -11,6 +11,8 @@ import { getUserBadges } from '@/lib/badges';
 import BadgeList from '@/components/BadgeList';
 import BalanceSummary from '@/components/BalanceSummary';
 import { ListSkeleton } from '@/components/Skeletons';
+import PrivacySection from './PrivacySection';
+import { getDeletionBlockers } from '@/lib/account-deletion';
 
 async function ProfileContent({
     searchParams,
@@ -29,7 +31,7 @@ async function ProfileContent({
         redirect('/login');
     }
 
-    const [dbUser, universities, transactions, badges] = await Promise.all([
+    const [dbUser, universities, transactions, badges, deletionBlockers] = await Promise.all([
         prisma.user.findUnique({
             where: { id: authUser.id },
             select: {
@@ -66,6 +68,7 @@ async function ProfileContent({
             orderBy: { createdAt: 'desc' },
         }),
         getUserBadges(authUser.id),
+        getDeletionBlockers(authUser.id),
     ]);
 
     if (!dbUser) {
@@ -134,6 +137,13 @@ async function ProfileContent({
                     <TransactionHistory transactions={transactions} />
                 </div>
             </div>
+
+            <PrivacySection
+                availableHours={dbUser.availableHours}
+                activeExchanges={deletionBlockers.activeExchanges}
+                upcomingWorkshops={deletionBlockers.upcomingWorkshops}
+                isAdmin={deletionBlockers.isAdmin}
+            />
         </div>
     );
 }

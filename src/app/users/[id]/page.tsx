@@ -36,6 +36,7 @@ async function PublicProfileContent({
             ratingAvg: true,
             ratingCount: true,
             createdAt: true,
+            isAnonymized: true,
             university: {
                 select: {
                     name: true,
@@ -90,6 +91,21 @@ async function PublicProfileContent({
 
     if (!user) {
         notFound();
+    }
+
+    // Cuenta borrada por su titular (Hito 6.4): no se muestra nada de su perfil
+    if (user.isAnonymized) {
+        return (
+            <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-2 text-center">
+                <h1 className="text-2xl font-bold text-slate-900">Usuario eliminado</h1>
+                <p className="text-sm text-slate-600">
+                    Esta persona ha borrado su cuenta de ChronoShare y su perfil ya no está disponible.
+                </p>
+                <Link href="/" className="tap inline-block text-sm font-medium text-indigo-700 hover:underline">
+                    Volver al catálogo
+                </Link>
+            </section>
+        );
     }
 
     const isOwnProfile = authUser?.id === user.id;
