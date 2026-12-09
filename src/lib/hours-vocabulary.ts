@@ -47,6 +47,19 @@ export const TRANSACTION_LABELS: Record<
         fallback: 'Cobro por un servicio prestado',
         badgeClass: 'bg-emerald-50 text-emerald-700 border-emerald-200',
     },
+    // Transferencias entre compañeros (Hito 7.6)
+    PEER_TRANSFER_OUT: {
+        label: 'Horas enviadas',
+        outgoing: true,
+        fallback: 'Horas transferidas a otra persona',
+        badgeClass: 'bg-pink-50 text-pink-700 border-pink-200',
+    },
+    PEER_TRANSFER_IN: {
+        label: 'Horas recibidas',
+        outgoing: false,
+        fallback: 'Horas transferidas por otra persona',
+        badgeClass: 'bg-pink-50 text-pink-700 border-pink-200',
+    },
     // Los asientos del fondo no tienen usuario: no aparecen en los historiales personales
     COMMUNITY_RESERVE: {
         label: 'Fondo Comunitario',
@@ -83,4 +96,11 @@ export function exchangeHoursLabel(status: ExchangeStatus, hours: number): strin
         case 'DISPUTED':
             return `${h} congeladas en revisión`;
     }
+}
+
+/** Encabezado de una transferencia entre compañeros: «Enviadas a Ana» / «Recibidas de Ana» */
+export function transferCounterpartPrefix(type: TransactionType): string | null {
+    if (type === 'PEER_TRANSFER_OUT') return 'Enviadas a';
+    if (type === 'PEER_TRANSFER_IN') return 'Recibidas de';
+    return null;
 }

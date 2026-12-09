@@ -13,6 +13,7 @@
     "seed:demo-borrado": "tsx --env-file=.env prisma/seed-demo-borrado.ts",
     "seed:demo-checkin": "tsx --env-file=.env prisma/seed-demo-checkin.ts",
     "seed:demo-certificado": "tsx --env-file=.env prisma/seed-demo-certificado.ts",
+    "seed:demo-transferencias": "tsx --env-file=.env prisma/seed-demo-transferencias.ts",
     "check:mobile": "node scripts/check-mobile.mjs",
     "lighthouse": "node scripts/lighthouse.mjs",
     "audit:ux": "node scripts/audit-ux.mjs"

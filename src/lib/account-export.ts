@@ -63,7 +63,11 @@ export async function buildAccountExport(userId: string) {
             include: { author: { select: { name: true } } },
             orderBy: { createdAt: 'asc' },
         }),
-        prisma.transaction.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
+        prisma.transaction.findMany({
+            where: { userId },
+            include: { counterpart: { select: { name: true } } },
+            orderBy: { createdAt: 'asc' },
+        }),
         prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
         prisma.report.findMany({ where: { reporterId: userId }, orderBy: { createdAt: 'asc' } }),
         prisma.dispute.findMany({ where: { openedById: userId }, orderBy: { createdAt: 'asc' } }),
@@ -166,6 +170,7 @@ export async function buildAccountExport(userId: string) {
             horas: t.amount,
             concepto: t.description,
             intercambio: t.exchangeId,
+            ...(t.counterpart ? { otraPersona: t.counterpart.name } : {}),
             fecha: t.createdAt.toISOString(),
         })),
         notificaciones: notifications.map((n) => ({

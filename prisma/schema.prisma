@@ -34,6 +34,8 @@ enum TransactionType {
   INCOME
   EXPENSE
   COMMUNITY_RESERVE // Excedente de un taller que va al Fondo Comunitario (sin usuario)
+  PEER_TRANSFER_OUT // Horas enviadas a otra persona (Hito 7.6); importe en positivo
+  PEER_TRANSFER_IN // Horas recibidas de otra persona (Hito 7.6); importe en positivo
 }
 
 enum NotificationType {
@@ -55,6 +57,7 @@ enum NotificationType {
   CONTENT_REMOVED
   WORKSHOP_BOOKED
   WORKSHOP_CANCELLED
+  HOURS_RECEIVED
 }
 
 enum WorkshopStatus {
@@ -129,7 +132,8 @@ model User {
   messages         Message[]
   reviewsWritten   Review[]                @relation("ReviewAuthor")
   reviewsReceived  Review[]                @relation("ReviewTarget")
-  transactions     Transaction[]
+  transactions     Transaction[]          @relation("TransactionOwner")
+  transfersWith    Transaction[]          @relation("TransactionCounterpart")
   notifications    Notification[]
   disputesOpened   Dispute[]               @relation("DisputeOpener")
   disputesResolved Dispute[]               @relation("DisputeResolver")
@@ -288,12 +292,19 @@ model Transaction {
 
   // Opcional: los asientos COMMUNITY_RESERVE pertenecen al Fondo Comunitario, no a un usuario
   userId String?
-  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User?   @relation("TransactionOwner", fields: [userId], references: [id], onDelete: Cascade)
+
+  // Transferencias entre compañeros (Hito 7.6): la otra persona del movimiento.
+  // Se guarda como relación y no en el concepto para que, si borra su cuenta,
+  // se muestre «Usuario eliminado» en lugar de su nombre.
+  counterpartId String?
+  counterpart   User?   @relation("TransactionCounterpart", fields: [counterpartId], references: [id], onDelete: SetNull)
 
   exchangeId String?
   exchange   Exchange? @relation(fields: [exchangeId], references: [id], onDelete: SetNull)
 
   @@index([userId])
+  @@index([userId, type, createdAt])
 }
 
 model Notification {

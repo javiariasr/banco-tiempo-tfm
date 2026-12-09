@@ -66,6 +66,7 @@ async function ProfileContent({
                 description: true,
                 createdAt: true,
                 exchangeId: true,
+                counterpart: { select: { id: true, name: true } },
             },
             orderBy: { createdAt: 'desc' },
         }),

@@ -1,7 +1,7 @@
 import type { TransactionType } from '@prisma/client';
 import Link from 'next/link';
 import { formatHours } from '@/lib/format';
-import { MINUS, TRANSACTION_LABELS, displayTransactionDescription } from '@/lib/hours-vocabulary';
+import { MINUS, TRANSACTION_LABELS, displayTransactionDescription, transferCounterpartPrefix } from '@/lib/hours-vocabulary';
 
 export interface TransactionItem {
     id: string;
@@ -9,6 +9,8 @@ export interface TransactionItem {
     type: TransactionType;
     description: string | null;
     exchangeId?: string | null;
+    /** La otra persona de una transferencia entre compañeros (Hito 7.6) */
+    counterpart?: { id: string; name: string } | null;
     createdAt: Date;
 }
 
@@ -25,7 +27,7 @@ export default function TransactionHistory({
                         Historial de movimientos de tiempo
                     </h2>
                     <p className="text-xs text-slate-500 mt-0.5">
-                        Todo lo que ha entrado y salido de tu saldo: cobros, pagos, reservas y devoluciones.
+                        Todo lo que ha entrado y salido de tu saldo: cobros, pagos, reservas, devoluciones y transferencias.
                     </p>
                 </div>
                 <span className="shrink-0 whitespace-nowrap text-xs font-medium text-slate-600 bg-slate-100 px-2.5 py-1 rounded-full">
@@ -69,7 +71,16 @@ export default function TransactionHistory({
                                         </span>
                                         <span className="text-xs text-slate-500">{formattedDate}</span>
                                     </div>
+                                    {tx.counterpart && (
+                                        <p className="text-xs text-slate-600">
+                                            {transferCounterpartPrefix(tx.type)}{' '}
+                                            <Link href={`/users/${tx.counterpart.id}`} className="font-semibold text-slate-800 hover:text-indigo-700 hover:underline">
+                                                {tx.counterpart.name}
+                                            </Link>
+                                        </p>
+                                    )}
                                     <p className="text-sm text-slate-800 font-medium sm:truncate">
+                                        {tx.counterpart && '«'}
                                         {tx.exchangeId ? (
                                             <Link href={`/exchanges/${tx.exchangeId}`} className="hover:text-indigo-700 hover:underline">
                                                 {displayTransactionDescription(tx.description, tx.type)}
@@ -77,6 +88,7 @@ export default function TransactionHistory({
                                         ) : (
                                             displayTransactionDescription(tx.description, tx.type)
                                         )}
+                                        {tx.counterpart && '»'}
                                     </p>
                                 </div>
 
