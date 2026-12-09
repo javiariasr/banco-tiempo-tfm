@@ -1,9 +1,10 @@
 'use client';
 
-import { useActionState, useEffect, useRef, useState, useTransition } from 'react';
+import { useActionState, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
 import Alert from '@/components/Alert';
 import SubmitButton from '@/components/SubmitButton';
+import { FieldError, ModalityField, describedBy as fieldDescribedBy, fieldClass as inputClass, useFocusFirstError, submitWithoutReset } from '@/components/FormField';
 import { formatHours } from '@/lib/format';
 import {
     SERVICE_CATEGORIES,
@@ -36,35 +37,19 @@ type Props = {
 };
 
 const FIELD_ORDER: ServiceField[] = ['title', 'description', 'category', 'hoursCost', 'modality'];
-const inputClass = (invalid: boolean) =>
-    `mt-1 w-full rounded-xl border px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 ${
-        invalid ? 'border-red-400' : 'border-slate-300'
-    }`;
-
-function FieldError({ id, message }: { id: string; message?: string }) {
-    if (!message) return null;
-    return (
-        <p id={id} className="mt-1 text-sm text-red-700">
-            {message}
-        </p>
-    );
-}
 
 export default function ServiceForm({ action, initialValues, submitLabel, pendingLabel, cancelHref, withAssistant }: Props) {
-    const [state, formAction] = useActionState(action, { errors: {} });
+    const [state, formAction, isPending] = useActionState(action, { errors: {} });
     const [values, setValues] = useState<ServiceFormValues>(initialValues);
     const formRef = useRef<HTMLFormElement>(null);
     const set = (field: keyof ServiceFormValues) => (value: string) => setValues((v) => ({ ...v, [field]: value }));
     const errors = state.errors;
 
     // Tras un error del servidor, el foco va al primer campo que hay que corregir
-    useEffect(() => {
-        const first = FIELD_ORDER.find((f) => errors[f]);
-        if (first) formRef.current?.querySelector<HTMLElement>(`[name="${first}"]`)?.focus();
-    }, [errors]);
+    useFocusFirstError(formRef, errors, FIELD_ORDER);
 
     const describedBy = (field: ServiceField, hint?: string) =>
-        [hint, errors[field] ? `service-${field}-error` : null].filter(Boolean).join(' ') || undefined;
+        fieldDescribedBy('service', field, Boolean(errors[field]), hint);
 
     return (
         <div className="space-y-6">
@@ -72,7 +57,7 @@ export default function ServiceForm({ action, initialValues, submitLabel, pendin
 
             {state.message && <Alert variant="error">{state.message}</Alert>}
 
-            <form ref={formRef} action={formAction} className="space-y-5" noValidate={false}>
+            <form ref={formRef} onSubmit={submitWithoutReset(formAction)} className="space-y-5" noValidate={false}>
                 <div>
                     <label htmlFor="service-title" className="block text-sm font-medium text-slate-700">
                         Título del servicio
@@ -165,33 +150,12 @@ export default function ServiceForm({ action, initialValues, submitLabel, pendin
                     </div>
                 </div>
 
-                <fieldset aria-describedby={describedBy('modality')}>
-                    <legend className="block text-sm font-medium text-slate-700 mb-2">Modalidad</legend>
-                    <div className="grid grid-cols-2 gap-3">
-                        {[
-                            { value: 'ONLINE' as const, label: '💻 Online' },
-                            { value: 'IN_PERSON' as const, label: '📍 Presencial' },
-                        ].map((opt) => (
-                            <label
-                                key={opt.value}
-                                className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer hover:bg-slate-50 ${
-                                    values.modality === opt.value ? 'border-indigo-400 bg-indigo-50/50' : 'border-slate-200'
-                                }`}
-                            >
-                                <input
-                                    type="radio"
-                                    name="modality"
-                                    value={opt.value}
-                                    checked={values.modality === opt.value}
-                                    onChange={() => set('modality')(opt.value)}
-                                    className="text-indigo-600 focus:ring-indigo-500"
-                                />
-                                <span className="whitespace-nowrap text-sm font-medium text-slate-800">{opt.label}</span>
-                            </label>
-                        ))}
-                    </div>
-                    <FieldError id="service-modality-error" message={errors.modality} />
-                </fieldset>
+                <ModalityField
+                    prefix="service"
+                    value={values.modality}
+                    onChange={(m) => set('modality')(m)}
+                    error={errors.modality}
+                />
 
                 <div className="pt-2 flex items-center justify-end gap-3">
                     <Link
@@ -201,6 +165,7 @@ export default function ServiceForm({ action, initialValues, submitLabel, pendin
                         Cancelar
                     </Link>
                     <SubmitButton
+                        pending={isPending}
                         pendingLabel={pendingLabel}
                         className="tap bg-indigo-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
                     >

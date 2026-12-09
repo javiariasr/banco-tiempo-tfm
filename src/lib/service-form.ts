@@ -1,5 +1,6 @@
 import type { ServiceModality } from '@prisma/client';
 import { formatHours } from '@/lib/format';
+import type { FormState } from '@/lib/form-state';
 
 /**
  * Reglas y validación del formulario de servicio, comunes al alta y a la
@@ -37,11 +38,7 @@ export type ServiceFormValues = {
 };
 
 /** Estado que devuelve la acción a useActionState cuando algo no es válido */
-export type ServiceFormState = {
-    errors: Partial<Record<ServiceField, string>>;
-    /** Error general (no ligado a un campo) */
-    message?: string;
-};
+export type ServiceFormState = FormState<ServiceField>;
 
 export type ServiceData = {
     title: string;

@@ -8,14 +8,13 @@ import {
     HelpRequestStatus,
     NotificationType,
     Prisma,
-    ServiceModality,
     TransactionType,
 } from '@prisma/client';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { createNotification } from '@/lib/notifications';
-import { HELP_REQUEST_CATEGORIES } from '@/lib/help-requests';
 import { formatHours } from '@/lib/format';
+import { parseHelpRequestForm, type HelpRequestFormState } from '@/lib/help-request-form';
 
 /**
  * Errores de negocio cuyo mensaje se puede mostrar tal cual al usuario. Cualquier
@@ -44,62 +43,44 @@ async function requireUser() {
 }
 
 // 1. Publicar una petición «Busco ayuda». No retiene horas: solo se comprueba
-//    que el autor tenga saldo suficiente en este momento.
-export async function createHelpRequest(formData: FormData) {
+//    que el autor tenga saldo suficiente en este momento. Con useActionState:
+//    si algo no es válido devuelve los errores por campo y el formulario
+//    conserva lo escrito (Hito 5, bloque 5.7).
+export async function createHelpRequest(
+    _prev: HelpRequestFormState,
+    formData: FormData
+): Promise<HelpRequestFormState> {
     const user = await requireUser();
 
-    const title = String(formData.get('title') || '').trim();
-    const description = String(formData.get('description') || '').trim();
-    const category = String(formData.get('category') || '').trim();
-    const modalityRaw = String(formData.get('modality') || '');
-    const hoursRaw = Number(formData.get('hoursOffered'));
-
-    let validationError: string | null = null;
-    if (title.length < 5 || title.length > 100) {
-        validationError = 'El título debe tener entre 5 y 100 caracteres.';
-    } else if (description.length < 15 || description.length > 1500) {
-        validationError = 'La descripción debe tener entre 15 y 1500 caracteres.';
-    } else if (!HELP_REQUEST_CATEGORIES.includes(category)) {
-        validationError = 'Selecciona una categoría válida.';
-    } else if (modalityRaw !== ServiceModality.ONLINE && modalityRaw !== ServiceModality.IN_PERSON) {
-        validationError = 'Selecciona una modalidad válida.';
-    } else if (Number.isNaN(hoursRaw) || hoursRaw < 0.5 || hoursRaw > 10) {
-        validationError = 'Las horas ofrecidas deben estar entre 0.5 y 10.';
-    }
-
-    if (validationError) {
-        redirect(withError('/help-requests/new', validationError));
-    }
-
-    const hoursOffered = Math.round(hoursRaw * 2) / 2;
+    const { data, errors } = parseHelpRequestForm(formData);
+    if (!data) return { errors };
 
     const author = await prisma.user.findUnique({
         where: { id: user.id },
         select: { availableHours: true },
     });
-    if (!author || author.availableHours < hoursOffered) {
-        redirect(
-            withError(
-                '/help-requests/new',
-                'No tienes horas disponibles suficientes para ofrecer esa cantidad.'
-            )
-        );
+    if (!author || author.availableHours < data.hoursOffered) {
+        return {
+            errors: {
+                hoursOffered: `No tienes horas disponibles suficientes: tu saldo es ${formatHours(author?.availableHours ?? 0)}.`,
+            },
+        };
     }
 
-    const helpRequest = await prisma.helpRequest.create({
-        data: {
-            title,
-            description,
-            category,
-            modality: modalityRaw as ServiceModality,
-            hoursOffered,
-            requesterId: user.id,
-        },
-    });
+    let helpRequestId: string;
+    try {
+        const helpRequest = await prisma.helpRequest.create({
+            data: { ...data, requesterId: user.id },
+        });
+        helpRequestId = helpRequest.id;
+    } catch (error) {
+        console.error('Error al publicar la petición de ayuda:', error);
+        return { errors: {}, message: 'No se ha podido publicar la petición. Inténtalo de nuevo.' };
+    }
 
     revalidatePath('/');
     revalidatePath(`/users/${user.id}`);
-    redirect(`/help-requests/${helpRequest.id}?created=1`);
+    redirect(`/help-requests/${helpRequestId}?created=1`);
 }
 
 // 2. Ofrecerse como ayudante (o volver a ofrecerse tras haber retirado la oferta).
