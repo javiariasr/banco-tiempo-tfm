@@ -11,7 +11,7 @@ import {
 } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/utils/supabase/server';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
 import BadgeIcons from '@/components/BadgeIcons';
 import { getBadgesForUsers } from '@/lib/badges';
 import ReportButton from '@/components/ReportButton';
@@ -151,7 +151,7 @@ async function HelpRequestDetail({
         : requester.universityOrArea;
 
     return (
-        <div className="max-w-4xl mx-auto space-y-6">
+        <div className="space-y-6">
             <div>
                 <Link href="/?tab=requests" className="tap text-sm text-indigo-600 hover:underline">
                     ← Volver al tablón «Busco ayuda»
@@ -433,16 +433,10 @@ export default function HelpRequestPage({
     searchParams: Promise<{ error?: string; created?: string; offered?: string; reported?: string }>;
 }) {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="detail">
+            <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando petición...</div>}>
+                <HelpRequestDetail params={params} searchParams={searchParams} />
             </Suspense>
-
-            <main id="main" tabIndex={-1} className="px-4 py-8">
-                <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando petición...</div>}>
-                    <HelpRequestDetail params={params} searchParams={searchParams} />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }

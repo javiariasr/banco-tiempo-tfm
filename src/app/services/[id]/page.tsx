@@ -5,7 +5,7 @@ import { connection } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/utils/supabase/server';
 import { ServiceModality, ServiceStatus } from '@prisma/client';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
 import ReputationSummary from '@/components/ReputationSummary';
 import BadgeIcons from '@/components/BadgeIcons';
 import { getUserBadges } from '@/lib/badges';
@@ -95,7 +95,7 @@ async function ServiceDetailContent({
     const showStickyBar = !isOwner && (!currentUser || (isActive && hasEnoughHours));
 
     return (
-        <div className="max-w-4xl mx-auto space-y-6">
+        <div className="space-y-6">
             <div>
                 <Link href="/" className="tap text-sm text-indigo-600 hover:underline">
                     ← Volver al Marketplace
@@ -408,16 +408,10 @@ export default function ServiceDetailPage({
     searchParams: Promise<{ created?: string; updated?: string; reported?: string; error?: string }>;
 }) {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="detail">
+            <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando ficha del servicio...</div>}>
+                <ServiceDetailContent params={params} searchParams={searchParams} />
             </Suspense>
-
-            <main id="main" tabIndex={-1} className="px-4 py-8">
-                <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando ficha del servicio...</div>}>
-                    <ServiceDetailContent params={params} searchParams={searchParams} />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }

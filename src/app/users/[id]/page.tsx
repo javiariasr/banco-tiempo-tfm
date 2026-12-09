@@ -5,7 +5,7 @@ import { connection } from 'next/server';
 import { HelpRequestStatus, ServiceModality, ServiceStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/utils/supabase/server';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
 import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 import { getUserBadges } from '@/lib/badges';
 import BadgeList from '@/components/BadgeList';
@@ -328,22 +328,16 @@ export default function PublicUserProfilePage({
     params: Promise<{ id: string }>;
 }) {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="detail" className="space-y-6">
+            <div>
+                <Link href="/" className="tap text-sm text-indigo-600 hover:underline">
+                    ← Volver al Marketplace
+                </Link>
+            </div>
+
+            <Suspense fallback={<div className="text-sm text-slate-500">Cargando perfil público...</div>}>
+                <PublicProfileContent params={params} />
             </Suspense>
-
-            <main id="main" tabIndex={-1} className="max-w-4xl mx-auto px-4 py-8 space-y-6">
-                <div>
-                    <Link href="/" className="tap text-sm text-indigo-600 hover:underline">
-                        ← Volver al Marketplace
-                    </Link>
-                </div>
-
-                <Suspense fallback={<div className="text-sm text-slate-500">Cargando perfil público...</div>}>
-                    <PublicProfileContent params={params} />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }

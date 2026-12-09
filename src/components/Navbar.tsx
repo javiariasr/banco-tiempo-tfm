@@ -79,7 +79,7 @@ export default async function Navbar() {
     return (
         <>
         <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
-            <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+            <div className="container-list px-4 h-16 flex items-center justify-between gap-4">
                 <Link href="/" className="flex items-center gap-2 font-bold text-xl text-slate-900 min-h-11">
                     <span>ChronoShare</span>
                     <span className="text-indigo-600">⏳</span>

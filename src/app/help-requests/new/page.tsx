@@ -4,7 +4,7 @@ import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
 import PublishIntentTabs from '@/components/PublishIntentTabs';
 import HelpRequestForm from './HelpRequestForm';
 import { formatHours } from '@/lib/format';
@@ -28,7 +28,7 @@ async function FormContent() {
     const availableHours = dbUser?.availableHours ?? 0;
 
     return (
-        <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
             <div>
                 <Link href="/?tab=requests" className="tap text-sm text-indigo-600 hover:underline">
                     ← Volver al tablón
@@ -64,16 +64,10 @@ async function FormContent() {
 
 export default function NewHelpRequestPage() {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="form">
+            <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando formulario...</div>}>
+                <FormContent />
             </Suspense>
-
-            <main id="main" tabIndex={-1} className="px-4 py-8">
-                <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando formulario...</div>}>
-                    <FormContent />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }

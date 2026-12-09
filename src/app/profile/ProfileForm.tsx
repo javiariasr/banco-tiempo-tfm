@@ -3,9 +3,7 @@
 import { useState } from 'react';
 import { updateProfile } from './actions';
 import Alert from '@/components/Alert';
-import { formatHours, formatRating } from '@/lib/format';
 import SubmitButton from '@/components/SubmitButton';
-import HoursExplainer from '@/components/HoursExplainer';
 import UniversityCombobox from '@/components/UniversityCombobox';
 
 export interface UniversityOption {
@@ -28,10 +26,6 @@ interface InitialProfileData {
     universityId: string;
     campusCenterId: string;
     universityOrArea: string;
-    availableHours: number;
-    heldHours: number;
-    ratingAvg: number;
-    ratingCount: number;
 }
 
 export default function ProfileForm({
@@ -75,32 +69,7 @@ export default function ProfileForm({
     };
 
     return (
-        <div className="space-y-6">
-            {/* Tarjeta resumen de saldo y reputación */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
-                    <p className="text-xs font-medium text-slate-500">Saldo disponible</p>
-                    <p className="text-2xl font-bold text-indigo-600 mt-1">
-                        {formatHours(profile.availableHours)}
-                    </p>
-                </div>
-                <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
-                    <p className="text-xs font-medium text-slate-500">Horas reservadas</p>
-                    <p className="text-2xl font-bold text-amber-700 mt-1">
-                        {formatHours(profile.heldHours)}
-                    </p>
-                    <HoursExplainer id="profile" label="¿Qué son?" />
-                </div>
-                <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-2xs">
-                    <p className="text-xs font-medium text-slate-500">Reputación</p>
-                    <p className="text-2xl font-bold text-slate-900 mt-1">
-                        {profile.ratingCount > 0
-                            ? `⭐ ${formatRating(profile.ratingAvg)} (${profile.ratingCount})`
-                            : 'Sin valoraciones'}
-                    </p>
-                </div>
-            </div>
-
+        <div className="min-w-0 space-y-6">
             {/* Formulario de edición */}
             <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
                 <div>
@@ -145,10 +114,15 @@ export default function ProfileForm({
                             <input
                                 id="profile-correo-electronico"
                                 type="email"
-                                disabled
+                                readOnly
                                 value={profile.email}
-                                className="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-500 cursor-not-allowed"
+                                aria-describedby="profile-email-hint"
+                                className="w-full rounded-lg border border-slate-200 bg-slate-100 px-3 py-2 text-sm text-slate-700"
                             />
+                            {/* Hito 5, P-03: se puede leer y copiar; se explica por qué no se edita */}
+                            <p id="profile-email-hint" className="mt-1 text-xs text-slate-600">
+                                Es tu usuario de acceso y no se puede cambiar.
+                            </p>
                         </div>
                     </div>
 

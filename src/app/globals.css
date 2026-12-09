@@ -86,3 +86,18 @@ body {
     }
   }
 }
+
+/* Tres anchos de página con nombre (Hito 5, G-12): formularios, fichas y
+   listados. Así el borde izquierdo del contenido no «salta» al navegar. */
+@utility container-form {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+@utility container-detail {
+  max-width: 56rem;
+  margin-inline: auto;
+}
+@utility container-list {
+  max-width: 72rem;
+  margin-inline: auto;
+}

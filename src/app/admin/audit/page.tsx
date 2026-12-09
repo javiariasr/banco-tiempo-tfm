@@ -1,7 +1,7 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
 import AdminNav from '@/components/AdminNav';
 import { requireAdminUser } from '@/lib/admin';
 import { auditLedger } from '@/lib/ledger-audit';
@@ -18,7 +18,7 @@ async function AuditContent() {
     const allOk = audit.discrepancies.length === 0 && global.balanced;
 
     return (
-        <div className="max-w-5xl mx-auto space-y-8">
+        <div className="space-y-8">
             <AdminNav active="audit" />
 
             <div>
@@ -135,16 +135,10 @@ async function AuditContent() {
 
 export default function AdminAuditPage() {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="list">
+            <Suspense fallback={<div className="text-center text-sm text-slate-500">Auditando...</div>}>
+                <AuditContent />
             </Suspense>
-
-            <main id="main" tabIndex={-1} className="px-4 py-8">
-                <Suspense fallback={<div className="text-center text-sm text-slate-500">Auditando...</div>}>
-                    <AuditContent />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }

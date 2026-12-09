@@ -5,7 +5,7 @@ import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { ExchangeStatus, HelpOfferStatus, HelpRequestStatus } from '@prisma/client';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
 import { getPendingReminderInfo } from '@/lib/exchange-reminders';
 import { acceptExchange, completeExchange } from './actions';
 import {
@@ -19,7 +19,7 @@ import { HELP_OFFER_STATUS_BADGES, HELP_REQUEST_STATUS_BADGES } from '@/lib/help
 import { formatHours } from '@/lib/format';
 import ConfirmButton from '@/components/ConfirmButton';
 import SubmitButton from '@/components/SubmitButton';
-import HoursExplainer from '@/components/HoursExplainer';
+import BalanceSummary from '@/components/BalanceSummary';
 import { MINUS, TRANSACTION_LABELS, displayTransactionDescription, exchangeHoursLabel } from '@/lib/hours-vocabulary';
 import { getNextStep } from '@/lib/exchange-steps';
 
@@ -220,7 +220,7 @@ async function ExchangesDashboard() {
     };
 
     return (
-        <div className="max-w-6xl mx-auto space-y-8">
+        <div className="space-y-8">
             {/* Cabecera y Resumen de Monedero */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -231,21 +231,12 @@ async function ExchangesDashboard() {
                 </div>
 
                 {dbUser && (
-                    <div className="flex gap-3">
-                        <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
-                            <p className="text-xs text-slate-500">Saldo disponible</p>
-                            <p className="text-xl font-bold text-indigo-600">
-                                {formatHours(dbUser.availableHours)}
-                            </p>
-                        </div>
-                        <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
-                            <p className="text-xs text-slate-500">Horas reservadas</p>
-                            <p className="text-xl font-bold text-amber-700">
-                                {formatHours(dbUser.heldHours)}
-                            </p>
-                            <HoursExplainer id="exchanges" label="¿Qué son?" />
-                        </div>
-                    </div>
+                    <BalanceSummary
+                        availableHours={dbUser.availableHours}
+                        heldHours={dbUser.heldHours}
+                        explainerId="exchanges"
+                        className="sm:w-80 shrink-0"
+                    />
                 )}
             </div>
 
@@ -416,22 +407,16 @@ async function ExchangesDashboard() {
 
 export default function ExchangesPage() {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="list">
+            <Suspense
+                fallback={
+                    <div className="text-center text-sm text-slate-500">
+                        Cargando tus intercambios y movimientos...
+                    </div>
+                }
+            >
+                <ExchangesDashboard />
             </Suspense>
-
-            <main id="main" tabIndex={-1} className="px-4 py-8">
-                <Suspense
-                    fallback={
-                        <div className="text-center text-sm text-slate-500">
-                            Cargando tus intercambios y movimientos...
-                        </div>
-                    }
-                >
-                    <ExchangesDashboard />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }
