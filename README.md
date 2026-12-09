@@ -53,10 +53,19 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Portada para visitantes** (servida con `proxy.ts`), acceso en dos columnas y, en el móvil, filtros en hoja inferior, «Ver más», barra fija «Solicitar» y buscador accesible de universidades.
 * **Pulido visual:** tres anchos de página comunes, pie de página, tarjetas enteras pulsables, vista previa del anuncio al publicar, esqueletos de carga e iconos SVG.
 
+### Hito 6 — Privacidad, Confianza y Credenciales
+* **RGPD:** Política de Privacidad, Condiciones de Uso y Política de Cookies (`/privacy`, `/terms`, `/cookies`); consentimiento obligatorio al registrarse y en el primer acceso con Google (`/bienvenida`).
+* **Control de los propios datos:** exportación completa en JSON y **borrado de la cuenta** que anonimiza los datos personales sin tocar el libro mayor y da de baja al usuario en Supabase Auth.
+* **Cierre presencial con QR:** quien presta el servicio muestra un QR (o un código de 6 cifras) válido 15 minutos; al escanearlo, el intercambio se cierra y paga en una sola transacción y queda «Confirmado en persona». Secretos guardados con hash y límite de intentos.
+* **Pasaporte de Competencias:** PDF con las horas prestadas por categoría, la valoración y un código verificable públicamente en `/verify`.
+* **Acceso más cómodo:** «Recordar mi correo» (desmarcada por defecto) y compatibilidad con gestores de contraseñas.
+* **Pendiente:** todo lo que necesita enviar correos (verificación del correo universitario, enlace mágico y «¿Has olvidado tu contraseña?»). Ver [`docs/HITO6.md`](./docs/HITO6.md#8-pendiente-lo-que-necesita-correo).
+
 ---
 
 ## 🗺️ Hoja de Ruta (hitos futuros)
 
+* **Envío de correos:** verificación del correo universitario (OTP), enlace mágico y recuperación de la contraseña (pendientes del Hito 6).
 * **Tests de toda la aplicación:** cobertura automatizada de la lógica crítica (Escrow, concurrencia, disputas, conservación de horas e insignias) sin dejar datos en la base de datos.
 * **Revisión de seguridad en profundidad:** uno de los últimos hitos, antes de la versión final.
 * **Despliegue:** solo cuando se decida que es la versión final del TFM.
@@ -81,18 +90,24 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 │   ├── HITO3.md                  # Memoria técnica del Hito 3
 │   ├── HITO4.md                  # Memoria técnica del Hito 4 (revisión móvil)
 │   ├── HITO5.md                  # Memoria técnica del Hito 5 (evaluación heurística y refinamiento de la interfaz)
+│   ├── HITO6.md                  # Memoria técnica del Hito 6 (RGPD, cierre con QR y Pasaporte de Competencias)
 │   ├── UX_UI_AUDIT.md            # Auditoría UX/UI v1 (estado inicial, congelada)
 │   ├── UX_UI_AUDIT_v2.md         # Auditoría UX/UI v2 (tras el Hito 5, mismo método)
 │   ├── lighthouse/               # Informes Lighthouse v1 y v2 con su RESUMEN.md
 │   ├── ux-audit/                 # Mediciones de las 24 vistas por tamaño (v1 y v2)
 │   ├── planificacion/            # Especificación de los hitos 6 y 7
-│   └── img/                      # Capturas (hito4, hito5 y auditoría)
+│   └── img/                      # Capturas (hito4, hito5, hito6 y auditoría)
 ├── prisma/
-│   ├── schema.prisma             # Esquema relacional (User, University, CampusCenter, Service, Exchange, Transaction, Review, Notification, Dispute, HelpRequest, HelpOffer, Report, Workshop)
+│   ├── schema.prisma             # Esquema relacional (User, University, CampusCenter, Service, Exchange, Transaction, Review, Notification, Dispute, HelpRequest, HelpOffer, Report, Workshop, CompetencyCertificate)
 │   ├── seed-ruct.ts              # Script de carga del catálogo oficial RUCT
 │   ├── seed-demo.ts              # Datos de demostración solo aditivos (npm run seed:demo)
 │   ├── seed-demo-workshops.ts    # Talleres de demostración solo aditivos (npm run seed:demo-workshops)
 │   ├── seed-demo-admin.ts        # Actividad demo de la cuenta de evaluación, solo aditiva (npm run seed:demo-admin)
+│   ├── seed-demo-borrado.ts      # Cuenta desechable para probar el borrado (npm run seed:demo-borrado)
+│   ├── seed-demo-checkin.ts      # Intercambio presencial para probar el QR (npm run seed:demo-checkin)
+│   ├── seed-demo-certificado.ts  # Pasaporte de la cuenta de evaluación (npm run seed:demo-certificado)
+│   ├── backfill-privacy-consent.ts # Consentimiento de las cuentas anteriores al Hito 6 (aditivo)
+│   ├── fix-ledger-seed-inicial.ts  # Asiento de reserva que faltaba en el script inicial (aditivo)
 │   └── sql/enable-rls.sql        # Activación idempotente de Row Level Security
 ├── scripts/
 │   ├── check-mobile.mjs          # Comprobación automática de la interfaz en móvil (npm run check:mobile)
@@ -102,23 +117,28 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
     ├── app/
     │   ├── admin/                # Consola ADMIN: disputas, denuncias (reports) y auditoría del libro mayor (audit)
     │   ├── api/cron/             # Recordatorio de solicitudes pendientes > 72 h (protegido con CRON_SECRET)
+    │   ├── api/certificates/     # PDF del Pasaporte de Competencias (solo su titular)
     │   ├── api/exchanges/        # Exportación de la sesión a calendario (.ics)
     │   ├── api/notifications/    # Estado de notificaciones del usuario (fallback de tiempo real)
+    │   ├── api/profile/export/   # Exportación de mis datos (RGPD)
     │   ├── api/universities/     # Endpoints REST para selectores en cascada de centros RUCT
     │   ├── auth/callback/        # Gestión de callback OAuth y provisión de nuevos usuarios
+    │   ├── bienvenida/           # Primer acceso con Google: aceptar la privacidad o cancelar el registro
     │   ├── impact/               # Dashboard público de impacto y explicación de las insignias
     │   ├── help-requests/        # Tablón «Busco ayuda»: alta, ficha, ofertas y aceptación atómica
-    │   ├── exchanges/            # Gestión de intercambios, estados, mensajería y reseñas
+    │   ├── exchanges/            # Gestión de intercambios, estados, mensajería, reseñas y cierre con QR (checkin/)
     │   ├── login/                # Acceso y registro (Email + Google OAuth)
     │   ├── notifications/        # Server Actions para marcar notificaciones como leídas
-    │   ├── profile/              # Perfil editable del usuario e historial de transacciones
+    │   ├── privacy/, terms/, cookies/ # Textos legales
+    │   ├── profile/              # Perfil, historial, Pasaporte de Competencias, exportar y borrar la cuenta
     │   ├── services/             # Alta, detalle, edición (/edit) y acciones transaccionales
     │   ├── users/[id]/           # Perfil público de miembros de la comunidad
+    │   ├── verify/               # Verificación pública de pasaportes por código
     │   ├── workshops/            # Talleres grupales: alta, ficha, reservas y cancelación
     │   └── page.tsx              # Marketplace principal (Ofertas / Busco ayuda / Talleres) con filtros avanzados
     ├── components/               # Navbar, MobileTabBar, PageShell, Footer, SubmitButton, ConfirmButton, ServiceForm, UniversityCombobox, ExchangeTimeline…
     ├── lib/                      # Prisma, notificaciones, calendario, control de admin, transiciones de estado y recordatorios
-    └── utils/supabase/           # Clientes SSR y navegador de Supabase
+    └── utils/supabase/           # Clientes SSR, navegador y administración (clave secreta) de Supabase
 ```
 
 ---
@@ -145,7 +165,11 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
    NEXT_PUBLIC_SUPABASE_URL="https://..."
    NEXT_PUBLIC_SUPABASE_ANON_KEY="..."
    CRON_SECRET="..."   # Secreto del endpoint /api/cron/remind-pending-exchanges
+   SUPABASE_SECRET_KEY="sb_secret_..."   # Solo servidor: baja en Supabase Auth al borrar una cuenta
+   GEMINI_API_KEY="..."   # Asistente de IA (src/lib/gemini.ts)
+   NEXT_PUBLIC_APP_URL="http://localhost:3000"   # Opcional: origen de los QR (si falta, se toma de la petición)
    ```
+   La clave secreta está en Supabase → Project Settings → API Keys → *Secret keys*. No debe exponerse nunca en el cliente.
 
 4. **Sincronizar esquema de base de datos y generar cliente Prisma:**
    ```bash
@@ -192,4 +216,5 @@ La cuenta de administrador da acceso a la consola de moderación `/admin/dispute
 * [Detalle técnico del Hito 3 (`docs/HITO3.md`)](./docs/HITO3.md)
 * [Detalle técnico del Hito 4 (`docs/HITO4.md`)](./docs/HITO4.md)
 * [Detalle técnico del Hito 5 (`docs/HITO5.md`)](./docs/HITO5.md), con el apartado «Evaluación Heurística y Refinamiento Iterativo de la Interfaz»
+* [Detalle técnico del Hito 6 (`docs/HITO6.md`)](./docs/HITO6.md): RGPD, cierre presencial con QR, Pasaporte de Competencias y lo pendiente de correo
 * [Auditoría UX/UI v1 (`docs/UX_UI_AUDIT.md`)](./docs/UX_UI_AUDIT.md) y [v2 (`docs/UX_UI_AUDIT_v2.md`)](./docs/UX_UI_AUDIT_v2.md)
