@@ -47,7 +47,7 @@ export async function deleteMyAccount(_prev: DeleteAccountState, formData: FormD
         const { error } = await admin.auth.admin.deleteUser(user.id);
         if (error) console.error('[borrar cuenta] No se pudo borrar el usuario de Auth:', error.message);
     } else {
-        console.warn('[borrar cuenta] Falta SUPABASE_SERVICE_ROLE_KEY: el usuario de Auth no se ha borrado (el acceso queda bloqueado).');
+        console.warn('[borrar cuenta] Falta SUPABASE_SECRET_KEY: el usuario de Auth no se ha borrado (el acceso queda bloqueado).');
     }
 
     revalidatePath('/', 'layout');

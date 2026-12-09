@@ -77,7 +77,7 @@ export async function declineWelcome() {
                 const { error } = await admin.auth.admin.deleteUser(authUser.id);
                 if (error) console.error('[bienvenida] No se pudo borrar el usuario de Auth:', error.message);
             } else {
-                console.warn('[bienvenida] Falta SUPABASE_SERVICE_ROLE_KEY: el usuario de Auth no se ha borrado.');
+                console.warn('[bienvenida] Falta SUPABASE_SECRET_KEY: el usuario de Auth no se ha borrado.');
             }
         }
     }
