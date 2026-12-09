@@ -266,7 +266,7 @@ async function HelpRequestDetail({
                                                             <form action={acceptOffer.bind(null, offer.id)}>
                                                                 <SubmitButton
                                                                     pendingLabel="Aceptando…"
-                                                                    className="tap bg-emerald-600 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-emerald-700 transition cursor-pointer"
+                                                                    className="tap bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-emerald-800 transition cursor-pointer"
                                                                 >
                                                                     Aceptar ({formatHours(helpRequest.hoursOffered)})
                                                                 </SubmitButton>

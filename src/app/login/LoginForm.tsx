@@ -27,11 +27,14 @@ export default function LoginForm({
     initialMode = 'login',
     errorMessage,
     noticeMessage,
+    next,
 }: {
     universities: UniversityOption[];
     initialMode?: 'login' | 'signup';
     errorMessage?: string;
     noticeMessage?: string;
+    /** Página a la que volver tras entrar (p. ej. el QR de cierre, Hito 6.5) */
+    next?: string;
 }) {
     const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
     const [selectedUniversityId, setSelectedUniversityId] = useState('');
@@ -123,6 +126,7 @@ export default function LoginForm({
 
             {mode === 'login' ? (
                 <form action={login} className="space-y-4">
+                    {next && <input type="hidden" name="next" value={next} />}
                     <div>
                         <label htmlFor="login-email" className="block text-sm font-medium text-slate-700 mb-1">
                             Correo electrónico

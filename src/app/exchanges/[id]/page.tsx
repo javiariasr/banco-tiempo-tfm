@@ -22,6 +22,9 @@ import HoursExplainer from '@/components/HoursExplainer';
 import { exchangeHoursLabel } from '@/lib/hours-vocabulary';
 import { ExchangeTimeline, NextStepBox } from '@/components/ExchangeTimeline';
 import { getExchangeTimeline, getNextStep } from '@/lib/exchange-steps';
+import { isCheckinEligible } from '@/lib/checkin';
+import { ProviderCheckin, RequesterCheckin } from './CheckinPanel';
+import { BadgeCheck } from 'lucide-react';
 import { DetailSkeleton } from '@/components/Skeletons';
 import { EXCHANGE_STATUS_BADGES } from '@/lib/exchange-status';
 import StatusBadge from '@/components/StatusBadge';
@@ -39,11 +42,11 @@ async function ExchangeRoomContent({
     searchParams,
 }: {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ error?: string; dispute?: string }>;
+    searchParams: Promise<{ error?: string; dispute?: string; checkin?: string }>;
 }) {
     await connection();
     const { id } = await params;
-    const { error, dispute: disputeNotice } = await searchParams;
+    const { error, dispute: disputeNotice, checkin: checkinNotice } = await searchParams;
 
     const supabase = await createClient();
     const {
@@ -104,6 +107,8 @@ async function ExchangeRoomContent({
     const canCancel = !workshop || (isRequester && !workshopStarted);
     const workshopSplit = workshop ? computeWorkshopSplit(workshop.durationHours, workshop.bookedCount) : null;
 
+    // Cierre presencial con QR (Hito 6.5): sesiones en persona ya aceptadas
+    const checkinEligible = isCheckinEligible(exchange);
     const myReview = exchange.reviews.find((r) => r.authorId === user.id);
     const otherUserName = isRequester ? exchange.provider.name : exchange.requester.name;
     // Preguntas de confirmación (Hito 5, G-01): dicen qué pasa con las horas y a quién afecta
@@ -161,6 +166,12 @@ async function ExchangeRoomContent({
                 </Alert>
             )}
 
+            {checkinNotice === 'ok' && exchange.status === ExchangeStatus.COMPLETED && (
+                <Alert variant="success">
+                    ✅ Sesión confirmada en persona. {isRequester ? `Se han pagado ${formatHours(exchange.hoursAmount)} a ${exchange.provider.name}.` : `Has recibido ${formatHours(exchange.hoursAmount)}.`}
+                </Alert>
+            )}
+
             {disputeNotice === 'opened' && (
                 <div className="p-3.5 rounded-xl bg-amber-50 border border-amber-200 text-sm text-amber-900">
                     ⚠️ Se ha registrado la incidencia. Las horas reservadas quedan congeladas hasta que la moderación resuelva el caso.
@@ -172,6 +183,12 @@ async function ExchangeRoomContent({
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-1">
                         <StatusBadge badge={badge} />
+                        {exchange.inPersonVerifiedAt && (
+                            <span className="ml-2 inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
+                                <BadgeCheck aria-hidden="true" className="size-3.5" />
+                                Confirmado en persona
+                            </span>
+                        )}
                         {exchange.helpRequest && (
                             <Link
                                 href={`/help-requests/${exchange.helpRequest.id}`}
@@ -271,6 +288,17 @@ async function ExchangeRoomContent({
                         </a>
                     )}
                 </NextStepBox>
+
+                {checkinEligible && isProvider && (
+                    <ProviderCheckin exchangeId={exchange.id} otherName={exchange.requester.name} />
+                )}
+                {checkinEligible && isRequester && (
+                    <RequesterCheckin
+                        exchangeId={exchange.id}
+                        otherName={exchange.provider.name}
+                        hoursLabel={hoursLabel}
+                    />
+                )}
 
                 {/* Reparto del pago de un taller: a quién van las horas al confirmar */}
                 {workshop && workshopSplit && exchange.status === ExchangeStatus.ACCEPTED && (
@@ -662,7 +690,7 @@ export default function ExchangeRoomPage({
     searchParams,
 }: {
     params: Promise<{ id: string }>;
-    searchParams: Promise<{ error?: string; dispute?: string }>;
+    searchParams: Promise<{ error?: string; dispute?: string; checkin?: string }>;
 }) {
     return (
         <PageShell width="detail">

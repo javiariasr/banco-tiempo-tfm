@@ -20,7 +20,10 @@ export async function login(formData: FormData) {
     });
 
     if (error) {
-        redirect(`/login?error=${encodeURIComponent('Credenciales incorrectas o usuario no encontrado.')}`);
+        const next = safeNextPath(formData.get('next'));
+        redirect(
+            `/login?error=${encodeURIComponent('Credenciales incorrectas o usuario no encontrado.')}${next !== '/' ? `&next=${encodeURIComponent(next)}` : ''}`
+        );
     }
 
     // Cuenta borrada a petición de su titular (Hito 6.4): aunque Auth la
@@ -31,7 +34,16 @@ export async function login(formData: FormData) {
     }
 
     revalidatePath('/', 'layout');
-    redirect('/');
+    redirect(safeNextPath(formData.get('next')));
+}
+
+/**
+ * Solo rutas internas: «/algo», nunca «//dominio» ni «/\dominio» ni una URL
+ * completa (evita usar el acceso para redirigir a otra web).
+ */
+function safeNextPath(value: FormDataEntryValue | null): string {
+    const next = typeof value === 'string' ? value : '';
+    return /^\/(?![\/\\])/.test(next) ? next : '/';
 }
 
 export async function signup(formData: FormData) {

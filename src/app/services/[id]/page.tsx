@@ -234,7 +234,7 @@ async function ServiceDetailContent({
                                         pendingLabel="Guardando…"
                                         className={`tap w-full py-2.5 px-4 rounded-lg text-sm font-medium transition cursor-pointer ${service.status === ServiceStatus.ACTIVE
                                             ? 'bg-amber-50 text-amber-800 border border-amber-200 hover:bg-amber-100'
-                                            : 'bg-emerald-600 text-white hover:bg-emerald-700'
+                                            : 'bg-emerald-700 text-white hover:bg-emerald-800'
                                             }`}
                                     >
                                         {service.status === ServiceStatus.ACTIVE

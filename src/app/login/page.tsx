@@ -18,10 +18,10 @@ const LOGIN_NOTICES: Record<string, string> = {
 async function LoginContent({
     searchParams,
 }: {
-    searchParams: Promise<{ error?: string; mode?: string; notice?: string }>;
+    searchParams: Promise<{ error?: string; mode?: string; notice?: string; next?: string }>;
 }) {
     await connection();
-    const { error, mode, notice } = await searchParams;
+    const { error, mode, notice, next } = await searchParams;
 
     const universities = await prisma.university.findMany({
         select: {
@@ -38,6 +38,7 @@ async function LoginContent({
             initialMode={mode === 'signup' ? 'signup' : 'login'}
             errorMessage={error}
             noticeMessage={notice ? LOGIN_NOTICES[notice] : undefined}
+            next={next}
         />
     );
 }
@@ -45,7 +46,7 @@ async function LoginContent({
 export default function LoginPage({
     searchParams,
 }: {
-    searchParams: Promise<{ error?: string; mode?: string; notice?: string }>;
+    searchParams: Promise<{ error?: string; mode?: string; notice?: string; next?: string }>;
 }) {
     return (
         <div className="min-h-screen flex flex-col bg-slate-50">

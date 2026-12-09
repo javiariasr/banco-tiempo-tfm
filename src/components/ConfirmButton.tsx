@@ -19,12 +19,12 @@ type Tone = 'danger' | 'primary' | 'neutral';
 
 const TRIGGER: Record<Tone, string> = {
     danger: 'border border-red-200 bg-white text-red-700 hover:bg-red-50',
-    primary: 'bg-emerald-600 text-white hover:bg-emerald-700',
+    primary: 'bg-emerald-700 text-white hover:bg-emerald-800',
     neutral: 'border border-slate-300 bg-white text-slate-800 hover:bg-slate-50',
 };
 const CONFIRM: Record<Tone, string> = {
     danger: 'bg-red-600 text-white hover:bg-red-700',
-    primary: 'bg-emerald-600 text-white hover:bg-emerald-700',
+    primary: 'bg-emerald-700 text-white hover:bg-emerald-800',
     neutral: 'bg-slate-900 text-white hover:bg-indigo-600',
 };
 

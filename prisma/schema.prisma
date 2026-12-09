@@ -201,8 +201,18 @@ model Exchange {
   notes           String?
   scheduledAt     DateTime?
   staleRemindedAt DateTime?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+
+  // Cierre presencial con QR (Hito 6.5). Solo se guardan los hashes del enlace
+  // del QR y del código corto; caducan a los 15 minutos y el código admite
+  // pocos intentos. `inPersonVerifiedAt` deja constancia de que se confirmó en
+  // persona (lo usa el certificado del Hito 6.2).
+  checkinTokenHash   String?
+  checkinCodeHash    String?
+  checkinExpiresAt   DateTime?
+  checkinAttempts    Int       @default(0)
+  inPersonVerifiedAt DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   // Origen del intercambio: EXACTAMENTE uno de los dos (servicio ofertado o
   // petición «Busco ayuda»). La regla se aplica en código: Prisma no admite
