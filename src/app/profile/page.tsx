@@ -10,6 +10,7 @@ import TransactionHistory from './TransactionHistory';
 import { getUserBadges } from '@/lib/badges';
 import BadgeList from '@/components/BadgeList';
 import BalanceSummary from '@/components/BalanceSummary';
+import { ListSkeleton } from '@/components/Skeletons';
 
 async function ProfileContent({
     searchParams,
@@ -156,7 +157,7 @@ export default function ProfilePage({
                 </Link>
             </div>
 
-            <Suspense fallback={<div className="text-sm text-slate-500">Cargando perfil...</div>}>
+            <Suspense fallback={<ListSkeleton label="Cargando tu perfil…" rows={2} withTitle={false} />}>
                 <ProfileContent searchParams={searchParams} />
             </Suspense>
         </PageShell>

@@ -6,6 +6,7 @@ import { createClient } from '@/utils/supabase/server';
 import PageShell from '@/components/PageShell';
 import PublishIntentTabs from '@/components/PublishIntentTabs';
 import NewServiceForm from './NewServiceForm';
+import { FormSkeleton } from '@/components/Skeletons';
 
 async function FormContent() {
     await connection();
@@ -39,8 +40,8 @@ async function FormContent() {
 
 export default function NewServicePage() {
     return (
-        <PageShell width="form">
-            <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando formulario...</div>}>
+        <PageShell width="detail">
+            <Suspense fallback={<FormSkeleton />}>
                 <FormContent />
             </Suspense>
         </PageShell>

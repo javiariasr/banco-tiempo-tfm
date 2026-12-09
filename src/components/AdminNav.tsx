@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { Flag, Scale, ScrollText } from 'lucide-react';
 import { DisputeStatus, ReportStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 
@@ -14,9 +15,9 @@ export default async function AdminNav({ active }: { active: 'disputes' | 'repor
     ]);
 
     const tabs = [
-        { key: 'disputes', href: '/admin/disputes', label: '⚖️ Disputas', count: openDisputes },
-        { key: 'reports', href: '/admin/reports', label: '⚑ Denuncias', count: openReports },
-        { key: 'audit', href: '/admin/audit', label: '🧾 Auditoría', count: 0 },
+        { key: 'disputes', href: '/admin/disputes', label: 'Disputas', icon: Scale, count: openDisputes },
+        { key: 'reports', href: '/admin/reports', label: 'Denuncias', icon: Flag, count: openReports },
+        { key: 'audit', href: '/admin/audit', label: 'Auditoría', icon: ScrollText, count: 0 },
     ] as const;
 
     return (
@@ -32,6 +33,7 @@ export default async function AdminNav({ active }: { active: 'disputes' | 'repor
                                 : 'text-slate-600 hover:text-slate-900'
                             }`}
                     >
+                        <tab.icon aria-hidden="true" className="size-4 shrink-0" />
                         {tab.label}
                         {tab.count > 0 && (
                             <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-xs font-bold leading-none">

@@ -11,6 +11,7 @@ import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 import Alert from '@/components/Alert';
 import { formatHours } from '@/lib/format';
 import ConfirmButton from '@/components/ConfirmButton';
+import { ListSkeleton } from '@/components/Skeletons';
 
 const DISPUTE_BADGES: Record<DisputeStatus, { label: string; style: string }> = {
     OPEN: { label: 'Abierta', style: 'bg-red-100 text-red-800' },
@@ -308,11 +309,7 @@ export default function AdminDisputesPage({
     return (
         <PageShell width="list">
             <Suspense
-                fallback={
-                    <div className="text-center text-sm text-slate-500">
-                        Cargando consola de moderación...
-                    </div>
-                }
+                fallback={<ListSkeleton label="Cargando la consola de moderación…" />}
             >
                 <AdminDisputesContent searchParams={searchParams} />
             </Suspense>

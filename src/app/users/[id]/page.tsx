@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
-import { HelpRequestStatus, ServiceModality, ServiceStatus } from '@prisma/client';
+import { HelpRequestStatus, ServiceStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/utils/supabase/server';
 import PageShell from '@/components/PageShell';
@@ -10,6 +10,8 @@ import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 import { getUserBadges } from '@/lib/badges';
 import BadgeList from '@/components/BadgeList';
 import { formatHours, formatRating } from '@/lib/format';
+import { DetailSkeleton } from '@/components/Skeletons';
+import ModalityLabel from '@/components/ModalityLabel';
 
 async function PublicProfileContent({
     params,
@@ -200,9 +202,7 @@ async function PublicProfileContent({
                                             {service.category}
                                         </span>
                                         <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
-                                            {service.modality === ServiceModality.ONLINE
-                                                ? '💻 Online'
-                                                : '📍 Presencial'}
+                                            <ModalityLabel modality={service.modality} />
                                         </span>
                                     </div>
                                     <h3 className="text-base font-bold text-slate-900 line-clamp-2">
@@ -335,7 +335,7 @@ export default function PublicUserProfilePage({
                 </Link>
             </div>
 
-            <Suspense fallback={<div className="text-sm text-slate-500">Cargando perfil público...</div>}>
+            <Suspense fallback={<DetailSkeleton label="Cargando el perfil…" />}>
                 <PublicProfileContent params={params} />
             </Suspense>
         </PageShell>

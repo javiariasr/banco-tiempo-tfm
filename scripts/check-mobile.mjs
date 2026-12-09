@@ -231,10 +231,18 @@ const CHECK_SCRIPT = `(() => {
             if (!isVisible(el) || inClosedPopover(el)) continue;
             // Enlaces dentro de un párrafo de texto: se excluyen (WCAG 2.5.8, excepción «en línea»)
             if (el.tagName === 'A' && el.closest('p, li') && getComputedStyle(el).display === 'inline') continue;
-            const r = el.getBoundingClientRect();
+            let r = el.getBoundingClientRect();
             // Zona táctil ampliada con ::after (utilidad tap-area)
             const after = getComputedStyle(el, '::after');
-            const extra = after.content !== 'none' && after.position === 'absolute'
+            const hasAfter = after.content !== 'none' && after.position === 'absolute';
+            // Enlace «estirado» (el elemento no está posicionado): su ::after cubre
+            // el antecesor posicionado, p. ej. la tarjeta entera (Hito 5, M-06)
+            if (hasAfter && getComputedStyle(el).position === 'static') {
+                let p = el.parentElement;
+                while (p && p !== document.body && getComputedStyle(p).position === 'static') p = p.parentElement;
+                if (p) r = p.getBoundingClientRect();
+            }
+            const extra = hasAfter
                 ? -(parseFloat(after.top) || 0) - (parseFloat(after.bottom) || 0)
                 : 0;
             if (r.height + extra < 43.5) warnings.push('Zona táctil de ' + Math.round(r.height) + ' px de alto: ' + describe(el));
@@ -255,6 +263,9 @@ const CHECK_SCRIPT = `(() => {
         for (const el of targets) {
             const after = getComputedStyle(el, '::after');
             if (after.content === 'none' || after.position !== 'absolute') continue;
+            // Los enlaces «estirados» cubren la tarjeta a propósito; lo que debe
+            // seguir pulsándose aparte va por encima con z-index (no es un solape)
+            if (getComputedStyle(el).position === 'static') continue;
             const r = el.getBoundingClientRect();
             const zone = {
                 top: r.top + (parseFloat(after.top) || 0),

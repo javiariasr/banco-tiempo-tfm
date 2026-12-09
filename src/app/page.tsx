@@ -2,6 +2,7 @@ import { Suspense } from 'react';
 import PageShell from '@/components/PageShell';
 import HomeHero from '@/components/HomeHero';
 import { MarketplaceGrid, type MarketplaceSearchParams } from './_marketplace/MarketplaceGrid';
+import { CatalogSkeleton } from '@/components/Skeletons';
 
 /**
  * Portada con sesión: saludo con el saldo y el catálogo arriba.
@@ -15,7 +16,7 @@ export default function HomePage({ searchParams }: { searchParams: MarketplaceSe
         <HomeHero />
 
         <section id="catalogo" aria-label="Catálogo" className="scroll-mt-20">
-          <Suspense fallback={<div className="text-slate-500 text-sm">Cargando catálogo...</div>}>
+          <Suspense fallback={<CatalogSkeleton />}>
             <MarketplaceGrid searchParams={searchParams} />
           </Suspense>
         </section>

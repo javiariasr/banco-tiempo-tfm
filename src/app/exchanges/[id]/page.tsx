@@ -22,14 +22,10 @@ import HoursExplainer from '@/components/HoursExplainer';
 import { exchangeHoursLabel } from '@/lib/hours-vocabulary';
 import { ExchangeTimeline, NextStepBox } from '@/components/ExchangeTimeline';
 import { getExchangeTimeline, getNextStep } from '@/lib/exchange-steps';
+import { DetailSkeleton } from '@/components/Skeletons';
+import { EXCHANGE_STATUS_BADGES } from '@/lib/exchange-status';
+import StatusBadge from '@/components/StatusBadge';
 
-const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
-    PENDING: { label: '⏳ Pendiente de respuesta', style: 'bg-amber-100 text-amber-800' },
-    ACCEPTED: { label: '🤝 Aceptado', style: 'bg-blue-100 text-blue-800' },
-    COMPLETED: { label: '✅ Completado', style: 'bg-emerald-100 text-emerald-800' },
-    CANCELLED: { label: '❌ Cancelado', style: 'bg-slate-100 text-slate-600' },
-    DISPUTED: { label: '⚠️ En disputa', style: 'bg-red-100 text-red-800' },
-};
 
 const DISPUTE_STATUS_LABELS: Record<DisputeStatus, { label: string; style: string }> = {
     OPEN: { label: 'En revisión por administración', style: 'bg-red-100 text-red-800' },
@@ -86,7 +82,7 @@ async function ExchangeRoomContent({
 
     const isRequester = exchange.requesterId === user.id;
     const isProvider = exchange.providerId === user.id;
-    const badge = STATUS_BADGES[exchange.status];
+    const badge = EXCHANGE_STATUS_BADGES[exchange.status];
     const isActive =
         exchange.status === ExchangeStatus.PENDING ||
         exchange.status === ExchangeStatus.ACCEPTED;
@@ -175,9 +171,7 @@ async function ExchangeRoomContent({
             <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-1">
-                        <span className={`text-xs font-semibold px-2.5 py-1 rounded-md ${badge.style}`}>
-                            {badge.label}
-                        </span>
+                        <StatusBadge badge={badge} />
                         {exchange.helpRequest && (
                             <Link
                                 href={`/help-requests/${exchange.helpRequest.id}`}
@@ -550,11 +544,7 @@ async function ExchangeRoomContent({
                         <h2 className="text-base font-bold text-slate-900">
                             ⚖️ Detalle de la disputa
                         </h2>
-                        <span
-                            className={`text-xs font-semibold px-2.5 py-1 rounded-md ${DISPUTE_STATUS_LABELS[exchange.dispute.status].style}`}
-                        >
-                            {DISPUTE_STATUS_LABELS[exchange.dispute.status].label}
-                        </span>
+                        <StatusBadge badge={DISPUTE_STATUS_LABELS[exchange.dispute.status]} />
                     </div>
                     <p className="text-xs text-slate-500">
                         Abierta por{' '}
@@ -677,11 +667,7 @@ export default function ExchangeRoomPage({
     return (
         <PageShell width="detail">
             <Suspense
-                fallback={
-                    <div className="text-center text-sm text-slate-500">
-                        Cargando sala de intercambio...
-                    </div>
-                }
+                fallback={<DetailSkeleton label="Cargando la sala del intercambio…" />}
             >
                 <ExchangeRoomContent params={params} searchParams={searchParams} />
             </Suspense>

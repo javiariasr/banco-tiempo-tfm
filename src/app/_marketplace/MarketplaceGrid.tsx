@@ -5,6 +5,7 @@
  * La carpeta empieza por «_»: es privada y no crea ninguna ruta.
  */
 import Link from 'next/link';
+import { HandHelping, Lightbulb, Users } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import {
   HelpOfferStatus,
@@ -18,6 +19,7 @@ import MarketplaceFilters from '@/components/MarketplaceFilters';
 import { createClient } from '@/utils/supabase/server';
 import { connection } from 'next/server';
 import BadgeIcons from '@/components/BadgeIcons';
+import CardHeader from '@/components/CardHeader';
 import { getBadgesForUsers, type UserBadge } from '@/lib/badges';
 import { formatHours, PROVIDER_CAP_MULTIPLIER } from '@/lib/workshops';
 import { formatRating } from '@/lib/format';
@@ -58,7 +60,6 @@ const authorCardSelect = {
   ratingAvg: true,
   ratingCount: true,
   university: { select: { name: true, acronym: true } },
-  campusCenter: { select: { name: true } },
 } satisfies Prisma.UserSelect;
 
 type AuthorCard = Prisma.UserGetPayload<{ select: typeof authorCardSelect }>;
@@ -80,60 +81,28 @@ function AuthorFooter({
     <div className="min-w-0">
       {/* Nombre e insignias en la misma línea y separados: las zonas táctiles
           ampliadas (tap-area) crecen en vertical y así no pisan otro control
-          (Hito 5, M-07; WCAG 2.5.8). */}
+          (Hito 5, M-07; WCAG 2.5.8). Van por encima (z-10) del enlace que
+          cubre la tarjeta, para seguir abriendo el perfil (M-06). */}
       <div className="flex items-center gap-2 min-w-0">
         <Link
           href={`/users/${author.id}`}
-          className="tap-area text-sm font-semibold text-slate-800 hover:text-indigo-600 transition truncate"
+          className="tap-area relative z-10 text-sm font-semibold text-slate-800 hover:text-indigo-600 transition truncate"
         >
           {author.name}
         </Link>
         {badges.some((b) => b.earned) && (
-          <span className="shrink-0">
+          <span className="relative z-10 shrink-0">
             <BadgeIcons badges={badges} uid={cardId} />
           </span>
         )}
       </div>
-      <p className="text-xs text-slate-500 truncate">
+      {/* Metadatos en una sola línea (Hito 5, M-06) */}
+      <p className="text-xs text-slate-600 truncate">
         {author.ratingCount > 0
           ? `⭐ ${formatRating(author.ratingAvg)} (${author.ratingCount})`
           : 'Nuevo miembro'}
-        {affiliationLabel ? ` · 🎓 ${affiliationLabel}` : ''}
+        {affiliationLabel ? ` · ${affiliationLabel}` : ''}
       </p>
-      {author.campusCenter && (
-        <p className="text-xs text-slate-500 truncate mt-0.5">
-          🏛️ {author.campusCenter.name}
-        </p>
-      )}
-    </div>
-  );
-}
-
-function CardHeader({
-  category,
-  modality,
-  title,
-  description,
-}: {
-  category: string;
-  modality: ServiceModality;
-  title: string;
-  description: string;
-}) {
-  return (
-    <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700">
-          {category}
-        </span>
-        <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
-          {modality === ServiceModality.ONLINE ? '💻 Online' : '📍 Presencial'}
-        </span>
-      </div>
-
-      <h2 className="text-lg font-bold text-slate-900 line-clamp-2">{title}</h2>
-
-      <p className="text-sm text-slate-600 line-clamp-3">{description}</p>
     </div>
   );
 }
@@ -157,9 +126,9 @@ function MarketplaceTabs({
   };
 
   const tabs = [
-    { key: 'offers', label: '💡 Ofertas' },
-    { key: 'requests', label: '🙋 Busco ayuda' },
-    { key: 'workshops', label: '👥 Talleres' },
+    { key: 'offers', label: 'Ofertas', icon: Lightbulb },
+    { key: 'requests', label: 'Busco ayuda', icon: HandHelping },
+    { key: 'workshops', label: 'Talleres', icon: Users },
   ] as const;
 
   return (
@@ -169,11 +138,12 @@ function MarketplaceTabs({
           key={tab.key}
           href={buildHref(tab.key)}
           aria-current={activeTab === tab.key ? 'page' : undefined}
-          className={`tap justify-center text-center px-1.5 sm:px-4 py-2 rounded-lg sm:whitespace-nowrap transition ${activeTab === tab.key
+          className={`tap flex items-center justify-center gap-1.5 text-center px-1.5 sm:px-4 py-2 rounded-lg sm:whitespace-nowrap transition ${activeTab === tab.key
             ? 'bg-indigo-600 text-white'
             : 'text-slate-600 hover:text-slate-900'
             }`}
         >
+          <tab.icon aria-hidden="true" className="size-4 shrink-0" />
           {tab.label}
         </Link>
       ))}
@@ -442,17 +412,20 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
               return (
                 <div
                   key={workshop.id}
-                  className="bg-white rounded-2xl border border-violet-100 p-6 flex flex-col justify-between shadow-2xs hover:shadow-md transition"
+                  className="group relative bg-white rounded-2xl border border-violet-100 p-6 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-violet-300 transition"
                 >
                   <CardHeader
                     category={workshop.category}
                     modality={workshop.modality}
                     title={workshop.title}
                     description={workshop.description}
+                    href={`/workshops/${workshop.id}`}
+                    price={`${formatHours(workshop.durationHours)} por persona`}
+                    priceClass="bg-violet-100 text-violet-800"
                   />
                   <div className="mt-3 space-y-1 text-xs">
                     <p className="font-semibold text-slate-700 first-letter:uppercase">
-                      📅 {workshopDateFormatter.format(workshop.scheduledAt)} · ⏱️ {formatHours(workshop.durationHours)}
+                      📅 {workshopDateFormatter.format(workshop.scheduledAt)}
                     </p>
                     <p className={seatsLeft === 0 ? 'text-amber-700 font-semibold' : 'text-slate-500'}>
                       {seatsLeft === 0
@@ -467,14 +440,9 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
                       badges={badgesByUser.get(workshop.provider.id) ?? []}
                       cardId={workshop.id}
                     />
-                    <Link
-                      href={`/workshops/${workshop.id}`}
-                      className="tap shrink-0 bg-violet-600 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-violet-700 transition"
-                    >
-                      {formatHours(workshop.durationHours)} · Ver
-                      {/* Nombre accesible único por tarjeta (Hito 5, M-08) */}
-                      <span className="sr-only">: {workshop.title}</span>
-                    </Link>
+                    <span aria-hidden="true" className="shrink-0 text-sm font-semibold text-violet-700">
+                      Ver taller →
+                    </span>
                   </div>
                 </div>
               );
@@ -483,13 +451,16 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
             ? helpRequests.map((request) => (
               <div
                 key={request.id}
-                className="bg-white rounded-2xl border border-rose-100 p-6 flex flex-col justify-between shadow-2xs hover:shadow-md transition"
+                className="group relative bg-white rounded-2xl border border-rose-100 p-6 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-rose-300 transition"
               >
                 <CardHeader
                   category={request.category}
                   modality={request.modality}
                   title={request.title}
                   description={request.description}
+                  href={`/help-requests/${request.id}`}
+                  price={`Ofrece ${formatHours(request.hoursOffered)}`}
+                  priceClass="bg-rose-100 text-rose-800"
                 />
                 <p className="text-xs text-slate-500 mt-3">
                   {request._count.offers === 0
@@ -503,25 +474,25 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
                     badges={badgesByUser.get(request.requester.id) ?? []}
                     cardId={request.id}
                   />
-                  <Link
-                    href={`/help-requests/${request.id}`}
-                    className="tap shrink-0 bg-rose-600 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-rose-700 transition"
-                  >
-                    Ofrece {formatHours(request.hoursOffered)}
-                  </Link>
+                  <span aria-hidden="true" className="shrink-0 text-sm font-semibold text-rose-700">
+                    Ofrecerme →
+                  </span>
                 </div>
               </div>
             ))
             : services.map((service) => (
               <div
                 key={service.id}
-                className="bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between shadow-2xs hover:shadow-md transition"
+                className="group relative bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-indigo-300 transition"
               >
                 <CardHeader
                   category={service.category}
                   modality={service.modality}
                   title={service.title}
                   description={service.description}
+                  href={`/services/${service.id}`}
+                  price={formatHours(service.hoursCost)}
+                  priceClass="bg-slate-900 text-white"
                 />
 
                 <div className="pt-5 mt-5 border-t border-slate-100 flex items-center justify-between gap-3">
@@ -530,13 +501,9 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
                     badges={badgesByUser.get(service.provider.id) ?? []}
                     cardId={service.id}
                   />
-                  <Link
-                    href={`/services/${service.id}`}
-                    className="tap shrink-0 bg-slate-900 text-white px-3.5 py-2 rounded-lg text-sm font-semibold hover:bg-indigo-600 transition"
-                  >
-                    {formatHours(service.hoursCost)} · Ver
-                    <span className="sr-only">: {service.title}</span>
-                  </Link>
+                  <span aria-hidden="true" className="shrink-0 text-sm font-semibold text-indigo-700">
+                    Ver →
+                  </span>
                 </div>
               </div>
                         ))}

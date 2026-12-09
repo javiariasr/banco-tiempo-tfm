@@ -6,6 +6,7 @@ import AdminNav from '@/components/AdminNav';
 import { requireAdminUser } from '@/lib/admin';
 import { auditLedger } from '@/lib/ledger-audit';
 import { formatHours } from '@/lib/format';
+import { ListSkeleton } from '@/components/Skeletons';
 
 const fmt = (h: number) => `${formatHours(h)}`;
 const fmtDiff = (h: number) => (Math.abs(h) < 0.001 ? '—' : `${h > 0 ? '+' : ''}${formatHours(h)}`);
@@ -136,7 +137,7 @@ async function AuditContent() {
 export default function AdminAuditPage() {
     return (
         <PageShell width="list">
-            <Suspense fallback={<div className="text-center text-sm text-slate-500">Auditando...</div>}>
+            <Suspense fallback={<ListSkeleton label="Calculando la auditoría…" />}>
                 <AuditContent />
             </Suspense>
         </PageShell>

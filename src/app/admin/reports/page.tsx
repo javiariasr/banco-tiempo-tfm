@@ -10,6 +10,7 @@ import { REPORT_NOTE_MAX, REPORT_REASON_LABELS, REPORT_STATUS_BADGES } from '@/l
 import { resolveReport } from './actions';
 import Alert from '@/components/Alert';
 import ConfirmButton from '@/components/ConfirmButton';
+import { ListSkeleton } from '@/components/Skeletons';
 
 const dateFormatter = new Intl.DateTimeFormat('es-ES', {
     dateStyle: 'medium',
@@ -254,7 +255,7 @@ export default function AdminReportsPage({
 }) {
     return (
         <PageShell width="list">
-            <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando denuncias...</div>}>
+            <Suspense fallback={<ListSkeleton label="Cargando las denuncias…" />}>
                 <AdminReportsContent searchParams={searchParams} />
             </Suspense>
         </PageShell>

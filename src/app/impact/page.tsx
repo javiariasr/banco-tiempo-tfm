@@ -5,6 +5,7 @@ import PageShell from '@/components/PageShell';
 import { getImpactStats, MIN_ACTIVE_USERS_FOR_RANKING, type RankingEntry } from '@/lib/impact';
 import { BADGE_DEFINITIONS } from '@/lib/badges';
 import CommunityFundExplainer from '@/components/CommunityFundExplainer';
+import { ListSkeleton } from '@/components/Skeletons';
 
 // Página PÚBLICA: solo muestra cifras agregadas y anónimas, sin datos personales.
 
@@ -303,7 +304,7 @@ async function ImpactContent() {
 export default function ImpactPage() {
     return (
         <PageShell width="list">
-            <Suspense fallback={<div className="text-center text-sm text-slate-500">Calculando impacto...</div>}>
+            <Suspense fallback={<ListSkeleton label="Calculando el impacto…" />}>
                 <ImpactContent />
             </Suspense>
         </PageShell>

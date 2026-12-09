@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { ArrowLeftRight, BarChart3, House, Plus, UserRound } from 'lucide-react';
 
 const PUBLISH_PATHS = ['/services/new', '/help-requests/new', '/workshops/new'];
 
@@ -14,17 +15,17 @@ export default function MobileTabBar({ pendingActionsCount }: { pendingActionsCo
     const pathname = usePathname();
 
     const tabs = [
-        { href: '/', icon: '🏠', label: 'Inicio', active: pathname === '/' },
+        { href: '/', icon: House, label: 'Inicio', active: pathname === '/' },
         {
             href: '/exchanges',
-            icon: '🔄',
+            icon: ArrowLeftRight,
             label: 'Intercambios',
             active: pathname.startsWith('/exchanges'),
             badge: pendingActionsCount,
         },
-        { href: '/services/new', icon: '➕', label: 'Publicar', active: PUBLISH_PATHS.includes(pathname), primary: true },
-        { href: '/impact', icon: '📊', label: 'Impacto', active: pathname.startsWith('/impact') },
-        { href: '/profile', icon: '👤', label: 'Perfil', active: pathname.startsWith('/profile') },
+        { href: '/services/new', icon: Plus, label: 'Publicar', active: PUBLISH_PATHS.includes(pathname), primary: true },
+        { href: '/impact', icon: BarChart3, label: 'Impacto', active: pathname.startsWith('/impact') },
+        { href: '/profile', icon: UserRound, label: 'Perfil', active: pathname.startsWith('/profile') },
     ];
 
     return (
@@ -43,12 +44,13 @@ export default function MobileTabBar({ pendingActionsCount }: { pendingActionsCo
                                 }`}
                         >
                             <span
-                                className={`relative inline-flex items-center justify-center text-lg leading-none ${tab.primary
+                                className={`relative inline-flex items-center justify-center leading-none ${tab.primary
                                         ? 'w-10 h-8 rounded-xl bg-indigo-600 text-white shadow-sm'
                                         : `w-10 h-8 rounded-xl ${tab.active ? 'bg-indigo-50' : ''}`
                                     }`}
                             >
-                                <span className={tab.primary ? 'brightness-0 invert' : ''}>{tab.icon}</span>
+                                {/* Iconos SVG con currentColor: siguen el color activo (Hito 5, G-13) */}
+                                <tab.icon aria-hidden="true" className="size-5" strokeWidth={tab.primary ? 2.75 : 2} />
                                 {tab.badge ? (
                                     <span
                                         aria-label={`${tab.badge} ${tab.badge === 1 ? 'acción pendiente' : 'acciones pendientes'}`}

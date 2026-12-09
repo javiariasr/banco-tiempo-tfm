@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/utils/supabase/server';
-import { ServiceModality, ServiceStatus } from '@prisma/client';
+import { ServiceStatus } from '@prisma/client';
 import PageShell from '@/components/PageShell';
 import ReputationSummary from '@/components/ReputationSummary';
 import BadgeIcons from '@/components/BadgeIcons';
@@ -15,6 +15,8 @@ import Alert from '@/components/Alert';
 import { formatHours, formatHoursLong, formatRating } from '@/lib/format';
 import SubmitButton from '@/components/SubmitButton';
 import HoursExplainer from '@/components/HoursExplainer';
+import { DetailSkeleton } from '@/components/Skeletons';
+import ModalityLabel from '@/components/ModalityLabel';
 
 async function ServiceDetailContent({
     params,
@@ -141,7 +143,7 @@ async function ServiceDetailContent({
                             {service.category}
                         </span>
                         <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
-                            {service.modality === ServiceModality.ONLINE ? '💻 Online' : '📍 Presencial'}
+                            <ModalityLabel modality={service.modality} />
                         </span>
                         {service.status === ServiceStatus.PAUSED && (
                             <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-100 text-amber-800">
@@ -409,7 +411,7 @@ export default function ServiceDetailPage({
 }) {
     return (
         <PageShell width="detail">
-            <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando ficha del servicio...</div>}>
+            <Suspense fallback={<DetailSkeleton label="Cargando la ficha del servicio…" />}>
                 <ServiceDetailContent params={params} searchParams={searchParams} />
             </Suspense>
         </PageShell>

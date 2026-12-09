@@ -3,6 +3,7 @@ import type { Metadata } from 'next';
 import PageShell from '@/components/PageShell';
 import VisitorLanding from '@/components/VisitorLanding';
 import { MarketplaceGrid, type MarketplaceSearchParams } from '../_marketplace/MarketplaceGrid';
+import { CatalogSkeleton } from '@/components/Skeletons';
 
 /**
  * Portada para visitantes (Hito 5, M-01). src/proxy.ts la sirve en «/» cuando
@@ -19,7 +20,7 @@ export default function VisitorHomePage({ searchParams }: { searchParams: Market
             <VisitorLanding />
 
             <section id="catalogo" aria-label="Catálogo" className="scroll-mt-20">
-                <Suspense fallback={<div className="text-slate-500 text-sm">Cargando catálogo...</div>}>
+                <Suspense fallback={<CatalogSkeleton />}>
                     <MarketplaceGrid searchParams={searchParams} />
                 </Suspense>
             </section>

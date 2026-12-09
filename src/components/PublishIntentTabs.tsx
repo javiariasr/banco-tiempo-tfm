@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { HandHelping, Lightbulb, Users } from 'lucide-react';
 
 /**
  * Selector del flujo unificado «+ Publicar»: el usuario elige si ofrece su
@@ -6,9 +7,9 @@ import Link from 'next/link';
  */
 export default function PublishIntentTabs({ active }: { active: 'offer' | 'request' | 'workshop' }) {
     const tabs = [
-        { key: 'offer', href: '/services/new', label: '💡 Ofrezco mi tiempo' },
-        { key: 'request', href: '/help-requests/new', label: '🙋 Necesito ayuda' },
-        { key: 'workshop', href: '/workshops/new', label: '👥 Organizo un taller' },
+        { key: 'offer', href: '/services/new', label: 'Ofrezco mi tiempo', icon: Lightbulb },
+        { key: 'request', href: '/help-requests/new', label: 'Necesito ayuda', icon: HandHelping },
+        { key: 'workshop', href: '/workshops/new', label: 'Organizo un taller', icon: Users },
     ] as const;
 
     return (
@@ -18,11 +19,12 @@ export default function PublishIntentTabs({ active }: { active: 'offer' | 'reque
                     key={tab.key}
                     href={tab.href}
                     aria-current={active === tab.key ? 'page' : undefined}
-                    className={`tap flex items-center justify-center text-center leading-tight px-2 py-2 rounded-lg transition ${active === tab.key
+                    className={`tap flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-center leading-tight px-2 py-2 rounded-lg transition ${active === tab.key
                             ? 'bg-white text-indigo-700 shadow-2xs'
                             : 'text-slate-600 hover:text-slate-900'
                         }`}
                 >
+                    <tab.icon aria-hidden="true" className="size-4 shrink-0" />
                     {tab.label}
                 </Link>
             ))}

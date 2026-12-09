@@ -7,7 +7,7 @@ import { computeWorkshopSplit, formatHours, WORKSHOP_LIMITS } from '@/lib/worksh
 import { createWorkshop } from '../actions';
 import SubmitButton from '@/components/SubmitButton';
 import Alert from '@/components/Alert';
-import { FieldError, ModalityField, describedBy, fieldClass, useFocusFirstError, submitWithoutReset } from '@/components/FormField';
+import { CharCount, FieldError, ModalityField, describedBy, fieldClass, useFocusFirstError, submitWithoutReset } from '@/components/FormField';
 import { SERVICE_LIMITS } from '@/lib/service-form';
 import type { WorkshopField, WorkshopFormState } from '@/lib/workshop-form';
 
@@ -89,8 +89,9 @@ export default function WorkshopForm({ categories }: { categories: string[] }) {
                     onChange={(e) => setTitle(e.target.value)}
                     placeholder="Ej. Introducción a Git y GitHub en 90 minutos"
                     className={fieldClass(Boolean(errors.title))}
-                    {...aria('title')}
+                    {...aria('title', 'workshop-title-count')}
                 />
+                <CharCount id="workshop-title-count" length={title.length} max={SERVICE_LIMITS.titleMax} />
                 <FieldError id="workshop-title-error" message={errors.title} />
             </div>
 
@@ -111,9 +112,12 @@ export default function WorkshopForm({ categories }: { categories: string[] }) {
                     className={fieldClass(Boolean(errors.description))}
                     {...aria('description', 'workshop-description-hint')}
                 />
-                <p id="workshop-description-hint" className="mt-1 text-xs text-slate-500">
-                    Entre {SERVICE_LIMITS.descriptionMin} y {SERVICE_LIMITS.descriptionMax} caracteres.
-                </p>
+                <CharCount
+                    id="workshop-description-hint"
+                    length={description.length}
+                    max={SERVICE_LIMITS.descriptionMax}
+                    hint={`Mínimo ${SERVICE_LIMITS.descriptionMin} caracteres.`}
+                />
                 <FieldError id="workshop-description-error" message={errors.description} />
             </div>
 

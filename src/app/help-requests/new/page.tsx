@@ -8,6 +8,7 @@ import PageShell from '@/components/PageShell';
 import PublishIntentTabs from '@/components/PublishIntentTabs';
 import HelpRequestForm from './HelpRequestForm';
 import { formatHours } from '@/lib/format';
+import { FormSkeleton } from '@/components/Skeletons';
 
 async function FormContent() {
     await connection();
@@ -65,7 +66,7 @@ async function FormContent() {
 export default function NewHelpRequestPage() {
     return (
         <PageShell width="form">
-            <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando formulario...</div>}>
+            <Suspense fallback={<FormSkeleton />}>
                 <FormContent />
             </Suspense>
         </PageShell>

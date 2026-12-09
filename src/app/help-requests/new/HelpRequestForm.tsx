@@ -4,7 +4,7 @@ import { useActionState, useRef, useState } from 'react';
 import Link from 'next/link';
 import Alert from '@/components/Alert';
 import SubmitButton from '@/components/SubmitButton';
-import { FieldError, ModalityField, describedBy, fieldClass, useFocusFirstError, submitWithoutReset } from '@/components/FormField';
+import { CharCount, FieldError, ModalityField, describedBy, fieldClass, useFocusFirstError, submitWithoutReset } from '@/components/FormField';
 import { formatHours } from '@/lib/format';
 import { HELP_REQUEST_CATEGORIES, HELP_REQUEST_HOURS_OPTIONS } from '@/lib/help-requests';
 import type { HelpRequestField, HelpRequestFormState } from '@/lib/help-request-form';
@@ -58,8 +58,9 @@ export default function HelpRequestForm({ availableHours }: { availableHours: nu
                         onChange={(e) => set('title')(e.target.value)}
                         placeholder="Ej. Busco ayuda para preparar el examen de Estadística"
                         className={fieldClass(Boolean(errors.title))}
-                        {...aria('title')}
+                        {...aria('title', 'help-title-count')}
                     />
+                    <CharCount id="help-title-count" length={values.title.length} max={SERVICE_LIMITS.titleMax} />
                     <FieldError id="help-title-error" message={errors.title} />
                 </div>
 
@@ -80,9 +81,12 @@ export default function HelpRequestForm({ availableHours }: { availableHours: nu
                         className={fieldClass(Boolean(errors.description))}
                         {...aria('description', 'help-description-hint')}
                     />
-                    <p id="help-description-hint" className="mt-1 text-xs text-slate-500">
-                        Entre {SERVICE_LIMITS.descriptionMin} y {SERVICE_LIMITS.descriptionMax} caracteres.
-                    </p>
+                    <CharCount
+                        id="help-description-hint"
+                        length={values.description.length}
+                        max={SERVICE_LIMITS.descriptionMax}
+                        hint={`Mínimo ${SERVICE_LIMITS.descriptionMin} caracteres.`}
+                    />
                     <FieldError id="help-description-error" message={errors.description} />
                 </div>
 

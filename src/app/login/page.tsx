@@ -4,6 +4,7 @@ import Footer from '@/components/Footer';
 import { connection } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import LoginForm from './LoginForm';
+import { FormSkeleton } from '@/components/Skeletons';
 
 async function LoginContent({
     searchParams,
@@ -71,7 +72,7 @@ export default function LoginPage({
                     </div>
 
                     <div className="flex flex-col items-center">
-                        <Suspense fallback={<div className="text-sm text-slate-500">Cargando acceso...</div>}>
+                        <Suspense fallback={<FormSkeleton label="Cargando el acceso…" />}>
                             <LoginContent searchParams={searchParams} />
                         </Suspense>
 

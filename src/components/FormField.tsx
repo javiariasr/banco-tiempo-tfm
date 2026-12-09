@@ -2,6 +2,7 @@
 
 import { startTransition, useEffect, type FormEvent, type RefObject } from 'react';
 import type { FieldErrors } from '@/lib/form-state';
+import ModalityLabel from '@/components/ModalityLabel';
 
 /**
  * Piezas comunes de los formularios de publicación (servicio, petición de ayuda
@@ -22,6 +23,22 @@ export function FieldError({ id, message }: { id: string; message?: string }) {
     return (
         <p id={id} className="mt-1 text-sm text-red-700">
             {message}
+        </p>
+    );
+}
+
+/**
+ * Ayuda bajo un campo de texto con el contador de caracteres a la derecha
+ * («42 / 100»): los límites existían pero no se veían (Hito 5, N-01).
+ * El contador no se anuncia en cada pulsación; el lector lo lee como ayuda.
+ */
+export function CharCount({ id, length, max, hint }: { id: string; length: number; max: number; hint?: string }) {
+    return (
+        <p id={id} className="mt-1 flex justify-between gap-3 text-xs text-slate-600">
+            <span>{hint}</span>
+            <span className={`shrink-0 tabular-nums ${length > max ? 'text-red-700 font-semibold' : ''}`}>
+                {length} / {max}
+            </span>
         </p>
     );
 }
@@ -60,8 +77,8 @@ export function submitWithoutReset(formAction: (formData: FormData) => void) {
 }
 
 const MODALITY_OPTIONS = [
-    { value: 'ONLINE' as const, label: '💻 Online' },
-    { value: 'IN_PERSON' as const, label: '📍 Presencial' },
+    { value: 'ONLINE' as const },
+    { value: 'IN_PERSON' as const },
 ];
 
 /** Modalidad con dos tarjetas de opción (el mismo control en los tres formularios) */
@@ -95,7 +112,9 @@ export function ModalityField({
                             onChange={() => onChange(opt.value)}
                             className="text-indigo-600 focus:ring-indigo-500"
                         />
-                        <span className="whitespace-nowrap text-sm font-medium text-slate-800">{opt.label}</span>
+                        <span className="whitespace-nowrap text-sm font-medium text-slate-800">
+                            <ModalityLabel modality={opt.value} />
+                        </span>
                     </label>
                 ))}
             </div>

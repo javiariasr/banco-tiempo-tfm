@@ -7,6 +7,7 @@ import PageShell from '@/components/PageShell';
 import PublishIntentTabs from '@/components/PublishIntentTabs';
 import { HELP_REQUEST_CATEGORIES } from '@/lib/help-requests';
 import WorkshopForm from './WorkshopForm';
+import { FormSkeleton } from '@/components/Skeletons';
 
 async function FormContent() {
     await connection();
@@ -41,7 +42,7 @@ async function FormContent() {
 export default function NewWorkshopPage() {
     return (
         <PageShell width="form">
-            <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando formulario...</div>}>
+            <Suspense fallback={<FormSkeleton />}>
                 <FormContent />
             </Suspense>
         </PageShell>

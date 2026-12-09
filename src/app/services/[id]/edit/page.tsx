@@ -7,6 +7,7 @@ import { prisma } from '@/lib/prisma';
 import PageShell from '@/components/PageShell';
 import { updateService } from '../actions';
 import ServiceForm from '@/components/ServiceForm';
+import { FormSkeleton } from '@/components/Skeletons';
 
 async function EditServiceContent({
     params,
@@ -77,8 +78,8 @@ async function EditServiceContent({
 
 export default function EditServicePage({ params }: { params: Promise<{ id: string }> }) {
     return (
-        <PageShell width="form">
-            <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando servicio...</div>}>
+        <PageShell width="detail">
+            <Suspense fallback={<FormSkeleton label="Cargando el servicio…" />}>
                 <EditServiceContent params={params} />
             </Suspense>
         </PageShell>

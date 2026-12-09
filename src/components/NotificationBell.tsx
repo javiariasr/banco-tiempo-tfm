@@ -3,6 +3,28 @@
 import { useCallback, useEffect, useMemo, useRef, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { NotificationType } from '@prisma/client';
+import {
+    AlertTriangle,
+    Ban,
+    Bell,
+    CalendarDays,
+    CalendarX,
+    CheckCircle2,
+    Clock,
+    Flag,
+    Handshake,
+    HandHelping,
+    Hourglass,
+    Inbox,
+    MessageCircle,
+    PartyPopper,
+    Scale,
+    ShieldCheck,
+    Star,
+    Users,
+    XCircle,
+    type LucideIcon,
+} from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
 import {
     markAllNotificationsRead,
@@ -19,25 +41,26 @@ export interface NotificationItem {
     createdAt: string;
 }
 
-const TYPE_ICONS: Record<NotificationType, string> = {
-    EXCHANGE_REQUESTED: '⏳',
-    EXCHANGE_ACCEPTED: '🤝',
-    EXCHANGE_COMPLETED: '✅',
-    EXCHANGE_CANCELLED: '❌',
-    EXCHANGE_SCHEDULED: '📅',
-    EXCHANGE_DISPUTED: '⚠️',
-    DISPUTE_RESOLVED: '⚖️',
-    EXCHANGE_PENDING_REMINDER: '⌛',
-    NEW_MESSAGE: '💬',
-    NEW_REVIEW: '⭐',
-    HELP_OFFER_RECEIVED: '🙋',
-    HELP_OFFER_ACCEPTED: '🎉',
-    HELP_OFFER_NOT_SELECTED: '📭',
-    REPORT_CREATED: '⚑',
-    REPORT_RESOLVED: '🛡️',
-    CONTENT_REMOVED: '🚫',
-    WORKSHOP_BOOKED: '👥',
-    WORKSHOP_CANCELLED: '📭',
+// Iconos SVG por tipo de aviso, con currentColor (Hito 5, G-13)
+const TYPE_ICONS: Record<NotificationType, LucideIcon> = {
+    EXCHANGE_REQUESTED: Clock,
+    EXCHANGE_ACCEPTED: Handshake,
+    EXCHANGE_COMPLETED: CheckCircle2,
+    EXCHANGE_CANCELLED: XCircle,
+    EXCHANGE_SCHEDULED: CalendarDays,
+    EXCHANGE_DISPUTED: AlertTriangle,
+    DISPUTE_RESOLVED: Scale,
+    EXCHANGE_PENDING_REMINDER: Hourglass,
+    NEW_MESSAGE: MessageCircle,
+    NEW_REVIEW: Star,
+    HELP_OFFER_RECEIVED: HandHelping,
+    HELP_OFFER_ACCEPTED: PartyPopper,
+    HELP_OFFER_NOT_SELECTED: Inbox,
+    REPORT_CREATED: Flag,
+    REPORT_RESOLVED: ShieldCheck,
+    CONTENT_REMOVED: Ban,
+    WORKSHOP_BOOKED: Users,
+    WORKSHOP_CANCELLED: CalendarX,
 };
 
 function formatRelativeTime(isoDate: string, nowMs: number): string {
@@ -244,7 +267,7 @@ export default function NotificationBell({
                 aria-expanded={isOpen}
                 className="relative inline-flex items-center justify-center w-11 h-11 lg:w-9 lg:h-9 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition cursor-pointer"
             >
-                <span className="text-lg leading-none">🔔</span>
+                <Bell aria-hidden="true" className="size-5" />
                 {unreadCount > 0 && (
                     <span
                         title={`${unreadCount} ${unreadCount === 1 ? 'notificación sin leer' : 'notificaciones sin leer'}`}
@@ -296,9 +319,10 @@ export default function NotificationBell({
                                         item.isRead ? 'bg-white' : 'bg-indigo-50/40'
                                     }`}
                                 >
-                                    <span className="text-base mt-0.5 shrink-0">
-                                        {TYPE_ICONS[item.type] ?? '🔔'}
-                                    </span>
+                                    {(() => {
+                                        const Icon = TYPE_ICONS[item.type] ?? Bell;
+                                        return <Icon aria-hidden="true" className="size-5 mt-0.5 shrink-0 text-indigo-600" />;
+                                    })()}
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center justify-between gap-2">
                                             <p

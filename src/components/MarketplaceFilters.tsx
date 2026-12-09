@@ -2,7 +2,9 @@
 
 import { useState, useEffect, useRef, useTransition } from 'react';
 import UniversityCombobox from '@/components/UniversityCombobox';
+import { SlidersHorizontal } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import ModalityLabel from '@/components/ModalityLabel';
 
 export interface UniversityFilterOption {
     id: string;
@@ -186,8 +188,8 @@ export default function MarketplaceFilters({
             <div className="inline-flex self-start rounded-lg bg-slate-100 p-1 text-xs font-medium" role="group" aria-label="Modalidad">
                 {[
                     { value: 'ALL', label: 'Todas', fullLabel: 'Todas las modalidades' },
-                    { value: 'ONLINE', label: '💻 Online', fullLabel: '💻 Online' },
-                    { value: 'IN_PERSON', label: '📍 Presencial', fullLabel: '📍 Presencial' },
+                    { value: 'ONLINE', label: null, fullLabel: null },
+                    { value: 'IN_PERSON', label: null, fullLabel: null },
                 ].map((option) => (
                     <button
                         key={option.value}
@@ -199,8 +201,14 @@ export default function MarketplaceFilters({
                                 : 'text-slate-600 hover:text-slate-900'
                             }`}
                     >
-                        <span className="sm:hidden">{option.label}</span>
-                        <span className="hidden sm:inline">{option.fullLabel}</span>
+                        {option.label ? (
+                            <>
+                                <span className="sm:hidden">{option.label}</span>
+                                <span className="hidden sm:inline">{option.fullLabel}</span>
+                            </>
+                        ) : (
+                            <ModalityLabel modality={option.value} />
+                        )}
                     </button>
                 ))}
             </div>
@@ -338,7 +346,7 @@ export default function MarketplaceFilters({
                                 : 'bg-white border-slate-300 text-slate-800'
                         }`}
                     >
-                        <span aria-hidden="true">⚙️</span>
+                        <SlidersHorizontal aria-hidden="true" className="size-4 shrink-0" />
                         Filtros{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
                     </button>
                     {statusAndReset}
