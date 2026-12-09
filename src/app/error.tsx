@@ -26,7 +26,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
                     </Link>
                 </div>
             </header>
-            <main id="main" tabIndex={-1} className="flex-1 px-4 py-16">
+            <main id="main" tabIndex={-1} className="flex-1 min-h-[calc(100svh-4rem)] px-4 py-16">
                 <div className="max-w-md mx-auto text-center space-y-4">
                     <p className="text-5xl" aria-hidden="true">
                         ⚠️

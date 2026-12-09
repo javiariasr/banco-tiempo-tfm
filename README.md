@@ -44,6 +44,15 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Comprobación automática (`npm run check:mobile`):** Recorre la app en Chrome headless a varios anchos y detecta desbordamientos, casillas que provocan zoom y zonas táctiles pequeñas.
 * **Datos demo del administrador (`npm run seed:demo-admin`):** Actividad aditiva para la cuenta de evaluación (chat, solicitud recibida, reseña, reserva de taller y una disputa que resolver).
 
+### Hito 5 — Evaluación Heurística y Refinamiento de la Interfaz
+* **Auditoría UX/UI con método reproducible:** 44 hallazgos según las heurísticas de Nielsen y WCAG 2.2 AA ([v1](./docs/UX_UI_AUDIT.md), congelada) y repetición con el mismo método tras las mejoras ([v2](./docs/UX_UI_AUDIT_v2.md)): 40 resueltos, 3 parciales y 1 pendiente. Lighthouse de 8 páginas en móvil y escritorio (`npm run lighthouse`) y medición de 24 vistas por tamaño (`npm run audit:ux`).
+* **Accesibilidad AA:** contraste, etiquetas asociadas, avisos anunciados (`role="alert"`, `aria-live`), foco visible, «Saltar al contenido» y páginas 404/500 en castellano.
+* **Acciones seguras:** confirmación en dos pasos para cancelar o rechazar, botones que muestran el envío y formularios que no pierden lo escrito (`useActionState`, errores por campo).
+* **Lenguaje llano:** sin «Escrow» en la interfaz («horas reservadas»), un único formato de horas («1,5 h») y explicación en contexto.
+* **Intercambio guiado:** línea de pasos y recuadro «Próximo paso» según el rol; `/exchanges` agrupado por lo que requiere acción.
+* **Portada para visitantes** (servida con `proxy.ts`), acceso en dos columnas y, en el móvil, filtros en hoja inferior, «Ver más», barra fija «Solicitar» y buscador accesible de universidades.
+* **Pulido visual:** tres anchos de página comunes, pie de página, tarjetas enteras pulsables, vista previa del anuncio al publicar, esqueletos de carga e iconos SVG.
+
 ---
 
 ## 🗺️ Hoja de Ruta (hitos futuros)
@@ -71,7 +80,13 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 │   ├── HITO2.md                  # Memoria técnica detallada del Hito 2
 │   ├── HITO3.md                  # Memoria técnica del Hito 3
 │   ├── HITO4.md                  # Memoria técnica del Hito 4 (revisión móvil)
-│   └── img/hito4/                # Capturas de antes y después en móvil
+│   ├── HITO5.md                  # Memoria técnica del Hito 5 (evaluación heurística y refinamiento de la interfaz)
+│   ├── UX_UI_AUDIT.md            # Auditoría UX/UI v1 (estado inicial, congelada)
+│   ├── UX_UI_AUDIT_v2.md         # Auditoría UX/UI v2 (tras el Hito 5, mismo método)
+│   ├── lighthouse/               # Informes Lighthouse v1 y v2 con su RESUMEN.md
+│   ├── ux-audit/                 # Mediciones de las 24 vistas por tamaño (v1 y v2)
+│   ├── planificacion/            # Especificación de los hitos 6 y 7
+│   └── img/                      # Capturas (hito4, hito5 y auditoría)
 ├── prisma/
 │   ├── schema.prisma             # Esquema relacional (User, University, CampusCenter, Service, Exchange, Transaction, Review, Notification, Dispute, HelpRequest, HelpOffer, Report, Workshop)
 │   ├── seed-ruct.ts              # Script de carga del catálogo oficial RUCT
@@ -80,7 +95,9 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 │   ├── seed-demo-admin.ts        # Actividad demo de la cuenta de evaluación, solo aditiva (npm run seed:demo-admin)
 │   └── sql/enable-rls.sql        # Activación idempotente de Row Level Security
 ├── scripts/
-│   └── check-mobile.mjs          # Comprobación automática de la interfaz en móvil (npm run check:mobile)
+│   ├── check-mobile.mjs          # Comprobación automática de la interfaz en móvil (npm run check:mobile)
+│   ├── audit-ux.mjs              # Medición de accesibilidad de 24 vistas (npm run audit:ux)
+│   └── lighthouse.mjs            # Lighthouse de 8 páginas, móvil y escritorio (npm run lighthouse)
 └── src/
     ├── app/
     │   ├── admin/                # Consola ADMIN: disputas, denuncias (reports) y auditoría del libro mayor (audit)
@@ -99,7 +116,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
     │   ├── users/[id]/           # Perfil público de miembros de la comunidad
     │   ├── workshops/            # Talleres grupales: alta, ficha, reservas y cancelación
     │   └── page.tsx              # Marketplace principal (Ofertas / Busco ayuda / Talleres) con filtros avanzados
-    ├── components/               # Navbar (menú ☰), MobileTabBar, NotificationBell, MarketplaceFilters, ReputationSummary
+    ├── components/               # Navbar, MobileTabBar, PageShell, Footer, SubmitButton, ConfirmButton, ServiceForm, UniversityCombobox, ExchangeTimeline…
     ├── lib/                      # Prisma, notificaciones, calendario, control de admin, transiciones de estado y recordatorios
     └── utils/supabase/           # Clientes SSR y navegador de Supabase
 ```
@@ -149,6 +166,12 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
    npm run check:mobile
    ```
 
+7. **Medición de la interfaz** (sobre el build de producción: `npm run build && npx next start -p 3457`):
+   ```bash
+   BASE_URL=http://localhost:3457 LABEL=v2 npm run lighthouse   # Lighthouse, 8 páginas, móvil y escritorio
+   W=390 H=844 npm run audit:ux -- docs/ux-audit/v2/movil http://localhost:3457   # 24 vistas
+   ```
+
 ---
 
 ## 🔑 Credenciales de Evaluación
@@ -168,3 +191,5 @@ La cuenta de administrador da acceso a la consola de moderación `/admin/dispute
 * [Detalle técnico del Hito 2 (`docs/HITO2.md`)](./docs/HITO2.md)
 * [Detalle técnico del Hito 3 (`docs/HITO3.md`)](./docs/HITO3.md)
 * [Detalle técnico del Hito 4 (`docs/HITO4.md`)](./docs/HITO4.md)
+* [Detalle técnico del Hito 5 (`docs/HITO5.md`)](./docs/HITO5.md), con el apartado «Evaluación Heurística y Refinamiento Iterativo de la Interfaz»
+* [Auditoría UX/UI v1 (`docs/UX_UI_AUDIT.md`)](./docs/UX_UI_AUDIT.md) y [v2 (`docs/UX_UI_AUDIT_v2.md`)](./docs/UX_UI_AUDIT_v2.md)

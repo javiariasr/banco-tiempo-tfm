@@ -1,0 +1,45 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 6031,
+ "sw": 390,
+ "contrast": [],
+ "contrastCount": 0,
+ "tiny": [],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 47,
+ "headings": [
+  "H1 Enseña lo que sabes. Aprende lo que necesitas.",
+  "H2 Cómo funciona",
+  "H2 Por qué puedes confiar",
+  "H2 La comunidad, en cifras",
+  "H2 Retratos personalizados al óleo a partir de tus fotos favori",
+  "H2 Clases de Taekwondo Avanzado con Cinturón Negro",
+  "H2 Aprende a bailar desde cero: ritmo, salsa y diversión",
+  "H2 Comprensión y lectura fácil de documentos y textos legales",
+  "H2 Dominio de Excel: Tablas dinámicas y fórmulas avanzadas",
+  "H2 Clases de React, Next.js y TypeScript desde cero",
+  "H2 Conversación en Inglés y preparación B2/C1",
+  "H2 Organización y técnicas de estudio para el primer curso",
+  "H2 Excel avanzado y tablas dinámicas",
+  "H2 Corrección de trabajos académicos",
+  "H2 Repaso de Cálculo I y II",
+  "H2 Pequeñas reparaciones de bici"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 2,
+  "header": 1,
+  "footer": 1
+ },
+ "imgsNoAlt": 0,
+ "titles": [
+  "a «Impacto» title=«Impacto de la comunidad»",
+  "button «🌟» title=«🌟 Mentor Estrella\nHa completado 5 o más intercamb»",
+  "button «🌟» title=«🌟 Mentor Estrella\nHa completado 5 o más intercamb»",
+  "button «🌟» title=«🌟 Mentor Estrella\nHa completado 5 o más intercamb»"
+ ],
+ "url": "http://localhost:3457/"
+}

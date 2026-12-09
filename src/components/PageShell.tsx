@@ -33,7 +33,10 @@ export default function PageShell({
                 <Navbar />
             </Suspense>
 
-            <main id="main" tabIndex={-1} className="flex-1 px-4 py-8 sm:py-10">
+            {/* min-h: el pie empieza siempre por debajo de la primera pantalla. Si no,
+                al llegar el contenido en streaming (más alto que su esqueleto) el pie
+                saltaría hacia abajo y Lighthouse lo contaría como desplazamiento (CLS) */}
+            <main id="main" tabIndex={-1} className="flex-1 min-h-[calc(100svh-4rem)] px-4 py-8 sm:py-10">
                 <div className={`${WIDTH_CLASS[width]} ${className}`}>{children}</div>
             </main>
 

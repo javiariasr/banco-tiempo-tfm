@@ -1,0 +1,33 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 1770,
+ "sw": 1425,
+ "contrast": [],
+ "contrastCount": 0,
+ "tiny": [],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 34,
+ "headings": [
+  "H1 Enseña lo que sabes. Aprende lo que necesitas.",
+  "H2 Cómo funciona",
+  "H2 Por qué puedes confiar",
+  "H2 La comunidad, en cifras",
+  "H2 Ayuda en piso compartido con el contrato de alquiler",
+  "H2 Ayuda para montar un armario de IKEA",
+  "H2 Quiero preparar examen de Filosofía"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 2,
+  "header": 1,
+  "footer": 1
+ },
+ "imgsNoAlt": 0,
+ "titles": [
+  "a «Impacto» title=«Impacto de la comunidad»"
+ ],
+ "url": "http://localhost:3457/?tab=requests"
+}

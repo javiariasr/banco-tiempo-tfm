@@ -18,6 +18,12 @@
   color-scheme: light;
 }
 
+/* Reserva siempre el hueco de la barra de desplazamiento: si aparece al llegar
+   el contenido, el contenido centrado no se recoloca (CLS; Hito 5, 5.9). */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);

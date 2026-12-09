@@ -39,7 +39,7 @@ export default function LoginPage({
 }) {
     return (
         <div className="min-h-screen flex flex-col bg-slate-50">
-            <main id="main" tabIndex={-1} className="flex-1 px-4 py-10 lg:py-16">
+            <main id="main" tabIndex={-1} className="flex-1 min-h-svh px-4 py-10 lg:py-16">
                 <div className="mx-auto w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
                     {/* Propuesta de valor: qué se obtiene al entrar (Hito 5, L-01) */}
                     <div className="space-y-5 text-center lg:text-left">
