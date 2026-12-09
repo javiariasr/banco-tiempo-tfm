@@ -12,6 +12,7 @@
     "seed:demo-admin": "tsx prisma/seed-demo-admin.ts",
     "seed:demo-borrado": "tsx --env-file=.env prisma/seed-demo-borrado.ts",
     "seed:demo-checkin": "tsx --env-file=.env prisma/seed-demo-checkin.ts",
+    "seed:demo-certificado": "tsx --env-file=.env prisma/seed-demo-certificado.ts",
     "check:mobile": "node scripts/check-mobile.mjs",
     "lighthouse": "node scripts/lighthouse.mjs",
     "audit:ux": "node scripts/audit-ux.mjs"
@@ -23,6 +24,7 @@
     "@supabase/supabase-js": "^2.119.2",
     "lucide-react": "^1.89.0",
     "next": "16.4.6",
+    "pdf-lib": "^1.17.1",
     "qrcode": "^1.5.4",
     "react": "19.3.0",
     "react-dom": "19.3.0"

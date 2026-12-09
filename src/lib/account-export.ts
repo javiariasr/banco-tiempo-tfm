@@ -33,6 +33,7 @@ export async function buildAccountExport(userId: string) {
         notifications,
         reports,
         disputes,
+        certificates,
     ] = await Promise.all([
         prisma.service.findMany({ where: { providerId: userId }, orderBy: { createdAt: 'asc' } }),
         prisma.helpRequest.findMany({ where: { requesterId: userId }, orderBy: { createdAt: 'asc' } }),
@@ -66,6 +67,7 @@ export async function buildAccountExport(userId: string) {
         prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
         prisma.report.findMany({ where: { reporterId: userId }, orderBy: { createdAt: 'asc' } }),
         prisma.dispute.findMany({ where: { openedById: userId }, orderBy: { createdAt: 'asc' } }),
+        prisma.competencyCertificate.findMany({ where: { userId }, orderBy: { issuedAt: 'asc' } }),
     ]);
 
     return {
@@ -178,6 +180,18 @@ export async function buildAccountExport(userId: string) {
             detalle: r.details,
             estado: r.status,
             fecha: r.createdAt.toISOString(),
+        })),
+        certificados: certificates.map((c) => ({
+            codigo: c.verificationCode,
+            emitidoEl: c.issuedAt.toISOString(),
+            nombre: c.snapshotName,
+            universidad: c.snapshotUniversity,
+            centro: c.snapshotCenter,
+            horasDeAyuda: c.totalHoursProvided,
+            intercambios: c.totalExchangesCount,
+            talleres: c.totalWorkshopsCount,
+            confirmadosEnPersona: c.inPersonVerifiedCount,
+            desglose: c.categoryBreakdown,
         })),
         disputasAbiertas: disputes.map((d) => ({
             intercambio: d.exchangeId,

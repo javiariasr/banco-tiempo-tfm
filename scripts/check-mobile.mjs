@@ -45,7 +45,7 @@ const DESKTOP_BREAKPOINT = 1024; // a partir de aquí la interfaz es la de escri
 const PORT = 9300 + Math.floor(Math.random() * 500);
 const SETTLE_MS = Number(process.env.SETTLE_MS || 1200);
 
-const PUBLIC_ROUTES = ['/', '/?tab=requests', '/?tab=workshops', '/login', '/impact', '/privacy', '/terms', '/cookies'];
+const PUBLIC_ROUTES = ['/', '/?tab=requests', '/?tab=workshops', '/login', '/impact', '/privacy', '/terms', '/cookies', '/verify'];
 const PRIVATE_ROUTES = [
     '/',
     '/exchanges',

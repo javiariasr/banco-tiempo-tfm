@@ -19,7 +19,8 @@ import { prisma } from '@/lib/prisma';
  *
  * - Cuenta: nombre → «Usuario eliminado», correo → dirección inservible,
  *   biografía y afiliación vacías, `isAnonymized = true`.
- * - Notificaciones propias: se borran. En las de otras personas que hablan de
+ * - Notificaciones propias y certificados (Hito 6.2): se borran. En las
+ *   notificaciones de otras personas que hablan de
  *   sus intercambios o anuncios, su nombre se sustituye.
  * - Mensajes, notas de solicitud, mensajes de oferta, detalles de denuncias y
  *   motivos de disputa que escribió: se vacía el texto.
@@ -131,8 +132,10 @@ export async function anonymizeAccount(userId: string): Promise<void> {
             }
         }
 
-        // 2. Sus notificaciones (solo le servían a él)
+        // 2. Sus notificaciones (solo le servían a él) y sus certificados: son
+        //    datos personales, no contabilidad; su verificación deja de funcionar
         await tx.notification.deleteMany({ where: { userId } });
+        await tx.competencyCertificate.deleteMany({ where: { userId } });
 
         // 3. Textos que escribió
         await tx.message.updateMany({ where: { senderId: userId }, data: { content: REMOVED_TEXT } });

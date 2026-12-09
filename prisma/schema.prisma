@@ -123,21 +123,22 @@ model User {
   campusCenterId String?
   campusCenter   CampusCenter? @relation(fields: [campusCenterId], references: [id], onDelete: SetNull)
 
-  servicesOffered  Service[]      @relation("ProviderServices")
-  exchangesAsReq   Exchange[]     @relation("RequesterExchanges")
-  exchangesAsProv  Exchange[]     @relation("ProviderExchanges")
+  servicesOffered  Service[]               @relation("ProviderServices")
+  exchangesAsReq   Exchange[]              @relation("RequesterExchanges")
+  exchangesAsProv  Exchange[]              @relation("ProviderExchanges")
   messages         Message[]
-  reviewsWritten   Review[]       @relation("ReviewAuthor")
-  reviewsReceived  Review[]       @relation("ReviewTarget")
+  reviewsWritten   Review[]                @relation("ReviewAuthor")
+  reviewsReceived  Review[]                @relation("ReviewTarget")
   transactions     Transaction[]
   notifications    Notification[]
-  disputesOpened   Dispute[]      @relation("DisputeOpener")
-  disputesResolved Dispute[]      @relation("DisputeResolver")
-  helpRequests     HelpRequest[]  @relation("HelpRequestAuthor")
-  helpOffers       HelpOffer[]    @relation("HelpOfferHelper")
-  reportsMade      Report[]       @relation("ReportAuthor")
-  reportsResolved  Report[]       @relation("ReportResolver")
+  disputesOpened   Dispute[]               @relation("DisputeOpener")
+  disputesResolved Dispute[]               @relation("DisputeResolver")
+  helpRequests     HelpRequest[]           @relation("HelpRequestAuthor")
+  helpOffers       HelpOffer[]             @relation("HelpOfferHelper")
+  reportsMade      Report[]                @relation("ReportAuthor")
+  reportsResolved  Report[]                @relation("ReportResolver")
   workshops        Workshop[]
+  certificates     CompetencyCertificate[]
 
   @@index([universityId])
   @@index([campusCenterId])
@@ -434,4 +435,29 @@ model Workshop {
 
   @@index([status, scheduledAt])
   @@index([providerId])
+}
+
+// Pasaporte de Competencias (Hito 6.2): instantánea inmutable de las horas
+// prestadas, emitida a petición del usuario y verificable en /verify/[code].
+// Se borra si el usuario borra su cuenta (son datos personales, no contabilidad).
+model CompetencyCertificate {
+  id                    String   @id @default(uuid())
+  verificationCode      String   @unique
+  snapshotName          String
+  snapshotUniversity    String?
+  snapshotCenter        String?
+  isVerifiedStudent     Boolean  @default(false)
+  totalHoursProvided    Float
+  totalExchangesCount   Int
+  totalWorkshopsCount   Int
+  inPersonVerifiedCount Int
+  ratingAvg             Float
+  ratingCount           Int
+  categoryBreakdown     Json
+  issuedAt              DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, issuedAt])
 }

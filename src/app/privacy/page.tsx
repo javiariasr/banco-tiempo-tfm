@@ -96,6 +96,11 @@ export default function PrivacyPage() {
                     insignias y lo que publicas. Tu correo <strong>no</strong> se muestra.
                 </li>
                 <li>
+                    <strong>Quien tenga el código de uno de tus certificados:</strong> si emites un Pasaporte de
+                    Competencias, la página de verificación muestra con ese código tu nombre, tu afiliación y las cifras
+                    del certificado. Solo tú decides a quién se lo das, y la página no aparece en los buscadores.
+                </li>
+                <li>
                     <strong>La otra persona de un intercambio:</strong> además, los mensajes de ese intercambio.
                 </li>
                 <li>
@@ -112,7 +117,8 @@ export default function PrivacyPage() {
             <h2 id="conservacion">5. Cuánto tiempo los conservamos</h2>
             <p>
                 Mientras tu cuenta esté activa. Si la borras, <strong>eliminamos o anonimizamos</strong> todos tus datos
-                personales: nombre, correo, biografía, afiliación, notificaciones y el texto de tus mensajes. Solo quedan,
+                personales: nombre, correo, biografía, afiliación, notificaciones, certificados emitidos y el texto de
+                tus mensajes. Solo quedan,
                 sin nada que te identifique, los movimientos de horas y los intercambios (son la contabilidad común del
                 banco de tiempo y afectan al saldo de otras personas) y las reseñas que escribiste, que forman parte de la
                 reputación de quien las recibió y aparecerán como de «Usuario eliminado».
