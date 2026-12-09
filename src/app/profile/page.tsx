@@ -11,14 +11,18 @@ import { getUserBadges } from '@/lib/badges';
 import BadgeList from '@/components/BadgeList';
 import BalanceSummary from '@/components/BalanceSummary';
 import { ListSkeleton } from '@/components/Skeletons';
+import PrivacySection from './PrivacySection';
+import CertificatesSection from './CertificatesSection';
+import { computeCertificateSnapshot } from '@/lib/certificates';
+import { getDeletionBlockers } from '@/lib/account-deletion';
 
 async function ProfileContent({
     searchParams,
 }: {
-    searchParams: Promise<{ saved?: string; error?: string; welcome?: string }>;
+    searchParams: Promise<{ saved?: string; error?: string; welcome?: string; certificado?: string; nuevo?: string }>;
 }) {
     await connection();
-    const { saved, error, welcome } = await searchParams;
+    const { saved, error, welcome, certificado, nuevo } = await searchParams;
 
     const supabase = await createClient();
     const {
@@ -29,7 +33,7 @@ async function ProfileContent({
         redirect('/login');
     }
 
-    const [dbUser, universities, transactions, badges] = await Promise.all([
+    const [dbUser, universities, transactions, badges, deletionBlockers, certSnapshot, certificates] = await Promise.all([
         prisma.user.findUnique({
             where: { id: authUser.id },
             select: {
@@ -66,6 +70,13 @@ async function ProfileContent({
             orderBy: { createdAt: 'desc' },
         }),
         getUserBadges(authUser.id),
+        getDeletionBlockers(authUser.id),
+        computeCertificateSnapshot(authUser.id),
+        prisma.competencyCertificate.findMany({
+            where: { userId: authUser.id },
+            orderBy: { issuedAt: 'desc' },
+            select: { id: true, verificationCode: true, issuedAt: true, totalHoursProvided: true },
+        }),
     ]);
 
     if (!dbUser) {
@@ -131,9 +142,24 @@ async function ProfileContent({
                         <BadgeList badges={badges} mode="own" />
                     </section>
 
+                    <CertificatesSection
+                        hoursProvided={certSnapshot?.totalHoursProvided ?? 0}
+                        sessions={(certSnapshot?.totalExchangesCount ?? 0) + (certSnapshot?.totalWorkshopsCount ?? 0)}
+                        certificates={certificates.map((c) => ({ ...c, issuedAt: c.issuedAt.toISOString() }))}
+                        justIssuedId={certificado}
+                        justIssuedIsNew={nuevo !== '0'}
+                    />
+
                     <TransactionHistory transactions={transactions} />
                 </div>
             </div>
+
+            <PrivacySection
+                availableHours={dbUser.availableHours}
+                activeExchanges={deletionBlockers.activeExchanges}
+                upcomingWorkshops={deletionBlockers.upcomingWorkshops}
+                isAdmin={deletionBlockers.isAdmin}
+            />
         </div>
     );
 }
@@ -141,7 +167,7 @@ async function ProfileContent({
 export default function ProfilePage({
     searchParams,
 }: {
-    searchParams: Promise<{ saved?: string; error?: string; welcome?: string }>;
+    searchParams: Promise<{ saved?: string; error?: string; welcome?: string; certificado?: string; nuevo?: string }>;
 }) {
     return (
         <PageShell width="list" className="space-y-6">

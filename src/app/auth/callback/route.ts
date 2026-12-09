@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
-import { TransactionType } from '@prisma/client';
 
 export async function GET(request: Request) {
     const { searchParams, origin } = new URL(request.url);
@@ -32,37 +31,21 @@ export async function GET(request: Request) {
 
     const existingUser = await prisma.user.findUnique({
         where: { id: authUser.id },
-        select: { id: true },
+        select: { id: true, isAnonymized: true },
     });
 
+    // Primer acceso con Google (Hito 6.4): la cuenta no se crea hasta aceptar la
+    // Política de Privacidad en /bienvenida. Hasta entonces no guardamos nada.
     if (!existingUser) {
-        const fullName =
-            authUser.user_metadata?.full_name ||
-            authUser.user_metadata?.name ||
-            authUser.email.split('@')[0];
+        return NextResponse.redirect(`${origin}/bienvenida`);
+    }
 
-        await prisma.$transaction(async (tx) => {
-            await tx.user.create({
-                data: {
-                    id: authUser.id,
-                    email: authUser.email!,
-                    name: fullName,
-                    availableHours: 5.0,
-                    heldHours: 0.0,
-                },
-            });
-
-            await tx.transaction.create({
-                data: {
-                    userId: authUser.id,
-                    amount: 5.0,
-                    type: TransactionType.WELCOME_BONUS,
-                    description: 'Bono de bienvenida al registrarse con Google (+5.0h)',
-                },
-            });
-        });
-
-        return NextResponse.redirect(`${origin}/profile?welcome=1`);
+    // Cuenta borrada por su titular: no se puede volver a entrar
+    if (existingUser.isAnonymized) {
+        await supabase.auth.signOut();
+        return NextResponse.redirect(
+            `${origin}/login?error=${encodeURIComponent('Esta cuenta se ha borrado y ya no se puede usar.')}`
+        );
     }
 
     return NextResponse.redirect(`${origin}/`);

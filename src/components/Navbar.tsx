@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { connection } from 'next/server';
+import { redirect } from 'next/navigation';
 import { DisputeStatus, HelpOfferStatus, HelpRequestStatus, ReportStatus, UserRole } from '@prisma/client';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
@@ -59,6 +60,9 @@ export default async function Navbar() {
             }),
         ])
         : [null, 0, 0, [], 0];
+
+    // Sesión de Google sin cuenta creada (Hito 6.4): falta aceptar la privacidad
+    if (authUser && !dbUser) redirect('/bienvenida');
 
     const pendingActionsCount = pendingExchangesCount + pendingHelpOffersCount;
 

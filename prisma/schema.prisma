@@ -100,18 +100,22 @@ enum DisputeStatus {
 }
 
 model User {
-  id               String   @id @default(uuid())
-  email            String   @unique
-  name             String
-  bio              String?
-  universityOrArea String?
-  role             UserRole @default(USER)
-  availableHours   Float    @default(5.0)
-  heldHours        Float    @default(0.0)
-  ratingAvg        Float    @default(0.0)
-  ratingCount      Int      @default(0)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  id                String    @id @default(uuid())
+  email             String    @unique
+  name              String
+  bio               String?
+  universityOrArea  String?
+  role              UserRole  @default(USER)
+  availableHours    Float     @default(5.0)
+  heldHours         Float     @default(0.0)
+  ratingAvg         Float     @default(0.0)
+  ratingCount       Int       @default(0)
+  // RGPD (Hito 6.4): consentimiento explícito y cuenta borrada a petición del
+  // usuario (se anonimiza en lugar de borrarse para no romper el libro mayor)
+  privacyAcceptedAt DateTime?
+  isAnonymized      Boolean   @default(false)
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
   universityId String?
   university   University? @relation(fields: [universityId], references: [id], onDelete: SetNull)
@@ -119,21 +123,22 @@ model User {
   campusCenterId String?
   campusCenter   CampusCenter? @relation(fields: [campusCenterId], references: [id], onDelete: SetNull)
 
-  servicesOffered  Service[]      @relation("ProviderServices")
-  exchangesAsReq   Exchange[]     @relation("RequesterExchanges")
-  exchangesAsProv  Exchange[]     @relation("ProviderExchanges")
+  servicesOffered  Service[]               @relation("ProviderServices")
+  exchangesAsReq   Exchange[]              @relation("RequesterExchanges")
+  exchangesAsProv  Exchange[]              @relation("ProviderExchanges")
   messages         Message[]
-  reviewsWritten   Review[]       @relation("ReviewAuthor")
-  reviewsReceived  Review[]       @relation("ReviewTarget")
+  reviewsWritten   Review[]                @relation("ReviewAuthor")
+  reviewsReceived  Review[]                @relation("ReviewTarget")
   transactions     Transaction[]
   notifications    Notification[]
-  disputesOpened   Dispute[]      @relation("DisputeOpener")
-  disputesResolved Dispute[]      @relation("DisputeResolver")
-  helpRequests     HelpRequest[]  @relation("HelpRequestAuthor")
-  helpOffers       HelpOffer[]    @relation("HelpOfferHelper")
-  reportsMade      Report[]       @relation("ReportAuthor")
-  reportsResolved  Report[]       @relation("ReportResolver")
+  disputesOpened   Dispute[]               @relation("DisputeOpener")
+  disputesResolved Dispute[]               @relation("DisputeResolver")
+  helpRequests     HelpRequest[]           @relation("HelpRequestAuthor")
+  helpOffers       HelpOffer[]             @relation("HelpOfferHelper")
+  reportsMade      Report[]                @relation("ReportAuthor")
+  reportsResolved  Report[]                @relation("ReportResolver")
   workshops        Workshop[]
+  certificates     CompetencyCertificate[]
 
   @@index([universityId])
   @@index([campusCenterId])
@@ -197,8 +202,18 @@ model Exchange {
   notes           String?
   scheduledAt     DateTime?
   staleRemindedAt DateTime?
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+
+  // Cierre presencial con QR (Hito 6.5). Solo se guardan los hashes del enlace
+  // del QR y del código corto; caducan a los 15 minutos y el código admite
+  // pocos intentos. `inPersonVerifiedAt` deja constancia de que se confirmó en
+  // persona (lo usa el certificado del Hito 6.2).
+  checkinTokenHash   String?
+  checkinCodeHash    String?
+  checkinExpiresAt   DateTime?
+  checkinAttempts    Int       @default(0)
+  inPersonVerifiedAt DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
 
   // Origen del intercambio: EXACTAMENTE uno de los dos (servicio ofertado o
   // petición «Busco ayuda»). La regla se aplica en código: Prisma no admite
@@ -420,4 +435,29 @@ model Workshop {
 
   @@index([status, scheduledAt])
   @@index([providerId])
+}
+
+// Pasaporte de Competencias (Hito 6.2): instantánea inmutable de las horas
+// prestadas, emitida a petición del usuario y verificable en /verify/[code].
+// Se borra si el usuario borra su cuenta (son datos personales, no contabilidad).
+model CompetencyCertificate {
+  id                    String   @id @default(uuid())
+  verificationCode      String   @unique
+  snapshotName          String
+  snapshotUniversity    String?
+  snapshotCenter        String?
+  isVerifiedStudent     Boolean  @default(false)
+  totalHoursProvided    Float
+  totalExchangesCount   Int
+  totalWorkshopsCount   Int
+  inPersonVerifiedCount Int
+  ratingAvg             Float
+  ratingCount           Int
+  categoryBreakdown     Json
+  issuedAt              DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, issuedAt])
 }

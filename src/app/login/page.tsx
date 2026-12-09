@@ -6,13 +6,22 @@ import { prisma } from '@/lib/prisma';
 import LoginForm from './LoginForm';
 import { FormSkeleton } from '@/components/Skeletons';
 
+/**
+ * Avisos informativos tras una acción (Hito 6.4). Solo textos fijos por clave:
+ * la URL no puede inyectar un mensaje arbitrario con aspecto oficial.
+ */
+const LOGIN_NOTICES: Record<string, string> = {
+    'cuenta-borrada': 'Tu cuenta se ha borrado y tus datos personales se han eliminado. Gracias por haber formado parte de ChronoShare.',
+    'registro-cancelado': 'No se ha creado ninguna cuenta y no hemos guardado tus datos.',
+};
+
 async function LoginContent({
     searchParams,
 }: {
-    searchParams: Promise<{ error?: string; mode?: string }>;
+    searchParams: Promise<{ error?: string; mode?: string; notice?: string; next?: string }>;
 }) {
     await connection();
-    const { error, mode } = await searchParams;
+    const { error, mode, notice, next } = await searchParams;
 
     const universities = await prisma.university.findMany({
         select: {
@@ -28,6 +37,9 @@ async function LoginContent({
             universities={universities}
             initialMode={mode === 'signup' ? 'signup' : 'login'}
             errorMessage={error}
+            noticeMessage={notice ? LOGIN_NOTICES[notice] : undefined}
+            next={next}
+            clearRememberedEmail={notice === 'cuenta-borrada'}
         />
     );
 }
@@ -35,7 +47,7 @@ async function LoginContent({
 export default function LoginPage({
     searchParams,
 }: {
-    searchParams: Promise<{ error?: string; mode?: string }>;
+    searchParams: Promise<{ error?: string; mode?: string; notice?: string; next?: string }>;
 }) {
     return (
         <div className="min-h-screen flex flex-col bg-slate-50">
