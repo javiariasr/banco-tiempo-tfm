@@ -29,7 +29,7 @@ export default function LegalPage({
     children: ReactNode;
 }) {
     return (
-        <PageShell width="form">
+        <PageShell width="form" allowPendingWelcome>
             <article className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs">
                 <header className="space-y-2 border-b border-slate-200 pb-5">
                     <h1 className="text-2xl font-bold text-slate-900">{title}</h1>

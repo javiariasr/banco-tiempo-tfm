@@ -57,7 +57,7 @@ Las tres se enlazan desde el pie de página.
 **Consentimiento.**
 
 - Registro con correo: la casilla `PrivacyConsent` es obligatoria y se comprueba en el servidor. La fecha queda en `User.privacyAcceptedAt`.
-- Primer acceso con Google: el usuario ya no se crea automáticamente. La persona pasa por `/bienvenida`, donde acepta (se crea su cuenta con el bono de 5 h) o rechaza (se elimina su usuario de Supabase Auth). El `Navbar` redirige a `/bienvenida` a quien tiene sesión pero todavía no tiene cuenta.
+- Primer acceso con Google: el usuario ya no se crea automáticamente. La persona pasa por `/bienvenida`, donde acepta (se crea su cuenta con el bono de 5 h) o rechaza (se elimina su usuario de Supabase Auth). El `Navbar` redirige a `/bienvenida` a quien tiene sesión pero todavía no tiene cuenta, salvo en los textos legales y en `/verify`: los textos se abren desde la propia bienvenida para leerlos antes de aceptar. En esas páginas la barra ofrece «Terminar registro».
 
 **Exportar mis datos.** `GET /api/profile/export` descarga un JSON (`buildAccountExport`) con:
 

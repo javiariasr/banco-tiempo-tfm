@@ -21,16 +21,22 @@ export default function PageShell({
     width,
     children,
     className = '',
+    allowPendingWelcome = false,
 }: {
     width: PageWidth;
     children: ReactNode;
     /** Clases extra del contenedor (p. ej. space-y-8) */
     className?: string;
+    /**
+     * Páginas que se pueden leer antes de aceptar la privacidad en /bienvenida
+     * (textos legales y verificación pública): no se redirige allí.
+     */
+    allowPendingWelcome?: boolean;
 }) {
     return (
         <div className="min-h-screen flex flex-col bg-slate-50">
             <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+                <Navbar allowPendingWelcome={allowPendingWelcome} />
             </Suspense>
 
             {/* min-h: el pie empieza siempre por debajo de la primera pantalla. Si no,

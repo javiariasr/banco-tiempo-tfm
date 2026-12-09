@@ -21,7 +21,7 @@ async function goToCode(formData: FormData) {
  */
 export default function VerifyPage() {
     return (
-        <PageShell width="form">
+        <PageShell width="form" allowPendingWelcome>
             <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-5">
                 <div className="space-y-2">
                     <h1 className="text-2xl font-bold text-slate-900">Verificar un certificado</h1>
