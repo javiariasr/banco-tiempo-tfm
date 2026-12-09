@@ -41,7 +41,7 @@ export default function LegalPage({
                     className="pt-2 text-sm text-slate-700 leading-relaxed
                         [&_h2]:mt-6 [&_h2]:mb-2 [&_h2]:text-base [&_h2]:font-bold [&_h2]:text-slate-900 [&_h2]:scroll-mt-20
                         [&_p]:mt-2 [&_ul]:mt-2 [&_ul]:list-disc [&_ul]:pl-5 [&_ul]:space-y-1
-                        [&_a]:text-indigo-700 [&_a]:underline [&_strong]:text-slate-900
+                        [&_a]:text-indigo-700 [&_a]:underline [&_strong]:text-slate-900 [&_code]:break-all
                         [&_table]:mt-3 [&_table]:w-full [&_table]:text-left [&_th]:py-2 [&_th]:pr-3 [&_th]:font-semibold [&_th]:text-slate-900
                         [&_td]:py-2 [&_td]:pr-3 [&_td]:align-top [&_tr]:border-b [&_tr]:border-slate-100"
                 >

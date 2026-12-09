@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { login, signup } from './actions';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
 import Alert from '@/components/Alert';
@@ -8,6 +8,7 @@ import SubmitButton from '@/components/SubmitButton';
 import PasswordInput from '@/components/PasswordInput';
 import UniversityCombobox from '@/components/UniversityCombobox';
 import PrivacyConsent from '@/components/PrivacyConsent';
+import { readRememberedEmail, saveRememberedEmail } from '@/lib/remembered-email';
 
 export interface UniversityOption {
     id: string;
@@ -28,6 +29,7 @@ export default function LoginForm({
     errorMessage,
     noticeMessage,
     next,
+    clearRememberedEmail = false,
 }: {
     universities: UniversityOption[];
     initialMode?: 'login' | 'signup';
@@ -35,6 +37,8 @@ export default function LoginForm({
     noticeMessage?: string;
     /** Página a la que volver tras entrar (p. ej. el QR de cierre, Hito 6.5) */
     next?: string;
+    /** Tras borrar la cuenta: olvidar el correo recordado en este dispositivo */
+    clearRememberedEmail?: boolean;
 }) {
     const [mode, setMode] = useState<'login' | 'signup'>(initialMode);
     const [selectedUniversityId, setSelectedUniversityId] = useState('');
@@ -43,6 +47,24 @@ export default function LoginForm({
         centers: CampusCenterOption[];
     } | null>(null);
     const [selectedCenterId, setSelectedCenterId] = useState('');
+    const emailRef = useRef<HTMLInputElement>(null);
+    const rememberRef = useRef<HTMLInputElement>(null);
+
+    // «Recordar mi correo» (Hito 6.3): se rellena al cargar, sin estado de React
+    // (los campos no están controlados), así no hay diferencias de hidratación.
+    // Si la cuenta se acaba de borrar, se olvida también el correo guardado.
+    useEffect(() => {
+        if (mode !== 'login') return;
+        if (clearRememberedEmail) {
+            saveRememberedEmail(null);
+            return;
+        }
+        const stored = readRememberedEmail();
+        if (stored && emailRef.current && rememberRef.current && !emailRef.current.value) {
+            emailRef.current.value = stored;
+            rememberRef.current.checked = true;
+        }
+    }, [mode, clearRememberedEmail]);
 
 
     // Centros cargados junto con la universidad a la que pertenecen: la lista y
@@ -125,19 +147,27 @@ export default function LoginForm({
             </div>
 
             {mode === 'login' ? (
-                <form action={login} className="space-y-4">
+                <form
+                    action={login}
+                    onSubmit={() => {
+                        const email = emailRef.current?.value.trim() ?? '';
+                        saveRememberedEmail(rememberRef.current?.checked && email ? email : null);
+                    }}
+                    className="space-y-4"
+                >
                     {next && <input type="hidden" name="next" value={next} />}
                     <div>
                         <label htmlFor="login-email" className="block text-sm font-medium text-slate-700 mb-1">
                             Correo electrónico
                         </label>
                         <input
+                            ref={emailRef}
                             id="login-email"
                             name="email"
                             type="email"
                             required
                             placeholder="tu.correo@universidad.es"
-                            autoComplete="email"
+                            autoComplete="username"
                             autoCapitalize="none"
                             spellCheck={false}
                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
@@ -156,6 +186,18 @@ export default function LoginForm({
                             autoComplete="current-password"
                             className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
                         />
+                    </div>
+
+                    <div className="flex items-center gap-2.5">
+                        <input
+                            ref={rememberRef}
+                            id="login-remember"
+                            type="checkbox"
+                            className="size-4 shrink-0 accent-indigo-600 cursor-pointer"
+                        />
+                        <label htmlFor="login-remember" className="tap-area text-sm text-slate-700 cursor-pointer">
+                            Recordar mi correo en este dispositivo
+                        </label>
                     </div>
 
                     <SubmitButton

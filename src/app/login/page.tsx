@@ -39,6 +39,7 @@ async function LoginContent({
             errorMessage={error}
             noticeMessage={notice ? LOGIN_NOTICES[notice] : undefined}
             next={next}
+            clearRememberedEmail={notice === 'cuenta-borrada'}
         />
     );
 }

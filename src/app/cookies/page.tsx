@@ -48,17 +48,45 @@ export default function CookiesPage() {
                 </tbody>
             </table>
 
-            <h2 id="exentas">3. Por qué no pedimos consentimiento</h2>
+            <h2 id="almacenamiento-local">3. Almacenamiento en tu navegador</h2>
+            <p>
+                Solo si tú lo pides, guardamos un dato en el almacenamiento local de tu navegador (no es una cookie: no
+                se envía a ningún servidor):
+            </p>
+            <table>
+                <thead>
+                    <tr>
+                        <th scope="col">Nombre</th>
+                        <th scope="col">Para qué sirve</th>
+                        <th scope="col">Duración</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>
+                            <code>chronoshare_last_email</code>
+                        </td>
+                        <td>
+                            Rellenar tu correo al entrar. Solo se guarda si marcas «Recordar mi correo en este
+                            dispositivo» (viene desmarcada). Nunca guardamos tu contraseña.
+                        </td>
+                        <td>Hasta que desmarcas la casilla al entrar o borras tu cuenta</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <h2 id="exentas">4. Por qué no pedimos consentimiento</h2>
             <p>
                 Las cookies estrictamente necesarias para prestar un servicio que has pedido están exentas de
                 consentimiento según el artículo 22.2 de la LSSI-CE y la guía sobre cookies de la Agencia Española de
-                Protección de Datos. Si en el futuro añadimos otras, te pediremos permiso antes.
+                Protección de Datos. El correo recordado lo guardas tú al marcar la casilla. Si en el futuro añadimos
+                otras cookies, te pediremos permiso antes.
             </p>
 
-            <h2 id="borrar">4. Cómo eliminarlas</h2>
+            <h2 id="borrar">5. Cómo eliminarlas</h2>
             <p>
-                Al cerrar sesión la cookie deja de ser válida. También puedes borrarla desde la configuración de tu
-                navegador; en ese caso tendrás que volver a iniciar sesión.
+                Al cerrar sesión la cookie deja de ser válida. También puedes borrar la cookie y el correo recordado
+                desde la configuración de tu navegador; en ese caso tendrás que volver a iniciar sesión.
             </p>
         </LegalPage>
     );
