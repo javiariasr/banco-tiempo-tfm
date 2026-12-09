@@ -2,7 +2,7 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
 import { DisputeStatus } from '@prisma/client';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
 import AdminNav from '@/components/AdminNav';
 import { requireAdminUser } from '@/lib/admin';
 import { prisma } from '@/lib/prisma';
@@ -11,6 +11,7 @@ import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 import Alert from '@/components/Alert';
 import { formatHours } from '@/lib/format';
 import ConfirmButton from '@/components/ConfirmButton';
+import { ListSkeleton } from '@/components/Skeletons';
 
 const DISPUTE_BADGES: Record<DisputeStatus, { label: string; style: string }> = {
     OPEN: { label: 'Abierta', style: 'bg-red-100 text-red-800' },
@@ -57,7 +58,7 @@ async function AdminDisputesContent({
     });
 
     return (
-        <div className="max-w-5xl mx-auto space-y-8">
+        <div className="space-y-8">
             <AdminNav active="disputes" />
 
             <div className="flex flex-wrap items-center justify-between gap-4">
@@ -306,22 +307,12 @@ export default function AdminDisputesPage({
     searchParams: Promise<{ resolved?: string; error?: string }>;
 }) {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="list">
+            <Suspense
+                fallback={<ListSkeleton label="Cargando la consola de moderación…" />}
+            >
+                <AdminDisputesContent searchParams={searchParams} />
             </Suspense>
-
-            <main id="main" tabIndex={-1} className="px-4 py-8">
-                <Suspense
-                    fallback={
-                        <div className="text-center text-sm text-slate-500">
-                            Cargando consola de moderación...
-                        </div>
-                    }
-                >
-                    <AdminDisputesContent searchParams={searchParams} />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }

@@ -2,10 +2,10 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
-import { ExchangeStatus, ServiceModality, WorkshopStatus } from '@prisma/client';
+import { ExchangeStatus, WorkshopStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/utils/supabase/server';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
 import BadgeIcons from '@/components/BadgeIcons';
 import CommunityFundExplainer from '@/components/CommunityFundExplainer';
 import { getBadgesForUsers } from '@/lib/badges';
@@ -17,6 +17,9 @@ import { formatRating } from '@/lib/format';
 import ConfirmButton from '@/components/ConfirmButton';
 import SubmitButton from '@/components/SubmitButton';
 import HoursExplainer from '@/components/HoursExplainer';
+import { DetailSkeleton } from '@/components/Skeletons';
+import StatusBadge from '@/components/StatusBadge';
+import ModalityLabel from '@/components/ModalityLabel';
 
 const dateFormatter = new Intl.DateTimeFormat('es-ES', {
     weekday: 'long',
@@ -111,7 +114,7 @@ async function WorkshopDetail({
                 : { label: 'Abierto', style: 'bg-emerald-100 text-emerald-800' };
 
     return (
-        <div className="max-w-4xl mx-auto space-y-6">
+        <div className="space-y-6">
             <div>
                 <Link href="/?tab=workshops" className="tap text-sm text-indigo-600 hover:underline">
                     ← Volver a los talleres
@@ -150,11 +153,9 @@ async function WorkshopDetail({
                                 {workshop.category}
                             </span>
                             <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
-                                {workshop.modality === ServiceModality.ONLINE ? '💻 Online' : '📍 Presencial'}
+                                <ModalityLabel modality={workshop.modality} />
                             </span>
-                            <span className={`text-xs font-semibold px-2.5 py-1 rounded-md ${statusBadge.style}`}>
-                                {statusBadge.label}
-                            </span>
+                            <StatusBadge badge={statusBadge} />
                         </div>
 
                         <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{workshop.title}</h1>
@@ -195,9 +196,7 @@ async function WorkshopDetail({
                                                     {ex.requester.name}
                                                 </Link>
                                                 {badge && (
-                                                    <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${badge.style}`}>
-                                                        {badge.label}
-                                                    </span>
+                                                    <StatusBadge badge={badge} size="sm" />
                                                 )}
                                             </li>
                                         );
@@ -377,16 +376,10 @@ export default function WorkshopPage({
     searchParams: Promise<SearchParams>;
 }) {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="detail">
+            <Suspense fallback={<DetailSkeleton label="Cargando el taller…" />}>
+                <WorkshopDetail params={params} searchParams={searchParams} />
             </Suspense>
-
-            <main id="main" tabIndex={-1} className="px-4 py-8">
-                <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando taller...</div>}>
-                    <WorkshopDetail params={params} searchParams={searchParams} />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }

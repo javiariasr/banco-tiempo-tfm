@@ -4,11 +4,13 @@ import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
 import ProfileForm from './ProfileForm';
 import TransactionHistory from './TransactionHistory';
 import { getUserBadges } from '@/lib/badges';
 import BadgeList from '@/components/BadgeList';
+import BalanceSummary from '@/components/BalanceSummary';
+import { ListSkeleton } from '@/components/Skeletons';
 
 async function ProfileContent({
     searchParams,
@@ -91,38 +93,47 @@ async function ProfileContent({
                 </div>
             )}
 
-            {/* La key reinicia el formulario si cambian universidad o centro tras guardar */}
-            <ProfileForm
-                key={`${dbUser.universityId ?? ''}-${dbUser.campusCenterId ?? ''}`}
-                profile={{
-                    email: dbUser.email,
-                    name: dbUser.name,
-                    bio: dbUser.bio || '',
-                    universityId: dbUser.universityId || '',
-                    campusCenterId: dbUser.campusCenterId || '',
-                    universityOrArea: !dbUser.universityId ? dbUser.universityOrArea || '' : '',
-                    availableHours: dbUser.availableHours,
-                    heldHours: dbUser.heldHours,
-                    ratingAvg: dbUser.ratingAvg,
-                    ratingCount: dbUser.ratingCount,
-                }}
-                universities={universities}
-                initialCenters={initialCenters}
-                saved={saved === '1'}
-                errorMessage={error}
+            <BalanceSummary
+                availableHours={dbUser.availableHours}
+                heldHours={dbUser.heldHours}
+                rating={{ avg: dbUser.ratingAvg, count: dbUser.ratingCount }}
+                explainerId="profile"
             />
 
-            <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-4">
-                <div>
-                    <h2 className="text-lg font-bold text-slate-900">🏅 Mis insignias</h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
-                        Se calculan automáticamente con tu actividad. Este es tu progreso hacia cada una.
-                    </p>
-                </div>
-                <BadgeList badges={badges} mode="own" />
-            </section>
+            {/* Dos columnas en escritorio (Hito 5, G-12): datos a la izquierda;
+                insignias e historial a la derecha */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+                {/* La key reinicia el formulario si cambian universidad o centro tras guardar */}
+                <ProfileForm
+                    key={`${dbUser.universityId ?? ''}-${dbUser.campusCenterId ?? ''}`}
+                    profile={{
+                        email: dbUser.email,
+                        name: dbUser.name,
+                        bio: dbUser.bio || '',
+                        universityId: dbUser.universityId || '',
+                        campusCenterId: dbUser.campusCenterId || '',
+                        universityOrArea: !dbUser.universityId ? dbUser.universityOrArea || '' : '',
+                    }}
+                    universities={universities}
+                    initialCenters={initialCenters}
+                    saved={saved === '1'}
+                    errorMessage={error}
+                />
 
-            <TransactionHistory transactions={transactions} />
+                <div className="space-y-6 min-w-0">
+                    <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-4">
+                        <div>
+                            <h2 className="text-lg font-bold text-slate-900">🏅 Mis insignias</h2>
+                            <p className="text-xs text-slate-500 mt-0.5">
+                                Se calculan automáticamente con tu actividad. Este es tu progreso hacia cada una.
+                            </p>
+                        </div>
+                        <BadgeList badges={badges} mode="own" />
+                    </section>
+
+                    <TransactionHistory transactions={transactions} />
+                </div>
+            </div>
         </div>
     );
 }
@@ -133,28 +144,22 @@ export default function ProfilePage({
     searchParams: Promise<{ saved?: string; error?: string; welcome?: string }>;
 }) {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
-            </Suspense>
-
-            <main id="main" tabIndex={-1} className="max-w-3xl mx-auto px-4 py-8 space-y-6">
-                <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-                    <div>
-                        <h1 className="text-2xl font-bold text-slate-900">Mi Perfil</h1>
-                        <p className="text-sm text-slate-500">
-                            Gestiona tu información pública, centro universitario e historial de horas
-                        </p>
-                    </div>
-                    <Link href="/" className="tap shrink-0 text-sm text-indigo-600 hover:underline">
-                        ← Volver al Marketplace
-                    </Link>
+        <PageShell width="list" className="space-y-6">
+            <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                    <h1 className="text-2xl font-bold text-slate-900">Mi Perfil</h1>
+                    <p className="text-sm text-slate-500">
+                        Gestiona tu información pública, centro universitario e historial de horas
+                    </p>
                 </div>
+                <Link href="/" className="tap shrink-0 text-sm text-indigo-600 hover:underline">
+                    ← Volver al Marketplace
+                </Link>
+            </div>
 
-                <Suspense fallback={<div className="text-sm text-slate-500">Cargando perfil...</div>}>
-                    <ProfileContent searchParams={searchParams} />
-                </Suspense>
-            </main>
-        </div>
+            <Suspense fallback={<ListSkeleton label="Cargando tu perfil…" rows={2} withTitle={false} />}>
+                <ProfileContent searchParams={searchParams} />
+            </Suspense>
+        </PageShell>
     );
 }

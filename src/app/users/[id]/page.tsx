@@ -2,14 +2,16 @@ import { Suspense } from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
-import { HelpRequestStatus, ServiceModality, ServiceStatus } from '@prisma/client';
+import { HelpRequestStatus, ServiceStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/utils/supabase/server';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
 import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 import { getUserBadges } from '@/lib/badges';
 import BadgeList from '@/components/BadgeList';
 import { formatHours, formatRating } from '@/lib/format';
+import { DetailSkeleton } from '@/components/Skeletons';
+import ModalityLabel from '@/components/ModalityLabel';
 
 async function PublicProfileContent({
     params,
@@ -200,9 +202,7 @@ async function PublicProfileContent({
                                             {service.category}
                                         </span>
                                         <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
-                                            {service.modality === ServiceModality.ONLINE
-                                                ? '💻 Online'
-                                                : '📍 Presencial'}
+                                            <ModalityLabel modality={service.modality} />
                                         </span>
                                     </div>
                                     <h3 className="text-base font-bold text-slate-900 line-clamp-2">
@@ -328,22 +328,16 @@ export default function PublicUserProfilePage({
     params: Promise<{ id: string }>;
 }) {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="detail" className="space-y-6">
+            <div>
+                <Link href="/" className="tap text-sm text-indigo-600 hover:underline">
+                    ← Volver al Marketplace
+                </Link>
+            </div>
+
+            <Suspense fallback={<DetailSkeleton label="Cargando el perfil…" />}>
+                <PublicProfileContent params={params} />
             </Suspense>
-
-            <main id="main" tabIndex={-1} className="max-w-4xl mx-auto px-4 py-8 space-y-6">
-                <div>
-                    <Link href="/" className="tap text-sm text-indigo-600 hover:underline">
-                        ← Volver al Marketplace
-                    </Link>
-                </div>
-
-                <Suspense fallback={<div className="text-sm text-slate-500">Cargando perfil público...</div>}>
-                    <PublicProfileContent params={params} />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }

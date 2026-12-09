@@ -5,16 +5,15 @@ import { redirect } from 'next/navigation';
 import {
     ExchangeStatus,
     NotificationType,
-    ServiceModality,
     TransactionType,
     WorkshopStatus,
 } from '@prisma/client';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { createNotification } from '@/lib/notifications';
-import { HELP_REQUEST_CATEGORIES } from '@/lib/help-requests';
 import { transitionExchangeStatus } from '@/lib/exchange-state';
-import { formatHours, WORKSHOP_LIMITS } from '@/lib/workshops';
+import { formatHours } from '@/lib/workshops';
+import { parseWorkshopForm, type WorkshopFormState } from '@/lib/workshop-form';
 
 /** Errores de negocio cuyo mensaje se puede mostrar al usuario. */
 class WorkshopError extends Error {}
@@ -38,56 +37,27 @@ const dateFormatter = new Intl.DateTimeFormat('es-ES', {
     timeZone: 'Europe/Madrid',
 });
 
-// 1. Publicar un taller
-export async function createWorkshop(formData: FormData) {
+// 1. Publicar un taller. Con useActionState: si algo no es válido devuelve los
+//    errores por campo y el formulario conserva lo escrito (Hito 5, bloque 5.7).
+export async function createWorkshop(_prev: WorkshopFormState, formData: FormData): Promise<WorkshopFormState> {
     const user = await requireUser();
-    const L = WORKSHOP_LIMITS;
 
-    const title = String(formData.get('title') || '').trim();
-    const description = String(formData.get('description') || '').trim();
-    const category = String(formData.get('category') || '').trim();
-    const modalityRaw = String(formData.get('modality') || '');
-    const duration = Number(formData.get('durationHours'));
-    const maxParticipants = Number(formData.get('maxParticipants'));
-    const scheduledAt = new Date(String(formData.get('scheduledAtIso') || ''));
-    const minStart = Date.now() + L.minLeadMinutes * 60_000;
+    const { data, errors } = parseWorkshopForm(formData);
+    if (!data) return { errors };
 
-    let validationError: string | null = null;
-    if (title.length < 5 || title.length > 100) {
-        validationError = 'El título debe tener entre 5 y 100 caracteres.';
-    } else if (description.length < 15 || description.length > 1500) {
-        validationError = 'La descripción debe tener entre 15 y 1500 caracteres.';
-    } else if (!HELP_REQUEST_CATEGORIES.includes(category)) {
-        validationError = 'Selecciona una categoría válida.';
-    } else if (modalityRaw !== ServiceModality.ONLINE && modalityRaw !== ServiceModality.IN_PERSON) {
-        validationError = 'Selecciona una modalidad válida.';
-    } else if (Number.isNaN(duration) || duration < L.minDuration || duration > L.maxDuration || (duration * 2) % 1 !== 0) {
-        validationError = `La duración debe estar entre ${L.minDuration} y ${L.maxDuration} horas, en tramos de media hora.`;
-    } else if (!Number.isInteger(maxParticipants) || maxParticipants < L.minParticipants || maxParticipants > L.maxParticipants) {
-        validationError = `Las plazas deben estar entre ${L.minParticipants} y ${L.maxParticipants}.`;
-    } else if (Number.isNaN(scheduledAt.getTime()) || scheduledAt.getTime() < minStart) {
-        validationError = `Elige una fecha futura, con al menos ${L.minLeadMinutes} minutos de antelación.`;
+    let workshopId: string;
+    try {
+        const workshop = await prisma.workshop.create({
+            data: { ...data, providerId: user.id },
+        });
+        workshopId = workshop.id;
+    } catch (error) {
+        console.error('Error al publicar el taller:', error);
+        return { errors: {}, message: 'No se ha podido publicar el taller. Inténtalo de nuevo.' };
     }
-
-    if (validationError) {
-        redirect(withError('/workshops/new', validationError));
-    }
-
-    const workshop = await prisma.workshop.create({
-        data: {
-            title,
-            description,
-            category,
-            modality: modalityRaw as ServiceModality,
-            durationHours: duration,
-            maxParticipants,
-            scheduledAt,
-            providerId: user.id,
-        },
-    });
 
     revalidatePath('/');
-    redirect(`/workshops/${workshop.id}?created=1`);
+    redirect(`/workshops/${workshopId}?created=1`);
 }
 
 // 2. Reservar plaza: retiene la duración en Escrow y crea la reserva (Exchange

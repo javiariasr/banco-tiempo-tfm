@@ -18,6 +18,12 @@
   color-scheme: light;
 }
 
+/* Reserva siempre el hueco de la barra de desplazamiento: si aparece al llegar
+   el contenido, el contenido centrado no se recoloca (CLS; Hito 5, 5.9). */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   background: var(--background);
   color: var(--foreground);
@@ -42,6 +48,13 @@ body {
 @media (width < 64rem) {
   body:has(#mobile-tabbar) {
     padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+  /* Barra fija de acción de una ficha (p. ej. «Solicitar»): suma su altura. */
+  body:has(#sticky-action-bar) {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+  body:has(#mobile-tabbar):has(#sticky-action-bar) {
+    padding-bottom: calc(8.5rem + env(safe-area-inset-bottom));
   }
 }
 
@@ -78,4 +91,19 @@ body {
       inset: -0.75rem -0.25rem;
     }
   }
+}
+
+/* Tres anchos de página con nombre (Hito 5, G-12): formularios, fichas y
+   listados. Así el borde izquierdo del contenido no «salta» al navegar. */
+@utility container-form {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+@utility container-detail {
+  max-width: 56rem;
+  margin-inline: auto;
+}
+@utility container-list {
+  max-width: 72rem;
+  margin-inline: auto;
 }

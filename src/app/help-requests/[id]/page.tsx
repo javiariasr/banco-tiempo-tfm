@@ -7,11 +7,10 @@ import {
     HelpOfferStatus,
     HelpRequestStatus,
     ReportStatus,
-    ServiceModality,
 } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/utils/supabase/server';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
 import BadgeIcons from '@/components/BadgeIcons';
 import { getBadgesForUsers } from '@/lib/badges';
 import ReportButton from '@/components/ReportButton';
@@ -21,6 +20,9 @@ import Alert from '@/components/Alert';
 import { formatHours, formatHoursLong, formatRating } from '@/lib/format';
 import ConfirmButton from '@/components/ConfirmButton';
 import SubmitButton from '@/components/SubmitButton';
+import { DetailSkeleton } from '@/components/Skeletons';
+import StatusBadge from '@/components/StatusBadge';
+import ModalityLabel from '@/components/ModalityLabel';
 
 const dateFormatter = new Intl.DateTimeFormat('es-ES', {
     day: 'numeric',
@@ -151,7 +153,7 @@ async function HelpRequestDetail({
         : requester.universityOrArea;
 
     return (
-        <div className="max-w-4xl mx-auto space-y-6">
+        <div className="space-y-6">
             <div>
                 <Link href="/?tab=requests" className="tap text-sm text-indigo-600 hover:underline">
                     ← Volver al tablón «Busco ayuda»
@@ -196,11 +198,9 @@ async function HelpRequestDetail({
                                 {helpRequest.category}
                             </span>
                             <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
-                                {helpRequest.modality === ServiceModality.ONLINE ? '💻 Online' : '📍 Presencial'}
+                                <ModalityLabel modality={helpRequest.modality} />
                             </span>
-                            <span className={`text-xs font-semibold px-2.5 py-1 rounded-md ${statusBadge.style}`}>
-                                {statusBadge.label}
-                            </span>
+                            <StatusBadge badge={statusBadge} />
                         </div>
 
                         <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{helpRequest.title}</h1>
@@ -261,9 +261,7 @@ async function HelpRequestDetail({
                                                         )}
                                                     </div>
                                                     <div className="flex items-center gap-2">
-                                                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${badge.style}`}>
-                                                            {badge.label}
-                                                        </span>
+                                                        <StatusBadge badge={badge} size="sm" />
                                                         {canAccept && (
                                                             <form action={acceptOffer.bind(null, offer.id)}>
                                                                 <SubmitButton
@@ -341,11 +339,7 @@ async function HelpRequestDetail({
                             <div className="space-y-3 pt-2 border-t border-slate-100">
                                 <div className="flex items-center justify-between text-xs">
                                     <span className="text-slate-500">Tu oferta:</span>
-                                    <span
-                                        className={`font-semibold px-2 py-0.5 rounded-md ${HELP_OFFER_STATUS_BADGES[myOffer.status].style}`}
-                                    >
-                                        {HELP_OFFER_STATUS_BADGES[myOffer.status].label}
-                                    </span>
+                                    <StatusBadge badge={HELP_OFFER_STATUS_BADGES[myOffer.status]} size="sm" />
                                 </div>
                                 {myOffer.status === HelpOfferStatus.PENDING &&
                                     (isOpen ? (
@@ -433,16 +427,10 @@ export default function HelpRequestPage({
     searchParams: Promise<{ error?: string; created?: string; offered?: string; reported?: string }>;
 }) {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="detail">
+            <Suspense fallback={<DetailSkeleton label="Cargando la petición…" />}>
+                <HelpRequestDetail params={params} searchParams={searchParams} />
             </Suspense>
-
-            <main id="main" tabIndex={-1} className="px-4 py-8">
-                <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando petición...</div>}>
-                    <HelpRequestDetail params={params} searchParams={searchParams} />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }

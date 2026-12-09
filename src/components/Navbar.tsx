@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { signout } from '@/app/login/actions';
 import NotificationBell from '@/components/NotificationBell';
 import MobileTabBar from '@/components/MobileTabBar';
+import { BarChart3, Clock, LogOut, Menu, Plus, ShieldCheck, UserRound } from 'lucide-react';
 import { formatHours } from '@/lib/format';
 import SubmitButton from '@/components/SubmitButton';
 
@@ -79,7 +80,7 @@ export default async function Navbar() {
     return (
         <>
         <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
-            <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between gap-4">
+            <div className="container-list px-4 h-16 flex items-center justify-between gap-4">
                 <Link href="/" className="flex items-center gap-2 font-bold text-xl text-slate-900 min-h-11">
                     <span>ChronoShare</span>
                     <span className="text-indigo-600">⏳</span>
@@ -91,14 +92,14 @@ export default async function Navbar() {
                         title="Impacto de la comunidad"
                         className={`${dbUser ? desktopOnly : 'inline-flex'} tap items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-indigo-600 transition px-2 py-1`}
                     >
-                        <span aria-hidden>📊</span>
+                        <BarChart3 aria-hidden="true" className="size-4 shrink-0" />
                         <span className="sr-only lg:hidden">Impacto</span>
                         <span className="hidden lg:inline">Impacto</span>
                     </Link>
                     {dbUser ? (
                         <>
                             <div className="hidden lg:flex items-center gap-2 bg-indigo-50 whitespace-nowrap text-indigo-800 px-3 py-1.5 rounded-full text-xs font-semibold border border-indigo-100">
-                                <span>⏱️ {formatHours(dbUser.availableHours)} disponibles</span>
+                                <span className="inline-flex items-center gap-1"><Clock aria-hidden="true" className="size-3.5 shrink-0" /> {formatHours(dbUser.availableHours)} disponibles</span>
                                 {dbUser.heldHours > 0 && (
                                     <span className="text-amber-800">· {formatHours(dbUser.heldHours)} reservadas</span>
                                 )}
@@ -134,7 +135,7 @@ export default async function Navbar() {
                                     title="Moderación: disputas, denuncias y auditoría"
                                     className="hidden lg:inline-flex items-center whitespace-nowrap gap-1.5 text-sm font-medium text-slate-700 hover:text-indigo-600 transition px-2 py-1"
                                 >
-                                    <span>🛡️</span>
+                                    <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
                                     <span className="hidden lg:inline">Moderación</span>
                                     {moderationCount > 0 && (
                                         <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-xs font-bold leading-none">
@@ -146,9 +147,10 @@ export default async function Navbar() {
 
                             <Link
                                 href="/services/new"
-                                className="hidden lg:inline-flex whitespace-nowrap bg-indigo-600 text-white px-3.5 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
+                                className="hidden lg:inline-flex items-center gap-1 whitespace-nowrap bg-indigo-600 text-white px-3.5 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
                             >
-                                + Publicar
+                                <Plus aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.5} />
+                                Publicar
                             </Link>
 
                             <Link
@@ -156,8 +158,8 @@ export default async function Navbar() {
                                 title="Editar mi perfil"
                                 className="hidden lg:flex items-center gap-1.5 whitespace-nowrap text-sm text-slate-700 hover:text-indigo-600 font-medium px-2 py-1 rounded-lg hover:bg-slate-50 transition"
                             >
-                                <span>👤</span>
-                                <span className="hidden xl:inline">{dbUser.name}</span>
+                                <UserRound aria-hidden="true" className="size-4 shrink-0" />
+                                <span className="sr-only xl:not-sr-only xl:whitespace-nowrap">{dbUser.name}</span>
                             </Link>
                             <form action={signout} className="hidden lg:block">
                                 <SubmitButton
@@ -173,9 +175,9 @@ export default async function Navbar() {
                                 type="button"
                                 popoverTarget="mobile-menu"
                                 aria-label="Abrir menú"
-                                className="lg:hidden relative inline-flex items-center justify-center w-11 h-11 rounded-lg text-xl text-slate-700 hover:bg-slate-100 cursor-pointer"
+                                className="lg:hidden relative inline-flex items-center justify-center w-11 h-11 rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer"
                             >
-                                ☰
+                                <Menu aria-hidden="true" className="size-6" />
                                 {moderationCount > 0 && (
                                     <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white" />
                                 )}
@@ -188,7 +190,7 @@ export default async function Navbar() {
                                 <div className="px-3 py-2.5 border-b border-slate-100">
                                     <p className="font-semibold text-slate-900 truncate">{dbUser.name}</p>
                                     <p className="text-xs text-slate-500 mt-0.5">
-                                        ⏱️ <strong className="text-indigo-700">{formatHours(dbUser.availableHours)}</strong> disponibles
+                                        <Clock aria-hidden="true" className="inline size-3.5 -mt-0.5" />{' '}<strong className="text-indigo-700">{formatHours(dbUser.availableHours)}</strong> disponibles
                                         {dbUser.heldHours > 0 && (
                                             <>
                                                 {' · '}
@@ -198,11 +200,11 @@ export default async function Navbar() {
                                     </p>
                                 </div>
                                 <Link href="/profile" className="flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-slate-50">
-                                    <span aria-hidden>👤</span> Mi perfil
+                                    <UserRound aria-hidden="true" className="size-4 shrink-0" /> Mi perfil
                                 </Link>
                                 {dbUser.role === UserRole.ADMIN && (
                                     <Link href={moderationHref} className="flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-slate-50">
-                                        <span aria-hidden>🛡️</span>
+                                        <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
                                         <span className="flex-1">Moderación</span>
                                         {moderationCount > 0 && (
                                             <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-xs font-bold leading-none">
@@ -216,7 +218,7 @@ export default async function Navbar() {
                                         pendingLabel="Saliendo…"
                                         className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left text-red-700 hover:bg-red-50 cursor-pointer"
                                     >
-                                        <span aria-hidden>↩️</span> Cerrar sesión
+                                        <LogOut aria-hidden="true" className="size-4 shrink-0" /> Cerrar sesión
                                     </SubmitButton>
                                 </form>
                             </div>

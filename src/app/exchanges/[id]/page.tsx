@@ -5,7 +5,7 @@ import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { DisputeStatus, ExchangeStatus } from '@prisma/client';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
 import { buildGoogleCalendarUrl } from '@/lib/calendar';
 import { getPendingReminderInfo } from '@/lib/exchange-reminders';
 import { acceptExchange, completeExchange, cancelExchange } from '../actions';
@@ -22,14 +22,10 @@ import HoursExplainer from '@/components/HoursExplainer';
 import { exchangeHoursLabel } from '@/lib/hours-vocabulary';
 import { ExchangeTimeline, NextStepBox } from '@/components/ExchangeTimeline';
 import { getExchangeTimeline, getNextStep } from '@/lib/exchange-steps';
+import { DetailSkeleton } from '@/components/Skeletons';
+import { EXCHANGE_STATUS_BADGES } from '@/lib/exchange-status';
+import StatusBadge from '@/components/StatusBadge';
 
-const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
-    PENDING: { label: '⏳ Pendiente de respuesta', style: 'bg-amber-100 text-amber-800' },
-    ACCEPTED: { label: '🤝 Aceptado', style: 'bg-blue-100 text-blue-800' },
-    COMPLETED: { label: '✅ Completado', style: 'bg-emerald-100 text-emerald-800' },
-    CANCELLED: { label: '❌ Cancelado', style: 'bg-slate-100 text-slate-600' },
-    DISPUTED: { label: '⚠️ En disputa', style: 'bg-red-100 text-red-800' },
-};
 
 const DISPUTE_STATUS_LABELS: Record<DisputeStatus, { label: string; style: string }> = {
     OPEN: { label: 'En revisión por administración', style: 'bg-red-100 text-red-800' },
@@ -86,7 +82,7 @@ async function ExchangeRoomContent({
 
     const isRequester = exchange.requesterId === user.id;
     const isProvider = exchange.providerId === user.id;
-    const badge = STATUS_BADGES[exchange.status];
+    const badge = EXCHANGE_STATUS_BADGES[exchange.status];
     const isActive =
         exchange.status === ExchangeStatus.PENDING ||
         exchange.status === ExchangeStatus.ACCEPTED;
@@ -152,7 +148,7 @@ async function ExchangeRoomContent({
             : null;
 
     return (
-        <div className="max-w-4xl mx-auto space-y-6">
+        <div className="space-y-6">
             <div>
                 <Link href="/exchanges" className="tap text-sm text-indigo-600 hover:underline">
                     ← Volver a Mis Intercambios
@@ -175,9 +171,7 @@ async function ExchangeRoomContent({
             <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-1">
-                        <span className={`text-xs font-semibold px-2.5 py-1 rounded-md ${badge.style}`}>
-                            {badge.label}
-                        </span>
+                        <StatusBadge badge={badge} />
                         {exchange.helpRequest && (
                             <Link
                                 href={`/help-requests/${exchange.helpRequest.id}`}
@@ -550,11 +544,7 @@ async function ExchangeRoomContent({
                         <h2 className="text-base font-bold text-slate-900">
                             ⚖️ Detalle de la disputa
                         </h2>
-                        <span
-                            className={`text-xs font-semibold px-2.5 py-1 rounded-md ${DISPUTE_STATUS_LABELS[exchange.dispute.status].style}`}
-                        >
-                            {DISPUTE_STATUS_LABELS[exchange.dispute.status].label}
-                        </span>
+                        <StatusBadge badge={DISPUTE_STATUS_LABELS[exchange.dispute.status]} />
                     </div>
                     <p className="text-xs text-slate-500">
                         Abierta por{' '}
@@ -675,22 +665,12 @@ export default function ExchangeRoomPage({
     searchParams: Promise<{ error?: string; dispute?: string }>;
 }) {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="detail">
+            <Suspense
+                fallback={<DetailSkeleton label="Cargando la sala del intercambio…" />}
+            >
+                <ExchangeRoomContent params={params} searchParams={searchParams} />
             </Suspense>
-
-            <main id="main" tabIndex={-1} className="px-4 py-8">
-                <Suspense
-                    fallback={
-                        <div className="text-center text-sm text-slate-500">
-                            Cargando sala de intercambio...
-                        </div>
-                    }
-                >
-                    <ExchangeRoomContent params={params} searchParams={searchParams} />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }

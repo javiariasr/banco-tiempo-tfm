@@ -4,8 +4,8 @@ import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/utils/supabase/server';
-import { ServiceModality, ServiceStatus } from '@prisma/client';
-import Navbar from '@/components/Navbar';
+import { ServiceStatus } from '@prisma/client';
+import PageShell from '@/components/PageShell';
 import ReputationSummary from '@/components/ReputationSummary';
 import BadgeIcons from '@/components/BadgeIcons';
 import { getUserBadges } from '@/lib/badges';
@@ -15,6 +15,8 @@ import Alert from '@/components/Alert';
 import { formatHours, formatHoursLong, formatRating } from '@/lib/format';
 import SubmitButton from '@/components/SubmitButton';
 import HoursExplainer from '@/components/HoursExplainer';
+import { DetailSkeleton } from '@/components/Skeletons';
+import ModalityLabel from '@/components/ModalityLabel';
 
 async function ServiceDetailContent({
     params,
@@ -89,8 +91,13 @@ async function ServiceDetailContent({
 
     const toggleAction = toggleServiceStatus.bind(null, service.id);
 
+    // Barra fija «Solicitar» en móvil (Hito 5, S-01): en pantalla estrecha la tarjeta
+    // de acción queda bajo la descripción; la barra lleva a ella, donde se explica
+    // qué pasa con las horas antes de comprometerse.
+    const showStickyBar = !isOwner && (!currentUser || (isActive && hasEnoughHours));
+
     return (
-        <div className="max-w-4xl mx-auto space-y-6">
+        <div className="space-y-6">
             <div>
                 <Link href="/" className="tap text-sm text-indigo-600 hover:underline">
                     ← Volver al Marketplace
@@ -136,7 +143,7 @@ async function ServiceDetailContent({
                             {service.category}
                         </span>
                         <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
-                            {service.modality === ServiceModality.ONLINE ? '💻 Online' : '📍 Presencial'}
+                            <ModalityLabel modality={service.modality} />
                         </span>
                         {service.status === ServiceStatus.PAUSED && (
                             <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-amber-100 text-amber-800">
@@ -204,7 +211,7 @@ async function ServiceDetailContent({
 
                 {/* Columna lateral: Tarjeta de acción y perfil */}
                 <div className="space-y-6">
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
+                    <div id="solicitar" className="scroll-mt-20 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
                         <div className="flex items-baseline justify-between">
                             <span className="text-sm text-slate-500">Coste del servicio</span>
                             <span className="text-2xl font-bold text-indigo-600">
@@ -356,6 +363,41 @@ async function ServiceDetailContent({
                     </div>
                 </div>
             </div>
+            {showStickyBar && (
+                <div
+                    id="sticky-action-bar"
+                    className={`lg:hidden fixed inset-x-0 z-20 border-t border-slate-200 bg-white/95 backdrop-blur px-4 py-3 ${currentUser
+                        ? 'bottom-[calc(4rem+env(safe-area-inset-bottom))]'
+                        : 'bottom-0 pb-[calc(0.75rem+env(safe-area-inset-bottom))]'
+                        }`}
+                >
+                    <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
+                        <div className="min-w-0 text-sm leading-tight">
+                            <p className="font-bold text-indigo-700">{formatHoursLong(service.hoursCost)}</p>
+                            <p className="text-xs text-slate-600 truncate">
+                                {currentUser
+                                    ? `Tu saldo: ${formatHours(currentUser.availableHours)}`
+                                    : 'Necesitas una cuenta'}
+                            </p>
+                        </div>
+                        {currentUser ? (
+                            <a
+                                href="#solicitar"
+                                className="tap inline-flex shrink-0 items-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition"
+                            >
+                                Solicitar
+                            </a>
+                        ) : (
+                            <Link
+                                href="/login"
+                                className="tap inline-flex shrink-0 items-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition"
+                            >
+                                Inicia sesión para solicitar
+                            </Link>
+                        )}
+                    </div>
+                </div>
+            )}
         </div>
     );
 }
@@ -368,16 +410,10 @@ export default function ServiceDetailPage({
     searchParams: Promise<{ created?: string; updated?: string; reported?: string; error?: string }>;
 }) {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="detail">
+            <Suspense fallback={<DetailSkeleton label="Cargando la ficha del servicio…" />}>
+                <ServiceDetailContent params={params} searchParams={searchParams} />
             </Suspense>
-
-            <main id="main" tabIndex={-1} className="px-4 py-8">
-                <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando ficha del servicio...</div>}>
-                    <ServiceDetailContent params={params} searchParams={searchParams} />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }

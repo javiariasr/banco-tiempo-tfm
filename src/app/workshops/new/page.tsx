@@ -3,13 +3,13 @@ import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
 import PublishIntentTabs from '@/components/PublishIntentTabs';
 import { HELP_REQUEST_CATEGORIES } from '@/lib/help-requests';
 import WorkshopForm from './WorkshopForm';
-import Alert from '@/components/Alert';
+import { FormSkeleton } from '@/components/Skeletons';
 
-async function FormContent({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+async function FormContent() {
     await connection();
     const supabase = await createClient();
     const {
@@ -20,10 +20,8 @@ async function FormContent({ searchParams }: { searchParams: Promise<{ error?: s
         redirect('/login');
     }
 
-    const { error } = await searchParams;
-
     return (
-        <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
             <div>
                 <Link href="/?tab=workshops" className="tap text-sm text-indigo-600 hover:underline">
                     ← Volver a los talleres
@@ -36,27 +34,17 @@ async function FormContent({ searchParams }: { searchParams: Promise<{ error?: s
 
             <PublishIntentTabs active="workshop" />
 
-            {error && (
-                <Alert variant="error">{error}</Alert>
-            )}
-
             <WorkshopForm categories={HELP_REQUEST_CATEGORIES} />
         </div>
     );
 }
 
-export default function NewWorkshopPage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
+export default function NewWorkshopPage() {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="form">
+            <Suspense fallback={<FormSkeleton />}>
+                <FormContent />
             </Suspense>
-
-            <main id="main" tabIndex={-1} className="px-4 py-8">
-                <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando formulario...</div>}>
-                    <FormContent searchParams={searchParams} />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }

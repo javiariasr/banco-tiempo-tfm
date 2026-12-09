@@ -15,7 +15,7 @@ export default function PasswordInput({
     const [visible, setVisible] = useState(false);
     return (
         <div className="relative">
-            <input {...rest} id={id} type={visible ? 'text' : 'password'} className={`${className} pr-24`} />
+            <input {...rest} id={id} type={visible ? 'text' : 'password'} className={`${className} pr-24 max-lg:min-h-11`} />
             <button
                 type="button"
                 onClick={() => setVisible((v) => !v)}

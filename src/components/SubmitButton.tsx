@@ -11,11 +11,14 @@ import { useFormStatus } from 'react-dom';
  * va en una región aria-live para que el lector de pantalla lo anuncie.
  * Nielsen n.º 1 (Visibilidad del estado del sistema); WCAG 4.1.3.
  *
- * Tiene que estar dentro de un <form action={...}>.
+ * Tiene que estar dentro de un <form action={...}>, o recibir `pending` del
+ * formulario (los de publicación lo envían con onSubmit; ver FormField).
  */
 type Props = Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'type'> & {
     children: ReactNode;
     pendingLabel?: string;
+    /** Estado de envío explícito, para formularios que no usan la prop action */
+    pending?: boolean;
 };
 
 export function Spinner() {
@@ -27,8 +30,16 @@ export function Spinner() {
     );
 }
 
-export default function SubmitButton({ children, pendingLabel = 'Enviando…', className = '', disabled, ...rest }: Props) {
-    const { pending } = useFormStatus();
+export default function SubmitButton({
+    children,
+    pendingLabel = 'Enviando…',
+    className = '',
+    disabled,
+    pending: pendingProp,
+    ...rest
+}: Props) {
+    const formStatus = useFormStatus();
+    const pending = pendingProp ?? formStatus.pending;
 
     return (
         <button

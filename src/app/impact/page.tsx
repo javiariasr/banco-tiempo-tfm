@@ -1,10 +1,11 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
 import { getImpactStats, MIN_ACTIVE_USERS_FOR_RANKING, type RankingEntry } from '@/lib/impact';
 import { BADGE_DEFINITIONS } from '@/lib/badges';
 import CommunityFundExplainer from '@/components/CommunityFundExplainer';
+import { ListSkeleton } from '@/components/Skeletons';
 
 // Página PÚBLICA: solo muestra cifras agregadas y anónimas, sin datos personales.
 
@@ -82,7 +83,7 @@ async function ImpactContent() {
     const maxMonth = Math.max(...stats.byMonth.map((m) => m.hours), 0.0001);
 
     return (
-        <div className="max-w-6xl mx-auto space-y-8">
+        <div className="space-y-8">
             <section className="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-6 sm:p-8 text-white">
                 <h1 className="text-2xl sm:text-3xl font-bold">📊 Impacto de la comunidad</h1>
                 <p className="text-indigo-100 mt-2 max-w-2xl text-sm sm:text-base">
@@ -302,16 +303,10 @@ async function ImpactContent() {
 
 export default function ImpactPage() {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="list">
+            <Suspense fallback={<ListSkeleton label="Calculando el impacto…" />}>
+                <ImpactContent />
             </Suspense>
-
-            <main id="main" tabIndex={-1} className="px-4 py-8">
-                <Suspense fallback={<div className="text-center text-sm text-slate-500">Calculando impacto...</div>}>
-                    <ImpactContent />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }

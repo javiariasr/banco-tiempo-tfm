@@ -4,9 +4,10 @@ import { notFound, redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
 import { updateService } from '../actions';
 import ServiceForm from '@/components/ServiceForm';
+import { FormSkeleton } from '@/components/Skeletons';
 
 async function EditServiceContent({
     params,
@@ -47,7 +48,7 @@ async function EditServiceContent({
     }
 
     return (
-        <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
             <div>
                 <Link href={`/services/${service.id}`} className="tap text-sm text-indigo-600 hover:underline">
                     ← Volver al anuncio
@@ -77,16 +78,10 @@ async function EditServiceContent({
 
 export default function EditServicePage({ params }: { params: Promise<{ id: string }> }) {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="detail">
+            <Suspense fallback={<FormSkeleton label="Cargando el servicio…" />}>
+                <EditServiceContent params={params} />
             </Suspense>
-
-            <main id="main" tabIndex={-1} className="px-4 py-8">
-                <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando servicio...</div>}>
-                    <EditServiceContent params={params} />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }

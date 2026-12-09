@@ -5,7 +5,7 @@ import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { ExchangeStatus, HelpOfferStatus, HelpRequestStatus } from '@prisma/client';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
 import { getPendingReminderInfo } from '@/lib/exchange-reminders';
 import { acceptExchange, completeExchange } from './actions';
 import {
@@ -19,17 +19,13 @@ import { HELP_OFFER_STATUS_BADGES, HELP_REQUEST_STATUS_BADGES } from '@/lib/help
 import { formatHours } from '@/lib/format';
 import ConfirmButton from '@/components/ConfirmButton';
 import SubmitButton from '@/components/SubmitButton';
-import HoursExplainer from '@/components/HoursExplainer';
+import BalanceSummary from '@/components/BalanceSummary';
 import { MINUS, TRANSACTION_LABELS, displayTransactionDescription, exchangeHoursLabel } from '@/lib/hours-vocabulary';
 import { getNextStep } from '@/lib/exchange-steps';
+import { ListSkeleton } from '@/components/Skeletons';
+import { EXCHANGE_STATUS_BADGES } from '@/lib/exchange-status';
+import StatusBadge from '@/components/StatusBadge';
 
-const STATUS_BADGES: Record<ExchangeStatus, { label: string; style: string }> = {
-    PENDING: { label: '⏳ Pendiente de respuesta', style: 'bg-amber-100 text-amber-800' },
-    ACCEPTED: { label: '🤝 Aceptado', style: 'bg-blue-100 text-blue-800' },
-    COMPLETED: { label: '✅ Completado', style: 'bg-emerald-100 text-emerald-800' },
-    CANCELLED: { label: '❌ Cancelado', style: 'bg-slate-100 text-slate-600' },
-    DISPUTED: { label: '⚠️ En disputa', style: 'bg-red-100 text-red-800' },
-};
 
 
 async function ExchangesDashboard() {
@@ -135,7 +131,7 @@ async function ExchangesDashboard() {
     const history = cards.filter((c) => !needsAction.includes(c) && !inProgress.includes(c));
 
     const renderCard = ({ ex, isRequester, isWorkshop, otherName, nextStep, quickAccept, quickComplete }: (typeof cards)[number]) => {
-        const badge = STATUS_BADGES[ex.status];
+        const badge = EXCHANGE_STATUS_BADGES[ex.status];
         const hoursLabel = formatHours(ex.hoursAmount);
         const completeQuestion = isWorkshop
             ? `¿Confirmas que el taller se ha celebrado? Se pagarán las horas reservadas (${hoursLabel}) y no se puede deshacer.`
@@ -146,7 +142,7 @@ async function ExchangesDashboard() {
                 className="relative bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3 hover:border-indigo-300 transition"
             >
                 <div className="flex flex-wrap items-center gap-1.5">
-                    <span className={`text-xs font-semibold px-2.5 py-1 rounded-md ${badge.style}`}>{badge.label}</span>
+                    <StatusBadge badge={badge} />
                     {isHelpRequestExchange(ex) && (
                         <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700">
                             🙋 Busco ayuda
@@ -220,7 +216,7 @@ async function ExchangesDashboard() {
     };
 
     return (
-        <div className="max-w-6xl mx-auto space-y-8">
+        <div className="space-y-8">
             {/* Cabecera y Resumen de Monedero */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
@@ -231,21 +227,12 @@ async function ExchangesDashboard() {
                 </div>
 
                 {dbUser && (
-                    <div className="flex gap-3">
-                        <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
-                            <p className="text-xs text-slate-500">Saldo disponible</p>
-                            <p className="text-xl font-bold text-indigo-600">
-                                {formatHours(dbUser.availableHours)}
-                            </p>
-                        </div>
-                        <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
-                            <p className="text-xs text-slate-500">Horas reservadas</p>
-                            <p className="text-xl font-bold text-amber-700">
-                                {formatHours(dbUser.heldHours)}
-                            </p>
-                            <HoursExplainer id="exchanges" label="¿Qué son?" />
-                        </div>
-                    </div>
+                    <BalanceSummary
+                        availableHours={dbUser.availableHours}
+                        heldHours={dbUser.heldHours}
+                        explainerId="exchanges"
+                        className="sm:w-80 shrink-0"
+                    />
                 )}
             </div>
 
@@ -270,10 +257,10 @@ async function ExchangesDashboard() {
                                                 <li key={req.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
                                                     <Link
                                                         href={`/help-requests/${req.id}`}
-                                                        className="text-sm font-medium text-slate-800 hover:text-indigo-600 truncate"
+                                                        className="tap flex items-center min-w-0 max-w-full text-sm font-medium text-slate-800 hover:text-indigo-600"
                                                     >
-                                                        {req.title}{' '}
-                                                        <span className="text-xs text-slate-500">
+                                                        <span className="truncate">{req.title}</span>
+                                                        <span className="ml-1 shrink-0 text-xs text-slate-500">
                                                             ({formatHours(req.hoursOffered)})
                                                         </span>
                                                     </Link>
@@ -283,9 +270,7 @@ async function ExchangesDashboard() {
                                                                 {pending} {pending === 1 ? 'oferta' : 'ofertas'} por revisar
                                                             </span>
                                                         )}
-                                                        <span className={`text-xs font-semibold px-2 py-0.5 rounded-md ${statusBadge.style}`}>
-                                                            {statusBadge.label}
-                                                        </span>
+                                                        <StatusBadge badge={statusBadge} size="sm" />
                                                     </div>
                                                 </li>
                                             );
@@ -304,18 +289,14 @@ async function ExchangesDashboard() {
                                             <li key={offer.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
                                                 <Link
                                                     href={`/help-requests/${offer.request.id}`}
-                                                    className="text-sm font-medium text-slate-800 hover:text-indigo-600 truncate"
+                                                    className="tap flex items-center min-w-0 max-w-full text-sm font-medium text-slate-800 hover:text-indigo-600"
                                                 >
-                                                    {offer.request.title}{' '}
-                                                    <span className="text-xs text-slate-500">
+                                                    <span className="truncate">{offer.request.title}</span>
+                                                    <span className="ml-1 shrink-0 text-xs text-slate-500">
                                                         ({formatHours(offer.request.hoursOffered)})
                                                     </span>
                                                 </Link>
-                                                <span
-                                                    className={`text-xs font-semibold px-2 py-0.5 rounded-md ${HELP_OFFER_STATUS_BADGES[offer.status].style}`}
-                                                >
-                                                    {HELP_OFFER_STATUS_BADGES[offer.status].label}
-                                                </span>
+                                                <StatusBadge badge={HELP_OFFER_STATUS_BADGES[offer.status]} size="sm" />
                                             </li>
                                         ))}
                                     </ul>
@@ -416,22 +397,12 @@ async function ExchangesDashboard() {
 
 export default function ExchangesPage() {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="list">
+            <Suspense
+                fallback={<ListSkeleton label="Cargando tus intercambios…" />}
+            >
+                <ExchangesDashboard />
             </Suspense>
-
-            <main id="main" tabIndex={-1} className="px-4 py-8">
-                <Suspense
-                    fallback={
-                        <div className="text-center text-sm text-slate-500">
-                            Cargando tus intercambios y movimientos...
-                        </div>
-                    }
-                >
-                    <ExchangesDashboard />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }

@@ -1,0 +1,36 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 3612,
+ "sw": 390,
+ "contrast": [],
+ "contrastCount": 0,
+ "tiny": [],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 29,
+ "headings": [
+  "H1 Enseña lo que sabes. Aprende lo que necesitas.",
+  "H2 Cómo funciona",
+  "H2 Por qué puedes confiar",
+  "H2 La comunidad, en cifras",
+  "H2 Técnicas de estudio para los exámenes de enero",
+  "H2 Excel para el TFG: tablas dinámicas y gráficos",
+  "H2 Cocina de táper: menú semanal por 25 €"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 2,
+  "header": 1,
+  "footer": 1
+ },
+ "imgsNoAlt": 0,
+ "titles": [
+  "a «Impacto» title=«Impacto de la comunidad»",
+  "button «📣» title=«📣 Embajador de Campus\nHa hecho intercambios con 3»",
+  "button «🌟» title=«🌟 Mentor Estrella\nHa completado 5 o más intercamb»",
+  "button «📣» title=«📣 Embajador de Campus\nHa hecho intercambios con 3»"
+ ],
+ "url": "http://localhost:3457/?tab=workshops"
+}

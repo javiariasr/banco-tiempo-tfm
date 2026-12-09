@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
+import Footer from '@/components/Footer';
 
 /**
  * Página de error en castellano (Hito 5, G-06). Sustituye al mensaje por
@@ -16,16 +17,16 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
     const digest = error instanceof Error && 'digest' in error ? String(error.digest) : null;
 
     return (
-        <div className="min-h-screen bg-slate-50">
+        <div className="min-h-screen flex flex-col bg-slate-50">
             <header className="bg-white border-b border-slate-200">
-                <div className="max-w-6xl mx-auto px-4 h-16 flex items-center">
+                <div className="container-list px-4 h-16 flex items-center">
                     <Link href="/" className="flex items-center gap-2 font-bold text-xl text-slate-900 min-h-11">
                         <span>ChronoShare</span>
                         <span className="text-indigo-600">⏳</span>
                     </Link>
                 </div>
             </header>
-            <main id="main" tabIndex={-1} className="px-4 py-16">
+            <main id="main" tabIndex={-1} className="flex-1 min-h-[calc(100svh-4rem)] px-4 py-16">
                 <div className="max-w-md mx-auto text-center space-y-4">
                     <p className="text-5xl" aria-hidden="true">
                         ⚠️
@@ -53,6 +54,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
                     </div>
                 </div>
             </main>
+            <Footer />
         </div>
     );
 }

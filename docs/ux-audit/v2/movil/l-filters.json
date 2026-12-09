@@ -1,0 +1,27 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 1116,
+ "sw": 390,
+ "contrast": [],
+ "contrastCount": 0,
+ "tiny": [
+  "11px «2»"
+ ],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 22,
+ "headings": [
+  "H1 ¿Qué quieres aprender o enseñar hoy?"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 3,
+  "header": 1,
+  "footer": 1
+ },
+ "imgsNoAlt": 0,
+ "titles": [],
+ "url": "http://localhost:3457/?category=Idiomas&modality=ONLINE&universityId=7b69b5a2-be4d-48d5-be33-816e8dba58d4&q=ingl"
+}

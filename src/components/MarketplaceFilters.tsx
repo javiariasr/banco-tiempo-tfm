@@ -1,7 +1,10 @@
 'use client';
 
-import { useState, useEffect, useTransition } from 'react';
+import { useState, useEffect, useRef, useTransition } from 'react';
+import UniversityCombobox from '@/components/UniversityCombobox';
+import { SlidersHorizontal } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import ModalityLabel from '@/components/ModalityLabel';
 
 export interface UniversityFilterOption {
     id: string;
@@ -79,6 +82,8 @@ export default function MarketplaceFilters({
                 params.set(key, value);
             }
         });
+        // Cualquier cambio de filtro vuelve a la primera página
+        params.delete('page');
 
         const queryString = params.toString();
         startTransition(() => {
@@ -107,6 +112,13 @@ export default function MarketplaceFilters({
         Boolean(currentCampusCenterId) ||
         Boolean(currentQuery);
 
+    // Filtros activos de la hoja (el texto buscado se ve en su propio campo)
+    const activeFilterCount =
+        Number(currentCategory !== 'Todas') +
+        Number(currentModality !== 'ALL') +
+        Number(Boolean(currentUniversityId)) +
+        Number(Boolean(currentCampusCenterId));
+
     const isMyUniversityActive =
         Boolean(userUniversityId) &&
         currentUniversityId === userUniversityId &&
@@ -115,150 +127,159 @@ export default function MarketplaceFilters({
     const isMyCampusActive =
         Boolean(userCampusCenterId) && currentCampusCenterId === userCampusCenterId;
 
-    return (
-        <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-2xs space-y-4">
-            {/* Fila 1: Categorías + Buscador por texto */}
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-                <div className="flex flex-wrap gap-2">
-                    {CATEGORIES.map((cat) => {
-                        const isSelected = currentCategory === cat;
-                        return (
-                            <button
-                                key={cat}
-                                type="button"
-                                onClick={() => updateFilters({ category: cat })}
-                                className={`tap px-3.5 py-1.5 rounded-full text-sm font-medium transition cursor-pointer ${isSelected
-                                        ? 'bg-indigo-600 text-white shadow-2xs'
-                                        : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
-                                    }`}
-                            >
-                                {cat}
-                            </button>
-                        );
-                    })}
-                </div>
+    // Hoja inferior de filtros en el móvil (Hito 5, M-02): <dialog> nativo,
+    // que ya gestiona el foco, Escape y el fondo inerte.
+    const sheetRef = useRef<HTMLDialogElement>(null);
+    const [sheetOpen, setSheetOpen] = useState(false);
+    const openSheet = () => {
+        setSheetOpen(true);
+        sheetRef.current?.showModal();
+    };
+    const closeSheet = () => sheetRef.current?.close();
 
-                <form onSubmit={handleSearchSubmit} role="search" className="flex gap-2 w-full lg:w-80">
-                    <input
-                        type="search"
-                        enterKeyHint="search"
-                        aria-label="Buscar en el marketplace"
-                        value={searchText}
-                        onChange={(e) => setSearchText(e.target.value)}
-                        placeholder="Buscar: Excel, inglés…"
-                        className="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
+    const searchForm = (idPrefix: string) => (
+        <form onSubmit={handleSearchSubmit} role="search" className="flex gap-2 w-full lg:w-80 min-w-0">
+            <label htmlFor={`${idPrefix}-search`} className="sr-only">
+                Buscar en el marketplace
+            </label>
+            <input
+                id={`${idPrefix}-search`}
+                type="search"
+                enterKeyHint="search"
+                value={searchText}
+                onChange={(e) => setSearchText(e.target.value)}
+                placeholder="Buscar: Excel, inglés…"
+                className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+            />
+            <button
+                type="submit"
+                className="tap shrink-0 bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition cursor-pointer"
+            >
+                Buscar
+            </button>
+        </form>
+    );
+
+    const categoryChips = (
+        <div className="flex flex-wrap gap-2" role="group" aria-label="Categoría">
+            {CATEGORIES.map((cat) => {
+                const isSelected = currentCategory === cat;
+                return (
                     <button
-                        type="submit"
-                        className="tap bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition cursor-pointer"
+                        key={cat}
+                        type="button"
+                        aria-pressed={isSelected}
+                        onClick={() => updateFilters({ category: cat })}
+                        className={`tap px-3.5 py-1.5 rounded-full text-sm font-medium transition cursor-pointer ${isSelected
+                                ? 'bg-indigo-600 text-white shadow-2xs'
+                                : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
+                            }`}
                     >
-                        Buscar
+                        {cat}
                     </button>
-                </form>
-            </div>
+                );
+            })}
+        </div>
+    );
 
-            {/* Fila 2: Modalidad + Universidad + Centro + Accesos rápidos */}
-            <div className="pt-3 border-t border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-3">
-                <div className="flex flex-wrap items-center gap-2.5">
-                    {/* Selector de Modalidad */}
-                    <div className="inline-flex rounded-lg bg-slate-100 p-1 text-xs font-medium">
-                        {[
-                            { value: 'ALL', label: 'Todas', fullLabel: 'Todas las modalidades' },
-                            { value: 'ONLINE', label: '💻 Online', fullLabel: '💻 Online' },
-                            { value: 'IN_PERSON', label: '📍 Presencial', fullLabel: '📍 Presencial' },
-                        ].map((option) => (
-                            <button
-                                key={option.value}
-                                type="button"
-                                onClick={() => updateFilters({ modality: option.value })}
-                                className={`tap px-2.5 py-1.5 rounded-md transition cursor-pointer ${currentModality === option.value
-                                        ? 'bg-white text-slate-900 shadow-2xs'
-                                        : 'text-slate-600 hover:text-slate-900'
-                                    }`}
-                            >
+    // Modalidad, universidad, centro y accesos rápidos (escritorio y hoja móvil)
+    const affiliationControls = (idPrefix: string) => (
+        <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-2.5">
+            <div className="inline-flex self-start rounded-lg bg-slate-100 p-1 text-xs font-medium" role="group" aria-label="Modalidad">
+                {[
+                    { value: 'ALL', label: 'Todas', fullLabel: 'Todas las modalidades' },
+                    { value: 'ONLINE', label: null, fullLabel: null },
+                    { value: 'IN_PERSON', label: null, fullLabel: null },
+                ].map((option) => (
+                    <button
+                        key={option.value}
+                        type="button"
+                        aria-pressed={currentModality === option.value}
+                        onClick={() => updateFilters({ modality: option.value })}
+                        className={`tap px-2.5 py-1.5 rounded-md transition cursor-pointer ${currentModality === option.value
+                                ? 'bg-white text-slate-900 shadow-2xs'
+                                : 'text-slate-600 hover:text-slate-900'
+                            }`}
+                    >
+                        {option.label ? (
+                            <>
                                 <span className="sm:hidden">{option.label}</span>
                                 <span className="hidden sm:inline">{option.fullLabel}</span>
-                            </button>
-                        ))}
-                    </div>
+                            </>
+                        ) : (
+                            <ModalityLabel modality={option.value} />
+                        )}
+                    </button>
+                ))}
+            </div>
 
-                    {/* Selector de Universidad */}
-                    <select
-                        aria-label="Filtrar por universidad"
-                        value={currentUniversityId}
-                        onChange={(e) =>
-                            updateFilters({
-                                universityId: e.target.value || null,
-                                campusCenterId: null,
-                            })
-                        }
-                        className="w-full sm:w-auto max-w-full sm:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+            <UniversityCombobox
+                id={`${idPrefix}-university`}
+                label="Universidad"
+                hideLabel={idPrefix === 'd'}
+                universities={universities}
+                value={currentUniversityId}
+                allLabel={`Todas las universidades (${universities.length})`}
+                onChange={(id) => updateFilters({ universityId: id || null, campusCenterId: null })}
+                className="w-full lg:w-80"
+            />
+
+            {currentUniversityId && (
+                <div className="w-full lg:w-auto">
+                    <label
+                        htmlFor={`${idPrefix}-center`}
+                        className={idPrefix === 'd' ? 'sr-only' : 'block text-sm font-medium text-slate-700 mb-1'}
                     >
-                        <option value="">🎓 Todas las universidades ({universities.length})</option>
-                        {universities.map((u) => (
-                            <option key={u.id} value={u.id}>
-                                {u.acronym ? `${u.acronym} — ${u.name}` : u.name}
+                        Centro o facultad
+                    </label>
+                    <select
+                        id={`${idPrefix}-center`}
+                        value={currentCampusCenterId}
+                        disabled={loadingCenters}
+                        onChange={(e) => updateFilters({ campusCenterId: e.target.value || null })}
+                        className="w-full lg:w-auto max-w-full lg:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    >
+                        <option value="">
+                            {loadingCenters ? 'Cargando centros...' : `🏛️ Todos los centros (${centers.length})`}
+                        </option>
+                        {centers.map((c) => (
+                            <option key={c.id} value={c.id}>
+                                {c.name} ({c.municipality})
                             </option>
                         ))}
                     </select>
+                </div>
+            )}
 
-                    {/* Selector en cascada de Centro / Campus */}
-                    {currentUniversityId && (
-                        <select
-                            aria-label="Filtrar por centro o facultad"
-                            value={currentCampusCenterId}
-                            disabled={loadingCenters}
-                            onChange={(e) =>
-                                updateFilters({ campusCenterId: e.target.value || null })
-                            }
-                            className="w-full sm:w-auto max-w-full sm:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm text-slate-700 disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
-                        >
-                            <option value="">
-                                {loadingCenters
-                                    ? 'Cargando centros...'
-                                    : `🏛️ Todos los centros (${centers.length})`}
-                            </option>
-                            {centers.map((c) => (
-                                <option key={c.id} value={c.id}>
-                                    {c.name} ({c.municipality})
-                                </option>
-                            ))}
-                        </select>
-                    )}
-
-                    {/* Acceso rápido a la universidad del usuario logueado */}
-                    {userUniversityId && (
+            {userUniversityId && (
+                <div className="flex flex-wrap gap-2">
+                    <button
+                        type="button"
+                        aria-pressed={isMyUniversityActive}
+                        onClick={() =>
+                            updateFilters({
+                                universityId: isMyUniversityActive ? null : userUniversityId,
+                                campusCenterId: null,
+                            })
+                        }
+                        className={`tap px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyUniversityActive
+                                ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
+                                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                            }`}
+                    >
+                        {isMyUniversityActive
+                            ? `✓ ${userUniversityLabel || 'Mi universidad'}`
+                            : `🎓 Mi universidad (${userUniversityLabel || 'ver'})`}
+                    </button>
+                    {userCampusCenterId && (
                         <button
                             type="button"
-                            onClick={() =>
-                                updateFilters({
-                                    universityId: isMyUniversityActive ? null : userUniversityId,
-                                    campusCenterId: null,
-                                })
-                            }
-                            className={`tap px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyUniversityActive
-                                    ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
-                                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
-                                }`}
-                        >
-                            {isMyUniversityActive
-                                ? `✓ ${userUniversityLabel || 'Mi universidad'}`
-                                : `🎓 Mi universidad (${userUniversityLabel || 'ver'})`}
-                        </button>
-                    )}
-
-                    {/* Acceso rápido al campus/facultad concreto del usuario */}
-                    {userUniversityId && userCampusCenterId && (
-                        <button
-                            type="button"
+                            aria-pressed={isMyCampusActive}
                             onClick={() =>
                                 updateFilters(
                                     isMyCampusActive
                                         ? { campusCenterId: null }
-                                        : {
-                                            universityId: userUniversityId,
-                                            campusCenterId: userCampusCenterId,
-                                        }
+                                        : { universityId: userUniversityId, campusCenterId: userCampusCenterId }
                                 )
                             }
                             className={`tap px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyCampusActive
@@ -272,22 +293,114 @@ export default function MarketplaceFilters({
                         </button>
                     )}
                 </div>
+            )}
+        </div>
+    );
 
-                <div className="flex items-center gap-3 self-end md:self-auto">
-                    {isPending && (
-                        <span className="text-xs text-indigo-600 animate-pulse">Actualizando...</span>
-                    )}
-                    {hasActiveFilters && (
-                        <button
-                            type="button"
-                            onClick={handleResetAll}
-                            className="text-xs font-medium text-slate-500 hover:text-red-600 underline cursor-pointer"
-                        >
-                            Limpiar filtros
-                        </button>
-                    )}
+    const statusAndReset = (
+        <div className="flex items-center gap-3">
+            {isPending && (
+                <span role="status" className="text-xs text-indigo-700 animate-pulse">
+                    Actualizando...
+                </span>
+            )}
+            {hasActiveFilters && (
+                <button
+                    type="button"
+                    onClick={handleResetAll}
+                    className="tap text-sm font-medium text-slate-600 hover:text-red-700 underline cursor-pointer"
+                >
+                    Limpiar filtros
+                </button>
+            )}
+        </div>
+    );
+
+    return (
+        <>
+            {/* Escritorio: todos los filtros a la vista */}
+            <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+                <div className="flex items-center justify-between gap-4">
+                    {categoryChips}
+                    {searchForm('d')}
+                </div>
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
+                    {affiliationControls('d')}
+                    {statusAndReset}
                 </div>
             </div>
-        </div>
+
+            {/* Móvil y tableta: buscador + botón que abre la hoja de filtros (Hito 5, M-02) */}
+            <div className="lg:hidden bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs space-y-2">
+                <div className="flex gap-2">
+                    {searchForm('m')}
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                    <button
+                        type="button"
+                        aria-haspopup="dialog"
+                        onClick={openSheet}
+                        className={`tap inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold border transition cursor-pointer ${
+                            activeFilterCount > 0
+                                ? 'bg-indigo-50 border-indigo-300 text-indigo-800'
+                                : 'bg-white border-slate-300 text-slate-800'
+                        }`}
+                    >
+                        <SlidersHorizontal aria-hidden="true" className="size-4 shrink-0" />
+                        Filtros{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
+                    </button>
+                    {statusAndReset}
+                </div>
+            </div>
+
+            <dialog
+                ref={sheetRef}
+                aria-labelledby="filters-sheet-title"
+                onClose={() => setSheetOpen(false)}
+                // Clic en el fondo (fuera de la hoja) para cerrar
+                onClick={(e) => {
+                    if (e.target === e.currentTarget) closeSheet();
+                }}
+                className="lg:hidden m-0 mt-auto w-full max-w-none max-h-[85dvh] rounded-t-2xl bg-white p-0 shadow-2xl backdrop:bg-slate-900/40"
+            >
+                {sheetOpen && (
+                    <div className="flex max-h-[85dvh] flex-col">
+                        <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3">
+                            <h2 id="filters-sheet-title" className="text-base font-bold text-slate-900">
+                                Filtros
+                            </h2>
+                            <button
+                                type="button"
+                                onClick={closeSheet}
+                                className="tap min-w-11 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer"
+                            >
+                                <span aria-hidden="true">✕</span>
+                                <span className="sr-only">Cerrar los filtros</span>
+                            </button>
+                        </div>
+                        <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
+                            <section className="space-y-2">
+                                <h3 className="text-sm font-semibold text-slate-700">Categoría</h3>
+                                {categoryChips}
+                            </section>
+                            <section className="space-y-2">
+                                <h3 className="text-sm font-semibold text-slate-700">Modalidad y comunidad</h3>
+                                {affiliationControls('m')}
+                            </section>
+                        </div>
+                        <div className="flex items-center justify-between gap-3 border-t border-slate-100 px-4 py-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))]">
+                            {statusAndReset}
+                            <button
+                                type="button"
+                                onClick={closeSheet}
+                                className="tap ml-auto bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                            >
+                                Ver resultados
+                            </button>
+                        </div>
+                    </div>
+                )}
+            </dialog>
+        </>
     );
 }

@@ -2,6 +2,7 @@
 
 import { prisma } from '@/lib/prisma';
 import { generateWithFallback } from '@/lib/gemini';
+import { MIN_REVIEWS_FOR_AI_SUMMARY } from '@/lib/reputation';
 
 export async function summarizeProviderReputation(
     providerId: string
@@ -27,8 +28,9 @@ export async function summarizeProviderReputation(
         return { error: 'Proveedor no encontrado.' };
     }
 
-    if (provider.reviewsReceived.length === 0) {
-        return { error: 'Este miembro aún no tiene valoraciones para analizar.' };
+    // Con menos de 3 reseñas no hay nada que resumir (Hito 5, S-06)
+    if (provider.reviewsReceived.length < MIN_REVIEWS_FOR_AI_SUMMARY) {
+        return { error: `El resumen está disponible a partir de ${MIN_REVIEWS_FOR_AI_SUMMARY} valoraciones.` };
     }
 
     const formattedReviews = provider.reviewsReceived
