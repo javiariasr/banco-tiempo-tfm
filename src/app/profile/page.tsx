@@ -17,6 +17,7 @@ import { computeCertificateSnapshot } from '@/lib/certificates';
 import { getDeletionBlockers } from '@/lib/account-deletion';
 import { availableTodayLabel } from '@/lib/available-today';
 import AvailableTodayCard from './AvailableTodayCard';
+import ServiceSuggestionsCard from './ServiceSuggestionsCard';
 
 async function ProfileContent({
     searchParams,
@@ -35,7 +36,7 @@ async function ProfileContent({
         redirect('/login');
     }
 
-    const [dbUser, universities, transactions, badges, deletionBlockers, certSnapshot, certificates] = await Promise.all([
+    const [dbUser, universities, transactions, badges, deletionBlockers, certSnapshot, certificates, activeServices] = await Promise.all([
         prisma.user.findUnique({
             where: { id: authUser.id },
             select: {
@@ -81,6 +82,7 @@ async function ProfileContent({
             orderBy: { issuedAt: 'desc' },
             select: { id: true, verificationCode: true, issuedAt: true, totalHoursProvided: true },
         }),
+        prisma.service.count({ where: { providerId: authUser.id, status: 'ACTIVE' } }),
     ]);
 
     if (!dbUser) {
@@ -116,6 +118,8 @@ async function ProfileContent({
             />
 
             <AvailableTodayCard untilLabel={availableTodayLabel(dbUser.availableTodayUntil)} />
+
+            <ServiceSuggestionsCard hasActiveServices={activeServices > 0} />
 
             {/* Dos columnas en escritorio (Hito 5, G-12): datos a la izquierda;
                 insignias e historial a la derecha */}
