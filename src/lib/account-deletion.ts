@@ -184,6 +184,14 @@ export async function anonymizeAccount(userId: string): Promise<void> {
                 universityId: null,
                 campusCenterId: null,
                 availableTodayUntil: null,
+                // Telegram (Hito 7.5)
+                telegramChatId: null,
+                telegramLinkTokenHash: null,
+                telegramLinkExpires: null,
+                telegramNotifyEvents: false,
+                telegramWeeklyDigest: false,
+                telegramQuietStartHour: null,
+                telegramQuietEndHour: null,
                 isAnonymized: true,
             },
         });

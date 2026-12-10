@@ -17,6 +17,8 @@
     "seed:demo-disponible-hoy": "tsx --env-file=.env prisma/seed-demo-disponible-hoy.ts",
     "seed:demo-horarios": "tsx --env-file=.env prisma/seed-demo-horarios.ts",
     "seed:demo-cadena": "tsx --env-file=.env prisma/seed-demo-cadena.ts",
+    "telegram:poll": "tsx --env-file=.env scripts/telegram-poll.ts",
+    "telegram:simulate": "tsx --env-file=.env scripts/telegram-simulate.ts",
     "check:mobile": "node scripts/check-mobile.mjs",
     "lighthouse": "node scripts/lighthouse.mjs",
     "audit:ux": "node scripts/audit-ux.mjs"

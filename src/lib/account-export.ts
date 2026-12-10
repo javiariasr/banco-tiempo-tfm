@@ -95,6 +95,17 @@ export async function buildAccountExport(userId: string) {
             numeroDeValoraciones: user.ratingCount,
             privacidadAceptadaEl: user.privacyAcceptedAt?.toISOString() ?? null,
             disponibleHoyHasta: user.availableTodayUntil?.toISOString() ?? null,
+            // Telegram (Hito 7.5): solo el id del chat, nunca el teléfono
+            telegram: {
+                vinculado: Boolean(user.telegramChatId),
+                idDelChat: user.telegramChatId,
+                avisos: user.telegramNotifyEvents,
+                resumenSemanal: user.telegramWeeklyDigest,
+                horasDeSilencio:
+                    user.telegramQuietStartHour != null && user.telegramQuietEndHour != null
+                        ? { desde: user.telegramQuietStartHour, hasta: user.telegramQuietEndHour }
+                        : null,
+            },
             creadaEl: user.createdAt.toISOString(),
         },
         servicios: services.map((s) => ({

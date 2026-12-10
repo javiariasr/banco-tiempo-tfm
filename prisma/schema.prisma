@@ -135,6 +135,16 @@ model User {
   // «Disponible hoy» (Hito 7.3): hasta cuándo. Caduca sola al compararla con la
   // hora actual (máximo hasta las 23:59 de Madrid o 6 horas, lo que llegue antes)
   availableTodayUntil DateTime?
+  // Avisos por Telegram (Hito 7.5): solo el id del chat, nunca el teléfono. Del
+  // token de vinculación se guarda el hash (SHA-256) y caduca a los 30 minutos
+  telegramChatId         String?   @unique
+  telegramLinkTokenHash  String?   @unique
+  telegramLinkExpires    DateTime?
+  telegramNotifyEvents   Boolean   @default(true)
+  telegramWeeklyDigest   Boolean   @default(true)
+  // Horas de silencio en hora de Madrid (0..23), como mucho 12 horas seguidas
+  telegramQuietStartHour Int?
+  telegramQuietEndHour   Int?
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
