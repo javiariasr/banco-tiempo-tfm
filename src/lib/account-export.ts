@@ -94,6 +94,7 @@ export async function buildAccountExport(userId: string) {
             valoracionMedia: user.ratingAvg,
             numeroDeValoraciones: user.ratingCount,
             privacidadAceptadaEl: user.privacyAcceptedAt?.toISOString() ?? null,
+            disponibleHoyHasta: user.availableTodayUntil?.toISOString() ?? null,
             creadaEl: user.createdAt.toISOString(),
         },
         servicios: services.map((s) => ({

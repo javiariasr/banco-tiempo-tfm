@@ -23,6 +23,7 @@ import CardHeader from '@/components/CardHeader';
 import { getBadgesForUsers, type UserBadge } from '@/lib/badges';
 import { formatHours, PROVIDER_CAP_MULTIPLIER } from '@/lib/workshops';
 import { formatRating } from '@/lib/format';
+import AvailableTodayBadge from '@/components/AvailableTodayBadge';
 
 type MarketplaceTab = 'offers' | 'requests' | 'workshops';
 
@@ -48,6 +49,8 @@ export type MarketplaceSearchParams = Promise<{
   universityId?: string;
   campusCenterId?: string;
   tab?: string;
+  /** «Disponibles hoy» (Hito 7.3): solo servicios de quien lo ha activado */
+  hoy?: string;
   /** Paginación acumulativa: la página N muestra los N × PAGE_SIZE primeros (Hito 5, M-05) */
   page?: string;
 }>;
@@ -59,6 +62,7 @@ const authorCardSelect = {
   universityOrArea: true,
   ratingAvg: true,
   ratingCount: true,
+  availableTodayUntil: true,
   university: { select: { name: true, acronym: true } },
 } satisfies Prisma.UserSelect;
 
@@ -68,11 +72,15 @@ function AuthorFooter({
   author,
   badges,
   cardId,
+  showAvailability = false,
 }: {
   author: AuthorCard;
   badges: UserBadge[];
   cardId: string;
+  /** Mostrar «Disponible hoy» (solo en los servicios, Hito 7.3) */
+  showAvailability?: boolean;
 }) {
+
   const affiliationLabel = author.university
     ? author.university.acronym || author.university.name
     : author.universityOrArea;
@@ -103,6 +111,11 @@ function AuthorFooter({
           : 'Nuevo miembro'}
         {affiliationLabel ? ` · ${affiliationLabel}` : ''}
       </p>
+      {showAvailability && author.availableTodayUntil && (
+        <p className="mt-1">
+          <AvailableTodayBadge until={author.availableTodayUntil} size="xs" />
+        </p>
+      )}
     </div>
   );
 }
@@ -168,6 +181,7 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
       : undefined;
   const activeUniversityId = universityId?.trim() || undefined;
   const activeCampusCenterId = campusCenterId?.trim() || undefined;
+  const onlyAvailableToday = params.hoy === '1' && activeTab === 'offers';
 
   // Filtros comunes a servicios y peticiones; la afiliación se aplica al autor
   // (proveedor del servicio o solicitante de la ayuda).
@@ -191,10 +205,14 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
       }
       : undefined;
 
+  const providerWhere: Prisma.UserWhereInput | undefined =
+    authorWhere || onlyAvailableToday
+      ? { ...authorWhere, ...(onlyAvailableToday ? { availableTodayUntil: { gt: new Date() } } : {}) }
+      : undefined;
   const serviceWhere: Prisma.ServiceWhereInput = {
     status: ServiceStatus.ACTIVE,
     ...commonWhere,
-    ...(authorWhere ? { provider: authorWhere } : {}),
+    ...(providerWhere ? { provider: providerWhere } : {}),
   };
   const helpRequestWhere: Prisma.HelpRequestWhereInput = {
     status: HelpRequestStatus.OPEN,
@@ -383,7 +401,9 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
               ? 'No hay peticiones de ayuda abiertas con esos filtros.'
               : isWorkshopsTab
                 ? 'No hay talleres próximos con esos filtros.'
-                : 'No se encontraron servicios con esos filtros.'}
+                : onlyAvailableToday
+                  ? 'Ahora mismo nadie con esos filtros ha marcado que está disponible hoy.'
+                  : 'No se encontraron servicios con esos filtros.'}
           </p>
           <Link
             href={tabHref}
@@ -500,6 +520,7 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
                     author={service.provider}
                     badges={badgesByUser.get(service.provider.id) ?? []}
                     cardId={service.id}
+                    showAvailability
                   />
                   <span aria-hidden="true" className="shrink-0 text-sm font-semibold text-indigo-700">
                     Ver →

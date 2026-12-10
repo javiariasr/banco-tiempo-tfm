@@ -14,6 +14,7 @@ import { DetailSkeleton } from '@/components/Skeletons';
 import ModalityLabel from '@/components/ModalityLabel';
 import { getTransferEligibility } from '@/lib/peer-transfer';
 import TransferHoursPanel from './TransferHoursPanel';
+import AvailableTodayBadge from '@/components/AvailableTodayBadge';
 
 async function PublicProfileContent({
     params,
@@ -39,6 +40,7 @@ async function PublicProfileContent({
             ratingCount: true,
             createdAt: true,
             isAnonymized: true,
+            availableTodayUntil: true,
             university: {
                 select: {
                     name: true,
@@ -148,6 +150,8 @@ async function PublicProfileContent({
                         <p className="text-xs text-slate-500">
                             Miembro desde {memberSince}
                         </p>
+
+                        {user.availableTodayUntil && <AvailableTodayBadge until={user.availableTodayUntil} />}
 
                         {(universityText || user.campusCenter) && (
                             <div className="pt-1 space-y-1 text-sm text-slate-700">

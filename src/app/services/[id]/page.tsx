@@ -17,6 +17,7 @@ import SubmitButton from '@/components/SubmitButton';
 import HoursExplainer from '@/components/HoursExplainer';
 import { DetailSkeleton } from '@/components/Skeletons';
 import ModalityLabel from '@/components/ModalityLabel';
+import AvailableTodayBadge from '@/components/AvailableTodayBadge';
 
 async function ServiceDetailContent({
     params,
@@ -307,6 +308,11 @@ async function ServiceDetailContent({
                             >
                                 {service.provider.name}
                             </Link>
+                            {service.provider.availableTodayUntil && (
+                                <div>
+                                    <AvailableTodayBadge until={service.provider.availableTodayUntil} size="xs" />
+                                </div>
+                            )}
 
                             {service.provider.university ? (
                                 <div className="space-y-1 pt-0.5">

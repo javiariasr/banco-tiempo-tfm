@@ -15,6 +15,8 @@ import PrivacySection from './PrivacySection';
 import CertificatesSection from './CertificatesSection';
 import { computeCertificateSnapshot } from '@/lib/certificates';
 import { getDeletionBlockers } from '@/lib/account-deletion';
+import { availableTodayLabel } from '@/lib/available-today';
+import AvailableTodayCard from './AvailableTodayCard';
 
 async function ProfileContent({
     searchParams,
@@ -47,6 +49,7 @@ async function ProfileContent({
                 heldHours: true,
                 ratingAvg: true,
                 ratingCount: true,
+                availableTodayUntil: true,
             },
         }),
         prisma.university.findMany({
@@ -111,6 +114,8 @@ async function ProfileContent({
                 rating={{ avg: dbUser.ratingAvg, count: dbUser.ratingCount }}
                 explainerId="profile"
             />
+
+            <AvailableTodayCard untilLabel={availableTodayLabel(dbUser.availableTodayUntil)} />
 
             {/* Dos columnas en escritorio (Hito 5, G-12): datos a la izquierda;
                 insignias e historial a la derecha */}

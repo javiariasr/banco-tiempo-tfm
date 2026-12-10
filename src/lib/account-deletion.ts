@@ -183,6 +183,7 @@ export async function anonymizeAccount(userId: string): Promise<void> {
                 universityOrArea: null,
                 universityId: null,
                 campusCenterId: null,
+                availableTodayUntil: null,
                 isAnonymized: true,
             },
         });
