@@ -9,6 +9,13 @@ import { createNotification } from '@/lib/notifications';
 import { transitionExchangeStatus } from '@/lib/exchange-state';
 import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 import { formatHours } from '@/lib/format';
+import {
+    ProposalError,
+    acceptScheduleSlot,
+    declineScheduleProposal,
+    proposeScheduleSlots,
+    supersedePendingProposals,
+} from '@/lib/schedule-proposals';
 
 export async function sendMessage(exchangeId: string, formData: FormData) {
     const supabase = await createClient();
@@ -132,6 +139,9 @@ export async function scheduleExchange(exchangeId: string, formData: FormData) {
         if (scheduled.count === 0) {
             redirect(`/exchanges/${exchangeId}`);
         }
+
+        // La fecha fijada a mano deja sin efecto la propuesta pendiente (Hito 7.2)
+        await supersedePendingProposals(tx, exchangeId);
 
         await createNotification(
             {
@@ -355,4 +365,49 @@ export async function openDispute(exchangeId: string, formData: FormData) {
     revalidatePath(`/exchanges/${exchangeId}`);
     revalidatePath('/admin/disputes');
     redirect(`/exchanges/${exchangeId}?dispute=opened`);
+}
+/* ------------------------------------------------------------------ */
+/* Propuesta rápida de horario en el chat (Hito 7.2)                   */
+/* ------------------------------------------------------------------ */
+
+export type ProposalActionResult = { ok: true } | { ok: false; error: string };
+
+async function requireUserId(): Promise<string> {
+    const supabase = await createClient();
+    const {
+        data: { user },
+    } = await supabase.auth.getUser();
+    if (!user) redirect('/login');
+    return user.id;
+}
+
+async function runProposal(action: () => Promise<string>): Promise<ProposalActionResult> {
+    try {
+        const exchangeId = await action();
+        revalidatePath('/exchanges');
+        revalidatePath(`/exchanges/${exchangeId}`);
+        return { ok: true };
+    } catch (err) {
+        if (err instanceof ProposalError) return { ok: false, error: err.message };
+        console.error('Error en la propuesta de horario:', err);
+        return { ok: false, error: 'No se ha podido completar. Inténtalo de nuevo.' };
+    }
+}
+
+export async function proposeSchedule(exchangeId: string, slotsIso: string[]): Promise<ProposalActionResult> {
+    const userId = await requireUserId();
+    return runProposal(async () => {
+        await proposeScheduleSlots({ exchangeId, userId, slots: Array.isArray(slotsIso) ? slotsIso : [] });
+        return exchangeId;
+    });
+}
+
+export async function acceptProposalSlot(messageId: string, slotIso: string): Promise<ProposalActionResult> {
+    const userId = await requireUserId();
+    return runProposal(() => acceptScheduleSlot({ messageId, userId, slotIso: String(slotIso) }));
+}
+
+export async function declineProposal(messageId: string): Promise<ProposalActionResult> {
+    const userId = await requireUserId();
+    return runProposal(() => declineScheduleProposal({ messageId, userId }));
 }

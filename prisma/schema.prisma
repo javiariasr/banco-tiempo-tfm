@@ -58,6 +58,21 @@ enum NotificationType {
   WORKSHOP_BOOKED
   WORKSHOP_CANCELLED
   HOURS_RECEIVED
+  SCHEDULE_PROPOSED
+  SCHEDULE_DECLINED
+}
+
+// Propuesta rápida de horario en el chat (Hito 7.2)
+enum MessageType {
+  TEXT
+  SCHEDULE_PROPOSAL
+}
+
+enum ScheduleProposalStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  SUPERSEDED // Otra propuesta posterior o una fecha fijada a mano la deja sin efecto
 }
 
 enum WorkshopStatus {
@@ -256,8 +271,16 @@ model Exchange {
 
 model Message {
   id        String   @id @default(uuid())
+  // En las propuestas de horario, un resumen legible de los huecos
   content   String
   createdAt DateTime @default(now())
+
+  // Propuesta rápida de horario (Hito 7.2): de 1 a 3 huecos; la otra persona
+  // acepta uno (selectedSlot) o ninguno
+  type           MessageType             @default(TEXT)
+  proposedSlots  DateTime[]
+  selectedSlot   DateTime?
+  proposalStatus ScheduleProposalStatus?
 
   exchangeId String
   exchange   Exchange @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
@@ -266,6 +289,7 @@ model Message {
   sender   User   @relation(fields: [senderId], references: [id], onDelete: Cascade)
 
   @@index([exchangeId])
+  @@index([exchangeId, type, proposalStatus])
 }
 
 model Review {

@@ -151,6 +151,14 @@ export async function buildAccountExport(userId: string) {
             intercambio: m.exchangeId,
             texto: m.content,
             enviadoEl: m.createdAt.toISOString(),
+            // Propuestas de horario (Hito 7.2)
+            ...(m.type === 'SCHEDULE_PROPOSAL'
+                ? {
+                      huecosPropuestos: m.proposedSlots.map((d) => d.toISOString()),
+                      estadoPropuesta: m.proposalStatus,
+                      huecoElegido: m.selectedSlot?.toISOString() ?? null,
+                  }
+                : {}),
         })),
         reseñasEscritas: reviewsWritten.map((r) => ({
             intercambio: r.exchangeId,

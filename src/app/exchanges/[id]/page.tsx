@@ -11,6 +11,9 @@ import { getPendingReminderInfo } from '@/lib/exchange-reminders';
 import { acceptExchange, completeExchange, cancelExchange } from '../actions';
 import { openDispute, sendMessage, submitReview } from './actions';
 import ScheduleForm from './ScheduleForm';
+import ChatComposer from './ChatComposer';
+import ScheduleProposalCard from './ScheduleProposalCard';
+import { isSlotOpen } from '@/lib/schedule-proposal-shared';
 import { exchangeOriginSelect, getExchangeModality, getExchangeTitle } from '@/lib/exchange-display';
 import CommunityFundExplainer from '@/components/CommunityFundExplainer';
 import { computeWorkshopSplit, formatHours, hasStarted } from '@/lib/workshops';
@@ -516,11 +519,36 @@ async function ExchangeRoomContent({
                 >
                     {exchange.messages.length === 0 ? (
                         <p className="text-xs text-slate-600 text-center py-6">
-                            Aún no hay mensajes. Escribe abajo para acordar día, hora o enlace de reunión.
+                            {isActive && !workshop ? 'Aún no hay mensajes. Escribe abajo o pulsa «Proponer horario» para que elija un hueco con un clic.' : 'Aún no hay mensajes. Escribe abajo para coordinar la sesión.'}
                         </p>
                     ) : (
                         exchange.messages.map((msg) => {
                             const isMine = msg.senderId === user.id;
+                            // Propuesta rápida de horario (Hito 7.2)
+                            if (msg.type === 'SCHEDULE_PROPOSAL' && msg.proposalStatus) {
+                                return (
+                                    <div
+                                        key={msg.id}
+                                        className={`flex flex-col w-full max-w-sm ${isMine ? 'ml-auto items-end' : 'mr-auto items-start'}`}
+                                    >
+                                        <span className="text-xs text-slate-500 mb-1">
+                                            {isMine ? 'Tú' : msg.sender.name}
+                                        </span>
+                                        <ScheduleProposalCard
+                                            messageId={msg.id}
+                                            slots={msg.proposedSlots.map((slot) => ({
+                                                iso: slot.toISOString(),
+                                                open: isSlotOpen(slot),
+                                            }))}
+                                            status={msg.proposalStatus}
+                                            selectedIso={msg.selectedSlot?.toISOString() ?? null}
+                                            isMine={isMine}
+                                            canAnswer={isActive && !isMine}
+                                            otherUserName={otherUserName}
+                                        />
+                                    </div>
+                                );
+                            }
                             return (
                                 <div
                                     key={msg.id}
@@ -544,25 +572,12 @@ async function ExchangeRoomContent({
                     )}
                 </div>
 
-                <form action={sendMessage.bind(null, exchange.id)} className="flex gap-2">
-                    <label htmlFor="chat-message" className="sr-only">
-                        Mensaje para {otherUserName}
-                    </label>
-                    <input
-                        id="chat-message"
-                        name="content"
-                        type="text"
-                        required
-                        placeholder="Escribe un mensaje para coordinar el servicio..."
-                        className="flex-1 min-w-0 rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-                    />
-                    <SubmitButton
-                        pendingLabel="Enviando…"
-                        className="tap shrink-0 bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-600 transition cursor-pointer"
-                    >
-                        Enviar
-                    </SubmitButton>
-                </form>
+                <ChatComposer
+                    exchangeId={exchange.id}
+                    otherUserName={otherUserName}
+                    sendAction={sendMessage.bind(null, exchange.id)}
+                    canPropose={isActive && !workshop}
+                />
             </div>
 
             {/* Bloque de Incidencia / Disputa */}
