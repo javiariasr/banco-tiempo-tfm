@@ -33,6 +33,32 @@ export function appBaseUrl(): string {
 
 type ApiResult = { ok: boolean; description?: string; result?: unknown };
 
+/** Telegram rechaza los botones con enlace a localhost: el mensaje entero fallaría */
+function isLocalUrl(url: string): boolean {
+    try {
+        const host = new URL(url).hostname;
+        return host === 'localhost' || host === '0.0.0.0' || host.startsWith('127.') || host === '[::1]';
+    } catch {
+        return true;
+    }
+}
+
+/**
+ * Quita los botones de enlace a localhost (en local, sin dirección pública).
+ * Los botones de acción (callback) se mantienen. Si no queda ninguno, se quita
+ * el teclado.
+ */
+export function withoutLocalUrlButtons(payload: Record<string, unknown>): Record<string, unknown> {
+    const markup = payload.reply_markup as { inline_keyboard?: InlineKeyboard } | undefined;
+    if (!markup?.inline_keyboard) return payload;
+    const rows = markup.inline_keyboard
+        .map((row) => row.filter((b) => !('url' in b) || !isLocalUrl(b.url)))
+        .filter((row) => row.length > 0);
+    const rest = { ...payload };
+    delete rest.reply_markup;
+    return rows.length ? { ...rest, reply_markup: { inline_keyboard: rows } } : rest;
+}
+
 /** Llama a un método de la API. Nunca lanza: devuelve ok:false si falla */
 export async function telegramApi(method: string, payload: Record<string, unknown>): Promise<ApiResult> {
     const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
@@ -44,7 +70,7 @@ export async function telegramApi(method: string, payload: Record<string, unknow
         const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(payload),
+            body: JSON.stringify(withoutLocalUrlButtons(payload)),
             signal: AbortSignal.timeout(10_000),
         });
         const data = (await res.json()) as ApiResult;
