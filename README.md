@@ -61,6 +61,15 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Acceso más cómodo:** «Recordar mi correo» (desmarcada por defecto) y compatibilidad con gestores de contraseñas.
 * **Pendiente:** todo lo que necesita enviar correos (verificación del correo universitario, enlace mágico y «¿Has olvidado tu contraseña?»). Ver [`docs/HITO6.md`](./docs/HITO6.md#8-pendiente-lo-que-necesita-correo).
 
+### Hito 7 — Agilidad, Conexión y Comunidad
+* **Transferir horas:** de 0,5 a 3 h a otra persona, con motivo y un máximo de 3 h cada 24 horas, en una transacción auditada por el libro mayor.
+* **«Disponible hoy»:** aviso temporal en el perfil, etiqueta en los anuncios y filtro en el catálogo.
+* **Ideas de servicio en 1 clic:** tres propuestas según el perfil, con Gemini o con ideas de reserva si tarda o falla.
+* **Propuesta rápida de horario:** de 1 a 3 huecos en el chat; aceptar uno fija la fecha del intercambio.
+* **Recomendaciones y cadena de 3 personas:** quién puede ayudarte y círculos de ayuda entre tres estudiantes, con motivos visibles.
+* **Avisos por Telegram:** aceptar, rechazar o elegir hora desde el chat, sin dar el teléfono, con horas de silencio y resumen semanal.
+* **Pendiente:** comprobar a mano las acciones con el bot real y, al desplegar, registrar el webhook y programar el resumen. Ver [`docs/HITO7.md`](./docs/HITO7.md#8-pendiente).
+
 ---
 
 ## 🗺️ Hoja de Ruta (hitos futuros)
@@ -91,12 +100,13 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 │   ├── HITO4.md                  # Memoria técnica del Hito 4 (revisión móvil)
 │   ├── HITO5.md                  # Memoria técnica del Hito 5 (evaluación heurística y refinamiento de la interfaz)
 │   ├── HITO6.md                  # Memoria técnica del Hito 6 (RGPD, cierre con QR y Pasaporte de Competencias)
+│   ├── HITO7.md                  # Memoria técnica del Hito 7 (transferencias, horarios, recomendaciones y Telegram)
 │   ├── UX_UI_AUDIT.md            # Auditoría UX/UI v1 (estado inicial, congelada)
 │   ├── UX_UI_AUDIT_v2.md         # Auditoría UX/UI v2 (tras el Hito 5, mismo método)
 │   ├── lighthouse/               # Informes Lighthouse v1 y v2 con su RESUMEN.md
 │   ├── ux-audit/                 # Mediciones de las 24 vistas por tamaño (v1 y v2)
 │   ├── planificacion/            # Especificación de los hitos 6 y 7
-│   └── img/                      # Capturas (hito4, hito5, hito6 y auditoría)
+│   └── img/                      # Capturas (hito4 a hito7 y auditoría)
 ├── prisma/
 │   ├── schema.prisma             # Esquema relacional (User, University, CampusCenter, Service, Exchange, Transaction, Review, Notification, Dispute, HelpRequest, HelpOffer, Report, Workshop, CompetencyCertificate)
 │   ├── seed-ruct.ts              # Script de carga del catálogo oficial RUCT
@@ -106,17 +116,21 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 │   ├── seed-demo-borrado.ts      # Cuenta desechable para probar el borrado (npm run seed:demo-borrado)
 │   ├── seed-demo-checkin.ts      # Intercambio presencial para probar el QR (npm run seed:demo-checkin)
 │   ├── seed-demo-certificado.ts  # Pasaporte de la cuenta de evaluación (npm run seed:demo-certificado)
+│   ├── seed-demo-{transferencias,disponible-hoy,horarios,cadena}.ts # Datos demo del Hito 7 (npm run seed:demo-…)
 │   ├── backfill-privacy-consent.ts # Consentimiento de las cuentas anteriores al Hito 6 (aditivo)
 │   ├── fix-ledger-seed-inicial.ts  # Asiento de reserva que faltaba en el script inicial (aditivo)
 │   └── sql/enable-rls.sql        # Activación idempotente de Row Level Security
 ├── scripts/
 │   ├── check-mobile.mjs          # Comprobación automática de la interfaz en móvil (npm run check:mobile)
+│   ├── telegram-poll.ts          # Bot de Telegram en local, sin webhook (npm run telegram:poll)
+│   ├── telegram-simulate.ts      # Simulador de Telegram sin bot (npm run telegram:simulate)
 │   ├── audit-ux.mjs              # Medición de accesibilidad de 24 vistas (npm run audit:ux)
 │   └── lighthouse.mjs            # Lighthouse de 8 páginas, móvil y escritorio (npm run lighthouse)
 └── src/
     ├── app/
     │   ├── admin/                # Consola ADMIN: disputas, denuncias (reports) y auditoría del libro mayor (audit)
-    │   ├── api/cron/             # Recordatorio de solicitudes pendientes > 72 h (protegido con CRON_SECRET)
+    │   ├── api/cron/             # Recordatorio de 72 h y resumen semanal de Telegram (protegidos con CRON_SECRET)
+    │   ├── api/telegram/webhook/ # Mensajes y botones de Telegram (cabecera secreta)
     │   ├── api/certificates/     # PDF del Pasaporte de Competencias (solo su titular)
     │   ├── api/exchanges/        # Exportación de la sesión a calendario (.ics)
     │   ├── api/notifications/    # Estado de notificaciones del usuario (fallback de tiempo real)
@@ -158,7 +172,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
    ```
 
 3. **Configurar variables de entorno:**
-   Crea un archivo `.env` en la raíz con las credenciales de Supabase y PostgreSQL:
+   Copia la plantilla con `cp .env.example .env` y rellena las credenciales de Supabase y PostgreSQL:
    ```env
    DATABASE_URL="postgresql://..."
    DIRECT_URL="postgresql://..."
@@ -168,6 +182,8 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
    SUPABASE_SECRET_KEY="sb_secret_..."   # Solo servidor: baja en Supabase Auth al borrar una cuenta
    GEMINI_API_KEY="..."   # Asistente de IA (src/lib/gemini.ts)
    NEXT_PUBLIC_APP_URL="http://localhost:3000"   # Opcional: origen de los QR (si falta, se toma de la petición)
+   TELEGRAM_BOT_TOKEN="..."   # Opcional: sin token, Telegram funciona en modo simulado
+   NEXT_PUBLIC_TELEGRAM_BOT_USERNAME="..."   # Opcional: nombre del bot, sin @
    ```
    La clave secreta está en Supabase → Project Settings → API Keys → *Secret keys*. No debe exponerse nunca en el cliente.
 
@@ -184,6 +200,8 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
    La aplicación estará disponible en `http://localhost:3000`.
 
    **Probar desde el móvil:** con el móvil en la misma red wifi, abre `http://<IP-del-ordenador>:3000`. `next.config.ts` permite los orígenes `192.168.*.*` (`allowedDevOrigins`); si tu red usa otro rango, añádelo ahí.
+
+   **Bot de Telegram en local** (opcional, en otra terminal): `npm run telegram:poll`.
 
 6. **Comprobación móvil automática** (con la aplicación arrancada):
    ```bash
@@ -217,4 +235,5 @@ La cuenta de administrador da acceso a la consola de moderación `/admin/dispute
 * [Detalle técnico del Hito 4 (`docs/HITO4.md`)](./docs/HITO4.md)
 * [Detalle técnico del Hito 5 (`docs/HITO5.md`)](./docs/HITO5.md), con el apartado «Evaluación Heurística y Refinamiento Iterativo de la Interfaz»
 * [Detalle técnico del Hito 6 (`docs/HITO6.md`)](./docs/HITO6.md): RGPD, cierre presencial con QR, Pasaporte de Competencias y lo pendiente de correo
+* [Detalle técnico del Hito 7 (`docs/HITO7.md`)](./docs/HITO7.md): transferencias, horarios, recomendaciones y avisos por Telegram
 * [Auditoría UX/UI v1 (`docs/UX_UI_AUDIT.md`)](./docs/UX_UI_AUDIT.md) y [v2 (`docs/UX_UI_AUDIT_v2.md`)](./docs/UX_UI_AUDIT_v2.md)
