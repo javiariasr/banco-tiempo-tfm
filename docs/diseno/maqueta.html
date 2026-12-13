@@ -1,0 +1,398 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>ChronoShare — Banco de tiempo universitario</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: { sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'] },
+        colors: {
+          brand: { DEFAULT: '#2563EB', soft: '#EEF2FF' },
+          violet: { DEFAULT: '#7C3AED', soft: '#F3EEFF' },
+          ink: '#0F172A',
+          mute: '#64748B',
+          line: '#E9ECF3',
+          canvas: '#F7F8FC',
+          amber: { DEFAULT: '#D97706', soft: '#FFF7E8' },
+        },
+        boxShadow: {
+          card: '0 1px 2px rgba(15,23,42,.04), 0 8px 24px -12px rgba(15,23,42,.08)',
+          lift: '0 2px 4px rgba(15,23,42,.04), 0 24px 48px -20px rgba(37,99,235,.28)',
+          glow: '0 10px 30px -10px rgba(124,58,237,.55)',
+        },
+      },
+    },
+  };
+</script>
+<script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+<style>
+  body { font-family: 'Plus Jakarta Sans', system-ui, sans-serif; }
+  .grad { background-image: linear-gradient(135deg, #2563EB 0%, #7C3AED 100%); }
+  .grad-text { background-image: linear-gradient(135deg, #2563EB, #7C3AED); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .grad-soft { background-image: linear-gradient(135deg, rgba(37,99,235,.08), rgba(124,58,237,.10)); }
+  .grad-border { border: 1px solid transparent; background: linear-gradient(#fff,#fff) padding-box, linear-gradient(135deg, rgba(37,99,235,.35), rgba(124,58,237,.35)) border-box; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  .rise { animation: rise .5s cubic-bezier(.2,.7,.2,1) both; }
+  .hero { background: radial-gradient(120% 140% at 100% 0%, #7C3AED 0%, rgba(124,58,237,0) 55%), linear-gradient(135deg, #2563EB 0%, #4F46E5 50%, #7C3AED 100%); }
+  .hero-grid { background-image: linear-gradient(rgba(255,255,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.07) 1px, transparent 1px); background-size: 40px 40px; mask-image: radial-gradient(ellipse at 30% 40%, #000 20%, transparent 75%); -webkit-mask-image: radial-gradient(ellipse at 30% 40%, #000 20%, transparent 75%); }
+  .hero-hl { position: relative; white-space: nowrap; isolation: isolate; }
+  .hero-hl::after { content:''; position:absolute; left:-2%; right:-2%; bottom:.08em; height:.28em; border-radius:999px; background: rgba(255,255,255,.28); z-index:-1; }
+  .line-clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; overflow:hidden; }
+  .line-clamp-3 { display:-webkit-box; -webkit-line-clamp:3; -webkit-box-orient:vertical; overflow:hidden; }
+  .no-scrollbar::-webkit-scrollbar { display:none; }
+  .no-scrollbar { scrollbar-width:none; }
+  @media (prefers-reduced-motion: reduce) { .rise { animation: none; } * { transition: none !important; } }
+</style>
+</head>
+<body class="bg-canvas text-ink antialiased">
+
+<!-- NAV -->
+<header class="sticky top-0 z-30 border-b border-line/80 bg-white/80 backdrop-blur-xl">
+  <nav class="mx-auto flex h-16 max-w-7xl items-center gap-3 px-4 sm:px-6" aria-label="Principal">
+    <button data-go="market" class="group flex items-center gap-2.5" aria-label="ChronoShare, ir al inicio">
+      <span class="grad grid h-9 w-9 place-items-center rounded-xl text-white shadow-glow transition-transform group-hover:rotate-12">
+        <i data-lucide="hourglass" class="h-[18px] w-[18px]"></i>
+      </span>
+      <span class="text-lg font-extrabold tracking-tight">Chrono<span class="grad-text">Share</span></span>
+    </button>
+
+    <a href="#" class="ml-4 hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-mute transition hover:bg-canvas hover:text-ink lg:flex">
+      <i data-lucide="bar-chart-3" class="h-4 w-4"></i> Impacto
+    </a>
+    <a href="#" class="hidden items-center gap-2 rounded-full px-3 py-2 text-sm font-medium text-mute transition hover:bg-canvas hover:text-ink lg:flex">
+      Mis intercambios <span class="grid h-5 min-w-5 place-items-center rounded-full bg-violet-soft px-1.5 text-[11px] font-bold text-violet">6</span>
+    </a>
+    <a href="#" class="hidden items-center gap-1.5 rounded-full px-3 py-2 text-sm font-medium text-mute transition hover:bg-canvas hover:text-ink xl:flex">
+      <i data-lucide="shield-check" class="h-4 w-4"></i> Moderación
+    </a>
+
+    <div class="ml-auto flex items-center gap-2">
+      <!-- Signature: time wallet -->
+      <div class="grad-border hidden items-center gap-3 rounded-full py-1 pl-1 pr-4 md:flex" title="Tu saldo de tiempo">
+        <span class="grad grid h-7 w-7 place-items-center rounded-full text-white"><i data-lucide="clock" class="h-3.5 w-3.5"></i></span>
+        <span class="text-sm font-bold"><span class="grad-text">6 h</span> <span class="font-medium text-mute">disponibles</span></span>
+        <span class="h-4 w-px bg-line"></span>
+        <span class="text-sm font-semibold text-amber">2 h <span class="font-medium text-mute">reservadas</span></span>
+      </div>
+
+      <button class="relative grid h-10 w-10 place-items-center rounded-full text-mute transition hover:bg-canvas hover:text-ink" aria-label="Notificaciones, 3 sin leer">
+        <i data-lucide="bell" class="h-5 w-5"></i>
+        <span class="absolute right-1.5 top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-violet px-1 text-[10px] font-bold text-white ring-2 ring-white">3</span>
+      </button>
+
+      <button class="grad hidden items-center gap-1.5 rounded-full px-4 py-2.5 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0 sm:flex">
+        <i data-lucide="plus" class="h-4 w-4"></i> Publicar
+      </button>
+
+      <button class="flex items-center gap-2 rounded-full border border-line bg-white py-1 pl-1 pr-3 transition hover:shadow-card" aria-label="Menú de usuario: admin admin">
+        <span class="grid h-8 w-8 place-items-center rounded-full bg-ink text-xs font-bold text-white">AA</span>
+        <i data-lucide="chevron-down" class="h-4 w-4 text-mute"></i>
+      </button>
+    </div>
+  </nav>
+</header>
+
+<main id="app" class="mx-auto max-w-7xl px-4 pb-20 sm:px-6"></main>
+
+<script>
+const ME = 'admin admin';
+const services = [
+  { id:1, h:1, cat:'Otros', mode:'Presencial', title:'Paseo guiado por el campus para nuevos estudiantes', desc:'Te enseño las bibliotecas, los comedores y los atajos del campus en una hora. Quedamos en la entrada principal.', owner:'admin admin', rating:5.0, n:1, uni:'UCLM', uniFull:'Universidad de Castilla-La Mancha', campus:'Facultad de Enfermería de Ciudad Real' },
+  { id:2, h:2, cat:'Otros', mode:'Online', title:'Retratos personalizados al óleo a partir de tus fotos favoritas', desc:'¿Buscas un recuerdo único o un regalo especial? Transformo tus fotografías más queridas en una pintura al óleo sobre lienzo con acabado artesanal.', owner:'Dolores Fuertes', rating:null, n:0, uni:'UCM', uniFull:'Universidad Complutense de Madrid', campus:'Facultad de Bellas Artes' },
+  { id:3, h:1.5, cat:'Otros', mode:'Presencial', title:'Clases de Taekwondo avanzado con cinturón negro', desc:'Perfecciona tu técnica, formas (poomsae) y combate con un entrenamiento intensivo adaptado a tu nivel. En cada sesión trabajaremos la flexibilidad y la potencia.', owner:'Aitor Menta y Tilla', rating:null, n:0, uni:'Campus Somosaguas', uniFull:'Universidad Complutense de Madrid', campus:'Campus de Somosaguas' },
+  { id:4, h:1, cat:'Otros', mode:'Presencial', title:'Aprende a bailar desde cero: ritmo, salsa y diversión', desc:'¡Hola! Te ofrezco clases de baile adaptadas a tu nivel, ideales tanto si quieres aprender desde cero como si buscas perfeccionar tu ritmo.', owner:'Carmelo Cotón', rating:4.0, n:1, uni:'UPM', uniFull:'Universidad Politécnica de Madrid', campus:'ETSI Industriales' },
+  { id:5, h:1, cat:'Académico', mode:'Online', title:'Comprensión y lectura fácil de documentos y textos legales', desc:'Te ayudo a descifrar la jerga jurídica y entender cualquier texto legal, como contratos de alquiler, notificaciones administrativas o material de clase.', owner:'Carmelo Cotón', rating:4.0, n:1, uni:'UPM', uniFull:'Universidad Politécnica de Madrid', campus:'ETSI Industriales' },
+  { id:6, h:1.5, cat:'Académico', mode:'Presencial', title:'Dominio de Excel: tablas dinámicas y fórmulas avanzadas', desc:'Aprende a automatizar hojas de cálculo para tus trabajos universitarios o proyectos personales.', owner:'Lucía Méndez', rating:3.0, n:1, uni:'Barrio Centro', uniFull:'Universidad Autónoma de Madrid', campus:'Barrio Centro' },
+  { id:7, h:2, cat:'Tecnología', mode:'Online', title:'Clases de React, Next.js y TypeScript desde cero', desc:'Montamos juntos tu primera app web moderna: componentes, rutas, datos y despliegue. Ideal para TFG o portfolio.', owner:'Hugo Llorente', rating:4.8, n:6, uni:'UC3M', uniFull:'Universidad Carlos III de Madrid', campus:'Campus de Leganés' },
+  { id:8, h:1, cat:'Idiomas', mode:'Online', title:'Conversación en inglés y preparación B2/C1', desc:'Sesiones de speaking relajadas con simulacros de examen oral, vocabulario útil y feedback personalizado.', owner:'Emma Walsh', rating:4.9, n:12, uni:'UAM', uniFull:'Universidad Autónoma de Madrid', campus:'Campus de Cantoblanco' },
+  { id:9, h:1, cat:'Académico', mode:'Online', title:'Organización y técnicas de estudio para el primer curso', desc:'Planificamos tu cuatrimestre con métodos que funcionan: Pomodoro, repaso espaciado y calendarios realistas.', owner:'Claudia Rubio', rating:5.0, n:4, uni:'UCLM', uniFull:'Universidad de Castilla-La Mancha', campus:'Campus de Ciudad Real' },
+  { id:10, h:1, cat:'Hogar', mode:'Presencial', title:'Montaje de muebles y pequeños arreglos en tu piso', desc:'Llevo mis herramientas: estanterías, camas, cortinas o ese grifo que gotea desde septiembre.', owner:'Raúl Ibarra', rating:4.5, n:3, uni:'UCLM', uniFull:'Universidad de Castilla-La Mancha', campus:'Campus de Ciudad Real' },
+  { id:11, h:1, cat:'Idiomas', mode:'Presencial', title:'Intercambio de francés en la cafetería del campus', desc:'Practicamos francés conversacional mientras tomamos un café. Todos los niveles bienvenidos.', owner:'Camille Durand', rating:4.7, n:5, uni:'UCM', uniFull:'Universidad Complutense de Madrid', campus:'Ciudad Universitaria' },
+  { id:12, h:1.5, cat:'Tecnología', mode:'Online', title:'Python para análisis de datos con pandas', desc:'De CSV a gráficas en una sesión: limpieza de datos, agrupaciones y visualización para tus prácticas.', owner:'Marta Soler', rating:null, n:0, uni:'UPV', uniFull:'Universitat Politècnica de València', campus:'Campus de Vera' },
+];
+const reviews = { 1: [{ who:'Claudia Rubio', stars:5, text:'Me ayudó muchísimo a organizarme el cuatrimestre. ¡Gracias!', when:'hace 2 semanas' }] };
+const cats = ['Todas','Académico','Idiomas','Tecnología','Hogar','Otros'];
+const catIcon = { 'Académico':'graduation-cap', 'Idiomas':'languages', 'Tecnología':'code-2', 'Hogar':'hammer', 'Otros':'sparkles' };
+const state = { view:'detail', tab:'Ofertas', cat:'Todas', mode:'Todas', q:'', id:1 };
+
+const fmtH = h => (String(h).replace('.', ',')) + ' h';
+const initials = n => n.split(' ').map(w=>w[0]).slice(0,2).join('').toUpperCase();
+const avatar = (n, size='h-9 w-9 text-xs') => `<span class="grad ${size} grid shrink-0 place-items-center rounded-full font-bold text-white">${initials(n)}</span>`;
+const ratingTxt = s => s.rating ? `<span class="inline-flex items-center gap-1 font-semibold text-ink"><i data-lucide="star" class="h-3.5 w-3.5 fill-amber text-amber"></i>${s.rating.toFixed(1).replace('.',',')}</span><span class="text-mute">(${s.n})</span>` : `<span class="rounded-full bg-violet-soft px-2 py-0.5 text-[11px] font-semibold text-violet">Nuevo</span>`;
+const modeChip = m => `<span class="inline-flex items-center gap-1 rounded-full bg-canvas px-2.5 py-1 text-xs font-medium text-mute"><i data-lucide="${m==='Online'?'monitor':'map-pin'}" class="h-3.5 w-3.5"></i>${m}</span>`;
+
+function filtered() {
+  return services.filter(s =>
+    (state.cat==='Todas' || s.cat===state.cat) &&
+    (state.mode==='Todas' || s.mode===state.mode) &&
+    (!state.q || (s.title+s.desc+s.owner).toLowerCase().includes(state.q.toLowerCase())));
+}
+
+function card(s, i) {
+  return `
+  <article class="rise group relative flex flex-col rounded-2xl border border-line bg-white p-4 shadow-card transition duration-300 hover:-translate-y-0.5 hover:border-brand/30 hover:shadow-lift" style="animation-delay:${i*35}ms">
+    <div class="flex items-center gap-1.5">
+      <span class="grad inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[11px] font-bold text-white"><i data-lucide="clock" class="h-3 w-3"></i>${fmtH(s.h)}</span>
+      <span class="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand"><i data-lucide="${catIcon[s.cat]}" class="h-3 w-3"></i>${s.cat}</span>
+      <span class="ml-auto inline-flex items-center gap-1 text-[11px] font-medium text-mute"><i data-lucide="${s.mode==='Online'?'monitor':'map-pin'}" class="h-3 w-3"></i>${s.mode}</span>
+    </div>
+    <h3 class="mt-3 line-clamp-2 text-pretty text-[15px] font-bold leading-snug tracking-tight">
+      <button data-open="${s.id}" class="text-left after:absolute after:inset-0 after:rounded-2xl focus:outline-none focus-visible:after:ring-2 focus-visible:after:ring-brand">${s.title}</button>
+    </h3>
+    <p class="line-clamp-2 mt-1.5 text-sm leading-relaxed text-mute">${s.desc}</p>
+    <div class="mt-auto flex items-center gap-2.5 pt-3.5">
+      ${avatar(s.owner,'h-7 w-7 text-[10px]')}
+      <div class="min-w-0 flex-1">
+        <p class="truncate text-[13px] font-semibold leading-tight">${s.owner}${s.owner===ME?' <span class="font-medium text-mute">(tú)</span>':''}</p>
+        <p class="flex items-center gap-1 truncate text-[11px] leading-tight">${ratingTxt(s)}<span class="text-mute">· ${s.uni}</span></p>
+      </div>
+      <span class="grid h-7 w-7 place-items-center rounded-full bg-canvas text-mute transition group-hover:grad group-hover:text-white" aria-hidden="true"><i data-lucide="arrow-up-right" class="h-3.5 w-3.5"></i></span>
+    </div>
+  </article>`;
+}
+
+function market() {
+  const list = filtered();
+  return `
+  <section class="hero rise relative mt-6 overflow-hidden rounded-[2rem] p-6 text-white shadow-lift sm:p-10 lg:p-12">
+    <div class="hero-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="relative grid items-center gap-10 lg:grid-cols-[1.25fr_1fr]">
+      <div>
+        <p class="inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/25 backdrop-blur">
+          <span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/70"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-white"></span></span>
+          31 servicios activos esta semana en tu red
+        </p>
+        <h1 class="mt-5 text-balance text-4xl font-extrabold leading-[1.05] tracking-tight sm:text-5xl lg:text-[56px]">Tu tiempo es la <span class="hero-hl">moneda</span> del campus.</h1>
+        <p class="mt-4 max-w-lg text-pretty leading-relaxed text-white/80">Enseña lo que dominas, aprende lo que te falta. Una hora tuya vale exactamente lo mismo que la de cualquier otro estudiante.</p>
+
+        <form id="search" class="mt-7 flex max-w-xl items-center gap-2 rounded-2xl bg-white p-1.5 pl-4 text-ink shadow-glow ring-4 ring-white/15 transition focus-within:ring-white/35">
+          <i data-lucide="search" class="h-5 w-5 text-mute"></i>
+          <label for="q" class="sr-only">Buscar servicios</label>
+          <input id="q" value="${state.q}" placeholder="¿Qué quieres aprender hoy?" class="min-w-0 flex-1 bg-transparent py-2 text-[15px] outline-none placeholder:text-mute/80" />
+          <button class="grad rounded-xl px-5 py-2.5 text-sm font-semibold text-white transition hover:brightness-110">Buscar</button>
+        </form>
+        <div class="mt-4 flex flex-wrap items-center gap-2 text-xs">
+          <span class="text-white/70">Popular:</span>
+          ${['Excel','Inglés B2','React','Técnicas de estudio'].map(t=>`<button data-q="${t}" class="rounded-full bg-white/10 px-3 py-1 font-medium ring-1 ring-white/20 transition hover:bg-white hover:text-violet">${t}</button>`).join('')}
+        </div>
+      </div>
+
+      <!-- Signature: time wallet -->
+      <div class="relative mx-auto w-full max-w-sm">
+        <div class="absolute -right-3 -top-4 z-10 hidden rotate-6 items-center gap-2 rounded-2xl bg-white px-3 py-2 text-xs font-semibold text-ink shadow-lift sm:flex">
+          <span class="grid h-6 w-6 place-items-center rounded-full bg-violet-soft text-violet"><i data-lucide="check" class="h-3.5 w-3.5"></i></span>
+          +1 h ganada · Paseo campus
+        </div>
+        <div class="rounded-3xl bg-white p-6 text-ink shadow-lift">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold uppercase tracking-wider text-mute">Tu monedero</p>
+            <span class="rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand">UCLM</span>
+          </div>
+          <div class="mt-4 flex items-center gap-5">
+            <div class="relative h-24 w-24 shrink-0">
+              <svg viewBox="0 0 36 36" class="h-24 w-24 -rotate-90" aria-hidden="true">
+                <defs><linearGradient id="rg" x1="0" x2="1"><stop offset="0" stop-color="#2563EB"/><stop offset="1" stop-color="#7C3AED"/></linearGradient></defs>
+                <circle cx="18" cy="18" r="15.5" fill="none" stroke="#EEF2FF" stroke-width="3.5"/>
+                <circle cx="18" cy="18" r="15.5" fill="none" stroke="url(#rg)" stroke-width="3.5" stroke-linecap="round" stroke-dasharray="73 97.4"/>
+              </svg>
+              <span class="absolute inset-0 grid place-items-center text-center"><span><span class="grad-text block text-2xl font-extrabold leading-none">6 h</span><span class="text-[10px] font-semibold text-mute">libres</span></span></span>
+            </div>
+            <ul class="flex flex-1 flex-col gap-2.5 text-sm">
+              <li class="flex items-center justify-between"><span class="flex items-center gap-2 text-mute"><span class="h-2 w-2 rounded-full grad"></span>Disponibles</span><b>6 h</b></li>
+              <li class="flex items-center justify-between"><span class="flex items-center gap-2 text-mute"><span class="h-2 w-2 rounded-full bg-amber"></span>Reservadas</span><b class="text-amber">2 h</b></li>
+              <li class="flex items-center justify-between"><span class="flex items-center gap-2 text-mute"><span class="h-2 w-2 rounded-full bg-line"></span>Intercambios</span><b>6</b></li>
+            </ul>
+          </div>
+          <button class="grad mt-5 flex w-full items-center justify-center gap-2 rounded-2xl py-3 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 hover:brightness-110">
+            <i data-lucide="plus-circle" class="h-4 w-4"></i> Publicar un servicio
+          </button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="mt-8 flex flex-col gap-4">
+    <div role="tablist" aria-label="Tipo de publicación" class="inline-flex self-start rounded-2xl bg-white p-1 shadow-card ring-1 ring-line">
+      ${[['Ofertas','lightbulb'],['Busco ayuda','hand-heart'],['Talleres','users']].map(([t,ic])=>`
+        <button role="tab" aria-selected="${state.tab===t}" data-tab="${t}" class="inline-flex items-center gap-2 rounded-xl px-4 py-2 text-sm font-semibold transition ${state.tab===t?'bg-ink text-white shadow':'text-mute hover:text-ink'}"><i data-lucide="${ic}" class="h-4 w-4"></i>${t}</button>`).join('')}
+    </div>
+
+    <div class="rounded-3xl bg-white p-4 shadow-card ring-1 ring-line sm:p-5">
+      <div class="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1">
+        ${cats.map(c=>`<button data-cat="${c}" aria-pressed="${state.cat===c}" class="inline-flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-sm font-medium transition ${state.cat===c?'grad text-white shadow-glow':'bg-canvas text-mute hover:bg-brand-soft hover:text-brand'}">${catIcon[c]?`<i data-lucide="${catIcon[c]}" class="h-4 w-4"></i>`:''}${c}</button>`).join('')}
+      </div>
+      <div class="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+        <div class="inline-flex rounded-full bg-canvas p-1" role="group" aria-label="Modalidad">
+          ${['Todas','Online','Presencial'].map(m=>`<button data-mode="${m}" aria-pressed="${state.mode===m}" class="inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold transition ${state.mode===m?'bg-white text-ink shadow-sm':'text-mute hover:text-ink'}">${m==='Todas'?'Todas las modalidades':`<i data-lucide="${m==='Online'?'monitor':'map-pin'}" class="h-3.5 w-3.5"></i>${m}`}</button>`).join('')}
+        </div>
+        <button class="inline-flex items-center gap-2 rounded-full border border-line px-3 py-1.5 text-xs font-semibold text-mute transition hover:border-brand/40 hover:text-ink"><i data-lucide="school" class="h-3.5 w-3.5"></i>Todas las universidades (100)<i data-lucide="chevron-down" class="h-3.5 w-3.5"></i></button>
+        <span class="mx-1 hidden h-5 w-px bg-line sm:block"></span>
+        <button class="inline-flex items-center gap-1.5 rounded-full bg-violet-soft px-3 py-1.5 text-xs font-semibold text-violet transition hover:brightness-95"><i data-lucide="graduation-cap" class="h-3.5 w-3.5"></i>Mi universidad · UCLM</button>
+        <button class="inline-flex max-w-full items-center gap-1.5 truncate rounded-full bg-violet-soft px-3 py-1.5 text-xs font-semibold text-violet transition hover:brightness-95"><i data-lucide="map-pin" class="h-3.5 w-3.5"></i>Mi campus · Enfermería CR</button>
+      </div>
+    </div>
+  </section>
+
+  <div class="mt-8 flex items-baseline justify-between">
+    <h2 class="text-lg font-bold tracking-tight">Servicios para ti</h2>
+    <p class="text-sm text-mute" aria-live="polite">Mostrando <b class="text-ink">${list.length}</b> de <b class="text-ink">31</b></p>
+  </div>
+  <section class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+    ${list.length ? list.map(card).join('') : `
+      <div class="col-span-full grid place-items-center rounded-3xl border border-dashed border-line bg-white py-16 text-center">
+        <span class="grad-soft grid h-14 w-14 place-items-center rounded-2xl text-violet"><i data-lucide="search-x" class="h-6 w-6"></i></span>
+        <p class="mt-4 font-semibold">Nada por aquí todavía</p>
+        <p class="mt-1 text-sm text-mute">Prueba con otra categoría o publica tú este servicio.</p>
+      </div>`}
+  </section>`;
+}
+
+function detail() {
+  const s = services.find(x=>x.id===state.id);
+  const mine = s.owner===ME;
+  const rv = reviews[s.id] || [];
+  return `
+  <section class="hero rise relative mt-6 overflow-hidden rounded-[2rem] p-6 text-white shadow-lift sm:p-10 lg:p-12">
+    <div class="hero-grid pointer-events-none absolute inset-0" aria-hidden="true"></div>
+    <div class="relative grid items-center gap-10 lg:grid-cols-[1.25fr_1fr]">
+      <div>
+        <button data-go="market" class="group inline-flex items-center gap-2 rounded-full bg-white/15 py-1 pl-1 pr-3.5 text-xs font-semibold ring-1 ring-white/25 backdrop-blur transition hover:bg-white hover:text-violet">
+          <span class="grid h-6 w-6 place-items-center rounded-full bg-white text-violet transition group-hover:-translate-x-0.5"><i data-lucide="arrow-left" class="h-3.5 w-3.5"></i></span>
+          Volver al Marketplace
+        </button>
+        <div class="mt-7 flex flex-wrap items-center gap-2">
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 text-xs font-bold text-violet"><i data-lucide="${catIcon[s.cat]}" class="h-3.5 w-3.5"></i>${s.cat}</span>
+          <span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/25"><i data-lucide="${s.mode==='Online'?'monitor':'map-pin'}" class="h-3.5 w-3.5"></i>${s.mode}</span>
+          ${mine?`<span class="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold ring-1 ring-white/25"><span class="relative flex h-2 w-2"><span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-white/70"></span><span class="relative inline-flex h-2 w-2 rounded-full bg-white"></span></span>Tu anuncio · Activo</span>`:''}
+        </div>
+        <h1 class="mt-4 text-balance text-3xl font-extrabold leading-[1.08] tracking-tight sm:text-4xl lg:text-[48px]">${s.title}</h1>
+        <div class="mt-6 flex flex-wrap gap-x-6 gap-y-3 text-sm text-white/80">
+          <span class="inline-flex items-center gap-2"><i data-lucide="clock" class="h-4 w-4"></i>Duración <b class="text-white">${fmtH(s.h).replace(' h',' hora'+(s.h>1?'s':''))}</b></span>
+          <span class="inline-flex items-center gap-2"><i data-lucide="map-pinned" class="h-4 w-4"></i>${s.mode==='Online'?'Videollamada':'Entrada principal'}</span>
+          <span class="inline-flex items-center gap-2"><i data-lucide="users" class="h-4 w-4"></i>1 intercambio realizado</span>
+        </div>
+        <div class="mt-7 flex items-center gap-3">
+          <span class="rounded-full ring-2 ring-white/40">${avatar(s.owner,'h-10 w-10 text-xs')}</span>
+          <div class="text-sm leading-tight">
+            <p class="font-semibold">${s.owner}${mine?' <span class="font-medium text-white/70">(tú)</span>':''}</p>
+            <p class="text-white/70">${s.uni} · ${s.rating?`${s.rating.toFixed(1).replace('.',',')} de valoración`:'Nuevo miembro'}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="relative mx-auto w-full max-w-sm">
+        <div class="absolute -right-3 -top-4 z-10 hidden rotate-6 items-center gap-2 rounded-2xl bg-white px-3 py-2 text-xs font-semibold text-ink shadow-lift sm:flex">
+          <span class="grid h-6 w-6 place-items-center rounded-full bg-violet-soft text-violet"><i data-lucide="${mine?'eye':'zap'}" class="h-3.5 w-3.5"></i></span>
+          ${mine?'Visible en tu red UCLM':'Suele responder en ~2 h'}
+        </div>
+        <div class="rounded-3xl bg-white p-6 text-ink shadow-lift">
+          <div class="flex items-center justify-between">
+            <p class="text-xs font-bold uppercase tracking-wider text-mute">Coste del servicio</p>
+            <span class="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-[11px] font-semibold text-brand"><i data-lucide="scale" class="h-3 w-3"></i>1 h = 1 h</span>
+          </div>
+          <p class="mt-3 flex items-baseline gap-2"><span class="grad-text text-6xl font-extrabold leading-none tracking-tight">${String(s.h).replace('.',',')}</span><span class="text-lg font-bold">hora${s.h>1?'s':''}</span></p>
+          ${mine ? `
+            <p class="mt-4 flex items-center gap-2 rounded-xl bg-canvas px-3 py-2 text-xs text-mute"><i data-lucide="info" class="h-3.5 w-3.5"></i>Este servicio es tuyo. Ganas ${fmtH(s.h)} por intercambio.</p>
+            <div class="mt-4 flex flex-col gap-2.5">
+              <button class="grad inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold text-white shadow-glow transition hover:-translate-y-0.5 hover:brightness-110"><i data-lucide="pencil" class="h-4 w-4"></i>Editar anuncio</button>
+              <button id="pause" class="inline-flex items-center justify-center gap-2 rounded-2xl border border-line px-4 py-3 text-sm font-semibold text-amber transition hover:border-amber/40 hover:bg-amber-soft"><i data-lucide="pause" class="h-4 w-4"></i><span>Pausar anuncio</span></button>
+            </div>` : `
+            <ul class="mt-4 flex flex-col gap-2 text-sm">
+              <li class="flex items-center justify-between"><span class="flex items-center gap-2 text-mute"><span class="h-2 w-2 rounded-full grad"></span>Tienes ahora</span><b>6 h</b></li>
+              <li class="flex items-center justify-between"><span class="flex items-center gap-2 text-mute"><span class="h-2 w-2 rounded-full bg-amber"></span>Tras el intercambio</span><b>${String(6-s.h).replace('.',',')} h</b></li>
+            </ul>
+            <button class="grad mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl px-4 py-3.5 font-semibold text-white shadow-glow transition hover:-translate-y-0.5 hover:brightness-110"><i data-lucide="calendar-plus" class="h-4 w-4"></i>Solicitar intercambio</button>
+            <button class="mt-2.5 inline-flex w-full items-center justify-center gap-2 rounded-2xl border border-line px-4 py-3 text-sm font-semibold text-ink transition hover:border-brand/40 hover:text-brand"><i data-lucide="message-circle" class="h-4 w-4"></i>Enviar mensaje</button>`}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="mt-8 grid gap-6 lg:grid-cols-[1fr_360px]">
+    <article class="rise overflow-hidden rounded-[2rem] border border-line bg-white shadow-card" style="animation-delay:60ms">
+      <div class="px-6 py-8 sm:px-10">
+        <h2 class="text-xs font-bold uppercase tracking-[0.14em] text-mute">Descripción del servicio</h2>
+        <p class="mt-3 text-pretty text-[17px] leading-relaxed text-ink/80">${s.desc}</p>
+
+        <div class="mt-10 flex items-center justify-between">
+          <h2 class="text-lg font-bold tracking-tight">Valoraciones de ${s.owner} <span class="text-mute">(${rv.length})</span></h2>
+          ${s.rating?`<span class="inline-flex items-center gap-1.5 rounded-full bg-amber-soft px-3 py-1 text-sm font-bold text-amber"><i data-lucide="star" class="h-4 w-4 fill-amber"></i>${s.rating.toFixed(1).replace('.',',')}</span>`:''}
+        </div>
+        <ul class="mt-4 flex flex-col gap-3">
+          ${rv.length ? rv.map(r=>`
+          <li class="rounded-2xl border border-line bg-canvas/60 p-5 transition hover:bg-white hover:shadow-card">
+            <div class="flex items-center gap-3">
+              ${avatar(r.who)}
+              <div class="flex-1">
+                <p class="text-sm font-semibold">${r.who}</p>
+                <p class="text-xs text-mute">${r.when}</p>
+              </div>
+              <span class="flex gap-0.5" aria-label="${r.stars} de 5 estrellas">${Array.from({length:5},(_,k)=>`<i data-lucide="star" class="h-4 w-4 ${k<r.stars?'fill-amber text-amber':'text-line'}"></i>`).join('')}</span>
+            </div>
+            <p class="mt-3 leading-relaxed text-ink/80">“${r.text}”</p>
+          </li>`).join('') : `<li class="rounded-2xl border border-dashed border-line p-6 text-center text-sm text-mute">Aún no hay valoraciones. ¡Sé la primera persona en reseñar!</li>`}
+        </ul>
+      </div>
+    </article>
+
+    <aside class="flex flex-col gap-6 lg:sticky lg:top-24 lg:self-start">
+      <section class="rise rounded-[2rem] border border-line bg-white p-6 shadow-card" style="animation-delay:120ms">
+        <h2 class="text-xs font-bold uppercase tracking-[0.14em] text-mute">Ofrecido por</h2>
+        <div class="mt-4 flex items-center gap-3">
+          ${avatar(s.owner,'h-14 w-14 text-base')}
+          <div>
+            <p class="text-lg font-bold tracking-tight">${s.owner}</p>
+            <p class="flex items-center gap-1.5 text-sm">${ratingTxt(s)}<span class="text-mute">valoraciones</span></p>
+          </div>
+        </div>
+        <ul class="mt-5 flex flex-col gap-3 text-sm">
+          <li class="flex gap-3"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-brand-soft text-brand"><i data-lucide="graduation-cap" class="h-4 w-4"></i></span><span class="leading-snug"><span class="block font-semibold">${s.uniFull}</span><span class="text-mute">${s.uni}</span></span></li>
+          <li class="flex gap-3"><span class="grid h-8 w-8 shrink-0 place-items-center rounded-xl bg-violet-soft text-violet"><i data-lucide="building-2" class="h-4 w-4"></i></span><span class="leading-snug"><span class="block font-semibold">${s.campus}</span><span class="text-mute">Ciudad Real</span></span></li>
+        </ul>
+        <a href="#" class="group mt-6 flex items-center justify-between rounded-2xl bg-canvas px-4 py-3 text-sm font-semibold text-brand transition hover:bg-brand-soft">Ver perfil completo y reseñas <i data-lucide="arrow-right" class="h-4 w-4 transition group-hover:translate-x-1"></i></a>
+      </section>
+    </aside>
+  </div>
+
+  <div class="mt-10 flex items-baseline justify-between">
+    <h2 class="text-lg font-bold tracking-tight">También te puede interesar</h2>
+    <button data-go="market" class="inline-flex items-center gap-1 text-sm font-semibold text-brand transition hover:gap-2">Ver todos <i data-lucide="arrow-right" class="h-4 w-4"></i></button>
+  </div>
+  <section class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    ${services.filter(x=>x.id!==s.id).sort((a,b)=>(b.cat===s.cat)-(a.cat===s.cat)).slice(0,4).map(card).join('')}
+  </section>`;
+}
+
+const app = document.getElementById('app');
+function render() {
+  app.innerHTML = state.view==='market' ? market() : detail();
+  lucide.createIcons();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-open],[data-go],[data-cat],[data-mode],[data-tab],[data-q],#pause');
+  if (!t) return;
+  if (t.dataset.q) { state.q = t.dataset.q.split(' ')[0]; render(); }
+  else if (t.dataset.open) { state.view='detail'; state.id=+t.dataset.open; render(); window.scrollTo({top:0,behavior:'smooth'}); }
+  else if (t.dataset.go) { state.view='market'; render(); }
+  else if (t.dataset.cat) { state.cat=t.dataset.cat; render(); }
+  else if (t.dataset.mode) { state.mode=t.dataset.mode; render(); }
+  else if (t.dataset.tab) { state.tab=t.dataset.tab; render(); }
+  else if (t.id==='pause') {
+    const paused = t.dataset.p !== '1'; t.dataset.p = paused?'1':'0';
+    t.querySelector('span').textContent = paused ? 'Reactivar anuncio' : 'Pausar anuncio';
+  }
+});
+document.addEventListener('submit', e => {
+  if (e.target.id==='search') { e.preventDefault(); state.q=document.getElementById('q').value.trim(); render(); }
+});
+render();
+</script>
+</body>
+</html>
