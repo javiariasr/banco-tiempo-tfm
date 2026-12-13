@@ -3,6 +3,7 @@ import PageShell from '@/components/PageShell';
 import HomeHero from '@/components/HomeHero';
 import { MarketplaceGrid, type MarketplaceSearchParams } from './_marketplace/MarketplaceGrid';
 import { CatalogSkeleton } from '@/components/Skeletons';
+import SmartMatches from './_marketplace/SmartMatches';
 
 /**
  * Portada con sesión: saludo con el saldo y el catálogo arriba.
@@ -14,6 +15,11 @@ export default function HomePage({ searchParams }: { searchParams: MarketplaceSe
     <PageShell width="list" className="space-y-8">
         {/* Portada con sesión: título estático y saludo con el saldo (Hito 5, M-01) */}
         <HomeHero />
+
+        {/* Recomendaciones y cadena de intercambio (Hito 7.4): solo si hay algo */}
+        <Suspense fallback={null}>
+          <SmartMatches />
+        </Suspense>
 
         <section id="catalogo" aria-label="Catálogo" className="scroll-mt-20">
           <Suspense fallback={<CatalogSkeleton />}>

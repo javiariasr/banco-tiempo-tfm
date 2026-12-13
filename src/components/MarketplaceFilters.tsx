@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useTransition } from 'react';
 import UniversityCombobox from '@/components/UniversityCombobox';
-import { SlidersHorizontal } from 'lucide-react';
+import { SlidersHorizontal, Zap } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import ModalityLabel from '@/components/ModalityLabel';
 
@@ -42,6 +42,9 @@ export default function MarketplaceFilters({
     const currentUniversityId = searchParams.get('universityId') || '';
     const currentCampusCenterId = searchParams.get('campusCenterId') || '';
     const currentQuery = searchParams.get('q') || '';
+    // «Disponibles hoy» (Hito 7.3): solo en la pestaña de servicios
+    const isOffersTab = !searchParams.get('tab');
+    const onlyToday = isOffersTab && searchParams.get('hoy') === '1';
 
     const [searchText, setSearchText] = useState(currentQuery);
     const [loadedCenters, setLoadedCenters] = useState<{
@@ -110,7 +113,8 @@ export default function MarketplaceFilters({
         currentModality !== 'ALL' ||
         Boolean(currentUniversityId) ||
         Boolean(currentCampusCenterId) ||
-        Boolean(currentQuery);
+        Boolean(currentQuery) ||
+        onlyToday;
 
     // Filtros activos de la hoja (el texto buscado se ve en su propio campo)
     const activeFilterCount =
@@ -297,6 +301,23 @@ export default function MarketplaceFilters({
         </div>
     );
 
+    // Filtro rápido, siempre a la vista (también en el móvil, fuera de la hoja)
+    const todayPill = isOffersTab ? (
+        <button
+            type="button"
+            aria-pressed={onlyToday}
+            onClick={() => updateFilters({ hoy: onlyToday ? null : '1' })}
+            className={`tap shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold border transition cursor-pointer ${
+                onlyToday
+                    ? 'bg-amber-400 border-amber-400 text-amber-950'
+                    : 'bg-white border-amber-300 text-amber-800 hover:bg-amber-50'
+            }`}
+        >
+            <Zap aria-hidden="true" className="size-4 shrink-0" />
+            Disponibles hoy
+        </button>
+    ) : null;
+
     const statusAndReset = (
         <div className="flex items-center gap-3">
             {isPending && (
@@ -325,7 +346,10 @@ export default function MarketplaceFilters({
                     {searchForm('d')}
                 </div>
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-                    {affiliationControls('d')}
+                    <div className="flex items-start gap-2.5 min-w-0">
+                        {todayPill}
+                        <div className="min-w-0 flex-1">{affiliationControls('d')}</div>
+                    </div>
                     {statusAndReset}
                 </div>
             </div>
@@ -335,7 +359,8 @@ export default function MarketplaceFilters({
                 <div className="flex gap-2">
                     {searchForm('m')}
                 </div>
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center gap-2">
+                    {todayPill}
                     <button
                         type="button"
                         aria-haspopup="dialog"
@@ -349,7 +374,7 @@ export default function MarketplaceFilters({
                         <SlidersHorizontal aria-hidden="true" className="size-4 shrink-0" />
                         Filtros{activeFilterCount > 0 ? ` (${activeFilterCount})` : ''}
                     </button>
-                    {statusAndReset}
+                    <div className="ml-auto">{statusAndReset}</div>
                 </div>
             </div>
 

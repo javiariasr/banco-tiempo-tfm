@@ -4,6 +4,7 @@ import {
     HelpRequestStatus,
     Prisma,
     ServiceStatus,
+    TransactionType,
     UserRole,
     WorkshopStatus,
 } from '@prisma/client';
@@ -147,6 +148,17 @@ export async function anonymizeAccount(userId: string): Promise<void> {
         });
         await tx.report.updateMany({ where: { reporterId: userId }, data: { details: null } });
         await tx.dispute.updateMany({ where: { openedById: userId }, data: { reason: REMOVED_TEXT } });
+        // Motivos que escribió en sus transferencias de horas (Hito 7.6): su asiento
+        // de salida y el espejo de entrada de quien las recibió. Importes intactos.
+        await tx.transaction.updateMany({
+            where: {
+                OR: [
+                    { userId, type: TransactionType.PEER_TRANSFER_OUT },
+                    { counterpartId: userId, type: TransactionType.PEER_TRANSFER_IN },
+                ],
+            },
+            data: { description: REMOVED_TEXT },
+        });
 
         // 4. Anuncios: fuera del catálogo y sin descripción (el título se queda en el historial)
         await tx.service.updateMany({
@@ -171,6 +183,15 @@ export async function anonymizeAccount(userId: string): Promise<void> {
                 universityOrArea: null,
                 universityId: null,
                 campusCenterId: null,
+                availableTodayUntil: null,
+                // Telegram (Hito 7.5)
+                telegramChatId: null,
+                telegramLinkTokenHash: null,
+                telegramLinkExpires: null,
+                telegramNotifyEvents: false,
+                telegramWeeklyDigest: false,
+                telegramQuietStartHour: null,
+                telegramQuietEndHour: null,
                 isAnonymized: true,
             },
         });

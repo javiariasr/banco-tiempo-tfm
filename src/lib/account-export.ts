@@ -63,7 +63,11 @@ export async function buildAccountExport(userId: string) {
             include: { author: { select: { name: true } } },
             orderBy: { createdAt: 'asc' },
         }),
-        prisma.transaction.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
+        prisma.transaction.findMany({
+            where: { userId },
+            include: { counterpart: { select: { name: true } } },
+            orderBy: { createdAt: 'asc' },
+        }),
         prisma.notification.findMany({ where: { userId }, orderBy: { createdAt: 'asc' } }),
         prisma.report.findMany({ where: { reporterId: userId }, orderBy: { createdAt: 'asc' } }),
         prisma.dispute.findMany({ where: { openedById: userId }, orderBy: { createdAt: 'asc' } }),
@@ -90,6 +94,18 @@ export async function buildAccountExport(userId: string) {
             valoracionMedia: user.ratingAvg,
             numeroDeValoraciones: user.ratingCount,
             privacidadAceptadaEl: user.privacyAcceptedAt?.toISOString() ?? null,
+            disponibleHoyHasta: user.availableTodayUntil?.toISOString() ?? null,
+            // Telegram (Hito 7.5): solo el id del chat, nunca el teléfono
+            telegram: {
+                vinculado: Boolean(user.telegramChatId),
+                idDelChat: user.telegramChatId,
+                avisos: user.telegramNotifyEvents,
+                resumenSemanal: user.telegramWeeklyDigest,
+                horasDeSilencio:
+                    user.telegramQuietStartHour != null && user.telegramQuietEndHour != null
+                        ? { desde: user.telegramQuietStartHour, hasta: user.telegramQuietEndHour }
+                        : null,
+            },
             creadaEl: user.createdAt.toISOString(),
         },
         servicios: services.map((s) => ({
@@ -146,6 +162,14 @@ export async function buildAccountExport(userId: string) {
             intercambio: m.exchangeId,
             texto: m.content,
             enviadoEl: m.createdAt.toISOString(),
+            // Propuestas de horario (Hito 7.2)
+            ...(m.type === 'SCHEDULE_PROPOSAL'
+                ? {
+                      huecosPropuestos: m.proposedSlots.map((d) => d.toISOString()),
+                      estadoPropuesta: m.proposalStatus,
+                      huecoElegido: m.selectedSlot?.toISOString() ?? null,
+                  }
+                : {}),
         })),
         reseñasEscritas: reviewsWritten.map((r) => ({
             intercambio: r.exchangeId,
@@ -166,6 +190,7 @@ export async function buildAccountExport(userId: string) {
             horas: t.amount,
             concepto: t.description,
             intercambio: t.exchangeId,
+            ...(t.counterpart ? { otraPersona: t.counterpart.name } : {}),
             fecha: t.createdAt.toISOString(),
         })),
         notificaciones: notifications.map((n) => ({

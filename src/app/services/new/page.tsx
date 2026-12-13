@@ -7,8 +7,29 @@ import PageShell from '@/components/PageShell';
 import PublishIntentTabs from '@/components/PublishIntentTabs';
 import NewServiceForm from './NewServiceForm';
 import { FormSkeleton } from '@/components/Skeletons';
+import Alert from '@/components/Alert';
+import { SERVICE_CATEGORIES, SERVICE_HOUR_OPTIONS, SERVICE_LIMITS, type ServiceFormValues } from '@/lib/service-form';
 
-async function FormContent() {
+type PrefillParams = { title?: string; description?: string; category?: string; hoursCost?: string };
+
+/**
+ * Valores iniciales desde la URL: «Editar antes de publicar» de las ideas en
+ * 1 clic (Hito 7.1). Se recortan a los límites y lo desconocido se ignora.
+ */
+function prefillValues(params: PrefillParams): { values: ServiceFormValues; prefilled: boolean } {
+    const one = (v: unknown) => (typeof v === 'string' ? v : '');
+    const title = one(params.title).trim().slice(0, SERVICE_LIMITS.titleMax);
+    const description = one(params.description).trim().slice(0, SERVICE_LIMITS.descriptionMax);
+    const category = (SERVICE_CATEGORIES as readonly string[]).includes(one(params.category)) ? one(params.category) : 'Tecnología';
+    const hours = Number(one(params.hoursCost));
+    const hoursCost = SERVICE_HOUR_OPTIONS.includes(hours) ? String(hours) : '1';
+    return {
+        values: { title, description, category, hoursCost, modality: 'ONLINE' },
+        prefilled: Boolean(title || description),
+    };
+}
+
+async function FormContent({ searchParams }: { searchParams: Promise<PrefillParams> }) {
     await connection();
     const supabase = await createClient();
     const {
@@ -18,6 +39,8 @@ async function FormContent() {
     if (!user) {
         redirect('/login');
     }
+
+    const { values, prefilled } = prefillValues(await searchParams);
 
     return (
         <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
@@ -33,16 +56,22 @@ async function FormContent() {
 
             <PublishIntentTabs active="offer" />
 
-            <NewServiceForm />
+            {prefilled && (
+                <Alert variant="info">
+                    Hemos rellenado el formulario con la idea que elegiste en tu perfil. Cámbiala a tu gusto antes de publicar.
+                </Alert>
+            )}
+
+            <NewServiceForm initialValues={values} />
         </div>
     );
 }
 
-export default function NewServicePage() {
+export default function NewServicePage({ searchParams }: { searchParams: Promise<PrefillParams> }) {
     return (
         <PageShell width="detail">
             <Suspense fallback={<FormSkeleton />}>
-                <FormContent />
+                <FormContent searchParams={searchParams} />
             </Suspense>
         </PageShell>
     );

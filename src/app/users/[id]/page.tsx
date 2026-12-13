@@ -12,6 +12,9 @@ import BadgeList from '@/components/BadgeList';
 import { formatHours, formatRating } from '@/lib/format';
 import { DetailSkeleton } from '@/components/Skeletons';
 import ModalityLabel from '@/components/ModalityLabel';
+import { getTransferEligibility } from '@/lib/peer-transfer';
+import TransferHoursPanel from './TransferHoursPanel';
+import AvailableTodayBadge from '@/components/AvailableTodayBadge';
 
 async function PublicProfileContent({
     params,
@@ -37,6 +40,7 @@ async function PublicProfileContent({
             ratingCount: true,
             createdAt: true,
             isAnonymized: true,
+            availableTodayUntil: true,
             university: {
                 select: {
                     name: true,
@@ -109,7 +113,11 @@ async function PublicProfileContent({
     }
 
     const isOwnProfile = authUser?.id === user.id;
-    const badges = await getUserBadges(user.id);
+    // Transferir horas (Hito 7.6): solo con sesión y en el perfil de otra persona
+    const [badges, transfer] = await Promise.all([
+        getUserBadges(user.id),
+        authUser && !isOwnProfile ? getTransferEligibility(authUser.id) : Promise.resolve(null),
+    ]);
 
     const memberSince = new Intl.DateTimeFormat('es-ES', {
         month: 'long',
@@ -143,6 +151,8 @@ async function PublicProfileContent({
                             Miembro desde {memberSince}
                         </p>
 
+                        {user.availableTodayUntil && <AvailableTodayBadge until={user.availableTodayUntil} />}
+
                         {(universityText || user.campusCenter) && (
                             <div className="pt-1 space-y-1 text-sm text-slate-700">
                                 {universityText && (
@@ -166,6 +176,17 @@ async function PublicProfileContent({
                         </Link>
                     )}
                 </div>
+
+                {transfer && (
+                    <TransferHoursPanel
+                        recipientId={user.id}
+                        recipientName={user.name}
+                        canSend={transfer.canSend}
+                        blockedReason={transfer.reason}
+                        availableHours={transfer.availableHours}
+                        remainingToday={transfer.remainingToday}
+                    />
+                )}
 
                 {user.bio ? (
                     <div className="pt-4 border-t border-slate-100">

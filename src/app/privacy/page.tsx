@@ -47,6 +47,12 @@ export default function PrivacyPage() {
                     mensajes del chat, reseñas y movimientos de horas.
                 </li>
                 <li>
+                    <strong>Telegram (opcional):</strong> si conectas los avisos por Telegram, guardamos solo el
+                    identificador del chat con nuestro bot y tus preferencias (avisos, resumen semanal y horas de
+                    silencio). <strong>Nunca</strong> tu número de teléfono. Puedes desconectarlo cuando quieras desde
+                    tu perfil o escribiendo <code>/stop</code> al bot; al hacerlo borramos ese identificador.
+                </li>
+                <li>
                     <strong>Técnicos:</strong> la cookie de sesión necesaria para mantenerte conectado (ver{' '}
                     <Link href="/cookies">Política de Cookies</Link>).
                 </li>
@@ -110,7 +116,8 @@ export default function PrivacyPage() {
                 <li>
                     <strong>Proveedores técnicos</strong> que tratan datos por nuestra cuenta: la plataforma de base de
                     datos y autenticación, el alojamiento web y, solo para las funciones de inteligencia artificial y el
-                    acceso con Google, Google. No cedemos datos a terceros para publicidad.
+                    acceso con Google, Google. Si conectas Telegram, el texto de tus avisos pasa por Telegram para
+                    llegarte. No cedemos datos a terceros para publicidad.
                 </li>
             </ul>
 

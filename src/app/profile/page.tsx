@@ -15,6 +15,11 @@ import PrivacySection from './PrivacySection';
 import CertificatesSection from './CertificatesSection';
 import { computeCertificateSnapshot } from '@/lib/certificates';
 import { getDeletionBlockers } from '@/lib/account-deletion';
+import { availableTodayLabel } from '@/lib/available-today';
+import AvailableTodayCard from './AvailableTodayCard';
+import ServiceSuggestionsCard from './ServiceSuggestionsCard';
+import TelegramCard from './TelegramCard';
+import { isTelegramSimulated, telegramBotUsername } from '@/lib/telegram';
 
 async function ProfileContent({
     searchParams,
@@ -33,7 +38,7 @@ async function ProfileContent({
         redirect('/login');
     }
 
-    const [dbUser, universities, transactions, badges, deletionBlockers, certSnapshot, certificates] = await Promise.all([
+    const [dbUser, universities, transactions, badges, deletionBlockers, certSnapshot, certificates, activeServices] = await Promise.all([
         prisma.user.findUnique({
             where: { id: authUser.id },
             select: {
@@ -47,6 +52,12 @@ async function ProfileContent({
                 heldHours: true,
                 ratingAvg: true,
                 ratingCount: true,
+                availableTodayUntil: true,
+                telegramChatId: true,
+                telegramNotifyEvents: true,
+                telegramWeeklyDigest: true,
+                telegramQuietStartHour: true,
+                telegramQuietEndHour: true,
             },
         }),
         prisma.university.findMany({
@@ -66,6 +77,7 @@ async function ProfileContent({
                 description: true,
                 createdAt: true,
                 exchangeId: true,
+                counterpart: { select: { id: true, name: true } },
             },
             orderBy: { createdAt: 'desc' },
         }),
@@ -77,6 +89,7 @@ async function ProfileContent({
             orderBy: { issuedAt: 'desc' },
             select: { id: true, verificationCode: true, issuedAt: true, totalHoursProvided: true },
         }),
+        prisma.service.count({ where: { providerId: authUser.id, status: 'ACTIVE' } }),
     ]);
 
     if (!dbUser) {
@@ -111,6 +124,10 @@ async function ProfileContent({
                 explainerId="profile"
             />
 
+            <AvailableTodayCard untilLabel={availableTodayLabel(dbUser.availableTodayUntil)} />
+
+            <ServiceSuggestionsCard hasActiveServices={activeServices > 0} />
+
             {/* Dos columnas en escritorio (Hito 5, G-12): datos a la izquierda;
                 insignias e historial a la derecha */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
@@ -132,6 +149,16 @@ async function ProfileContent({
                 />
 
                 <div className="space-y-6 min-w-0">
+                    <TelegramCard
+                        available={telegramBotUsername() !== null}
+                        simulated={isTelegramSimulated()}
+                        linked={Boolean(dbUser.telegramChatId)}
+                        notifyEvents={dbUser.telegramNotifyEvents}
+                        weeklyDigest={dbUser.telegramWeeklyDigest}
+                        quietStart={dbUser.telegramQuietStartHour}
+                        quietEnd={dbUser.telegramQuietEndHour}
+                    />
+
                     <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-4">
                         <div>
                             <h2 className="text-lg font-bold text-slate-900">🏅 Mis insignias</h2>

@@ -7,11 +7,14 @@ import {
     AlertTriangle,
     Ban,
     Bell,
+    CalendarClock,
     CalendarDays,
+    CalendarOff,
     CalendarX,
     CheckCircle2,
     Clock,
     Flag,
+    Gift,
     Handshake,
     HandHelping,
     Hourglass,
@@ -61,6 +64,9 @@ const TYPE_ICONS: Record<NotificationType, LucideIcon> = {
     CONTENT_REMOVED: Ban,
     WORKSHOP_BOOKED: Users,
     WORKSHOP_CANCELLED: CalendarX,
+    HOURS_RECEIVED: Gift,
+    SCHEDULE_PROPOSED: CalendarClock,
+    SCHEDULE_DECLINED: CalendarOff,
 };
 
 function formatRelativeTime(isoDate: string, nowMs: number): string {

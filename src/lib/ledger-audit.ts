@@ -9,6 +9,7 @@ import { prisma } from '@/lib/prisma';
  * importe positivo):
  *
  *   disponible = WELCOME_BONUS − ESCROW_HOLD + ESCROW_RELEASE + INCOME
+ *                + PEER_TRANSFER_IN − PEER_TRANSFER_OUT   (transferencias, Hito 7.6)
  *   retenido   = ESCROW_HOLD − ESCROW_RELEASE − EXPENSE
  *
  * Los asientos COMMUNITY_RESERVE no tienen usuario: son el saldo del Fondo
@@ -86,7 +87,9 @@ export async function auditLedger(): Promise<LedgerAuditResult> {
             t(TransactionType.WELCOME_BONUS) -
             t(TransactionType.ESCROW_HOLD) +
             t(TransactionType.ESCROW_RELEASE) +
-            t(TransactionType.INCOME);
+            t(TransactionType.INCOME) +
+            t(TransactionType.PEER_TRANSFER_IN) -
+            t(TransactionType.PEER_TRANSFER_OUT);
         const ledgerHeld =
             t(TransactionType.ESCROW_HOLD) -
             t(TransactionType.ESCROW_RELEASE) -

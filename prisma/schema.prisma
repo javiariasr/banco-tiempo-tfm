@@ -34,6 +34,8 @@ enum TransactionType {
   INCOME
   EXPENSE
   COMMUNITY_RESERVE // Excedente de un taller que va al Fondo Comunitario (sin usuario)
+  PEER_TRANSFER_OUT // Horas enviadas a otra persona (Hito 7.6); importe en positivo
+  PEER_TRANSFER_IN // Horas recibidas de otra persona (Hito 7.6); importe en positivo
 }
 
 enum NotificationType {
@@ -55,6 +57,22 @@ enum NotificationType {
   CONTENT_REMOVED
   WORKSHOP_BOOKED
   WORKSHOP_CANCELLED
+  HOURS_RECEIVED
+  SCHEDULE_PROPOSED
+  SCHEDULE_DECLINED
+}
+
+// Propuesta rápida de horario en el chat (Hito 7.2)
+enum MessageType {
+  TEXT
+  SCHEDULE_PROPOSAL
+}
+
+enum ScheduleProposalStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  SUPERSEDED // Otra propuesta posterior o una fecha fijada a mano la deja sin efecto
 }
 
 enum WorkshopStatus {
@@ -114,6 +132,19 @@ model User {
   // usuario (se anonimiza en lugar de borrarse para no romper el libro mayor)
   privacyAcceptedAt DateTime?
   isAnonymized      Boolean   @default(false)
+  // «Disponible hoy» (Hito 7.3): hasta cuándo. Caduca sola al compararla con la
+  // hora actual (máximo hasta las 23:59 de Madrid o 6 horas, lo que llegue antes)
+  availableTodayUntil DateTime?
+  // Avisos por Telegram (Hito 7.5): solo el id del chat, nunca el teléfono. Del
+  // token de vinculación se guarda el hash (SHA-256) y caduca a los 30 minutos
+  telegramChatId         String?   @unique
+  telegramLinkTokenHash  String?   @unique
+  telegramLinkExpires    DateTime?
+  telegramNotifyEvents   Boolean   @default(true)
+  telegramWeeklyDigest   Boolean   @default(true)
+  // Horas de silencio en hora de Madrid (0..23), como mucho 12 horas seguidas
+  telegramQuietStartHour Int?
+  telegramQuietEndHour   Int?
   createdAt         DateTime  @default(now())
   updatedAt         DateTime  @updatedAt
 
@@ -129,7 +160,8 @@ model User {
   messages         Message[]
   reviewsWritten   Review[]                @relation("ReviewAuthor")
   reviewsReceived  Review[]                @relation("ReviewTarget")
-  transactions     Transaction[]
+  transactions     Transaction[]          @relation("TransactionOwner")
+  transfersWith    Transaction[]          @relation("TransactionCounterpart")
   notifications    Notification[]
   disputesOpened   Dispute[]               @relation("DisputeOpener")
   disputesResolved Dispute[]               @relation("DisputeResolver")
@@ -142,6 +174,7 @@ model User {
 
   @@index([universityId])
   @@index([campusCenterId])
+  @@index([availableTodayUntil])
 }
 
 model University {
@@ -248,8 +281,16 @@ model Exchange {
 
 model Message {
   id        String   @id @default(uuid())
+  // En las propuestas de horario, un resumen legible de los huecos
   content   String
   createdAt DateTime @default(now())
+
+  // Propuesta rápida de horario (Hito 7.2): de 1 a 3 huecos; la otra persona
+  // acepta uno (selectedSlot) o ninguno
+  type           MessageType             @default(TEXT)
+  proposedSlots  DateTime[]
+  selectedSlot   DateTime?
+  proposalStatus ScheduleProposalStatus?
 
   exchangeId String
   exchange   Exchange @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
@@ -258,6 +299,7 @@ model Message {
   sender   User   @relation(fields: [senderId], references: [id], onDelete: Cascade)
 
   @@index([exchangeId])
+  @@index([exchangeId, type, proposalStatus])
 }
 
 model Review {
@@ -288,12 +330,19 @@ model Transaction {
 
   // Opcional: los asientos COMMUNITY_RESERVE pertenecen al Fondo Comunitario, no a un usuario
   userId String?
-  user   User?   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  user   User?   @relation("TransactionOwner", fields: [userId], references: [id], onDelete: Cascade)
+
+  // Transferencias entre compañeros (Hito 7.6): la otra persona del movimiento.
+  // Se guarda como relación y no en el concepto para que, si borra su cuenta,
+  // se muestre «Usuario eliminado» en lugar de su nombre.
+  counterpartId String?
+  counterpart   User?   @relation("TransactionCounterpart", fields: [counterpartId], references: [id], onDelete: SetNull)
 
   exchangeId String?
   exchange   Exchange? @relation(fields: [exchangeId], references: [id], onDelete: SetNull)
 
   @@index([userId])
+  @@index([userId, type, createdAt])
 }
 
 model Notification {

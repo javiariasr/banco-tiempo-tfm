@@ -20,7 +20,7 @@ import { formatHours } from '@/lib/format';
 import ConfirmButton from '@/components/ConfirmButton';
 import SubmitButton from '@/components/SubmitButton';
 import BalanceSummary from '@/components/BalanceSummary';
-import { MINUS, TRANSACTION_LABELS, displayTransactionDescription, exchangeHoursLabel } from '@/lib/hours-vocabulary';
+import { MINUS, TRANSACTION_LABELS, displayTransactionDescription, exchangeHoursLabel, transferCounterpartPrefix } from '@/lib/hours-vocabulary';
 import { getNextStep } from '@/lib/exchange-steps';
 import { ListSkeleton } from '@/components/Skeletons';
 import { EXCHANGE_STATUS_BADGES } from '@/lib/exchange-status';
@@ -59,6 +59,7 @@ async function ExchangesDashboard() {
         }),
         prisma.transaction.findMany({
             where: { userId: user.id },
+            include: { counterpart: { select: { id: true, name: true } } },
             orderBy: { createdAt: 'desc' },
             take: 15,
         }),
@@ -362,6 +363,14 @@ async function ExchangesDashboard() {
                                     <div key={tx.id} className="p-4 flex items-start justify-between gap-3">
                                         <div className="space-y-0.5">
                                             <p className="text-xs font-semibold text-slate-800">{meta.label}</p>
+                                            {tx.counterpart && (
+                                                <p className="text-xs text-slate-600">
+                                                    {transferCounterpartPrefix(tx.type)}{' '}
+                                                    <Link href={`/users/${tx.counterpart.id}`} className="font-medium text-slate-800 hover:text-indigo-700 hover:underline">
+                                                        {tx.counterpart.name}
+                                                    </Link>
+                                                </p>
+                                            )}
                                             <p className="text-xs text-slate-600 line-clamp-2">
                                                 {tx.exchangeId ? (
                                                     <Link href={`/exchanges/${tx.exchangeId}`} className="hover:text-indigo-700 hover:underline">
