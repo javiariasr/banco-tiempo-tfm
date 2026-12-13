@@ -11,6 +11,10 @@ import {
     type ServiceSuggestion,
 } from '@/lib/service-suggestions-shared';
 
+// Gemini puede tardar más de un minuto. Pasado este tiempo, contando los modelos
+// de reserva, se enseñan las ideas por palabras clave.
+const AI_TIMEOUT_MS = 8_000;
+
 export type SuggestionsResult = {
     suggestions: ServiceSuggestion[];
     /** «ai» si las ha propuesto Gemini; «fallback» si son las de reserva */
@@ -20,7 +24,7 @@ export type SuggestionsResult = {
 /**
  * Ideas de servicio según el perfil (Hito 7.1). Gemini propone tres a partir
  * de la universidad, el centro y la bio, con un esquema JSON estricto. Si
- * falla, no hay clave o no devuelve tres ideas válidas, se usan las de reserva
+ * falla, tarda demasiado, no hay clave o no devuelve tres ideas válidas, se usan las de reserva
  * por palabras clave. Nunca repite un título que la persona ya tenga publicado
  * ni los de `seen` (las ideas que ya ha visto al pulsar «Otras ideas»).
  */
@@ -61,6 +65,7 @@ Reglas:
 - category: una de ${SERVICE_CATEGORIES.join(', ')}.
 - Que las tres ideas sean variadas.${exclude.length ? `\n- No repitas ni parafrasees estos títulos: ${exclude.map((t) => `«${t}»`).join(', ')}.` : ''}`,
             config: {
+                abortSignal: AbortSignal.timeout(AI_TIMEOUT_MS),
                 responseMimeType: 'application/json',
                 responseSchema: {
                     type: Type.ARRAY,
