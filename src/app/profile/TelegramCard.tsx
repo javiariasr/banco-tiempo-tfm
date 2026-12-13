@@ -2,7 +2,7 @@
 
 import { useId, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
-import { BellRing, CheckCircle2, ExternalLink, Moon, Send } from 'lucide-react';
+import { BellRing, CheckCircle2, Copy, ExternalLink, Moon, Send } from 'lucide-react';
 import Alert from '@/components/Alert';
 import SubmitButton from '@/components/SubmitButton';
 import {
@@ -125,6 +125,7 @@ function Connect({ simulated }: { simulated: boolean }) {
                         Ya lo he hecho
                     </button>
                 </div>
+                {!simulated && <ManualLink url={link.url} token={link.token} />}
             </div>
         );
     }
@@ -145,6 +146,58 @@ function Connect({ simulated }: { simulated: boolean }) {
                 Solo guardamos el identificador del chat, nunca tu número. Puedes desconectarlo cuando quieras.
             </p>
         </div>
+    );
+}
+
+/** Para quien usa Telegram Web: el enlace t.me solo abre la aplicación instalada */
+function ManualLink({ url, token }: { url: string; token: string }) {
+    const [copyState, setCopyState] = useState<'idle' | 'copied' | 'failed'>('idle');
+    const bot = new URL(url).pathname.slice(1);
+    const command = `/start ${token}`;
+
+    const copy = async () => {
+        try {
+            await navigator.clipboard.writeText(command);
+            setCopyState('copied');
+        } catch {
+            // Sin HTTPS (p. ej. por la IP de la red local) no hay portapapeles
+            setCopyState('failed');
+        }
+    };
+
+    return (
+        <details className="rounded-lg border border-slate-200 bg-slate-50 px-4">
+            <summary className="cursor-pointer py-3 text-sm font-medium text-slate-800">
+                ¿No se abre Telegram o usas Telegram Web?
+            </summary>
+            <div className="space-y-3 pb-4 text-sm text-slate-700">
+                <ol className="list-decimal space-y-1 pl-5">
+                    <li>
+                        En Telegram, busca <strong className="break-all">@{bot}</strong> y abre el chat.
+                    </li>
+                    <li>Si aparece el botón «Iniciar», púlsalo.</li>
+                    <li>Copia este mensaje y envíaselo:</li>
+                </ol>
+                <code className="block select-all break-all rounded-md border border-slate-200 bg-white p-3 text-xs text-slate-900">
+                    {command}
+                </code>
+                <button
+                    type="button"
+                    onClick={copy}
+                    className="tap inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 sm:w-auto cursor-pointer"
+                >
+                    <Copy aria-hidden="true" className="size-4" />
+                    {copyState === 'copied' ? 'Mensaje copiado' : 'Copiar mensaje'}
+                </button>
+                <p role="status" className="text-xs text-slate-600">
+                    {copyState === 'copied' && 'Pégalo en el chat del bot y envíalo.'}
+                    {copyState === 'failed' && 'No se ha podido copiar. Selecciona el mensaje y cópialo a mano.'}
+                </p>
+                <p className="text-xs text-slate-600">
+                    No lo compartas: quien lo envíe conectaría su Telegram a tu cuenta.
+                </p>
+            </div>
+        </details>
     );
 }
 

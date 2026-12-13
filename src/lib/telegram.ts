@@ -1,3 +1,4 @@
+import net from 'node:net';
 import { MessageType, NotificationType, ScheduleProposalStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { formatSlot, isSlotOpen } from '@/lib/schedule-proposal-shared';
@@ -10,6 +11,10 @@ import { isWithinQuietHours } from '@/lib/telegram-shared';
  * envío se escribe en la consola del servidor. Así se puede probar todo el
  * flujo (con `npm run telegram:simulate`) sin haber creado el bot.
  */
+
+// Node solo espera 250 ms por cada dirección al conectar. Con Telegram a veces no
+// basta y el mensaje se perdía; es un ajuste de todo el proceso, solo da margen.
+net.setDefaultAutoSelectFamilyAttemptTimeout(3_000);
 
 export type InlineButton = { text: string; callback_data: string } | { text: string; url: string };
 export type InlineKeyboard = InlineButton[][];
@@ -59,6 +64,19 @@ export function withoutLocalUrlButtons(payload: Record<string, unknown>): Record
     return rows.length ? { ...rest, reply_markup: { inline_keyboard: rows } } : rest;
 }
 
+const CONNECT_ERROR_CODES = new Set(['ENOTFOUND', 'EAI_AGAIN', 'UND_ERR_CONNECT_TIMEOUT']);
+
+/**
+ * ¿Falló antes de conectar? Solo entonces se puede repetir el envío: si la
+ * conexión se cortó después, Telegram pudo recibirlo y llegaría duplicado.
+ */
+export function failedBeforeConnecting(err: unknown): boolean {
+    const cause = (err as { cause?: { code?: string; syscall?: string; errors?: unknown } } | null)?.cause;
+    if (!cause) return false;
+    // `errors`: ninguna de las direcciones del servidor respondió
+    return Array.isArray(cause.errors) || cause.syscall === 'connect' || CONNECT_ERROR_CODES.has(cause.code ?? '');
+}
+
 /** Llama a un método de la API. Nunca lanza: devuelve ok:false si falla */
 export async function telegramApi(method: string, payload: Record<string, unknown>): Promise<ApiResult> {
     const token = process.env.TELEGRAM_BOT_TOKEN?.trim();
@@ -66,12 +84,17 @@ export async function telegramApi(method: string, payload: Record<string, unknow
         console.log(`[telegram simulado] ${method} ${JSON.stringify(payload)}`);
         return { ok: true, result: { simulated: true } };
     }
-    try {
-        const res = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
+    const send = () =>
+        fetch(`https://api.telegram.org/bot${token}/${method}`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(withoutLocalUrlButtons(payload)),
             signal: AbortSignal.timeout(10_000),
+        });
+    try {
+        const res = await send().catch((err) => {
+            if (!failedBeforeConnecting(err)) throw err;
+            return send();
         });
         const data = (await res.json()) as ApiResult;
         if (!data.ok) console.error(`Telegram ${method} falló: ${data.description}`);
