@@ -74,6 +74,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 
 ## 🗺️ Hoja de Ruta (hitos futuros)
 
+* **Hito 8 — Rediseño visual y nueva identidad:** logo, colores, tipografía y todas las pantallas. Propuesto en [`docs/planificacion/PLAN_HITO_8.md`](./docs/planificacion/PLAN_HITO_8.md).
 * **Envío de correos:** verificación del correo universitario (OTP), enlace mágico y recuperación de la contraseña (pendientes del Hito 6).
 * **Tests de toda la aplicación:** cobertura automatizada de la lógica crítica (Escrow, concurrencia, disputas, conservación de horas e insignias) sin dejar datos en la base de datos.
 * **Revisión de seguridad en profundidad:** uno de los últimos hitos, antes de la versión final.
@@ -105,7 +106,8 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 │   ├── UX_UI_AUDIT_v2.md         # Auditoría UX/UI v2 (tras el Hito 5, mismo método)
 │   ├── lighthouse/               # Informes Lighthouse v1 y v2 con su RESUMEN.md
 │   ├── ux-audit/                 # Mediciones de las 24 vistas por tamaño (v1 y v2)
-│   ├── planificacion/            # Especificación de los hitos 6 y 7
+│   ├── planificacion/            # Especificación de los hitos 6 y 7, y plan del Hito 8
+│   ├── diseno/                   # Guía, maqueta y logo del rediseño (Hito 8)
 │   └── img/                      # Capturas (hito4 a hito7 y auditoría)
 ├── prisma/
 │   ├── schema.prisma             # Esquema relacional (User, University, CampusCenter, Service, Exchange, Transaction, Review, Notification, Dispute, HelpRequest, HelpOffer, Report, Workshop, CompetencyCertificate)
