@@ -223,7 +223,9 @@ export default async function Navbar({ allowPendingWelcome = false }: { allowPen
                         </Link>
                     ) : (
                         <Link href="/login" className={buttonClass('primary', 'md', 'whitespace-nowrap !rounded-full')}>
-                            Entrar<span className="max-sm:hidden"> o registrarse</span>
+                            <span>
+                                Entrar<span className="max-sm:hidden"> o registrarse</span>
+                            </span>
                         </Link>
                     )}
                 </div>

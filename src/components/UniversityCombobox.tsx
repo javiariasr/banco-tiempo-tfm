@@ -134,7 +134,7 @@ export default function UniversityCombobox({
                     autoComplete="off"
                     spellCheck={false}
                     value={shownText}
-                    placeholder={selected ? universityLabel(selected) : allLabel ? `🎓 ${allLabel}` : placeholder}
+                    placeholder={selected ? universityLabel(selected) : allLabel || placeholder}
                     onFocus={openList}
                     onClick={() => !open && openList()}
                     onChange={(e) => {
@@ -147,7 +147,7 @@ export default function UniversityCombobox({
                         setQuery('');
                     }}
                     onKeyDown={onKeyDown}
-                    className="tap w-full rounded-lg border border-slate-300 bg-white pl-3 pr-12 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+                    className="tap w-full rounded-xl border border-slate-300 bg-white pl-3 pr-12 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                 />
                 {selected && !open ? (
                     <button

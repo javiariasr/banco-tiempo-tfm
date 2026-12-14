@@ -16,15 +16,17 @@ function Status({ label, children }: { label: string; children: React.ReactNode 
 }
 
 function Card({ className = '', children }: { className?: string; children: React.ReactNode }) {
-    return <div className={`bg-white rounded-2xl border border-slate-200 p-6 space-y-3 ${className}`}>{children}</div>;
+    return <div className={`bg-white rounded-2xl border border-line p-5 space-y-3 ${className}`}>{children}</div>;
 }
 
 /** Rejilla de tarjetas del catálogo */
 export function CatalogSkeleton({ label = 'Cargando el catálogo…' }: { label?: string }) {
     return (
         <Status label={label}>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                {Array.from({ length: 6 }, (_, i) => (
+            <div className={`${block} mb-6 h-12 w-full sm:w-96`} />
+            <div className={`${block} mb-6 h-32 w-full`} />
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                {Array.from({ length: 8 }, (_, i) => (
                     <Card key={i}>
                         <div className="flex gap-2">
                             <div className={`${block} h-6 w-14`} />

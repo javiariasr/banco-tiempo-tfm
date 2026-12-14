@@ -6,26 +6,27 @@ import { CatalogSkeleton } from '@/components/Skeletons';
 import SmartMatches from './_marketplace/SmartMatches';
 
 /**
- * Portada con sesión: saludo con el saldo y el catálogo arriba.
+ * Portada con sesión: cabecera con buscador y saldo, recomendaciones y catálogo.
  * Sin cookie de sesión, src/proxy.ts sirve en su lugar /inicio-visitante,
  * cuya explicación del producto va en el HTML estático (Hito 5, M-01).
  */
 export default function HomePage({ searchParams }: { searchParams: MarketplaceSearchParams }) {
   return (
     <PageShell width="list" className="space-y-8">
-        {/* Portada con sesión: título estático y saludo con el saldo (Hito 5, M-01) */}
         <HomeHero />
 
-        {/* Recomendaciones y cadena de intercambio (Hito 7.4): solo si hay algo */}
-        <Suspense fallback={null}>
+        {/* Las recomendaciones (Hito 7.4) solo salen si hay algo y su altura varía:
+            si llegaran después del catálogo, lo empujarían hacia abajo (CLS).
+            Por eso los dos comparten esqueleto y aparecen a la vez. */}
+        <Suspense fallback={<CatalogSkeleton />}>
           <SmartMatches />
-        </Suspense>
 
-        <section id="catalogo" aria-label="Catálogo" className="scroll-mt-20">
-          <Suspense fallback={<CatalogSkeleton />}>
-            <MarketplaceGrid searchParams={searchParams} />
-          </Suspense>
-        </section>
+          <section id="catalogo" aria-label="Catálogo" className="scroll-mt-20">
+            <Suspense fallback={<CatalogSkeleton />}>
+              <MarketplaceGrid searchParams={searchParams} showSearch={false} />
+            </Suspense>
+          </section>
+        </Suspense>
     </PageShell>
   );
 }

@@ -17,6 +17,7 @@ export default function CardHeader({
   href,
   price,
   priceClass,
+  heading: Heading = 'h2',
 }: {
   category: string;
   modality: 'ONLINE' | 'IN_PERSON';
@@ -26,10 +27,12 @@ export default function CardHeader({
   href?: string;
   price: string;
   priceClass: string;
+  /** Nivel del título según dónde esté la tarjeta */
+  heading?: 'h2' | 'h3';
 }) {
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-start justify-between gap-1.5">
         <div className="flex flex-wrap items-center gap-1.5">
           <span className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${priceClass}`}>
             <Clock aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.5} />
@@ -42,7 +45,7 @@ export default function CardHeader({
         </Chip>
       </div>
 
-      <h2 className="text-lg font-bold text-slate-900 line-clamp-2">
+      <Heading className="text-base font-bold leading-snug tracking-tight text-ink line-clamp-2">
         {href ? (
           <Link
             href={href}
@@ -53,9 +56,9 @@ export default function CardHeader({
         ) : (
           title
         )}
-      </h2>
+      </Heading>
 
-      <p className="text-sm text-slate-600 line-clamp-3">{description}</p>
+      <p className="text-sm leading-relaxed text-slate-600 line-clamp-2">{description}</p>
     </div>
   );
 }

@@ -4,6 +4,8 @@ import { connection } from 'next/server';
 import { getLandingStats } from '@/lib/impact';
 import { formatHours } from '@/lib/format';
 import HoursExplainer from '@/components/HoursExplainer';
+import HoursRing from '@/components/HoursRing';
+import { CheckCircle2, GraduationCap, Handshake, Lock, PenLine, ShieldCheck, Star } from 'lucide-react';
 
 /**
  * Portada para visitantes (Hito 5, M-01): qué es ChronoShare, cómo funciona,
@@ -18,27 +20,27 @@ import HoursExplainer from '@/components/HoursExplainer';
  */
 const STEPS = [
     {
-        icon: '✍️',
+        icon: PenLine,
         title: 'Publica o pide',
         text: 'Ofrece lo que sabes hacer (clases, idiomas, informática, una mano en casa…) o publica lo que necesitas.',
     },
     {
-        icon: '🤝',
+        icon: Handshake,
         title: 'Intercambia',
         text: 'Al solicitar un servicio, sus horas quedan reservadas en tu saldo. Acordáis día y hora por el chat.',
     },
     {
-        icon: '✅',
+        icon: CheckCircle2,
         title: 'Confirma y cobra',
         text: 'Cuando la sesión se ha hecho, quien la recibió lo confirma y las horas pasan a quien la dio.',
     },
 ];
 
 const TRUST = [
-    { icon: '🔒', title: 'Horas protegidas', text: 'Solo se pagan al confirmar. Si se cancela, vuelven a ti.' },
-    { icon: '⭐', title: 'Reseñas reales', text: 'Solo puede valorar quien ha completado un intercambio.' },
-    { icon: '🛡️', title: 'Moderación', text: 'Denuncias e incidencias revisadas por el equipo.' },
-    { icon: '🎓', title: 'Universidades oficiales', text: 'Centros del registro oficial del Ministerio (RUCT).' },
+    { icon: Lock, title: 'Horas protegidas', text: 'Solo se pagan al confirmar. Si se cancela, vuelven a ti.' },
+    { icon: Star, title: 'Reseñas reales', text: 'Solo puede valorar quien ha completado un intercambio.' },
+    { icon: ShieldCheck, title: 'Moderación', text: 'Denuncias e incidencias revisadas por el equipo.' },
+    { icon: GraduationCap, title: 'Universidades oficiales', text: 'Centros del registro oficial del Ministerio (RUCT).' },
 ];
 
 /** Cifras en vivo: llegan después, sin retrasar el resto de la portada */
@@ -80,15 +82,16 @@ export default function VisitorLanding() {
     return (
         <div className="space-y-6">
             {/* Propuesta de valor */}
-            <section className="bg-gradient-to-br from-brand-600 to-violet-600 rounded-2xl p-6 sm:p-10 text-white">
-                <p className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-brand-100">
+            <section className="hero-surface grid items-center gap-10 rounded-3xl p-6 text-white sm:p-10 lg:grid-cols-[1.4fr_1fr] lg:p-12">
+                <div>
+                <p className="text-xs sm:text-sm font-semibold uppercase tracking-wider">
                     Banco de tiempo universitario
                 </p>
-                <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold leading-tight max-w-2xl">
+                <h1 className="mt-2 text-balance text-3xl font-extrabold leading-[1.1] tracking-tight sm:text-4xl lg:text-5xl">
                     Enseña lo que sabes. Aprende lo que necesitas.
                 </h1>
-                <p className="mt-3 max-w-2xl text-base sm:text-lg text-brand-50">
-                    Aquí no se paga con dinero, sino con tiempo: <strong className="text-white">una hora de ayuda vale una hora</strong>,
+                <p className="mt-3 max-w-xl text-pretty text-base leading-relaxed sm:text-lg">
+                    Aquí no se paga con dinero, sino con tiempo: <strong>una hora de ayuda vale una hora</strong>,
                     sean clases de cálculo, conversación en inglés o arreglar una bici.
                 </p>
                 <div className="mt-6 flex flex-col sm:flex-row gap-3">
@@ -105,12 +108,24 @@ export default function VisitorLanding() {
                         Explorar servicios ↓
                     </a>
                 </div>
-                <p className="mt-3 text-sm text-brand-100">
+                <p className="mt-3 text-sm">
                     ¿Ya tienes cuenta?{' '}
                     <Link href="/login" className="tap-area font-semibold text-white underline underline-offset-2">
                         Entra aquí
                     </Link>
                 </p>
+                </div>
+
+                {/* El saldo con el que se empieza, como se ve después en la portada */}
+                <div className="mx-auto hidden w-full max-w-sm rounded-3xl bg-white p-6 text-ink shadow-lift lg:block">
+                    <p className="text-xs font-bold uppercase tracking-wider text-slate-600">Tu monedero al empezar</p>
+                    <div className="mt-4 flex items-center gap-5">
+                        <HoursRing share={1} value="5 h" caption="de regalo" />
+                        <p className="text-sm leading-relaxed text-slate-700">
+                            Empiezas con <strong>5 horas</strong> para pedir ayuda desde el primer día. Cuando ayudas tú, ganas más.
+                        </p>
+                    </div>
+                </div>
             </section>
 
             {/* Cómo funciona */}
@@ -124,9 +139,9 @@ export default function VisitorLanding() {
                             <p className="flex items-center gap-2 text-base font-bold text-slate-900">
                                 <span
                                     aria-hidden="true"
-                                    className="size-8 shrink-0 rounded-full bg-brand-50 flex items-center justify-center"
+                                    className="grid size-10 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700"
                                 >
-                                    {step.icon}
+                                    <step.icon className="size-5" />
                                 </span>
                                 <span>
                                     {i + 1}. {step.title}
@@ -150,8 +165,8 @@ export default function VisitorLanding() {
                     <ul className="mt-3 grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-3">
                         {TRUST.map((item) => (
                             <li key={item.title} className="flex gap-2.5">
-                                <span aria-hidden="true" className="text-lg leading-6">
-                                    {item.icon}
+                                <span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-xl bg-brand-50 text-brand-700">
+                                    <item.icon className="size-4.5" />
                                 </span>
                                 <span className="text-sm text-slate-600">
                                     <strong className="block text-slate-900">{item.title}</strong>

@@ -5,7 +5,7 @@
  * La carpeta empieza por «_»: es privada y no crea ninguna ruta.
  */
 import Link from 'next/link';
-import { HandHelping, Lightbulb, Users } from 'lucide-react';
+import { ArrowRight, CalendarDays, HandHelping, Lightbulb, Plus, SearchX, Users } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import {
   HelpOfferStatus,
@@ -22,8 +22,10 @@ import BadgeIcons from '@/components/BadgeIcons';
 import CardHeader from '@/components/CardHeader';
 import { getBadgesForUsers, type UserBadge } from '@/lib/badges';
 import { formatHours, PROVIDER_CAP_MULTIPLIER } from '@/lib/workshops';
-import { formatRating } from '@/lib/format';
 import AvailableTodayBadge from '@/components/AvailableTodayBadge';
+import Avatar from '@/components/ui/Avatar';
+import Rating from '@/components/ui/Rating';
+import { buttonClass } from '@/components/ui/button';
 
 type MarketplaceTab = 'offers' | 'requests' | 'workshops';
 
@@ -38,6 +40,10 @@ const workshopDateFormatter = new Intl.DateTimeFormat('es-ES', {
   minute: '2-digit',
   timeZone: 'Europe/Madrid',
 });
+
+/** Las tres clases de tarjeta comparten forma; las distingue el color del precio */
+const CARD_CLASS =
+  'animate-rise group relative flex flex-col rounded-2xl border border-line bg-white p-5 shadow-card transition duration-300 hover:border-brand-200 hover:shadow-lift';
 
 /** Elementos por página del catálogo (Hito 5, M-05) */
 const PAGE_SIZE = 12;
@@ -86,36 +92,42 @@ function AuthorFooter({
     : author.universityOrArea;
 
   return (
-    <div className="min-w-0">
-      {/* Nombre e insignias en la misma línea y separados: las zonas táctiles
-          ampliadas (tap-area) crecen en vertical y así no pisan otro control
-          (Hito 5, M-07; WCAG 2.5.8). Van por encima (z-10) del enlace que
-          cubre la tarjeta, para seguir abriendo el perfil (M-06). */}
-      <div className="flex items-center gap-2 min-w-0">
-        <Link
-          href={`/users/${author.id}`}
-          className="tap-area relative z-10 text-sm font-semibold text-slate-800 hover:text-brand-600 transition truncate"
+    <div className="mt-auto space-y-2.5 pt-4">
+      {showAvailability && <AvailableTodayBadge until={author.availableTodayUntil} size="xs" />}
+      <div className="flex items-center gap-2.5 border-t border-line pt-3.5">
+        <Avatar name={author.name} size="sm" />
+        <div className="min-w-0 flex-1">
+          {/* Nombre e insignias en la misma línea y separados: las zonas táctiles
+              ampliadas (tap-area) crecen en vertical y así no pisan otro control
+              (Hito 5, M-07; WCAG 2.5.8). Van por encima (z-10) del enlace que
+              cubre la tarjeta, para seguir abriendo el perfil (M-06). */}
+          <div className="flex items-center gap-2 min-w-0">
+            <Link
+              href={`/users/${author.id}`}
+              className="tap-area relative z-10 text-sm font-semibold text-slate-800 hover:text-brand-600 transition truncate"
+            >
+              {author.name}
+            </Link>
+            {badges.some((b) => b.earned) && (
+              <span className="relative z-10 shrink-0">
+                <BadgeIcons badges={badges} uid={cardId} />
+              </span>
+            )}
+          </div>
+          {/* Metadatos en una sola línea (Hito 5, M-06) */}
+          <p className="text-xs text-slate-600 truncate">
+            <Rating average={author.ratingAvg} count={author.ratingCount} className="align-bottom" />
+            {affiliationLabel ? ` · ${affiliationLabel}` : ''}
+          </p>
+        </div>
+        {/* Señal de que la tarjeta se abre: el enlace es el título, que la cubre entera */}
+        <span
+          aria-hidden="true"
+          className="grid size-8 shrink-0 place-items-center rounded-full bg-slate-100 text-slate-600 transition group-hover:bg-brand-600 group-hover:text-white"
         >
-          {author.name}
-        </Link>
-        {badges.some((b) => b.earned) && (
-          <span className="relative z-10 shrink-0">
-            <BadgeIcons badges={badges} uid={cardId} />
-          </span>
-        )}
+          <ArrowRight className="size-4" />
+        </span>
       </div>
-      {/* Metadatos en una sola línea (Hito 5, M-06) */}
-      <p className="text-xs text-slate-600 truncate">
-        {author.ratingCount > 0
-          ? `⭐ ${formatRating(author.ratingAvg)} (${author.ratingCount})`
-          : 'Nuevo miembro'}
-        {affiliationLabel ? ` · ${affiliationLabel}` : ''}
-      </p>
-      {showAvailability && author.availableTodayUntil && (
-        <p className="mt-1">
-          <AvailableTodayBadge until={author.availableTodayUntil} size="xs" />
-        </p>
-      )}
     </div>
   );
 }
@@ -145,14 +157,14 @@ function MarketplaceTabs({
   ] as const;
 
   return (
-    <div className="grid w-full grid-cols-3 rounded-xl bg-white border border-slate-200 p-1 text-xs font-semibold shadow-2xs sm:inline-flex sm:w-auto sm:text-sm">
+    <div className="grid w-full grid-cols-3 rounded-2xl bg-white border border-line p-1 text-xs font-semibold shadow-card sm:inline-flex sm:w-auto sm:text-sm">
       {tabs.map((tab) => (
         <Link
           key={tab.key}
           href={buildHref(tab.key)}
           aria-current={activeTab === tab.key ? 'page' : undefined}
-          className={`tap flex items-center justify-center gap-1.5 text-center px-1.5 sm:px-4 py-2 rounded-lg sm:whitespace-nowrap transition ${activeTab === tab.key
-            ? 'bg-brand-600 text-white'
+          className={`tap flex items-center justify-center gap-1.5 text-center px-1.5 sm:px-4 py-2 rounded-xl sm:whitespace-nowrap transition ${activeTab === tab.key
+            ? 'bg-ink text-white'
             : 'text-slate-600 hover:text-slate-900'
             }`}
         >
@@ -164,7 +176,14 @@ function MarketplaceTabs({
   );
 }
 
-export async function MarketplaceGrid({ searchParams }: { searchParams: MarketplaceSearchParams }) {
+export async function MarketplaceGrid({
+  searchParams,
+  showSearch = true,
+}: {
+  searchParams: MarketplaceSearchParams;
+  /** false si la página ya tiene su propio buscador (cabecera de la portada con sesión) */
+  showSearch?: boolean;
+}) {
   await connection();
   const params = await searchParams;
   const { q, category, modality, universityId, campusCenterId } = params;
@@ -343,25 +362,27 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
         {isRequestsTab && authUser && (
           <Link
             href="/help-requests/new"
-            className="text-sm font-semibold text-brand-600 hover:underline"
+            className={buttonClass('secondary')}
           >
-            + Pedir ayuda
+            <Plus aria-hidden="true" className="size-4 shrink-0" />
+            Pedir ayuda
           </Link>
         )}
         {isWorkshopsTab && authUser && (
           <Link
             href="/workshops/new"
-            className="text-sm font-semibold text-brand-600 hover:underline"
+            className={buttonClass('secondary')}
           >
-            + Organizar un taller
+            <Plus aria-hidden="true" className="size-4 shrink-0" />
+            Organizar un taller
           </Link>
         )}
       </div>
 
       {isWorkshopsTab && (
-        <div className="rounded-xl border border-violet-200 bg-violet-50/60 p-4 text-sm text-slate-700">
+        <div className="rounded-2xl border border-violet-200 bg-violet-50/60 p-4 text-sm text-slate-700">
           <p>
-            <strong className="text-violet-950">👥 Talleres grupales:</strong> una persona enseña a varias en
+            <strong className="text-violet-950">Talleres grupales:</strong> una persona enseña a varias en
             una sesión con fecha y plazas. Cada asistente paga la duración del taller. El ponente cobra como
             máximo {new Intl.NumberFormat('es-ES').format(PROVIDER_CAP_MULTIPLIER)} veces esa duración y{' '}
             <strong>el resto va al Fondo Comunitario</strong>, una bolsa común de horas de toda la comunidad.{' '}
@@ -373,6 +394,7 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
       )}
 
       <MarketplaceFilters
+        showSearch={showSearch}
         universities={universities}
         userUniversityId={currentUser?.universityId}
         userUniversityLabel={userUniversityLabel}
@@ -381,22 +403,34 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
       />
 
       {/* Contador de resultados */}
-      <div className="flex items-center justify-between text-xs text-slate-500 px-1">
-        <span>
-          Mostrando <strong className="text-slate-700">{resultCount}</strong>
+      <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+        <h2 className="text-lg font-bold tracking-tight text-ink">
+          {q
+            ? `Resultados de «${q}»`
+            : isRequestsTab
+              ? 'Quién busca ayuda'
+              : isWorkshopsTab
+                ? 'Próximos talleres'
+                : 'Servicios para intercambiar'}
+        </h2>
+        <p className="text-sm text-slate-600">
+          Mostrando <strong className="text-ink">{resultCount}</strong>
           {totalCount > resultCount ? (
             <>
-              {' '}de <strong className="text-slate-700">{totalCount}</strong>
+              {' '}de <strong className="text-ink">{totalCount}</strong>
             </>
           ) : null}{' '}
           {resultLabel}
-        </span>
+        </p>
       </div>
 
       {/* Listado de tarjetas */}
       {resultCount === 0 ? (
-        <div className="text-center py-16 bg-white rounded-2xl border border-slate-200">
-          <p className="text-slate-500 text-base">
+        <div className="rounded-3xl border border-dashed border-slate-300 bg-white px-4 py-16 text-center">
+          <span aria-hidden="true" className="mx-auto mb-4 grid size-14 place-items-center rounded-2xl bg-brand-50 text-brand-700">
+            <SearchX className="size-6" />
+          </span>
+          <p className="text-slate-600 text-base">
             {isRequestsTab
               ? 'No hay peticiones de ayuda abiertas con esos filtros.'
               : isWorkshopsTab
@@ -425,14 +459,14 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
           )}
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {isWorkshopsTab
             ? workshops.map((workshop) => {
               const seatsLeft = Math.max(0, workshop.maxParticipants - workshop.bookedCount);
               return (
                 <div
                   key={workshop.id}
-                  className="group relative bg-white rounded-2xl border border-violet-100 p-6 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-violet-300 transition"
+                  className={CARD_CLASS}
                 >
                   <CardHeader
                     category={workshop.category}
@@ -442,10 +476,12 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
                     href={`/workshops/${workshop.id}`}
                     price={`${formatHours(workshop.durationHours)} por persona`}
                     priceClass="bg-violet-100 text-violet-800"
+                    heading="h3"
                   />
                   <div className="mt-3 space-y-1 text-xs">
                     <p className="font-semibold text-slate-700 first-letter:uppercase">
-                      📅 {workshopDateFormatter.format(workshop.scheduledAt)}
+                      <CalendarDays aria-hidden="true" className="mr-1 inline size-3.5 -mt-0.5 text-violet-700" />
+                      {workshopDateFormatter.format(workshop.scheduledAt)}
                     </p>
                     <p className={seatsLeft === 0 ? 'text-amber-700 font-semibold' : 'text-slate-500'}>
                       {seatsLeft === 0
@@ -454,16 +490,11 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
                     </p>
                   </div>
 
-                  <div className="pt-5 mt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-                    <AuthorFooter
+                  <AuthorFooter
                       author={workshop.provider}
                       badges={badgesByUser.get(workshop.provider.id) ?? []}
                       cardId={workshop.id}
                     />
-                    <span aria-hidden="true" className="shrink-0 text-sm font-semibold text-violet-700">
-                      Ver taller →
-                    </span>
-                  </div>
                 </div>
               );
             })
@@ -471,7 +502,7 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
             ? helpRequests.map((request) => (
               <div
                 key={request.id}
-                className="group relative bg-white rounded-2xl border border-rose-100 p-6 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-rose-300 transition"
+                className={CARD_CLASS}
               >
                 <CardHeader
                   category={request.category}
@@ -481,6 +512,7 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
                   href={`/help-requests/${request.id}`}
                   price={`Ofrece ${formatHours(request.hoursOffered)}`}
                   priceClass="bg-rose-100 text-rose-800"
+                  heading="h3"
                 />
                 <p className="text-xs text-slate-500 mt-3">
                   {request._count.offers === 0
@@ -488,22 +520,17 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
                     : `${request._count.offers} ${request._count.offers === 1 ? 'persona se ha ofrecido' : 'personas se han ofrecido'}`}
                 </p>
 
-                <div className="pt-5 mt-3 border-t border-slate-100 flex items-center justify-between gap-3">
-                  <AuthorFooter
+                <AuthorFooter
                     author={request.requester}
                     badges={badgesByUser.get(request.requester.id) ?? []}
                     cardId={request.id}
                   />
-                  <span aria-hidden="true" className="shrink-0 text-sm font-semibold text-rose-700">
-                    Ofrecerme →
-                  </span>
-                </div>
               </div>
             ))
             : services.map((service) => (
               <div
                 key={service.id}
-                className="group relative bg-white rounded-2xl border border-line p-6 flex flex-col justify-between shadow-card hover:shadow-md hover:border-brand-300 transition"
+                className={CARD_CLASS}
               >
                 <CardHeader
                   category={service.category}
@@ -512,20 +539,16 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
                   description={service.description}
                   href={`/services/${service.id}`}
                   price={formatHours(service.hoursCost)}
-                  priceClass="bg-slate-900 text-white"
+                  priceClass="bg-ink text-white"
+                  heading="h3"
                 />
 
-                <div className="pt-5 mt-5 border-t border-slate-100 flex items-center justify-between gap-3">
-                  <AuthorFooter
+                <AuthorFooter
                     author={service.provider}
                     badges={badgesByUser.get(service.provider.id) ?? []}
                     cardId={service.id}
                     showAvailability
                   />
-                  <span aria-hidden="true" className="shrink-0 text-sm font-semibold text-brand-700">
-                    Ver →
-                  </span>
-                </div>
               </div>
                         ))}
         </div>
@@ -535,7 +558,7 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
         <Link
           href={`/?${nextPageParams.toString()}`}
           scroll={false}
-          className="tap flex w-full items-center justify-center rounded-xl border border-slate-300 bg-white py-3 text-sm font-semibold text-slate-800 hover:bg-slate-50 transition"
+          className={buttonClass('secondary', 'lg', 'w-full')}
         >
           Ver más ({Math.min(PAGE_SIZE, totalCount - resultCount)} de {totalCount - resultCount} restantes)
         </Link>

@@ -2,9 +2,11 @@
 
 import { useState, useEffect, useRef, useTransition } from 'react';
 import UniversityCombobox from '@/components/UniversityCombobox';
-import { SlidersHorizontal, Zap } from 'lucide-react';
+import { Check, GraduationCap, MapPin, SlidersHorizontal, Zap } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import ModalityLabel from '@/components/ModalityLabel';
+import { buttonClass } from '@/components/ui/button';
+import { categoryIcon } from '@/lib/category-icons';
 
 export interface UniversityFilterOption {
     id: string;
@@ -20,18 +22,27 @@ interface CampusCenterFilterOption {
 
 const CATEGORIES = ['Todas', 'Académico', 'Idiomas', 'Tecnología', 'Hogar', 'Otros'];
 
+/** En el móvil la fila de categorías se desplaza: que la elegida quede a la vista */
+function revealChip(chip: HTMLButtonElement | null) {
+    const row = chip?.parentElement;
+    if (chip && row) row.scrollLeft = chip.offsetLeft - row.offsetLeft - 48;
+}
+
 export default function MarketplaceFilters({
     universities,
     userUniversityId,
     userUniversityLabel,
     userCampusCenterId,
     userCampusCenterLabel,
+    showSearch = true,
 }: {
     universities: UniversityFilterOption[];
     userUniversityId?: string | null;
     userUniversityLabel?: string | null;
     userCampusCenterId?: string | null;
     userCampusCenterLabel?: string | null;
+    /** false si la página ya tiene su propio buscador */
+    showSearch?: boolean;
 }) {
     const router = useRouter();
     const searchParams = useSearchParams();
@@ -116,9 +127,8 @@ export default function MarketplaceFilters({
         Boolean(currentQuery) ||
         onlyToday;
 
-    // Filtros activos de la hoja (el texto buscado se ve en su propio campo)
+    // Filtros activos de la hoja (el texto y la categoría se ven fuera de ella)
     const activeFilterCount =
-        Number(currentCategory !== 'Todas') +
         Number(currentModality !== 'ALL') +
         Number(Boolean(currentUniversityId)) +
         Number(Boolean(currentCampusCenterId));
@@ -153,11 +163,11 @@ export default function MarketplaceFilters({
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
                 placeholder="Buscar: Excel, inglés…"
-                className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                className="w-full min-w-0 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
             <button
                 type="submit"
-                className="tap shrink-0 bg-slate-800 text-white px-3.5 py-1.5 rounded-lg text-sm font-medium hover:bg-slate-700 transition cursor-pointer"
+                className={buttonClass('primary', 'md', 'shrink-0 !py-2')}
             >
                 Buscar
             </button>
@@ -165,20 +175,28 @@ export default function MarketplaceFilters({
     );
 
     const categoryChips = (
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Categoría">
+        // En el móvil, una fila que se desplaza; el hueco de la derecha deja ver que hay más
+        <div
+            className="-mx-3 flex gap-2 overflow-x-auto px-3 py-1 [scrollbar-width:none] lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
+            role="group"
+            aria-label="Categoría"
+        >
             {CATEGORIES.map((cat) => {
                 const isSelected = currentCategory === cat;
+                const Icon = cat === 'Todas' ? null : categoryIcon(cat);
                 return (
                     <button
                         key={cat}
+                        ref={isSelected ? revealChip : undefined}
                         type="button"
                         aria-pressed={isSelected}
                         onClick={() => updateFilters({ category: cat })}
-                        className={`tap px-3.5 py-1.5 rounded-full text-sm font-medium transition cursor-pointer ${isSelected
-                                ? 'bg-brand-600 text-white shadow-2xs'
-                                : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
+                        className={`tap inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-3.5 py-2 rounded-full text-sm font-medium transition cursor-pointer ${isSelected
+                                ? 'bg-brand-600 text-white'
+                                : 'bg-slate-100 text-slate-700 hover:bg-brand-50 hover:text-brand-700'
                             }`}
                     >
+                        {Icon && <Icon aria-hidden="true" className="size-4 shrink-0" />}
                         {cat}
                     </button>
                 );
@@ -189,7 +207,7 @@ export default function MarketplaceFilters({
     // Modalidad, universidad, centro y accesos rápidos (escritorio y hoja móvil)
     const affiliationControls = (idPrefix: string) => (
         <div className="flex flex-col lg:flex-row lg:flex-wrap lg:items-center gap-2.5">
-            <div className="inline-flex self-start rounded-lg bg-slate-100 p-1 text-xs font-medium" role="group" aria-label="Modalidad">
+            <div className="inline-flex self-start rounded-full bg-slate-100 p-1 text-xs font-medium" role="group" aria-label="Modalidad">
                 {[
                     { value: 'ALL', label: 'Todas', fullLabel: 'Todas las modalidades' },
                     { value: 'ONLINE', label: null, fullLabel: null },
@@ -200,7 +218,7 @@ export default function MarketplaceFilters({
                         type="button"
                         aria-pressed={currentModality === option.value}
                         onClick={() => updateFilters({ modality: option.value })}
-                        className={`tap px-2.5 py-1.5 rounded-md transition cursor-pointer ${currentModality === option.value
+                        className={`tap px-3 py-1.5 rounded-full transition cursor-pointer ${currentModality === option.value
                                 ? 'bg-white text-slate-900 shadow-2xs'
                                 : 'text-slate-600 hover:text-slate-900'
                             }`}
@@ -241,10 +259,10 @@ export default function MarketplaceFilters({
                         value={currentCampusCenterId}
                         disabled={loadingCenters}
                         onChange={(e) => updateFilters({ campusCenterId: e.target.value || null })}
-                        className="w-full lg:w-auto max-w-full lg:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 disabled:bg-slate-100 disabled:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
+                        className="w-full lg:w-auto max-w-full lg:max-w-sm rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 disabled:bg-slate-100 disabled:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                     >
                         <option value="">
-                            {loadingCenters ? 'Cargando centros...' : `🏛️ Todos los centros (${centers.length})`}
+                            {loadingCenters ? 'Cargando centros...' : `Todos los centros (${centers.length})`}
                         </option>
                         {centers.map((c) => (
                             <option key={c.id} value={c.id}>
@@ -266,14 +284,17 @@ export default function MarketplaceFilters({
                                 campusCenterId: null,
                             })
                         }
-                        className={`tap px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyUniversityActive
-                                ? 'bg-brand-50 border-brand-300 text-brand-700'
-                                : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                        className={`tap inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${isMyUniversityActive
+                                ? 'bg-violet-700 text-white'
+                                : 'bg-violet-50 text-violet-700 hover:bg-violet-100'
                             }`}
                     >
-                        {isMyUniversityActive
-                            ? `✓ ${userUniversityLabel || 'Mi universidad'}`
-                            : `🎓 Mi universidad (${userUniversityLabel || 'ver'})`}
+                        {isMyUniversityActive ? (
+                            <Check aria-hidden="true" className="size-3.5 shrink-0" />
+                        ) : (
+                            <GraduationCap aria-hidden="true" className="size-3.5 shrink-0" />
+                        )}
+                        Mi universidad{userUniversityLabel ? ` · ${userUniversityLabel}` : ''}
                     </button>
                     {userCampusCenterId && (
                         <button
@@ -286,14 +307,17 @@ export default function MarketplaceFilters({
                                         : { universityId: userUniversityId, campusCenterId: userCampusCenterId }
                                 )
                             }
-                            className={`tap px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyCampusActive
-                                    ? 'bg-brand-600 border-brand-600 text-white'
-                                    : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                            className={`tap inline-flex items-center gap-1.5 px-3 py-2 rounded-full text-xs font-semibold transition cursor-pointer ${isMyCampusActive
+                                    ? 'bg-violet-700 text-white'
+                                    : 'bg-violet-50 text-violet-700 hover:bg-violet-100'
                                 }`}
                         >
-                            {isMyCampusActive
-                                ? `✓ Mi campus`
-                                : `📍 Mi campus${userCampusCenterLabel ? ` (${userCampusCenterLabel})` : ''}`}
+                            {isMyCampusActive ? (
+                                <Check aria-hidden="true" className="size-3.5 shrink-0" />
+                            ) : (
+                                <MapPin aria-hidden="true" className="size-3.5 shrink-0" />
+                            )}
+                            Mi campus{userCampusCenterLabel ? ` · ${userCampusCenterLabel}` : ''}
                         </button>
                     )}
                 </div>
@@ -307,7 +331,7 @@ export default function MarketplaceFilters({
             type="button"
             aria-pressed={onlyToday}
             onClick={() => updateFilters({ hoy: onlyToday ? null : '1' })}
-            className={`tap shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-sm font-semibold border transition cursor-pointer ${
+            className={`tap shrink-0 inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-sm font-semibold border transition cursor-pointer ${
                 onlyToday
                     ? 'bg-amber-400 border-amber-400 text-amber-950'
                     : 'bg-white border-amber-300 text-amber-800 hover:bg-amber-50'
@@ -329,7 +353,7 @@ export default function MarketplaceFilters({
                 <button
                     type="button"
                     onClick={handleResetAll}
-                    className="tap text-sm font-medium text-slate-600 hover:text-red-700 underline cursor-pointer"
+                    className="tap whitespace-nowrap text-sm font-medium text-slate-600 hover:text-red-700 underline cursor-pointer"
                 >
                     Limpiar filtros
                 </button>
@@ -343,7 +367,7 @@ export default function MarketplaceFilters({
             <div className="hidden lg:block bg-white rounded-2xl border border-line p-5 shadow-card space-y-4">
                 <div className="flex items-center justify-between gap-4">
                     {categoryChips}
-                    {searchForm('d')}
+                    {showSearch && searchForm('d')}
                 </div>
                 <div className="pt-3 border-t border-slate-100 flex items-center justify-between gap-3">
                     <div className="flex items-start gap-2.5 min-w-0">
@@ -356,16 +380,15 @@ export default function MarketplaceFilters({
 
             {/* Móvil y tableta: buscador + botón que abre la hoja de filtros (Hito 5, M-02) */}
             <div className="lg:hidden bg-white rounded-2xl border border-line p-3 shadow-card space-y-2">
-                <div className="flex gap-2">
-                    {searchForm('m')}
-                </div>
+                {showSearch && searchForm('m')}
+                {categoryChips}
                 <div className="flex flex-wrap items-center gap-2">
                     {todayPill}
                     <button
                         type="button"
                         aria-haspopup="dialog"
                         onClick={openSheet}
-                        className={`tap inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold border transition cursor-pointer ${
+                        className={`tap inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-sm font-semibold border transition cursor-pointer ${
                             activeFilterCount > 0
                                 ? 'bg-brand-50 border-brand-300 text-brand-800'
                                 : 'bg-white border-slate-300 text-slate-800'
@@ -386,7 +409,7 @@ export default function MarketplaceFilters({
                 onClick={(e) => {
                     if (e.target === e.currentTarget) closeSheet();
                 }}
-                className="lg:hidden m-0 mt-auto w-full max-w-none max-h-[85dvh] rounded-t-2xl bg-white p-0 shadow-2xl backdrop:bg-slate-900/40"
+                className="lg:hidden m-0 mt-auto w-full max-w-none max-h-[85dvh] rounded-t-3xl bg-white p-0 shadow-2xl backdrop:bg-ink/40"
             >
                 {sheetOpen && (
                     <div className="flex max-h-[85dvh] flex-col">
@@ -405,10 +428,6 @@ export default function MarketplaceFilters({
                         </div>
                         <div className="flex-1 overflow-y-auto px-4 py-4 space-y-5">
                             <section className="space-y-2">
-                                <h3 className="text-sm font-semibold text-slate-700">Categoría</h3>
-                                {categoryChips}
-                            </section>
-                            <section className="space-y-2">
                                 <h3 className="text-sm font-semibold text-slate-700">Modalidad y comunidad</h3>
                                 {affiliationControls('m')}
                             </section>
@@ -418,7 +437,7 @@ export default function MarketplaceFilters({
                             <button
                                 type="button"
                                 onClick={closeSheet}
-                                className="tap ml-auto bg-brand-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand-700 transition cursor-pointer"
+                                className={buttonClass('primary', 'md', 'ml-auto')}
                             >
                                 Ver resultados
                             </button>
