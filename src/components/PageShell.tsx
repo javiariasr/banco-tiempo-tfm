@@ -1,5 +1,5 @@
 import { Suspense, type ReactNode } from 'react';
-import Navbar from '@/components/Navbar';
+import Navbar, { NavbarFrame } from '@/components/Navbar';
 import Footer from '@/components/Footer';
 
 /**
@@ -35,7 +35,7 @@ export default function PageShell({
 }) {
     return (
         <div className="min-h-screen flex flex-col bg-canvas">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
+            <Suspense fallback={<NavbarFrame />}>
                 <Navbar allowPendingWelcome={allowPendingWelcome} />
             </Suspense>
 

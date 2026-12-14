@@ -95,6 +95,7 @@ export default function NotificationBell({
 }) {
     const router = useRouter();
     const containerRef = useRef<HTMLDivElement>(null);
+    const buttonRef = useRef<HTMLButtonElement>(null);
     const [isOpen, setIsOpen] = useState(false);
     const [openedAtMs, setOpenedAtMs] = useState(0);
     const [isPending, startTransition] = useTransition();
@@ -219,6 +220,7 @@ export default function NotificationBell({
         function handleEscape(event: KeyboardEvent) {
             if (event.key === 'Escape') {
                 setIsOpen(false);
+                buttonRef.current?.focus();
             }
         }
 
@@ -267,17 +269,18 @@ export default function NotificationBell({
     return (
         <div ref={containerRef} className="relative">
             <button
+                ref={buttonRef}
                 type="button"
                 onClick={handleToggle}
-                aria-label="Notificaciones"
+                aria-label={unreadCount > 0 ? `Notificaciones, ${unreadCount} sin leer` : 'Notificaciones'}
                 aria-expanded={isOpen}
-                className="relative inline-flex items-center justify-center w-11 h-11 lg:w-9 lg:h-9 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-slate-100 transition cursor-pointer"
+                className="relative inline-flex items-center justify-center size-11 rounded-full text-slate-600 hover:text-brand-700 hover:bg-brand-50 transition cursor-pointer"
             >
                 <Bell aria-hidden="true" className="size-5" />
                 {unreadCount > 0 && (
                     <span
-                        title={`${unreadCount} ${unreadCount === 1 ? 'notificación sin leer' : 'notificaciones sin leer'}`}
-                        className="absolute -top-0.5 -right-0.5 inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 rounded-full bg-rose-600 text-white text-[11px] font-bold leading-none ring-2 ring-white"
+                        aria-hidden="true"
+                        className="absolute top-0 right-0 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-violet-600 text-white text-xs font-bold leading-none ring-2 ring-white"
                     >
                         {unreadCount > 9 ? '9+' : unreadCount}
                     </span>
@@ -285,15 +288,15 @@ export default function NotificationBell({
             </button>
 
             {isOpen && (
-                <div className="fixed inset-x-2 top-[4.25rem] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-96 bg-white rounded-2xl border border-slate-200 shadow-xl z-50 overflow-hidden">
-                    <div className="flex items-center justify-between px-4 py-3 border-b border-slate-100 bg-slate-50/70">
+                <div className="fixed inset-x-2 top-[4.25rem] sm:absolute sm:inset-x-auto sm:top-auto sm:right-0 sm:mt-2 sm:w-96 bg-white rounded-2xl border border-line shadow-lift z-50 overflow-hidden">
+                    <div className="flex items-center justify-between px-4 py-3 border-b border-line bg-canvas">
                         <div className="flex items-center gap-2">
                             <h3 className="text-sm font-bold text-slate-900">
                                 Notificaciones
                             </h3>
                             {unreadCount > 0 && (
                                 <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">
-                                    {unreadCount} nuevas
+                                    {unreadCount} {unreadCount === 1 ? 'nueva' : 'nuevas'}
                                 </span>
                             )}
                         </div>
@@ -303,14 +306,14 @@ export default function NotificationBell({
                                 type="button"
                                 disabled={isPending}
                                 onClick={handleMarkAllRead}
-                                className="text-xs font-medium text-brand-600 hover:text-brand-700 disabled:opacity-50 cursor-pointer"
+                                className="tap text-xs font-semibold text-brand-700 hover:underline disabled:opacity-50 cursor-pointer"
                             >
                                 Marcar todas leídas
                             </button>
                         )}
                     </div>
 
-                    <div className="max-h-[min(24rem,calc(100dvh-10rem))] overflow-y-auto overscroll-contain divide-y divide-slate-100">
+                    <div className="max-h-[min(24rem,calc(100dvh-10rem))] overflow-y-auto overscroll-contain divide-y divide-line">
                         {notifications.length === 0 ? (
                             <div className="px-4 py-8 text-center text-xs text-slate-500">
                                 No tienes notificaciones todavía.
@@ -327,12 +330,19 @@ export default function NotificationBell({
                                 >
                                     {(() => {
                                         const Icon = TYPE_ICONS[item.type] ?? Bell;
-                                        return <Icon aria-hidden="true" className="size-5 mt-0.5 shrink-0 text-brand-600" />;
+                                        return (
+                                            <span
+                                                aria-hidden="true"
+                                                className={`grid size-9 shrink-0 place-items-center rounded-full ${item.isRead ? 'bg-slate-100 text-slate-500' : 'bg-brand-100 text-brand-700'}`}
+                                            >
+                                                <Icon className="size-4.5" />
+                                            </span>
+                                        );
                                     })()}
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center justify-between gap-2">
                                             <p
-                                                className={`text-xs truncate ${
+                                                className={`text-sm truncate ${
                                                     item.isRead
                                                         ? 'font-medium text-slate-700'
                                                         : 'font-bold text-slate-900'

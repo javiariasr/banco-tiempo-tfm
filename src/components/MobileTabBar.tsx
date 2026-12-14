@@ -32,7 +32,7 @@ export default function MobileTabBar({ pendingActionsCount }: { pendingActionsCo
         <nav
             id="mobile-tabbar"
             aria-label="Navegación principal"
-            className="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 pb-[env(safe-area-inset-bottom)]"
+            className="lg:hidden fixed inset-x-0 bottom-0 z-30 bg-white/95 backdrop-blur border-t border-line pb-[env(safe-area-inset-bottom)]"
         >
             <ul className="grid grid-cols-5 h-16">
                 {tabs.map((tab) => (
@@ -40,13 +40,13 @@ export default function MobileTabBar({ pendingActionsCount }: { pendingActionsCo
                         <Link
                             href={tab.href}
                             aria-current={tab.active ? 'page' : undefined}
-                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition ${tab.active ? 'text-brand-700' : 'text-slate-500'
+                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-xs transition ${tab.active ? 'font-semibold text-brand-700' : 'font-medium text-slate-600'
                                 }`}
                         >
                             <span
                                 className={`relative inline-flex items-center justify-center leading-none ${tab.primary
-                                        ? 'w-10 h-8 rounded-xl bg-brand-600 text-white shadow-sm'
-                                        : `w-10 h-8 rounded-xl ${tab.active ? 'bg-brand-50' : ''}`
+                                        ? 'w-12 h-8 rounded-full bg-gradient-brand text-white shadow-glow'
+                                        : `w-12 h-8 rounded-full ${tab.active ? 'bg-brand-50' : ''}`
                                     }`}
                             >
                                 {/* Iconos SVG con currentColor: siguen el color activo (Hito 5, G-13) */}
@@ -54,7 +54,7 @@ export default function MobileTabBar({ pendingActionsCount }: { pendingActionsCo
                                 {tab.badge ? (
                                     <span
                                         aria-label={`${tab.badge} ${tab.badge === 1 ? 'acción pendiente' : 'acciones pendientes'}`}
-                                        className="absolute -top-1 -right-1 inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 rounded-full bg-amber-400 text-amber-950 text-[11px] font-bold leading-none ring-2 ring-white"
+                                        className="absolute -top-1 -right-0.5 inline-flex items-center justify-center min-w-5 h-5 px-1 rounded-full bg-amber-400 text-amber-950 text-xs font-bold leading-none ring-2 ring-white"
                                     >
                                         {tab.badge > 9 ? '9+' : tab.badge}
                                     </span>

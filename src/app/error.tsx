@@ -19,8 +19,8 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
 
     return (
         <div className="min-h-screen flex flex-col bg-canvas">
-            <header className="bg-white border-b border-slate-200">
-                <div className="container-list px-4 h-16 flex items-center">
+            <header className="border-b border-line bg-white px-4">
+                <div className="container-list h-16 flex items-center">
                     <Link href="/" className="flex shrink-0 items-center min-h-11">
                         <Logo />
                     </Link>
