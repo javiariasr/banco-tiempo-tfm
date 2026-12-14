@@ -1,6 +1,6 @@
 # Auditoría UX/UI y de Accesibilidad — ChronoShare (versión 3)
 
-> **Versión 3 (tras el rediseño del Hito 8).** Repite las mediciones de la [v2](./UX_UI_AUDIT_v2.md) con los mismos scripts y revisa los hallazgos que quedaban abiertos. La [v1](./UX_UI_AUDIT.md) y la v2 no se modifican.
+> **Versión 3 (tras el rediseño del Hito 8).** Repite las mediciones de la [v2](./UX_UI_AUDIT_v2.md) con los mismos scripts y revisa los hallazgos que quedaban abiertos. La [v1](./UX_UI_AUDIT.md) y la v2 no se modifican (solo se quitó de sus informes de Lighthouse la cookie de sesión de la cuenta de evaluación).
 
 **Fecha:** 14 de diciembre de 2026  
 **Versión auditada:** rama `feat/hito8-resto` (bloques 8.1 a 8.6), con el **build de producción** en `http://localhost:3457`
