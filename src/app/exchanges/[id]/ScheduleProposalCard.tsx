@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { CalendarCheck2, CalendarClock, CalendarOff, Check } from 'lucide-react';
+import { buttonClass } from '@/components/ui/button';
 import { formatSlot, type ProposalStatus } from '@/lib/schedule-proposal-shared';
 import { acceptProposalSlot, declineProposal } from './actions';
 
@@ -57,7 +58,7 @@ export default function ScheduleProposalCard({
         <div
             className={`w-full rounded-2xl border p-3.5 text-sm ${
                 inactive
-                    ? 'border-slate-200 bg-slate-50 text-slate-500'
+                    ? 'border-line bg-slate-50 text-slate-600'
                     : status === 'ACCEPTED'
                       ? 'border-emerald-200 bg-emerald-50 text-slate-800'
                       : 'border-brand-200 bg-white text-slate-800'
@@ -95,7 +96,7 @@ export default function ScheduleProposalCard({
                                     {label}
                                 </span>
                                 {chosen && <span className="sr-only">(elegido)</span>}
-                                {pending && !slot.open && <span className="text-xs text-slate-500 no-underline">ya pasó</span>}
+                                {pending && !slot.open && <span className="text-xs text-slate-600 no-underline">ya pasó</span>}
                             </span>
                             {showButton && (
                                 <button
@@ -103,7 +104,7 @@ export default function ScheduleProposalCard({
                                     onClick={() => run(slot.iso, () => acceptProposalSlot(messageId, slot.iso))}
                                     disabled={busy !== null}
                                     aria-label={`Aceptar este hueco: ${label}`}
-                                    className="tap w-full sm:w-auto rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60 cursor-pointer"
+                                    className={buttonClass('primary', 'sm', 'w-full sm:w-auto disabled:opacity-60')}
                                 >
                                     {busy === slot.iso ? 'Aceptando…' : 'Aceptar este hueco'}
                                 </button>
@@ -130,7 +131,7 @@ export default function ScheduleProposalCard({
                 </button>
             )}
             {pending && isMine && (
-                <p className="mt-2.5 text-xs text-slate-500">Esperando respuesta de {otherUserName}.</p>
+                <p className="mt-2.5 text-xs text-slate-600">Esperando respuesta de {otherUserName}.</p>
             )}
         </div>
     );

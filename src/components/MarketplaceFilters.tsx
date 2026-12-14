@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useTransition } from 'react';
 import UniversityCombobox from '@/components/UniversityCombobox';
-import { Check, GraduationCap, MapPin, SlidersHorizontal, Zap } from 'lucide-react';
+import { Check, GraduationCap, MapPin, SlidersHorizontal, X, Zap } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import ModalityLabel from '@/components/ModalityLabel';
 import { buttonClass } from '@/components/ui/button';
@@ -422,7 +422,7 @@ export default function MarketplaceFilters({
                                 onClick={closeSheet}
                                 className="tap min-w-11 rounded-lg text-slate-600 hover:bg-slate-100 cursor-pointer"
                             >
-                                <span aria-hidden="true">✕</span>
+                                <X aria-hidden="true" className="size-5" />
                                 <span className="sr-only">Cerrar los filtros</span>
                             </button>
                         </div>

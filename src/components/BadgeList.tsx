@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { Check } from 'lucide-react';
+import BadgeMark from '@/components/BadgeMark';
 import type { BadgeProgressItem, UserBadge } from '@/lib/badges';
 
 function formatValue(item: BadgeProgressItem, value: number) {
@@ -24,25 +26,24 @@ export default function BadgeList({
     return (
         <div className="space-y-3">
             {visible.length === 0 ? (
-                <p className="text-sm text-slate-500 italic">Todavía no ha conseguido ninguna insignia.</p>
+                <p className="text-sm text-slate-600">Todavía no ha conseguido ninguna insignia.</p>
             ) : (
                 <ul className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     {visible.map((badge) => (
                         <li
                             key={badge.key}
-                            className={`rounded-xl border p-4 space-y-2 ${badge.earned
+                            className={`rounded-2xl border p-4 space-y-2 ${badge.earned
                                     ? 'bg-amber-50/60 border-amber-200'
-                                    : 'bg-slate-50 border-slate-200'
+                                    : 'bg-canvas border-line'
                                 }`}
                         >
-                            <div className="flex items-center gap-2">
-                                <span className={`text-2xl ${badge.earned ? '' : 'grayscale opacity-50'}`}>
-                                    {badge.emoji}
-                                </span>
+                            <div className="flex items-center gap-3">
+                                <BadgeMark badge={badge.key} size="lg" earned={badge.earned} />
                                 <div>
                                     <p className="text-sm font-bold text-slate-900">{badge.name}</p>
-                                    <p className={`text-xs font-semibold ${badge.earned ? 'text-emerald-700' : 'text-slate-500'}`}>
-                                        {badge.earned ? '✓ Conseguida' : 'En progreso'}
+                                    <p className={`flex items-center gap-1 text-xs font-semibold ${badge.earned ? 'text-emerald-700' : 'text-slate-600'}`}>
+                                        {badge.earned && <Check aria-hidden="true" className="size-3.5" strokeWidth={3} />}
+                                        {badge.earned ? 'Conseguida' : 'En progreso'}
                                     </p>
                                 </div>
                             </div>

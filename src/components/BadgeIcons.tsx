@@ -1,10 +1,11 @@
 import Link from 'next/link';
+import BadgeMark from '@/components/BadgeMark';
 import type { UserBadge } from '@/lib/badges';
 
 /**
  * Insignias conseguidas en formato compacto, para tarjetas y fichas.
- * - Por defecto: solo emojis.
- * - `withNames`: etiquetas con emoji y nombre, para fichas con más espacio.
+ * - Por defecto: solo el dibujo.
+ * - `withNames`: etiquetas con dibujo y nombre, para fichas con más espacio.
  *
  * Cada insignia es un botón que abre una pequeña ventana explicativa con la API
  * nativa `popover` del navegador: funciona igual con el dedo que con el ratón,
@@ -38,16 +39,16 @@ export default function BadgeIcons({
                         <button
                             type="button"
                             popoverTarget={popoverId}
-                            title={`${badge.emoji} ${badge.name}\n${badge.summary}`}
+                            title={`${badge.name}\n${badge.summary}`}
                             aria-label={`Insignia ${badge.name}: ${badge.summary}`}
                             className={
                                 withNames
-                                    ? 'tap-area inline-flex items-center gap-1 text-xs font-semibold px-2 py-1 rounded-md bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 cursor-pointer'
-                                    : // Zona táctil más grande que el emoji (mínimo ~24 px)
-                                    'tap-area inline-flex items-center justify-center min-w-6 min-h-6 -my-1 rounded-md leading-none hover:bg-amber-50 cursor-pointer'
+                                    ? 'tap-area inline-flex items-center gap-1 text-xs font-semibold py-1 pl-1 pr-2.5 rounded-full bg-amber-50 text-amber-900 border border-amber-200 hover:bg-amber-100 cursor-pointer'
+                                    : // Zona táctil más grande que el dibujo (mínimo ~24 px)
+                                    'tap-area inline-flex items-center justify-center min-w-6 min-h-6 -my-1 rounded-full leading-none hover:bg-amber-50 cursor-pointer'
                             }
                         >
-                            <span aria-hidden="true">{badge.emoji}</span>
+                            <BadgeMark badge={badge.key} size={withNames ? 'xs' : 'sm'} />
                             {withNames && badge.name}
                         </button>
 
@@ -56,10 +57,10 @@ export default function BadgeIcons({
                             popover="auto"
                             role="dialog"
                             aria-label={badge.name}
-                            className="m-auto w-[min(20rem,calc(100vw-2rem))] rounded-2xl border border-amber-200 bg-white p-5 text-left shadow-xl backdrop:bg-slate-900/30 whitespace-normal"
+                            className="m-auto w-[min(20rem,calc(100vw-2rem))] rounded-3xl border border-line bg-white p-5 text-left text-ink shadow-lift backdrop:bg-slate-900/30 whitespace-normal"
                         >
                             <span className="flex items-center gap-2">
-                                <span className="text-3xl" aria-hidden="true">{badge.emoji}</span>
+                                <BadgeMark badge={badge.key} size="lg" />
                                 <span className="text-base font-bold text-slate-900">{badge.name}</span>
                             </span>
                             <span className="block text-sm text-slate-700 mt-2">{badge.summary}</span>

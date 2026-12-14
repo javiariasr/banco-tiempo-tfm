@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { connection } from 'next/server';
 import PageShell from '@/components/PageShell';
 import { getImpactStats, MIN_ACTIVE_USERS_FOR_RANKING, type RankingEntry } from '@/lib/impact';
+import BadgeMark from '@/components/BadgeMark';
 import { BADGE_DEFINITIONS } from '@/lib/badges';
 import CommunityFundExplainer from '@/components/CommunityFundExplainer';
 import { ListSkeleton } from '@/components/Skeletons';
@@ -281,7 +282,7 @@ async function ImpactContent() {
                     {BADGE_DEFINITIONS.map((badge) => (
                         <li key={badge.key} className="rounded-xl bg-amber-50/60 border border-amber-200 p-4 space-y-2">
                             <p className="flex items-center gap-2">
-                                <span className="text-2xl">{badge.emoji}</span>
+                                <BadgeMark badge={badge.key} size="lg" />
                                 <span className="text-sm font-bold text-slate-900">{badge.name}</span>
                             </p>
                             <p className="text-sm text-slate-700">{badge.rule}</p>

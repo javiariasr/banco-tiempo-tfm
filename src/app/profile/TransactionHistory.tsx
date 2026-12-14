@@ -20,13 +20,13 @@ export default function TransactionHistory({
     transactions: TransactionItem[];
 }) {
     return (
-        <div className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-5">
+        <div className="bg-white rounded-3xl border border-line p-6 sm:p-8 shadow-card space-y-5">
             <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
-                    <h2 className="text-lg font-bold text-slate-900">
+                    <h2 className="text-lg font-bold tracking-tight text-ink">
                         Historial de movimientos de tiempo
                     </h2>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-xs text-slate-600 mt-0.5">
                         Todo lo que ha entrado y salido de tu saldo: cobros, pagos, reservas, devoluciones y transferencias.
                     </p>
                 </div>
@@ -36,13 +36,13 @@ export default function TransactionHistory({
             </div>
 
             {transactions.length === 0 ? (
-                <div className="text-center py-8 border border-dashed border-slate-200 rounded-xl">
-                    <p className="text-sm text-slate-500">
+                <div className="text-center py-8 border border-dashed border-slate-300 rounded-2xl">
+                    <p className="text-sm text-slate-600">
                         Aún no tienes movimientos registrados en tu cuenta.
                     </p>
                 </div>
             ) : (
-                <div className="divide-y divide-slate-100 border border-slate-100 rounded-xl overflow-hidden">
+                <div className="divide-y divide-line border border-line rounded-2xl overflow-hidden">
                     {transactions.map((tx) => {
                         const config = TRANSACTION_LABELS[tx.type];
 
@@ -55,6 +55,7 @@ export default function TransactionHistory({
                             year: 'numeric',
                             hour: '2-digit',
                             minute: '2-digit',
+                            timeZone: 'Europe/Madrid',
                         }).format(new Date(tx.createdAt));
 
                         return (
@@ -65,11 +66,11 @@ export default function TransactionHistory({
                                 <div className="space-y-1 min-w-0">
                                     <div className="flex flex-wrap items-center gap-2">
                                         <span
-                                            className={`text-xs font-semibold px-2 py-0.5 rounded-md border ${config.badgeClass}`}
+                                            className={`text-xs font-semibold px-2 py-0.5 rounded-full border ${config.badgeClass}`}
                                         >
                                             {config.label}
                                         </span>
-                                        <span className="text-xs text-slate-500">{formattedDate}</span>
+                                        <span className="text-xs text-slate-600">{formattedDate}</span>
                                     </div>
                                     {tx.counterpart && (
                                         <p className="text-xs text-slate-600">
@@ -94,7 +95,7 @@ export default function TransactionHistory({
 
                                 <div className="shrink-0 self-end sm:self-center">
                                     <span
-                                        className={`whitespace-nowrap text-sm font-bold px-3 py-1 rounded-lg ${isPositive
+                                        className={`whitespace-nowrap text-sm font-bold px-3 py-1 rounded-full ${isPositive
                                                 ? 'bg-emerald-50 text-emerald-700'
                                                 : 'bg-rose-50 text-rose-700'
                                             }`}

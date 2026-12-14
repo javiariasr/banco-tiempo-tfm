@@ -22,7 +22,6 @@ export type BadgeKey = 'mentor' | 'polyvalent' | 'ambassador';
 
 export interface BadgeDefinition {
     key: BadgeKey;
-    emoji: string;
     name: string;
     /** Regla en lenguaje natural, tal como se muestra a los usuarios. */
     rule: string;
@@ -35,15 +34,13 @@ export interface BadgeDefinition {
 export const BADGE_DEFINITIONS: BadgeDefinition[] = [
     {
         key: 'mentor',
-        emoji: '🌟',
         name: 'Mentor Estrella',
-        rule: `Completar al menos ${BADGE_THRESHOLDS.mentor.completedAsProvider} intercambios como proveedor y mantener una valoración media de ${formatRating(BADGE_THRESHOLDS.mentor.minRatingAvg)} ⭐ o más con al menos ${BADGE_THRESHOLDS.mentor.minRatingCount} reseñas.`,
+        rule: `Completar al menos ${BADGE_THRESHOLDS.mentor.completedAsProvider} intercambios como proveedor y mantener una valoración media de ${formatRating(BADGE_THRESHOLDS.mentor.minRatingAvg)} estrellas o más, con al menos ${BADGE_THRESHOLDS.mentor.minRatingCount} reseñas.`,
         rewards: 'La calidad mantenida en el tiempo.',
-        summary: `Ha completado ${BADGE_THRESHOLDS.mentor.completedAsProvider} o más intercambios ayudando a otros, con una valoración media de ${formatRating(BADGE_THRESHOLDS.mentor.minRatingAvg)} ⭐ o superior.`,
+        summary: `Ha completado ${BADGE_THRESHOLDS.mentor.completedAsProvider} o más intercambios ayudando a otros, con una valoración media de ${formatRating(BADGE_THRESHOLDS.mentor.minRatingAvg)} estrellas o más.`,
     },
     {
         key: 'polyvalent',
-        emoji: '🧩',
         name: 'Polivalente',
         rule: `Completar intercambios como proveedor en al menos ${BADGE_THRESHOLDS.polyvalent.distinctCategories} categorías distintas (Académico, Idiomas, Tecnología, Hogar u Otros).`,
         rewards: 'La variedad de habilidades que aportas a la comunidad.',
@@ -51,7 +48,6 @@ export const BADGE_DEFINITIONS: BadgeDefinition[] = [
     },
     {
         key: 'ambassador',
-        emoji: '📣',
         name: 'Embajador de Campus',
         rule: `Completar intercambios (dando o recibiendo ayuda) con al menos ${BADGE_THRESHOLDS.ambassador.distinctPeersSameUniversity} personas distintas de tu misma universidad. Requiere tener la universidad indicada en tu perfil.`,
         rewards: 'Tejer comunidad dentro de tu propio campus.',

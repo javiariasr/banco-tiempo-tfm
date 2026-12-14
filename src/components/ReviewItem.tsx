@@ -34,7 +34,7 @@ export default function ReviewItem({
     );
 }
 
-function Stars({ value }: { value: number }) {
+export function Stars({ value }: { value: number }) {
     return (
         <span className="flex shrink-0 gap-0.5">
             <span className="sr-only">{value} de 5 estrellas</span>

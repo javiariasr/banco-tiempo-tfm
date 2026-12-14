@@ -1,6 +1,7 @@
 'use client';
 
 import { useId, useMemo, useRef, useState } from 'react';
+import { Check, X } from 'lucide-react';
 
 export interface UniversityOption {
     id: string;
@@ -158,7 +159,7 @@ export default function UniversityCombobox({
                         }}
                         className="absolute inset-y-0 right-0 min-w-11 px-2 text-slate-500 hover:text-slate-800 cursor-pointer"
                     >
-                        <span aria-hidden="true">✕</span>
+                        <X aria-hidden="true" className="size-4" />
                         <span className="sr-only">Quitar la universidad elegida</span>
                     </button>
                 ) : (
@@ -197,7 +198,7 @@ export default function UniversityCombobox({
                                     }`}
                                 >
                                     <span aria-hidden="true" className="w-4 shrink-0 text-brand-600">
-                                        {isSelected ? '✓' : ''}
+                                        {isSelected && <Check className="size-4" />}
                                     </span>
                                     {u ? (
                                         <span>
