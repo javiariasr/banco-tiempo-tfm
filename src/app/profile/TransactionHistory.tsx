@@ -20,7 +20,7 @@ export default function TransactionHistory({
     transactions: TransactionItem[];
 }) {
     return (
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-5">
+        <div className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-5">
             <div className="flex flex-col items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h2 className="text-lg font-bold text-slate-900">
@@ -74,7 +74,7 @@ export default function TransactionHistory({
                                     {tx.counterpart && (
                                         <p className="text-xs text-slate-600">
                                             {transferCounterpartPrefix(tx.type)}{' '}
-                                            <Link href={`/users/${tx.counterpart.id}`} className="font-semibold text-slate-800 hover:text-indigo-700 hover:underline">
+                                            <Link href={`/users/${tx.counterpart.id}`} className="font-semibold text-slate-800 hover:text-brand-700 hover:underline">
                                                 {tx.counterpart.name}
                                             </Link>
                                         </p>
@@ -82,7 +82,7 @@ export default function TransactionHistory({
                                     <p className="text-sm text-slate-800 font-medium sm:truncate">
                                         {tx.counterpart && '«'}
                                         {tx.exchangeId ? (
-                                            <Link href={`/exchanges/${tx.exchangeId}`} className="hover:text-indigo-700 hover:underline">
+                                            <Link href={`/exchanges/${tx.exchangeId}`} className="hover:text-brand-700 hover:underline">
                                                 {displayTransactionDescription(tx.description, tx.type)}
                                             </Link>
                                         ) : (

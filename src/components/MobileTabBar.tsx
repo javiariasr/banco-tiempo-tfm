@@ -40,13 +40,13 @@ export default function MobileTabBar({ pendingActionsCount }: { pendingActionsCo
                         <Link
                             href={tab.href}
                             aria-current={tab.active ? 'page' : undefined}
-                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition ${tab.active ? 'text-indigo-700' : 'text-slate-500'
+                            className={`flex-1 flex flex-col items-center justify-center gap-0.5 text-xs font-medium transition ${tab.active ? 'text-brand-700' : 'text-slate-500'
                                 }`}
                         >
                             <span
                                 className={`relative inline-flex items-center justify-center leading-none ${tab.primary
-                                        ? 'w-10 h-8 rounded-xl bg-indigo-600 text-white shadow-sm'
-                                        : `w-10 h-8 rounded-xl ${tab.active ? 'bg-indigo-50' : ''}`
+                                        ? 'w-10 h-8 rounded-xl bg-brand-600 text-white shadow-sm'
+                                        : `w-10 h-8 rounded-xl ${tab.active ? 'bg-brand-50' : ''}`
                                     }`}
                             >
                                 {/* Iconos SVG con currentColor: siguen el color activo (Hito 5, G-13) */}

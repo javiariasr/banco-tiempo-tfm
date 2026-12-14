@@ -153,7 +153,7 @@ export default function MarketplaceFilters({
                 value={searchText}
                 onChange={(e) => setSearchText(e.target.value)}
                 placeholder="Buscar: Excel, inglés…"
-                className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                className="w-full min-w-0 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
             />
             <button
                 type="submit"
@@ -175,7 +175,7 @@ export default function MarketplaceFilters({
                         aria-pressed={isSelected}
                         onClick={() => updateFilters({ category: cat })}
                         className={`tap px-3.5 py-1.5 rounded-full text-sm font-medium transition cursor-pointer ${isSelected
-                                ? 'bg-indigo-600 text-white shadow-2xs'
+                                ? 'bg-brand-600 text-white shadow-2xs'
                                 : 'bg-slate-50 text-slate-600 border border-slate-200 hover:bg-slate-100'
                             }`}
                     >
@@ -241,7 +241,7 @@ export default function MarketplaceFilters({
                         value={currentCampusCenterId}
                         disabled={loadingCenters}
                         onChange={(e) => updateFilters({ campusCenterId: e.target.value || null })}
-                        className="w-full lg:w-auto max-w-full lg:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                        className="w-full lg:w-auto max-w-full lg:max-w-sm rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-700 disabled:bg-slate-100 disabled:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                     >
                         <option value="">
                             {loadingCenters ? 'Cargando centros...' : `🏛️ Todos los centros (${centers.length})`}
@@ -267,7 +267,7 @@ export default function MarketplaceFilters({
                             })
                         }
                         className={`tap px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyUniversityActive
-                                ? 'bg-indigo-50 border-indigo-300 text-indigo-700'
+                                ? 'bg-brand-50 border-brand-300 text-brand-700'
                                 : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                             }`}
                     >
@@ -287,7 +287,7 @@ export default function MarketplaceFilters({
                                 )
                             }
                             className={`tap px-3 py-1.5 rounded-lg text-xs font-semibold border transition cursor-pointer ${isMyCampusActive
-                                    ? 'bg-indigo-600 border-indigo-600 text-white'
+                                    ? 'bg-brand-600 border-brand-600 text-white'
                                     : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
                                 }`}
                         >
@@ -321,7 +321,7 @@ export default function MarketplaceFilters({
     const statusAndReset = (
         <div className="flex items-center gap-3">
             {isPending && (
-                <span role="status" className="text-xs text-indigo-700 animate-pulse">
+                <span role="status" className="text-xs text-brand-700 animate-pulse">
                     Actualizando...
                 </span>
             )}
@@ -340,7 +340,7 @@ export default function MarketplaceFilters({
     return (
         <>
             {/* Escritorio: todos los filtros a la vista */}
-            <div className="hidden lg:block bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-4">
+            <div className="hidden lg:block bg-white rounded-2xl border border-line p-5 shadow-card space-y-4">
                 <div className="flex items-center justify-between gap-4">
                     {categoryChips}
                     {searchForm('d')}
@@ -355,7 +355,7 @@ export default function MarketplaceFilters({
             </div>
 
             {/* Móvil y tableta: buscador + botón que abre la hoja de filtros (Hito 5, M-02) */}
-            <div className="lg:hidden bg-white rounded-2xl border border-slate-200 p-3 shadow-2xs space-y-2">
+            <div className="lg:hidden bg-white rounded-2xl border border-line p-3 shadow-card space-y-2">
                 <div className="flex gap-2">
                     {searchForm('m')}
                 </div>
@@ -367,7 +367,7 @@ export default function MarketplaceFilters({
                         onClick={openSheet}
                         className={`tap inline-flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-semibold border transition cursor-pointer ${
                             activeFilterCount > 0
-                                ? 'bg-indigo-50 border-indigo-300 text-indigo-800'
+                                ? 'bg-brand-50 border-brand-300 text-brand-800'
                                 : 'bg-white border-slate-300 text-slate-800'
                         }`}
                     >
@@ -418,7 +418,7 @@ export default function MarketplaceFilters({
                             <button
                                 type="button"
                                 onClick={closeSheet}
-                                className="tap ml-auto bg-indigo-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                                className="tap ml-auto bg-brand-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand-700 transition cursor-pointer"
                             >
                                 Ver resultados
                             </button>

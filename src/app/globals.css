@@ -1,15 +1,49 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f8fafc; /* slate-50: el mismo fondo que las páginas */
-  --foreground: #171717;
+  --background: #f8f9fd; /* canvas: el mismo fondo que las páginas */
+  --foreground: #0f172a; /* ink */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
+}
+
+/* Identidad visual (Hito 8; docs/diseno/DESIGN.md). Para cambiar el color de
+   la marca basta con esta escala: nada usa los azules de Tailwind directamente. */
+@theme {
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #dbe4ff;
+  --color-brand-200: #bfd0fe;
+  --color-brand-300: #93b4fd;
+  --color-brand-400: #609afa;
+  --color-brand-500: #3b7cf6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+  --color-brand-950: #172554;
+  --color-ink: #0f172a;
+  --color-line: #e9ecf3;
+  --color-canvas: #f8f9fd;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.04), 0 24px 48px -20px rgb(37 99 235 / 0.28);
+  --shadow-glow: 0 10px 30px -10px rgb(124 58 237 / 0.55);
+}
+
+/* Degradado de la marca: solo en el logo, las cabeceras, «Publicar» y el precio
+   destacado de una ficha. */
+@utility bg-gradient-brand {
+  background-image: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+}
+@utility text-gradient {
+  background-image: linear-gradient(135deg, #2563eb, #7c3aed);
+  background-clip: text;
+  color: transparent;
 }
 
 /* La interfaz solo tiene tema claro: sin esto, un móvil en modo oscuro pintaba
@@ -27,19 +61,31 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
 }
 
 /* Foco visible y común en toda la aplicación (Hito 5, G-09; WCAG 2.4.7).
    :focus-visible solo aparece al usar el teclado, no al tocar o hacer clic. */
 @layer base {
   :focus-visible {
-    outline: 2px solid var(--color-indigo-600);
+    outline: 2px solid var(--color-brand-600);
     outline-offset: 2px;
   }
   /* El destino del enlace «Saltar al contenido» recibe el foco sin marco */
   main:focus {
     outline: none;
+  }
+}
+
+/* Quien pide menos movimiento en su sistema no ve animaciones (WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
   }
 }
 
@@ -104,6 +150,6 @@ body {
   margin-inline: auto;
 }
 @utility container-list {
-  max-width: 72rem;
+  max-width: 80rem;
   margin-inline: auto;
 }

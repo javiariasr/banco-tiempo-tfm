@@ -10,7 +10,7 @@ export const HELP_REQUEST_HOURS_OPTIONS = Array.from({ length: 20 }, (_, i) => (
 
 export const HELP_REQUEST_STATUS_BADGES: Record<HelpRequestStatus, StatusBadgeDef> = {
     OPEN: { label: 'Abierta', style: 'bg-emerald-100 text-emerald-800', icon: CircleDot },
-    MATCHED: { label: 'Ayudante asignado', style: 'bg-indigo-100 text-indigo-800', icon: Handshake },
+    MATCHED: { label: 'Ayudante asignado', style: 'bg-brand-100 text-brand-800', icon: Handshake },
     CLOSED: { label: 'Cerrada', style: 'bg-slate-200 text-slate-700', icon: Lock },
 };
 

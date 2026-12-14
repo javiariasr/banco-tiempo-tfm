@@ -29,9 +29,9 @@ async function FormContent() {
     const availableHours = dbUser?.availableHours ?? 0;
 
     return (
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+        <div className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-6">
             <div>
-                <Link href="/?tab=requests" className="tap text-sm text-indigo-600 hover:underline">
+                <Link href="/?tab=requests" className="tap text-sm text-brand-600 hover:underline">
                     ← Volver al tablón
                 </Link>
                 <h1 className="text-2xl font-bold text-slate-900 mt-2">Publicar una petición de ayuda</h1>
@@ -42,7 +42,7 @@ async function FormContent() {
 
             <PublishIntentTabs active="request" />
 
-            <div className="p-3.5 rounded-xl bg-indigo-50 border border-indigo-100 text-xs text-indigo-900 space-y-1">
+            <div className="p-3.5 rounded-xl bg-brand-50 border border-brand-100 text-xs text-brand-900 space-y-1">
                 <p>
                     <strong>¿Cuándo se reservan tus horas?</strong> Al publicar no se bloquea nada. Las horas
                     se reservan solo cuando aceptas a un ayudante, y se pagan al confirmar el servicio.

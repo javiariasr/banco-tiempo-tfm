@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import Logo from '@/components/Logo';
 import { connection } from 'next/server';
 import { redirect } from 'next/navigation';
 import { DisputeStatus, HelpOfferStatus, HelpRequestStatus, ReportStatus, UserRole } from '@prisma/client';
@@ -91,16 +92,15 @@ export default async function Navbar({ allowPendingWelcome = false }: { allowPen
         <>
         <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
             <div className="container-list px-4 h-16 flex items-center justify-between gap-4">
-                <Link href="/" className="flex items-center gap-2 font-bold text-xl text-slate-900 min-h-11">
-                    <span>ChronoShare</span>
-                    <span className="text-indigo-600">⏳</span>
+                <Link href="/" className="flex shrink-0 items-center min-h-11">
+                    <Logo />
                 </Link>
 
-                <nav className="flex items-center gap-2 lg:gap-4">
+                <nav className="flex items-center gap-2 xl:gap-4">
                     <Link
                         href="/impact"
                         title="Impacto de la comunidad"
-                        className={`${dbUser ? desktopOnly : 'inline-flex'} tap items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-indigo-600 transition px-2 py-1`}
+                        className={`${dbUser ? desktopOnly : 'inline-flex'} tap items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-brand-600 transition px-2 py-1`}
                     >
                         <BarChart3 aria-hidden="true" className="size-4 shrink-0" />
                         <span className="sr-only lg:hidden">Impacto</span>
@@ -108,16 +108,16 @@ export default async function Navbar({ allowPendingWelcome = false }: { allowPen
                     </Link>
                     {dbUser ? (
                         <>
-                            <div className="hidden lg:flex items-center gap-2 bg-indigo-50 whitespace-nowrap text-indigo-800 px-3 py-1.5 rounded-full text-xs font-semibold border border-indigo-100">
+                            <div className="hidden lg:flex items-center gap-2 bg-brand-50 whitespace-nowrap text-brand-800 px-3 py-1.5 rounded-full text-xs font-semibold border border-brand-100">
                                 <span className="inline-flex items-center gap-1"><Clock aria-hidden="true" className="size-3.5 shrink-0" /> {formatHours(dbUser.availableHours)} disponibles</span>
                                 {dbUser.heldHours > 0 && (
-                                    <span className="text-amber-800">· {formatHours(dbUser.heldHours)} reservadas</span>
+                                    <span className="hidden xl:inline text-amber-800">· {formatHours(dbUser.heldHours)} reservadas</span>
                                 )}
                             </div>
 
                             <Link
                                 href="/exchanges"
-                                className="hidden lg:inline-flex items-center whitespace-nowrap gap-1.5 text-sm font-medium text-slate-700 hover:text-indigo-600 transition px-2 py-1"
+                                className="hidden lg:inline-flex items-center whitespace-nowrap gap-1.5 text-sm font-medium text-slate-700 hover:text-brand-600 transition px-2 py-1"
                             >
                                 <span>Mis intercambios</span>
                                 {pendingActionsCount > 0 && (
@@ -143,10 +143,10 @@ export default async function Navbar({ allowPendingWelcome = false }: { allowPen
                                 <Link
                                     href={moderationHref}
                                     title="Moderación: disputas, denuncias y auditoría"
-                                    className="hidden lg:inline-flex items-center whitespace-nowrap gap-1.5 text-sm font-medium text-slate-700 hover:text-indigo-600 transition px-2 py-1"
+                                    className="hidden lg:inline-flex items-center whitespace-nowrap gap-1.5 text-sm font-medium text-slate-700 hover:text-brand-600 transition px-2 py-1"
                                 >
                                     <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
-                                    <span className="hidden lg:inline">Moderación</span>
+                                    <span className="sr-only xl:not-sr-only xl:whitespace-nowrap">Moderación</span>
                                     {moderationCount > 0 && (
                                         <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-xs font-bold leading-none">
                                             {moderationCount}
@@ -157,7 +157,7 @@ export default async function Navbar({ allowPendingWelcome = false }: { allowPen
 
                             <Link
                                 href="/services/new"
-                                className="hidden lg:inline-flex items-center gap-1 whitespace-nowrap bg-indigo-600 text-white px-3.5 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
+                                className="hidden lg:inline-flex items-center gap-1 whitespace-nowrap bg-brand-600 text-white px-3.5 py-2 rounded-lg text-sm font-medium hover:bg-brand-700 transition"
                             >
                                 <Plus aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.5} />
                                 Publicar
@@ -166,7 +166,7 @@ export default async function Navbar({ allowPendingWelcome = false }: { allowPen
                             <Link
                                 href="/profile"
                                 title="Editar mi perfil"
-                                className="hidden lg:flex items-center gap-1.5 whitespace-nowrap text-sm text-slate-700 hover:text-indigo-600 font-medium px-2 py-1 rounded-lg hover:bg-slate-50 transition"
+                                className="hidden lg:flex items-center gap-1.5 whitespace-nowrap text-sm text-slate-700 hover:text-brand-600 font-medium px-2 py-1 rounded-lg hover:bg-slate-50 transition"
                             >
                                 <UserRound aria-hidden="true" className="size-4 shrink-0" />
                                 <span className="sr-only xl:not-sr-only xl:whitespace-nowrap">{dbUser.name}</span>
@@ -200,7 +200,7 @@ export default async function Navbar({ allowPendingWelcome = false }: { allowPen
                                 <div className="px-3 py-2.5 border-b border-slate-100">
                                     <p className="font-semibold text-slate-900 truncate">{dbUser.name}</p>
                                     <p className="text-xs text-slate-500 mt-0.5">
-                                        <Clock aria-hidden="true" className="inline size-3.5 -mt-0.5" />{' '}<strong className="text-indigo-700">{formatHours(dbUser.availableHours)}</strong> disponibles
+                                        <Clock aria-hidden="true" className="inline size-3.5 -mt-0.5" />{' '}<strong className="text-brand-700">{formatHours(dbUser.availableHours)}</strong> disponibles
                                         {dbUser.heldHours > 0 && (
                                             <>
                                                 {' · '}
@@ -236,14 +236,14 @@ export default async function Navbar({ allowPendingWelcome = false }: { allowPen
                     ) : pendingWelcome ? (
                         <Link
                             href="/bienvenida"
-                            className="tap whitespace-nowrap bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
+                            className="tap whitespace-nowrap bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-700 transition"
                         >
                             Terminar registro
                         </Link>
                     ) : (
                         <Link
                             href="/login"
-                            className="tap whitespace-nowrap bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
+                            className="tap whitespace-nowrap bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-700 transition"
                         >
                             <span className="sm:hidden">Entrar</span>
                             <span className="hidden sm:inline">Entrar / Registrarse</span>

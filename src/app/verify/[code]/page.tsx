@@ -30,7 +30,7 @@ async function VerifyResult({ params }: { params: Promise<{ code: string }> }) {
 
     if (!certificate) {
         return (
-            <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-3">
+            <section className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-3">
                 <p className="flex items-center gap-2 text-sm font-semibold text-red-700">
                     <XCircle aria-hidden="true" className="size-5" />
                     No verificado
@@ -41,7 +41,7 @@ async function VerifyResult({ params }: { params: Promise<{ code: string }> }) {
                     correcto, el certificado no lo ha emitido ChronoShare o se ha retirado porque su titular borró la
                     cuenta.
                 </p>
-                <Link href="/verify" className="tap inline-block text-sm font-medium text-indigo-700 hover:underline">
+                <Link href="/verify" className="tap inline-block text-sm font-medium text-brand-700 hover:underline">
                     Probar con otro código
                 </Link>
             </section>
@@ -55,7 +55,7 @@ async function VerifyResult({ params }: { params: Promise<{ code: string }> }) {
     const affiliation = [certificate.snapshotUniversity, certificate.snapshotCenter].filter(Boolean).join(' · ');
 
     return (
-        <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+        <section className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-6">
             <div className="space-y-2">
                 <p className="flex items-center gap-2 text-sm font-semibold text-emerald-800">
                     <ShieldCheck aria-hidden="true" className="size-5" />
@@ -84,7 +84,7 @@ async function VerifyResult({ params }: { params: Promise<{ code: string }> }) {
                 ].map(([value, label]) => (
                     <div key={label} className="rounded-xl border border-slate-200 p-3">
                         <dt className="text-xs text-slate-600">{label}</dt>
-                        <dd className="text-lg font-bold text-indigo-700">{value}</dd>
+                        <dd className="text-lg font-bold text-brand-700">{value}</dd>
                     </div>
                 ))}
             </dl>

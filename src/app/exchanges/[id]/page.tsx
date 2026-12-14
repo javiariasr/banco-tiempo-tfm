@@ -37,7 +37,7 @@ const DISPUTE_STATUS_LABELS: Record<DisputeStatus, { label: string; style: strin
     OPEN: { label: 'En revisión por administración', style: 'bg-red-100 text-red-800' },
     RESOLVED_REFUND: { label: 'Resuelta: Reembolso 100 % al solicitante', style: 'bg-slate-100 text-slate-800' },
     RESOLVED_RELEASE: { label: 'Resuelta: Liberación 100 % al proveedor', style: 'bg-emerald-100 text-emerald-800' },
-    RESOLVED_SPLIT: { label: 'Resuelta: Reparto equitativo 50 / 50', style: 'bg-indigo-100 text-indigo-800' },
+    RESOLVED_SPLIT: { label: 'Resuelta: Reparto equitativo 50 / 50', style: 'bg-brand-100 text-brand-800' },
 };
 
 async function ExchangeRoomContent({
@@ -158,7 +158,7 @@ async function ExchangeRoomContent({
     return (
         <div className="space-y-6">
             <div>
-                <Link href="/exchanges" className="tap text-sm text-indigo-600 hover:underline">
+                <Link href="/exchanges" className="tap text-sm text-brand-600 hover:underline">
                     ← Volver a Mis Intercambios
                 </Link>
             </div>
@@ -182,7 +182,7 @@ async function ExchangeRoomContent({
             )}
 
             {/* Cabecera del intercambio y acciones */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-4">
                     <div className="space-y-1">
                         <StatusBadge badge={badge} />
@@ -220,7 +220,7 @@ async function ExchangeRoomContent({
                                   ? `Proveedor: ${exchange.provider.name}`
                                   : `Solicitante: ${exchange.requester.name}`}
                             {' · '}
-                            <span className="font-semibold text-indigo-700">
+                            <span className="font-semibold text-brand-700">
                                 {exchangeHoursLabel(exchange.status, exchange.hoursAmount)}
                             </span>{' '}
                             <HoursExplainer id="exchange" label="¿Qué significa?" />
@@ -237,7 +237,7 @@ async function ExchangeRoomContent({
                             <form action={acceptExchange.bind(null, exchange.id)}>
                                 <SubmitButton
                                     pendingLabel="Aceptando…"
-                                    className="tap bg-indigo-600 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                                    className="tap bg-brand-600 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-brand-700 transition cursor-pointer"
                                 >
                                     ✓ Aceptar solicitud
                                 </SubmitButton>
@@ -285,7 +285,7 @@ async function ExchangeRoomContent({
                     {exchange.status === ExchangeStatus.COMPLETED && !myReview && (
                         <a
                             href="#valoracion"
-                            className="tap inline-flex items-center bg-indigo-600 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-indigo-700 transition"
+                            className="tap inline-flex items-center bg-brand-600 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-brand-700 transition"
                         >
                             ⭐ Valorar ahora
                         </a>
@@ -348,7 +348,7 @@ async function ExchangeRoomContent({
 
             {/* Agenda y exportación a calendario */}
             {(isActive || exchange.scheduledAt) && (
-                <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                <div className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-4">
                     <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
                             <h2 className="text-base font-bold text-slate-900">
@@ -382,14 +382,14 @@ async function ExchangeRoomContent({
                                         href={googleCalendarUrl}
                                         target="_blank"
                                         rel="noopener noreferrer"
-                                        className="tap inline-flex items-center gap-1.5 bg-white border border-slate-300 text-slate-700 text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-indigo-50 hover:text-indigo-700 hover:border-indigo-200 transition"
+                                        className="tap inline-flex items-center gap-1.5 bg-white border border-slate-300 text-slate-700 text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-brand-50 hover:text-brand-700 hover:border-brand-200 transition"
                                     >
                                         <span>📅</span>
                                         <span>Añadir a Google Calendar</span>
                                     </a>
                                     <a
                                         href={`/api/exchanges/${exchange.id}/calendar.ics`}
-                                        className="tap inline-flex items-center gap-1.5 bg-slate-900 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-indigo-600 transition"
+                                        className="tap inline-flex items-center gap-1.5 bg-brand-600 text-white text-xs font-medium px-3.5 py-2 rounded-lg hover:bg-brand-700 transition"
                                     >
                                         <span>⬇️</span>
                                         <span>Descargar .ics</span>
@@ -443,7 +443,7 @@ async function ExchangeRoomContent({
 
             {/* Bloque de Valoración (solo visible cuando el intercambio está COMPLETED) */}
             {exchange.status === ExchangeStatus.COMPLETED && (
-                <div id="valoracion" className="scroll-mt-24 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                <div id="valoracion" className="scroll-mt-24 bg-white rounded-2xl border border-line p-6 shadow-card space-y-4">
                     <h2 className="text-base font-bold text-slate-900">
                         Valoración de la experiencia con {otherUserName}
                     </h2>
@@ -495,7 +495,7 @@ async function ExchangeRoomContent({
 
                             <SubmitButton
                                 pendingLabel="Publicando…"
-                                className="tap bg-indigo-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                                className="tap bg-brand-600 text-white text-xs font-medium px-4 py-2 rounded-lg hover:bg-brand-700 transition cursor-pointer"
                             >
                                 Publicar valoración
                             </SubmitButton>
@@ -505,7 +505,7 @@ async function ExchangeRoomContent({
             )}
 
             {/* Chat interno del intercambio */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+            <div className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-4">
                 <h2 className="text-base font-bold text-slate-900">
                     Chat de coordinación con {otherUserName}
                 </h2>
@@ -560,7 +560,7 @@ async function ExchangeRoomContent({
                                     </span>
                                     <div
                                         className={`px-4 py-2.5 rounded-2xl text-sm ${isMine
-                                                ? 'bg-indigo-600 text-white rounded-br-xs'
+                                                ? 'bg-brand-600 text-white rounded-br-xs'
                                                 : 'bg-white border border-slate-200 text-slate-800 rounded-bl-xs'
                                             }`}
                                     >
@@ -616,7 +616,7 @@ async function ExchangeRoomContent({
                 </div>
             ) : (
                 isActive && (
-                    <details className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs group">
+                    <details className="bg-white rounded-2xl border border-line p-5 shadow-card group">
                         <summary className="text-sm font-semibold text-slate-700 hover:text-red-700 cursor-pointer list-none flex min-h-11 items-center justify-between gap-3">
                             <span>
                                 ⚠️ ¿Hay algún problema?{' '}

@@ -63,7 +63,7 @@ export default function CommunityFundExplainer({
                     </li>
                     <li>
                         Por ahora el fondo solo acumula horas. Su saldo es público en{' '}
-                        <Link href="/impact#fondo-comunitario" className="text-indigo-600 hover:underline">
+                        <Link href="/impact#fondo-comunitario" className="text-brand-600 hover:underline">
                             Impacto
                         </Link>
                         .

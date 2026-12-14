@@ -57,7 +57,7 @@ async function LiveFigures() {
                 <div key={f.label} className="rounded-xl bg-slate-50 p-3">
                     <dt className="sr-only">{f.label}</dt>
                     <dd>
-                        <span className="block text-xl font-extrabold text-indigo-700">{f.value}</span>
+                        <span className="block text-xl font-extrabold text-brand-700">{f.value}</span>
                         <span className="block text-xs text-slate-600">{f.label}</span>
                     </dd>
                 </div>
@@ -80,21 +80,21 @@ export default function VisitorLanding() {
     return (
         <div className="space-y-6">
             {/* Propuesta de valor */}
-            <section className="bg-gradient-to-br from-indigo-600 to-violet-600 rounded-2xl p-6 sm:p-10 text-white">
-                <p className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-indigo-100">
+            <section className="bg-gradient-to-br from-brand-600 to-violet-600 rounded-2xl p-6 sm:p-10 text-white">
+                <p className="text-xs sm:text-sm font-semibold uppercase tracking-wider text-brand-100">
                     Banco de tiempo universitario
                 </p>
                 <h1 className="mt-2 text-3xl sm:text-4xl font-extrabold leading-tight max-w-2xl">
                     Enseña lo que sabes. Aprende lo que necesitas.
                 </h1>
-                <p className="mt-3 max-w-2xl text-base sm:text-lg text-indigo-50">
+                <p className="mt-3 max-w-2xl text-base sm:text-lg text-brand-50">
                     Aquí no se paga con dinero, sino con tiempo: <strong className="text-white">una hora de ayuda vale una hora</strong>,
                     sean clases de cálculo, conversación en inglés o arreglar una bici.
                 </p>
                 <div className="mt-6 flex flex-col sm:flex-row gap-3">
                     <Link
                         href="/login?mode=signup"
-                        className="tap inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-base font-bold text-indigo-700 shadow-sm hover:bg-indigo-50 transition"
+                        className="tap inline-flex items-center justify-center rounded-xl bg-white px-5 py-3 text-base font-bold text-brand-700 shadow-sm hover:bg-brand-50 transition"
                     >
                         Crear cuenta y recibir 5 h de regalo
                     </Link>
@@ -105,7 +105,7 @@ export default function VisitorLanding() {
                         Explorar servicios ↓
                     </a>
                 </div>
-                <p className="mt-3 text-sm text-indigo-100">
+                <p className="mt-3 text-sm text-brand-100">
                     ¿Ya tienes cuenta?{' '}
                     <Link href="/login" className="tap-area font-semibold text-white underline underline-offset-2">
                         Entra aquí
@@ -120,11 +120,11 @@ export default function VisitorLanding() {
                 </h2>
                 <ol className="grid grid-cols-1 md:grid-cols-3 gap-3">
                     {STEPS.map((step, i) => (
-                        <li key={step.title} className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                        <li key={step.title} className="bg-white rounded-2xl border border-line p-5 shadow-card">
                             <p className="flex items-center gap-2 text-base font-bold text-slate-900">
                                 <span
                                     aria-hidden="true"
-                                    className="size-8 shrink-0 rounded-full bg-indigo-50 flex items-center justify-center"
+                                    className="size-8 shrink-0 rounded-full bg-brand-50 flex items-center justify-center"
                                 >
                                     {step.icon}
                                 </span>
@@ -143,7 +143,7 @@ export default function VisitorLanding() {
 
             {/* Confianza y cifras en vivo */}
             <section aria-labelledby="confianza" className="grid grid-cols-1 lg:grid-cols-5 gap-3">
-                <div className="lg:col-span-3 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                <div className="lg:col-span-3 bg-white rounded-2xl border border-line p-5 shadow-card">
                     <h2 id="confianza" className="text-lg font-bold text-slate-900">
                         Por qué puedes confiar
                     </h2>
@@ -161,12 +161,12 @@ export default function VisitorLanding() {
                         ))}
                     </ul>
                 </div>
-                <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                <div className="lg:col-span-2 bg-white rounded-2xl border border-line p-5 shadow-card">
                     <h2 className="text-lg font-bold text-slate-900">La comunidad, en cifras</h2>
                     <Suspense fallback={<FiguresSkeleton />}>
                         <LiveFigures />
                     </Suspense>
-                    <Link href="/impact" className="tap mt-3 inline-flex text-sm font-semibold text-indigo-700 hover:underline">
+                    <Link href="/impact" className="tap mt-3 inline-flex text-sm font-semibold text-brand-700 hover:underline">
                         Ver el impacto completo →
                     </Link>
                 </div>

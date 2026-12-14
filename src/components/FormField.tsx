@@ -13,7 +13,7 @@ import ModalityLabel from '@/components/ModalityLabel';
 
 /** Clase de las casillas, con borde rojo si el campo tiene error */
 export const fieldClass = (invalid: boolean) =>
-    `mt-1 w-full rounded-xl border px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 ${
+    `mt-1 w-full rounded-xl border px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 ${
         invalid ? 'border-red-400' : 'border-slate-300'
     }`;
 
@@ -101,7 +101,7 @@ export function ModalityField({
                     <label
                         key={opt.value}
                         className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer hover:bg-slate-50 ${
-                            value === opt.value ? 'border-indigo-400 bg-indigo-50/50' : 'border-slate-200'
+                            value === opt.value ? 'border-brand-400 bg-brand-50/50' : 'border-slate-200'
                         }`}
                     >
                         <input
@@ -110,7 +110,7 @@ export function ModalityField({
                             value={opt.value}
                             checked={value === opt.value}
                             onChange={() => onChange(opt.value)}
-                            className="text-indigo-600 focus:ring-indigo-500"
+                            className="text-brand-600 focus:ring-brand-500"
                         />
                         <span className="whitespace-nowrap text-sm font-medium text-slate-800">
                             <ModalityLabel modality={opt.value} />

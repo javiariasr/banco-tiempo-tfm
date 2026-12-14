@@ -100,7 +100,7 @@ async function ServiceDetailContent({
     return (
         <div className="space-y-6">
             <div>
-                <Link href="/" className="tap text-sm text-indigo-600 hover:underline">
+                <Link href="/" className="tap text-sm text-brand-600 hover:underline">
                     ← Volver al Marketplace
                 </Link>
             </div>
@@ -138,9 +138,9 @@ async function ServiceDetailContent({
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Columna principal: Detalle del servicio */}
-                <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+                <div className="lg:col-span-2 bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-6">
                     <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700">
+                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-brand-50 text-brand-700">
                             {service.category}
                         </span>
                         <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
@@ -194,7 +194,7 @@ async function ServiceDetailContent({
                                         <div className="flex items-center justify-between text-xs">
                                             <Link
                                                 href={`/users/${review.author.id}`}
-                                                className="tap-area font-semibold text-slate-800 hover:text-indigo-600 transition"
+                                                className="tap-area font-semibold text-slate-800 hover:text-brand-600 transition"
                                             >
                                                 {review.author.name}
                                             </Link>
@@ -212,10 +212,10 @@ async function ServiceDetailContent({
 
                 {/* Columna lateral: Tarjeta de acción y perfil */}
                 <div className="space-y-6">
-                    <div id="solicitar" className="scroll-mt-20 bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-5">
+                    <div id="solicitar" className="scroll-mt-20 bg-white rounded-2xl border border-line p-6 shadow-card space-y-5">
                         <div className="flex items-baseline justify-between">
                             <span className="text-sm text-slate-500">Coste del servicio</span>
-                            <span className="text-2xl font-bold text-indigo-600">
+                            <span className="text-2xl font-bold text-brand-600">
                                 {formatHoursLong(service.hoursCost)}
                             </span>
                         </div>
@@ -248,7 +248,7 @@ async function ServiceDetailContent({
                         ) : !currentUser ? (
                             <Link
                                 href="/login"
-                                className="tap block w-full text-center bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
+                                className="tap block w-full text-center bg-brand-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-brand-700 transition"
                             >
                                 Inicia sesión para solicitar
                             </Link>
@@ -271,7 +271,7 @@ async function ServiceDetailContent({
                                     <form action={requestExchange.bind(null, service.id)}>
                                         <SubmitButton
                                             pendingLabel="Enviando solicitud…"
-                                            className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
+                                            className="tap w-full bg-brand-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-brand-700 transition cursor-pointer"
                                         >
                                             Solicitar intercambio ({formatHours(service.hoursCost)})
                                         </SubmitButton>
@@ -297,14 +297,14 @@ async function ServiceDetailContent({
                     </div>
 
                     {/* Ficha del proveedor */}
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-3">
+                    <div className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-3">
                         <h2 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                             Ofrecido por
                         </h2>
                         <div className="space-y-1.5">
                             <Link
                                 href={`/users/${service.provider.id}`}
-                                className="tap-area font-bold text-slate-900 hover:text-indigo-600 transition inline-block"
+                                className="tap-area font-bold text-slate-900 hover:text-brand-600 transition inline-block"
                             >
                                 {service.provider.name}
                             </Link>
@@ -316,7 +316,7 @@ async function ServiceDetailContent({
 
                             {service.provider.university ? (
                                 <div className="space-y-1 pt-0.5">
-                                    <p className="text-xs font-medium text-indigo-700 flex items-start gap-1.5">
+                                    <p className="text-xs font-medium text-brand-700 flex items-start gap-1.5">
                                         <span>🎓</span>
                                         <span>
                                             {service.provider.university.name}
@@ -361,7 +361,7 @@ async function ServiceDetailContent({
                         <div className="pt-2 border-t border-slate-100">
                             <Link
                                 href={`/users/${service.provider.id}`}
-                                className="tap text-xs font-semibold text-indigo-600 hover:underline"
+                                className="tap text-xs font-semibold text-brand-600 hover:underline"
                             >
                                 Ver perfil completo y reseñas →
                             </Link>
@@ -379,7 +379,7 @@ async function ServiceDetailContent({
                 >
                     <div className="mx-auto flex max-w-4xl items-center justify-between gap-3">
                         <div className="min-w-0 text-sm leading-tight">
-                            <p className="font-bold text-indigo-700">{formatHoursLong(service.hoursCost)}</p>
+                            <p className="font-bold text-brand-700">{formatHoursLong(service.hoursCost)}</p>
                             <p className="text-xs text-slate-600 truncate">
                                 {currentUser
                                     ? `Tu saldo: ${formatHours(currentUser.availableHours)}`
@@ -389,14 +389,14 @@ async function ServiceDetailContent({
                         {currentUser ? (
                             <a
                                 href="#solicitar"
-                                className="tap inline-flex shrink-0 items-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition"
+                                className="tap inline-flex shrink-0 items-center rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 transition"
                             >
                                 Solicitar
                             </a>
                         ) : (
                             <Link
                                 href="/login"
-                                className="tap inline-flex shrink-0 items-center rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-indigo-700 transition"
+                                className="tap inline-flex shrink-0 items-center rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 transition"
                             >
                                 Inicia sesión para solicitar
                             </Link>

@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
+import Logo from '@/components/Logo';
 import Footer from '@/components/Footer';
 
 /**
@@ -17,12 +18,11 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
     const digest = error instanceof Error && 'digest' in error ? String(error.digest) : null;
 
     return (
-        <div className="min-h-screen flex flex-col bg-slate-50">
+        <div className="min-h-screen flex flex-col bg-canvas">
             <header className="bg-white border-b border-slate-200">
                 <div className="container-list px-4 h-16 flex items-center">
-                    <Link href="/" className="flex items-center gap-2 font-bold text-xl text-slate-900 min-h-11">
-                        <span>ChronoShare</span>
-                        <span className="text-indigo-600">⏳</span>
+                    <Link href="/" className="flex shrink-0 items-center min-h-11">
+                        <Logo />
                     </Link>
                 </div>
             </header>
@@ -41,7 +41,7 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
                         <button
                             type="button"
                             onClick={() => retry()}
-                            className="tap bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-600 transition cursor-pointer"
+                            className="tap bg-brand-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand-700 transition cursor-pointer"
                         >
                             Reintentar
                         </button>

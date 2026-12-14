@@ -271,7 +271,7 @@ export default function NotificationBell({
                 onClick={handleToggle}
                 aria-label="Notificaciones"
                 aria-expanded={isOpen}
-                className="relative inline-flex items-center justify-center w-11 h-11 lg:w-9 lg:h-9 rounded-lg text-slate-600 hover:text-indigo-600 hover:bg-slate-100 transition cursor-pointer"
+                className="relative inline-flex items-center justify-center w-11 h-11 lg:w-9 lg:h-9 rounded-lg text-slate-600 hover:text-brand-600 hover:bg-slate-100 transition cursor-pointer"
             >
                 <Bell aria-hidden="true" className="size-5" />
                 {unreadCount > 0 && (
@@ -292,7 +292,7 @@ export default function NotificationBell({
                                 Notificaciones
                             </h3>
                             {unreadCount > 0 && (
-                                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-700">
+                                <span className="text-xs font-semibold px-2 py-0.5 rounded-full bg-brand-100 text-brand-700">
                                     {unreadCount} nuevas
                                 </span>
                             )}
@@ -303,7 +303,7 @@ export default function NotificationBell({
                                 type="button"
                                 disabled={isPending}
                                 onClick={handleMarkAllRead}
-                                className="text-xs font-medium text-indigo-600 hover:text-indigo-700 disabled:opacity-50 cursor-pointer"
+                                className="text-xs font-medium text-brand-600 hover:text-brand-700 disabled:opacity-50 cursor-pointer"
                             >
                                 Marcar todas leídas
                             </button>
@@ -322,12 +322,12 @@ export default function NotificationBell({
                                     type="button"
                                     onClick={() => handleNotificationClick(item)}
                                     className={`w-full text-left px-4 py-3 flex items-start gap-3 hover:bg-slate-50 transition cursor-pointer ${
-                                        item.isRead ? 'bg-white' : 'bg-indigo-50/40'
+                                        item.isRead ? 'bg-white' : 'bg-brand-50/40'
                                     }`}
                                 >
                                     {(() => {
                                         const Icon = TYPE_ICONS[item.type] ?? Bell;
-                                        return <Icon aria-hidden="true" className="size-5 mt-0.5 shrink-0 text-indigo-600" />;
+                                        return <Icon aria-hidden="true" className="size-5 mt-0.5 shrink-0 text-brand-600" />;
                                     })()}
                                     <div className="flex-1 min-w-0">
                                         <div className="flex items-center justify-between gap-2">
@@ -351,7 +351,7 @@ export default function NotificationBell({
                                     {!item.isRead && (
                                         <span
                                             aria-label="Sin leer"
-                                            className="w-2 h-2 rounded-full bg-indigo-600 mt-1.5 shrink-0"
+                                            className="w-2 h-2 rounded-full bg-brand-600 mt-1.5 shrink-0"
                                         />
                                     )}
                                 </button>

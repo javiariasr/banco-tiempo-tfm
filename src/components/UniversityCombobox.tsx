@@ -147,7 +147,7 @@ export default function UniversityCombobox({
                         setQuery('');
                     }}
                     onKeyDown={onKeyDown}
-                    className="tap w-full rounded-lg border border-slate-300 bg-white pl-3 pr-12 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                    className="tap w-full rounded-lg border border-slate-300 bg-white pl-3 pr-12 py-2 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                 />
                 {selected && !open ? (
                     <button
@@ -193,10 +193,10 @@ export default function UniversityCombobox({
                                     }}
                                     onMouseEnter={() => setActiveIndex(i)}
                                     className={`flex min-h-11 cursor-pointer items-center gap-2 px-3 py-2 text-sm ${
-                                        i === activeIndex ? 'bg-indigo-50 text-indigo-900' : 'text-slate-800'
+                                        i === activeIndex ? 'bg-brand-50 text-brand-900' : 'text-slate-800'
                                     }`}
                                 >
-                                    <span aria-hidden="true" className="w-4 shrink-0 text-indigo-600">
+                                    <span aria-hidden="true" className="w-4 shrink-0 text-brand-600">
                                         {isSelected ? '✓' : ''}
                                     </span>
                                     {u ? (

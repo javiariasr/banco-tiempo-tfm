@@ -25,7 +25,7 @@ const TRIGGER: Record<Tone, string> = {
 const CONFIRM: Record<Tone, string> = {
     danger: 'bg-red-600 text-white hover:bg-red-700',
     primary: 'bg-emerald-700 text-white hover:bg-emerald-800',
-    neutral: 'bg-slate-900 text-white hover:bg-indigo-600',
+    neutral: 'bg-brand-600 text-white hover:bg-brand-700',
 };
 
 export default function ConfirmButton({

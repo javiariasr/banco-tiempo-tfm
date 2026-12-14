@@ -20,7 +20,7 @@ export default function PublishIntentTabs({ active }: { active: 'offer' | 'reque
                     href={tab.href}
                     aria-current={active === tab.key ? 'page' : undefined}
                     className={`tap flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 text-center leading-tight px-2 py-2 rounded-lg transition ${active === tab.key
-                            ? 'bg-white text-indigo-700 shadow-2xs'
+                            ? 'bg-white text-brand-700 shadow-2xs'
                             : 'text-slate-600 hover:text-slate-900'
                         }`}
                 >

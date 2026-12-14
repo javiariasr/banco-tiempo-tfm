@@ -60,7 +60,7 @@ export default function ScheduleProposalCard({
                     ? 'border-slate-200 bg-slate-50 text-slate-500'
                     : status === 'ACCEPTED'
                       ? 'border-emerald-200 bg-emerald-50 text-slate-800'
-                      : 'border-indigo-200 bg-white text-slate-800'
+                      : 'border-brand-200 bg-white text-slate-800'
             } ${isMine ? 'rounded-br-xs' : 'rounded-bl-xs'}`}
         >
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 font-semibold">
@@ -103,7 +103,7 @@ export default function ScheduleProposalCard({
                                     onClick={() => run(slot.iso, () => acceptProposalSlot(messageId, slot.iso))}
                                     disabled={busy !== null}
                                     aria-label={`Aceptar este hueco: ${label}`}
-                                    className="tap w-full sm:w-auto rounded-lg bg-slate-900 px-3 py-2 text-xs font-semibold text-white transition hover:bg-indigo-600 disabled:opacity-60 cursor-pointer"
+                                    className="tap w-full sm:w-auto rounded-lg bg-brand-600 px-3 py-2 text-xs font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60 cursor-pointer"
                                 >
                                     {busy === slot.iso ? 'Aceptando…' : 'Aceptar este hueco'}
                                 </button>

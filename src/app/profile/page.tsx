@@ -112,7 +112,7 @@ async function ProfileContent({
     return (
         <div className="space-y-6">
             {welcome === '1' && (
-                <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-sm text-indigo-900">
+                <div className="p-4 rounded-xl bg-brand-50 border border-brand-200 text-sm text-brand-900">
                     🎉 <strong>¡Bienvenido a ChronoShare!</strong> Ya tienes <strong>5 horas</strong> en tu cuenta. Completa tu universidad y centro para conectar con estudiantes de tu campus.
                 </div>
             )}
@@ -159,7 +159,7 @@ async function ProfileContent({
                         quietEnd={dbUser.telegramQuietEndHour}
                     />
 
-                    <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-4">
+                    <section className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-4">
                         <div>
                             <h2 className="text-lg font-bold text-slate-900">🏅 Mis insignias</h2>
                             <p className="text-xs text-slate-500 mt-0.5">
@@ -205,7 +205,7 @@ export default function ProfilePage({
                         Gestiona tu información pública, centro universitario e historial de horas
                     </p>
                 </div>
-                <Link href="/" className="tap shrink-0 text-sm text-indigo-600 hover:underline">
+                <Link href="/" className="tap shrink-0 text-sm text-brand-600 hover:underline">
                     ← Volver al Marketplace
                 </Link>
             </div>

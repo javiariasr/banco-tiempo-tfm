@@ -50,7 +50,7 @@ function Section({
     icon: React.ReactNode;
     title: string;
     subtitle: string;
-    tone: 'indigo' | 'emerald';
+    tone: 'brand' | 'emerald';
     children: React.ReactNode;
 }) {
     const toneClass =
@@ -62,7 +62,7 @@ function Section({
                     <span
                         aria-hidden="true"
                         className={`mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-white ${
-                            tone === 'emerald' ? 'bg-emerald-600' : 'bg-indigo-600'
+                            tone === 'emerald' ? 'bg-emerald-600' : 'bg-brand-600'
                         }`}
                     >
                         {icon}
@@ -104,7 +104,7 @@ function RecommendedSection({ items, names }: { items: Recommendation[]; names: 
             icon={<Target className="size-4" />}
             title="Recomendado para ti"
             subtitle="Según tu campus, lo que sueles buscar y lo que sabes hacer."
-            tone="indigo"
+            tone="brand"
         >
             {/* En el móvil, carrusel horizontal para no empujar el catálogo hacia abajo */}
             <ul className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
@@ -115,7 +115,7 @@ function RecommendedSection({ items, names }: { items: Recommendation[]; names: 
                     return (
                         <li
                             key={`${rec.kind}-${rec.item.id}`}
-                            className="relative flex w-64 shrink-0 snap-start flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-indigo-300 hover:shadow-sm lg:w-auto"
+                            className="relative flex w-64 shrink-0 snap-start flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-brand-300 hover:shadow-sm lg:w-auto"
                         >
                             <p className="flex items-center justify-between gap-2 text-xs">
                                 <span
@@ -133,7 +133,7 @@ function RecommendedSection({ items, names }: { items: Recommendation[]; names: 
                             </p>
                             <h3 className="text-sm font-bold text-slate-900 line-clamp-2">
                                 {/* El enlace cubre toda la tarjeta */}
-                                <Link href={href} className="after:absolute after:inset-0 hover:text-indigo-700">
+                                <Link href={href} className="after:absolute after:inset-0 hover:text-brand-700">
                                     {rec.item.title}
                                 </Link>
                             </h3>
@@ -147,7 +147,7 @@ function RecommendedSection({ items, names }: { items: Recommendation[]; names: 
                                                 ? 'bg-amber-100 text-amber-900'
                                                 : r === 'canHelp'
                                                   ? 'bg-emerald-100 text-emerald-800'
-                                                  : 'bg-indigo-50 text-indigo-800'
+                                                  : 'bg-brand-50 text-brand-800'
                                         }`}
                                     >
                                         {reasonLabel(r, rec.item.category)}

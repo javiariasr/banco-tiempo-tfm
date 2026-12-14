@@ -208,14 +208,14 @@ export default function WorkshopForm({ categories }: { categories: string[] }) {
             </div>
 
             {/* Resumen en una frase con las cifras que ha elegido */}
-            <div className="rounded-xl bg-indigo-50 border border-indigo-100 p-4 text-sm text-indigo-950">
+            <div className="rounded-xl bg-brand-50 border border-brand-100 p-4 text-sm text-brand-950">
                 <p>
                     Cada asistente pagará <strong>{formatHours(duration)}</strong>. Si se llenan las{' '}
                     <strong>{places} plazas</strong>, se pagarán <strong>{formatHours(full.paidTotal)}</strong> en
                     total: <strong>{formatHours(full.providerTotal)} para ti</strong> y{' '}
                     <strong>{formatHours(full.fundTotal)} para el Fondo Comunitario</strong>.
                 </p>
-                <p className="text-xs text-indigo-800 mt-1.5">
+                <p className="text-xs text-brand-800 mt-1.5">
                     Cobras cuando cada asistente confirma, después del taller. Publicar no te cuesta horas.
                 </p>
             </div>
@@ -232,7 +232,7 @@ export default function WorkshopForm({ categories }: { categories: string[] }) {
                 <SubmitButton
                     pending={isPending}
                     pendingLabel="Publicando…"
-                    className="tap bg-indigo-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                    className="tap bg-brand-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand-700 transition cursor-pointer"
                 >
                     Publicar taller
                 </SubmitButton>

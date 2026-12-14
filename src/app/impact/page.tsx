@@ -14,7 +14,7 @@ const fmtHours = (h: number) => `${hoursFormatter.format(h)} h`;
 
 function StatTile({ label, value, hint }: { label: string; value: string; hint?: string }) {
     return (
-        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+        <div className="bg-white rounded-2xl border border-line p-5 shadow-card">
             <p className="text-xs font-medium text-slate-500">{label}</p>
             <p className="text-2xl sm:text-3xl font-bold text-slate-900 mt-1">{value}</p>
             {hint && <p className="text-xs text-slate-500 mt-1">{hint}</p>}
@@ -45,7 +45,7 @@ function HorizontalBars({
                     </div>
                     <div className="h-2.5 mt-1.5 rounded-full bg-slate-100 overflow-hidden">
                         <div
-                            className="h-full rounded-r-[4px] bg-indigo-500 group-hover:bg-indigo-600 transition"
+                            className="h-full rounded-r-[4px] bg-brand-500 group-hover:bg-brand-600 transition"
                             style={{ width: `${Math.max(2, (row.value / max) * 100)}%` }}
                         />
                     </div>
@@ -57,7 +57,7 @@ function HorizontalBars({
 
 function RankingCard({ title, entries }: { title: string; entries: RankingEntry[] }) {
     return (
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+        <div className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-4">
             <h3 className="text-base font-bold text-slate-900">{title}</h3>
             <HorizontalBars
                 rows={entries.map((e, i) => ({
@@ -84,9 +84,9 @@ async function ImpactContent() {
 
     return (
         <div className="space-y-8">
-            <section className="bg-gradient-to-r from-indigo-600 to-violet-600 rounded-2xl p-6 sm:p-8 text-white">
+            <section className="bg-gradient-to-r from-brand-600 to-violet-600 rounded-2xl p-6 sm:p-8 text-white">
                 <h1 className="text-2xl sm:text-3xl font-bold">📊 Impacto de la comunidad</h1>
-                <p className="text-indigo-100 mt-2 max-w-2xl text-sm sm:text-base">
+                <p className="text-brand-100 mt-2 max-w-2xl text-sm sm:text-base">
                     Cifras globales y anónimas de todo lo que la comunidad de ChronoShare se ha ayudado. Se
                     calculan en tiempo real a partir del libro de transacciones.
                 </p>
@@ -109,7 +109,7 @@ async function ImpactContent() {
             </section>
 
             {/* Masa de horas y comprobación contable */}
-            <section className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+            <section className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-4">
                 <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                         <h2 className="text-base font-bold text-slate-900">Masa de horas</h2>
@@ -134,7 +134,7 @@ async function ImpactContent() {
                     aria-label={`En circulación ${fmtHours(money.circulating)}, reservadas ${fmtHours(money.held)}, Fondo Comunitario ${fmtHours(money.fund)}`}
                 >
                     <div
-                        className="h-full bg-indigo-500"
+                        className="h-full bg-brand-500"
                         style={{ width: `${circulatingPct}%` }}
                         title={`En circulación: ${fmtHours(money.circulating)}`}
                     />
@@ -156,7 +156,7 @@ async function ImpactContent() {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
                     <p className="flex items-center gap-2 text-slate-700">
-                        <span className="w-3 h-3 rounded-sm bg-indigo-500" />
+                        <span className="w-3 h-3 rounded-sm bg-brand-500" />
                         En circulación: <strong>{fmtHours(money.circulating)}</strong>
                     </p>
                     <p className="flex items-center gap-2 text-slate-700">
@@ -202,14 +202,14 @@ async function ImpactContent() {
                 </div>
                 <CommunityFundExplainer id="que-es-el-fondo" />
                 <p className="text-sm text-center">
-                    <Link href="/?tab=workshops" className="text-indigo-600 font-medium hover:underline">
+                    <Link href="/?tab=workshops" className="text-brand-600 font-medium hover:underline">
                         Ver los talleres próximos →
                     </Link>
                 </p>
             </section>
 
             <section className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                <div className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-4">
                     <h2 className="text-base font-bold text-slate-900">Horas por categoría</h2>
                     <HorizontalBars
                         rows={stats.byCategory.map((c) => ({
@@ -222,7 +222,7 @@ async function ImpactContent() {
                     />
                 </div>
 
-                <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                <div className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-4">
                     <h2 className="text-base font-bold text-slate-900">Horas intercambiadas por mes</h2>
                     <div className="flex items-end gap-2 h-40 border-b border-slate-200">
                         {stats.byMonth.map((m) => (
@@ -235,7 +235,7 @@ async function ImpactContent() {
                                     {m.hours > 0 ? hoursFormatter.format(m.hours) : ''}
                                 </span>
                                 <div
-                                    className="w-full max-w-10 rounded-t-[4px] bg-indigo-500 group-hover:bg-indigo-600 transition"
+                                    className="w-full max-w-10 rounded-t-[4px] bg-brand-500 group-hover:bg-brand-600 transition"
                                     style={{ height: `${(m.hours / maxMonth) * 80}%` }}
                                 />
                             </div>
@@ -291,7 +291,7 @@ async function ImpactContent() {
                 </ul>
                 <p className="text-xs text-slate-500">
                     Puedes ver tu progreso hacia cada insignia en{' '}
-                    <Link href="/profile" className="text-indigo-600 hover:underline">
+                    <Link href="/profile" className="text-brand-600 hover:underline">
                         tu perfil
                     </Link>
                     .

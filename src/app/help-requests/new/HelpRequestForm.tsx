@@ -152,7 +152,7 @@ export default function HelpRequestForm({ availableHours }: { availableHours: nu
                     <SubmitButton
                         pending={isPending}
                         pendingLabel="Publicando…"
-                        className="tap bg-indigo-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                        className="tap bg-brand-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand-700 transition cursor-pointer"
                     >
                         Publicar petición
                     </SubmitButton>

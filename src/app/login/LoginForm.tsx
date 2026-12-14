@@ -91,7 +91,7 @@ export default function LoginForm({
     }, [selectedUniversityId]);
 
     return (
-        <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+        <div className="w-full max-w-md bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-6">
             <h1 className="text-xl font-bold text-slate-900 text-center">
                 {mode === 'login' ? 'Entra en ChronoShare' : 'Crea tu cuenta y recibe 5 horas'}
             </h1>
@@ -170,7 +170,7 @@ export default function LoginForm({
                             autoComplete="username"
                             autoCapitalize="none"
                             spellCheck={false}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                         />
                     </div>
 
@@ -184,7 +184,7 @@ export default function LoginForm({
                             required
                             placeholder="••••••••"
                             autoComplete="current-password"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                         />
                     </div>
 
@@ -193,7 +193,7 @@ export default function LoginForm({
                             ref={rememberRef}
                             id="login-remember"
                             type="checkbox"
-                            className="size-4 shrink-0 accent-indigo-600 cursor-pointer"
+                            className="size-4 shrink-0 accent-brand-600 cursor-pointer"
                         />
                         <label htmlFor="login-remember" className="tap-area text-sm text-slate-700 cursor-pointer">
                             Recordar mi correo en este dispositivo
@@ -202,7 +202,7 @@ export default function LoginForm({
 
                     <SubmitButton
                         pendingLabel="Entrando…"
-                        className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                        className="tap w-full bg-brand-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-brand-700 transition cursor-pointer"
                     >
                         Entrar en ChronoShare
                     </SubmitButton>
@@ -220,7 +220,7 @@ export default function LoginForm({
                             required
                             autoComplete="name"
                             placeholder="Ej. Laura García"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                         />
                     </div>
 
@@ -237,7 +237,7 @@ export default function LoginForm({
                             autoComplete="email"
                             autoCapitalize="none"
                             spellCheck={false}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                         />
                     </div>
 
@@ -253,7 +253,7 @@ export default function LoginForm({
                             aria-describedby="signup-password-hint"
                             autoComplete="new-password"
                             placeholder="••••••••"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                         />
                         <p id="signup-password-hint" className="mt-1 text-xs text-slate-600">
                             Al menos 6 caracteres.
@@ -297,7 +297,7 @@ export default function LoginForm({
                                 value={selectedCenterId}
                                 onChange={(e) => setSelectedCenterId(e.target.value)}
                                 disabled={!selectedUniversityId || loadingCenters}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100 disabled:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                             >
                                 <option value="">
                                     {!selectedUniversityId
@@ -324,7 +324,7 @@ export default function LoginForm({
                                     name="universityOrArea"
                                     type="text"
                                     placeholder="Ej. Asociación Vecinal Centro, Escuela de Idiomas..."
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                                 />
                             </div>
                         )}
@@ -335,7 +335,7 @@ export default function LoginForm({
 
                     <SubmitButton
                         pendingLabel="Creando tu cuenta…"
-                        className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                        className="tap w-full bg-brand-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-brand-700 transition cursor-pointer"
                     >
                         Registrarse y recibir 5 horas
                     </SubmitButton>

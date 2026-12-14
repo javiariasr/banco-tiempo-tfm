@@ -16,7 +16,7 @@ import { formatHours } from '@/lib/format';
  */
 export default function HomeHero() {
     return (
-        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+        <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-2xl border border-line p-5 shadow-card">
             <div className="space-y-1 min-w-0">
                 <h1 className="text-xl sm:text-2xl font-bold text-slate-900">¿Qué quieres aprender o enseñar hoy?</h1>
                 <Suspense fallback={<p className="h-5 w-64 max-w-full rounded bg-slate-100 animate-pulse" aria-hidden="true" />}>
@@ -25,7 +25,7 @@ export default function HomeHero() {
             </div>
             <Link
                 href="/services/new"
-                className="tap shrink-0 inline-flex items-center justify-center bg-indigo-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition"
+                className="tap shrink-0 inline-flex items-center justify-center bg-brand-600 text-white px-4 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand-700 transition"
             >
                 + Publicar
             </Link>
@@ -52,7 +52,7 @@ async function MemberBalance() {
     if (!dbUser) {
         return (
             <p className="text-sm text-slate-600">
-                <Link href="/login" className="font-semibold text-indigo-700 hover:underline">
+                <Link href="/login" className="font-semibold text-brand-700 hover:underline">
                     Entra
                 </Link>{' '}
                 para ver tu saldo y solicitar servicios.
@@ -63,7 +63,7 @@ async function MemberBalance() {
     return (
         <p className="text-sm text-slate-600">
             Hola, {dbUser.name.split(' ')[0]}: tienes{' '}
-            <strong className="text-indigo-700">{formatHours(dbUser.availableHours)} disponibles</strong>
+            <strong className="text-brand-700">{formatHours(dbUser.availableHours)} disponibles</strong>
             {dbUser.heldHours > 0 && (
                 <>
                     {' '}

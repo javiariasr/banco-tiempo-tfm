@@ -1,3 +1,4 @@
+import Logo from '@/components/Logo';
 import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
@@ -38,7 +39,7 @@ async function WelcomeContent({ searchParams }: { searchParams: Promise<{ error?
     const firstName = fullName.split(' ')[0];
 
     return (
-        <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-5">
+        <div className="w-full max-w-md bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-5">
             <div className="space-y-2">
                 <h1 className="text-xl font-bold text-slate-900">
                     Te damos la bienvenida{firstName ? `, ${firstName}` : ''}
@@ -55,7 +56,7 @@ async function WelcomeContent({ searchParams }: { searchParams: Promise<{ error?
                 <PrivacyConsent id="welcome-privacy" />
                 <SubmitButton
                     pendingLabel="Creando tu cuenta…"
-                    className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                    className="tap w-full bg-brand-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-brand-700 transition cursor-pointer"
                 >
                     Crear mi cuenta y recibir 5 h
                 </SubmitButton>
@@ -75,9 +76,9 @@ async function WelcomeContent({ searchParams }: { searchParams: Promise<{ error?
 
 export default function WelcomePage({ searchParams }: { searchParams: Promise<{ error?: string }> }) {
     return (
-        <div className="min-h-screen flex flex-col bg-slate-50">
+        <div className="min-h-screen flex flex-col bg-canvas">
             <main id="main" tabIndex={-1} className="flex-1 min-h-svh px-4 py-10 lg:py-16 flex flex-col items-center gap-6">
-                <p className="text-2xl font-extrabold text-indigo-600 tracking-tight">⏳ ChronoShare</p>
+                <Logo size="lg" />
                 <Suspense fallback={<FormSkeleton label="Cargando…" />}>
                     <WelcomeContent searchParams={searchParams} />
                 </Suspense>

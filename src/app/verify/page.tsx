@@ -22,7 +22,7 @@ async function goToCode(formData: FormData) {
 export default function VerifyPage() {
     return (
         <PageShell width="form" allowPendingWelcome>
-            <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-5">
+            <section className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-5">
                 <div className="space-y-2">
                     <h1 className="text-2xl font-bold text-slate-900">Verificar un certificado</h1>
                     <p className="text-sm text-slate-700">
@@ -44,12 +44,12 @@ export default function VerifyPage() {
                             autoComplete="off"
                             spellCheck={false}
                             placeholder="CS-2026-…"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono uppercase focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono uppercase focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                         />
                     </div>
                     <SubmitButton
                         pendingLabel="Comprobando…"
-                        className="tap bg-indigo-600 text-white text-sm font-semibold px-4 py-2.5 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                        className="tap bg-brand-600 text-white text-sm font-semibold px-4 py-2.5 rounded-lg hover:bg-brand-700 transition cursor-pointer"
                     >
                         Comprobar
                     </SubmitButton>

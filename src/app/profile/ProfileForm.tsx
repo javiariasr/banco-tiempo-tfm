@@ -71,7 +71,7 @@ export default function ProfileForm({
     return (
         <div className="min-w-0 space-y-6">
             {/* Formulario de edición */}
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+            <div className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-6">
                 <div>
                     <h2 className="text-lg font-bold text-slate-900">Datos personales y afiliación</h2>
                     <p className="text-xs text-slate-500 mt-0.5">
@@ -103,7 +103,7 @@ export default function ProfileForm({
                                 type="text"
                                 required
                                 defaultValue={profile.name}
-                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                             />
                         </div>
 
@@ -136,7 +136,7 @@ export default function ProfileForm({
                             rows={3}
                             defaultValue={profile.bio}
                             placeholder="Cuéntale a la comunidad qué estudias, qué se te da bien o qué te gustaría aprender..."
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                         />
                     </div>
 
@@ -168,7 +168,7 @@ export default function ProfileForm({
                                 value={selectedCenterId}
                                 onChange={(e) => setSelectedCenterId(e.target.value)}
                                 disabled={!selectedUniversityId || loadingCenters}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100 disabled:text-slate-400 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                             >
                                 <option value="">
                                     {!selectedUniversityId
@@ -196,7 +196,7 @@ export default function ProfileForm({
                                     type="text"
                                     defaultValue={profile.universityOrArea}
                                     placeholder="Ej. Asociación Vecinal Centro, Escuela Oficial de Idiomas..."
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                                 />
                             </div>
                         )}
@@ -205,7 +205,7 @@ export default function ProfileForm({
                     <div className="pt-2 flex justify-end">
                         <SubmitButton
                             pendingLabel="Guardando…"
-                            className="tap bg-indigo-600 text-white py-2.5 px-6 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                            className="tap bg-brand-600 text-white py-2.5 px-6 rounded-lg text-sm font-semibold hover:bg-brand-700 transition cursor-pointer"
                         >
                             Guardar cambios
                         </SubmitButton>

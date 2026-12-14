@@ -59,7 +59,7 @@ export default function ReportButton({
                         {Object.values(ReportReason).map((reason, i) => (
                             <label
                                 key={reason}
-                                className="flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 has-checked:border-indigo-400 has-checked:bg-indigo-50 cursor-pointer"
+                                className="flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 has-checked:border-brand-400 has-checked:bg-brand-50 cursor-pointer"
                             >
                                 <input type="radio" name="reason" value={reason} required defaultChecked={i === 0} className="size-4" />
                                 {REPORT_REASON_LABELS[reason]}
@@ -74,7 +74,7 @@ export default function ReportButton({
                             rows={3}
                             maxLength={REPORT_DETAILS_MAX}
                             placeholder="Cuéntanos qué ocurre..."
-                            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
                         />
                     </label>
 

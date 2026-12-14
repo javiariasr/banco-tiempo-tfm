@@ -66,13 +66,13 @@ export default function ScheduleForm({
                     min={minValue}
                     value={localValue}
                     onChange={(e) => setDraftValue(e.target.value)}
-                    className="w-full min-h-11 appearance-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full min-h-11 appearance-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
             </div>
 
             <SubmitButton
                 pendingLabel="Guardando…"
-                className="min-h-11 lg:min-h-0 bg-indigo-600 text-white text-xs font-medium px-4 py-2.5 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                className="min-h-11 lg:min-h-0 bg-brand-600 text-white text-xs font-medium px-4 py-2.5 rounded-lg hover:bg-brand-700 transition cursor-pointer"
             >
                 {initialScheduledAt ? 'Actualizar fecha' : 'Guardar fecha'}
             </SubmitButton>

@@ -11,7 +11,7 @@ export default function HoursExplainer({ id, label = '¿Cómo funcionan las hora
             <button
                 type="button"
                 popoverTarget={popoverId}
-                className="tap-area text-xs font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-900 cursor-pointer"
+                className="tap-area text-xs font-medium text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-900 cursor-pointer"
             >
                 {label}
             </button>
@@ -45,7 +45,7 @@ export default function HoursExplainer({ id, label = '¿Cómo funcionan las hora
                     type="button"
                     popoverTarget={popoverId}
                     popoverTargetAction="hide"
-                    className="tap mt-4 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600 cursor-pointer"
+                    className="tap mt-4 w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 cursor-pointer"
                 >
                     Entendido
                 </button>

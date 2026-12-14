@@ -19,7 +19,7 @@ export default function StatusBadge({
     const Icon = badge.icon;
     const pad = size === 'sm' ? 'px-2 py-0.5' : 'px-2.5 py-1';
     return (
-        <span className={`inline-flex items-center gap-1 text-xs font-semibold rounded-md ${pad} ${badge.style} ${className}`}>
+        <span className={`inline-flex items-center gap-1 text-xs font-semibold rounded-full ${pad} ${badge.style} ${className}`}>
             {Icon && <Icon aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.25} />}
             {badge.label}
         </span>

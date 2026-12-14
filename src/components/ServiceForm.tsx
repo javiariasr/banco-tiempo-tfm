@@ -173,7 +173,7 @@ export default function ServiceForm({ action, initialValues, submitLabel, pendin
                         <SubmitButton
                             pending={isPending}
                             pendingLabel={pendingLabel}
-                            className="tap bg-indigo-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                            className="tap bg-brand-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand-700 transition cursor-pointer"
                         >
                             {submitLabel}
                         </SubmitButton>
@@ -185,7 +185,7 @@ export default function ServiceForm({ action, initialValues, submitLabel, pendin
                 (Hito 5, N-02). Solo en escritorio, donde cabe al lado. */}
             <aside aria-label="Vista previa del anuncio" className="hidden lg:block sticky top-24 space-y-3">
                 <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">Así se verá en el catálogo</p>
-                <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs">
+                <div className="bg-white rounded-2xl border border-line p-5 shadow-card">
                     <CardHeader
                         category={values.category}
                         modality={values.modality}
@@ -232,11 +232,11 @@ function Assistant({ onFill }: { onFill: (data: Partial<ServiceFormValues>) => v
 
     return (
         // Plegado: es un atajo, no el camino principal (Hito 5, N-01)
-        <details className="group rounded-xl border border-indigo-200/80 bg-indigo-50/60">
-            <summary className="tap flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-indigo-950 [&::-webkit-details-marker]:hidden">
+        <details className="group rounded-xl border border-brand-200/80 bg-brand-50/60">
+            <summary className="tap flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-brand-950 [&::-webkit-details-marker]:hidden">
                 <span>
                     <span aria-hidden="true">✨ </span>¿Te ayudo a redactarlo?{' '}
-                    <span className="font-normal text-indigo-800">Descríbelo en una frase</span>
+                    <span className="font-normal text-brand-800">Descríbelo en una frase</span>
                 </span>
                 <svg
                     aria-hidden="true"
@@ -252,7 +252,7 @@ function Assistant({ onFill }: { onFill: (data: Partial<ServiceFormValues>) => v
                 </svg>
             </summary>
             <div className="space-y-3 px-4 pb-4">
-                <p className="text-xs text-indigo-900">
+                <p className="text-xs text-brand-900">
                     La IA redactará el título y la descripción, y sugerirá la categoría y la duración. Después puedes
                     cambiar lo que quieras.
                 </p>
@@ -267,13 +267,13 @@ function Assistant({ onFill }: { onFill: (data: Partial<ServiceFormValues>) => v
                         value={idea}
                         onChange={(e) => setIdea(e.target.value)}
                         placeholder="Ej. Puedo ayudar a preparar el examen de cálculo o arreglar bicis..."
-                        className="flex-1 rounded-lg border border-indigo-200 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                        className="flex-1 rounded-lg border border-brand-200 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
                     />
                     <button
                         type="button"
                         onClick={handleGenerate}
                         disabled={isGenerating || !idea.trim()}
-                        className="tap bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 disabled:opacity-50 transition cursor-pointer whitespace-nowrap"
+                        className="tap bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-700 disabled:opacity-50 transition cursor-pointer whitespace-nowrap"
                     >
                         {isGenerating ? '✨ Redactando...' : '✨ Autocompletar'}
                     </button>

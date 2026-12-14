@@ -17,7 +17,7 @@ export default function AvailableTodayBadge({
     if (!label) return null;
     return (
         <span
-            className={`inline-flex items-center gap-1 rounded-md bg-amber-50 border border-amber-200 font-semibold text-amber-800 ${
+            className={`inline-flex items-center gap-1 rounded-full bg-amber-50 border border-amber-200 font-semibold text-amber-800 ${
                 size === 'xs' ? 'px-1.5 py-0.5 text-xs' : 'px-2.5 py-1 text-xs sm:text-sm'
             }`}
         >

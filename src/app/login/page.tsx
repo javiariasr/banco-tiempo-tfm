@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
+import Logo from '@/components/Logo';
 import Footer from '@/components/Footer';
 import { connection } from 'next/server';
 import { prisma } from '@/lib/prisma';
@@ -50,13 +51,13 @@ export default function LoginPage({
     searchParams: Promise<{ error?: string; mode?: string; notice?: string; next?: string }>;
 }) {
     return (
-        <div className="min-h-screen flex flex-col bg-slate-50">
+        <div className="min-h-screen flex flex-col bg-canvas">
             <main id="main" tabIndex={-1} className="flex-1 min-h-svh px-4 py-10 lg:py-16">
                 <div className="mx-auto w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
                     {/* Propuesta de valor: qué se obtiene al entrar (Hito 5, L-01) */}
                     <div className="space-y-5 text-center lg:text-left">
-                        <Link href="/" className="tap text-2xl font-extrabold text-indigo-600 tracking-tight">
-                            ⏳ ChronoShare
+                        <Link href="/" className="tap text-2xl font-extrabold text-brand-600 tracking-tight">
+                            <Logo size="lg" />
                         </Link>
                         <p className="text-lg lg:text-2xl font-bold text-slate-900 lg:leading-snug">
                             Enseña lo que sabes y aprende lo que necesitas, pagando con tiempo.
@@ -88,7 +89,7 @@ export default function LoginPage({
                             <LoginContent searchParams={searchParams} />
                         </Suspense>
 
-                        <Link href="/" className="tap mt-6 text-sm font-medium text-slate-600 hover:text-indigo-600 transition">
+                        <Link href="/" className="tap mt-6 text-sm font-medium text-slate-600 hover:text-brand-600 transition">
                             ← Volver al marketplace
                         </Link>
                     </div>

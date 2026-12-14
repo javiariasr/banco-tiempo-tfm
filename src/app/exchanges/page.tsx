@@ -140,7 +140,7 @@ async function ExchangesDashboard() {
         return (
             <article
                 key={ex.id}
-                className="relative bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3 hover:border-indigo-300 transition"
+                className="relative bg-white rounded-2xl border border-line p-5 shadow-card space-y-3 hover:border-brand-300 transition"
             >
                 <div className="flex flex-wrap items-center gap-1.5">
                     <StatusBadge badge={badge} />
@@ -160,7 +160,7 @@ async function ExchangesDashboard() {
                         {/* Enlace «estirado»: toda la tarjeta abre la sala; los botones quedan por encima */}
                         <Link
                             href={`/exchanges/${ex.id}`}
-                            className="after:absolute after:inset-0 after:rounded-2xl hover:text-indigo-700"
+                            className="after:absolute after:inset-0 after:rounded-2xl hover:text-brand-700"
                         >
                             {getExchangeTitle(ex)}
                         </Link>
@@ -179,7 +179,7 @@ async function ExchangesDashboard() {
                 </div>
                 <p
                     className={`text-sm ${
-                        nextStep.tone === 'action' ? 'font-semibold text-indigo-800' : 'text-slate-700'
+                        nextStep.tone === 'action' ? 'font-semibold text-brand-800' : 'text-slate-700'
                     }`}
                 >
                     {nextStep.tone === 'action' ? '👉 ' : ''}
@@ -191,7 +191,7 @@ async function ExchangesDashboard() {
                             <form action={acceptExchange.bind(null, ex.id)}>
                                 <SubmitButton
                                     pendingLabel="Aceptando…"
-                                    className="tap bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                                    className="tap bg-brand-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-brand-700 transition cursor-pointer"
                                 >
                                     ✓ Aceptar solicitud
                                 </SubmitButton>
@@ -258,7 +258,7 @@ async function ExchangesDashboard() {
                                                 <li key={req.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
                                                     <Link
                                                         href={`/help-requests/${req.id}`}
-                                                        className="tap flex items-center min-w-0 max-w-full text-sm font-medium text-slate-800 hover:text-indigo-600"
+                                                        className="tap flex items-center min-w-0 max-w-full text-sm font-medium text-slate-800 hover:text-brand-600"
                                                     >
                                                         <span className="truncate">{req.title}</span>
                                                         <span className="ml-1 shrink-0 text-xs text-slate-500">
@@ -290,7 +290,7 @@ async function ExchangesDashboard() {
                                             <li key={offer.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
                                                 <Link
                                                     href={`/help-requests/${offer.request.id}`}
-                                                    className="tap flex items-center min-w-0 max-w-full text-sm font-medium text-slate-800 hover:text-indigo-600"
+                                                    className="tap flex items-center min-w-0 max-w-full text-sm font-medium text-slate-800 hover:text-brand-600"
                                                 >
                                                     <span className="truncate">{offer.request.title}</span>
                                                     <span className="ml-1 shrink-0 text-xs text-slate-500">
@@ -311,7 +311,7 @@ async function ExchangesDashboard() {
                     {exchanges.length === 0 ? (
                         <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
                             <p className="text-slate-600 font-medium">Aún no tienes intercambios.</p>
-                            <Link href="/" className="text-sm text-indigo-600 hover:underline inline-block">
+                            <Link href="/" className="text-sm text-brand-600 hover:underline inline-block">
                                 Explorar el catálogo de servicios →
                             </Link>
                         </div>
@@ -319,7 +319,7 @@ async function ExchangesDashboard() {
                         <div className="space-y-6">
                             {needsAction.length > 0 && (
                                 <section aria-labelledby="ex-action" className="space-y-3">
-                                    <h3 id="ex-action" className="text-sm font-bold text-indigo-800 uppercase tracking-wider">
+                                    <h3 id="ex-action" className="text-sm font-bold text-brand-800 uppercase tracking-wider">
                                         Requieren tu acción ({needsAction.length})
                                     </h3>
                                     {needsAction.map(renderCard)}
@@ -337,7 +337,7 @@ async function ExchangesDashboard() {
                                 <details className="group space-y-3">
                                     <summary className="tap-area cursor-pointer list-none flex min-h-11 items-center justify-between gap-3 text-sm font-bold text-slate-700 uppercase tracking-wider">
                                         <span>Historial ({history.length})</span>
-                                        <span className="text-xs font-medium normal-case tracking-normal text-indigo-700">
+                                        <span className="text-xs font-medium normal-case tracking-normal text-brand-700">
                                             <span className="group-open:hidden">Ver</span>
                                             <span className="hidden group-open:inline">Ocultar</span>
                                         </span>
@@ -353,7 +353,7 @@ async function ExchangesDashboard() {
                 <div className="space-y-4">
                     <h2 className="text-lg font-bold text-slate-900">Extracto de Horas</h2>
 
-                    <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 shadow-2xs">
+                    <div className="bg-white rounded-2xl border border-line divide-y divide-slate-100 shadow-card">
                         {transactions.length === 0 ? (
                             <p className="p-6 text-sm text-slate-500">Sin movimientos registrados.</p>
                         ) : (
@@ -366,14 +366,14 @@ async function ExchangesDashboard() {
                                             {tx.counterpart && (
                                                 <p className="text-xs text-slate-600">
                                                     {transferCounterpartPrefix(tx.type)}{' '}
-                                                    <Link href={`/users/${tx.counterpart.id}`} className="font-medium text-slate-800 hover:text-indigo-700 hover:underline">
+                                                    <Link href={`/users/${tx.counterpart.id}`} className="font-medium text-slate-800 hover:text-brand-700 hover:underline">
                                                         {tx.counterpart.name}
                                                     </Link>
                                                 </p>
                                             )}
                                             <p className="text-xs text-slate-600 line-clamp-2">
                                                 {tx.exchangeId ? (
-                                                    <Link href={`/exchanges/${tx.exchangeId}`} className="hover:text-indigo-700 hover:underline">
+                                                    <Link href={`/exchanges/${tx.exchangeId}`} className="hover:text-brand-700 hover:underline">
                                                         {displayTransactionDescription(tx.description, tx.type)}
                                                     </Link>
                                                 ) : (

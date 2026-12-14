@@ -1,4 +1,5 @@
 import Link from 'next/link';
+import { LogoMark } from '@/components/Logo';
 import PageShell from '@/components/PageShell';
 
 /**
@@ -10,9 +11,7 @@ export default function NotFound() {
     return (
         <PageShell width="form">
             <div className="max-w-md mx-auto text-center space-y-4">
-                <p className="text-5xl" aria-hidden="true">
-                    ⏳
-                </p>
+                <LogoMark className="mx-auto" />
                 <h1 className="text-2xl font-bold text-slate-900">No encontramos esta página</h1>
                 <p className="text-sm text-slate-600">
                     Puede que el servicio o el intercambio ya no esté disponible, o que el enlace esté incompleto.
@@ -20,7 +19,7 @@ export default function NotFound() {
                 <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
                     <Link
                         href="/"
-                        className="tap bg-slate-900 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-600 transition"
+                        className="tap bg-brand-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand-700 transition"
                     >
                         Volver al marketplace
                     </Link>

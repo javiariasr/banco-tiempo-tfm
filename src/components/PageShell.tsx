@@ -7,7 +7,7 @@ import Footer from '@/components/Footer';
  * contenido principal con uno de los tres anchos con nombre y pie de página.
  *
  * - form: formularios (42rem) · detail: fichas, sala y perfil (56rem)
- * - list: catálogo, listados, impacto y moderación (72rem, el de la barra)
+ * - list: catálogo, listados, impacto y moderación (80rem, el de la barra)
  */
 export type PageWidth = 'form' | 'detail' | 'list';
 
@@ -34,7 +34,7 @@ export default function PageShell({
     allowPendingWelcome?: boolean;
 }) {
     return (
-        <div className="min-h-screen flex flex-col bg-slate-50">
+        <div className="min-h-screen flex flex-col bg-canvas">
             <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
                 <Navbar allowPendingWelcome={allowPendingWelcome} />
             </Suspense>

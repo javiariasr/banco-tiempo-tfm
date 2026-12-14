@@ -75,14 +75,14 @@ export default function ServiceSuggestionsCard({ hasActiveServices }: { hasActiv
             open={open}
             onToggle={(e) => setOpen(e.currentTarget.open)}
             className={`group rounded-2xl border shadow-2xs ${
-                hasActiveServices ? 'bg-white border-slate-200' : 'bg-indigo-50/60 border-indigo-200'
+                hasActiveServices ? 'bg-white border-slate-200' : 'bg-brand-50/60 border-brand-200'
             }`}
         >
             <summary className="tap flex cursor-pointer list-none items-center justify-between gap-3 p-5 [&::-webkit-details-marker]:hidden">
                 <span className="flex items-start gap-3 min-w-0">
                     <span
                         aria-hidden="true"
-                        className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-indigo-600 text-white"
+                        className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-600 text-white"
                     >
                         <Lightbulb className="size-5" />
                     </span>
@@ -149,7 +149,7 @@ export default function ServiceSuggestionsCard({ hasActiveServices }: { hasActiv
                                                     type="button"
                                                     onClick={() => publish(s)}
                                                     disabled={publishing !== null}
-                                                    className="tap w-full inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-600 disabled:opacity-60 cursor-pointer"
+                                                    className="tap w-full inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-3 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60 cursor-pointer"
                                                 >
                                                     <Send aria-hidden="true" className="size-4" />
                                                     {isPublishing ? 'Publicando…' : 'Publicar en 1 clic'}
@@ -185,7 +185,7 @@ export default function ServiceSuggestionsCard({ hasActiveServices }: { hasActiv
                             type="button"
                             onClick={load}
                             disabled={publishing !== null}
-                            className="tap inline-flex items-center justify-center gap-2 rounded-lg border border-indigo-200 bg-white px-3 py-2 text-sm font-medium text-indigo-700 transition hover:bg-indigo-50 disabled:opacity-60 cursor-pointer"
+                            className="tap inline-flex items-center justify-center gap-2 rounded-lg border border-brand-200 bg-white px-3 py-2 text-sm font-medium text-brand-700 transition hover:bg-brand-50 disabled:opacity-60 cursor-pointer"
                         >
                             <RefreshCw aria-hidden="true" className="size-4" />
                             Otras ideas

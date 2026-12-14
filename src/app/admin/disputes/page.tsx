@@ -17,7 +17,7 @@ const DISPUTE_BADGES: Record<DisputeStatus, { label: string; style: string }> = 
     OPEN: { label: 'Abierta', style: 'bg-red-100 text-red-800' },
     RESOLVED_REFUND: { label: 'Reembolso 100 %', style: 'bg-slate-100 text-slate-700' },
     RESOLVED_RELEASE: { label: 'Liberación 100 %', style: 'bg-emerald-100 text-emerald-800' },
-    RESOLVED_SPLIT: { label: 'Reparto 50 / 50', style: 'bg-indigo-100 text-indigo-800' },
+    RESOLVED_SPLIT: { label: 'Reparto 50 / 50', style: 'bg-brand-100 text-brand-800' },
 };
 
 async function AdminDisputesContent({
@@ -63,7 +63,7 @@ async function AdminDisputesContent({
 
             <div className="flex flex-wrap items-center justify-between gap-4">
                 <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+                    <span className="text-xs font-semibold uppercase tracking-wider text-brand-600">
                         Consola de Administración
                     </span>
                     <h1 className="text-2xl font-bold text-slate-900 mt-1">
@@ -193,7 +193,7 @@ async function AdminDisputesContent({
                                                 type="text"
                                                 maxLength={1000}
                                                 placeholder="Ej: Acuerdo verificado en el chat / Compensación parcial por sesión incompleta..."
-                                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
                                             />
                                         </div>
 
@@ -246,7 +246,7 @@ async function AdminDisputesContent({
                     <h2 className="text-lg font-bold text-slate-900">
                         Historial de resoluciones ({resolvedDisputes.length})
                     </h2>
-                    <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 shadow-2xs">
+                    <div className="bg-white rounded-2xl border border-line divide-y divide-slate-100 shadow-card">
                         {resolvedDisputes.map((dispute) => {
                             const badge = DISPUTE_BADGES[dispute.status];
                             return (
@@ -287,7 +287,7 @@ async function AdminDisputesContent({
 
                                     <Link
                                         href={`/exchanges/${dispute.exchangeId}`}
-                                        className="tap text-xs font-medium text-indigo-600 hover:underline"
+                                        className="tap text-xs font-medium text-brand-600 hover:underline"
                                     >
                                         Ver intercambio →
                                     </Link>

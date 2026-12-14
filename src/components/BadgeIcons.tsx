@@ -66,7 +66,7 @@ export default function BadgeIcons({
                             <span className="flex items-center justify-between gap-3 mt-4">
                                 <Link
                                     href="/impact#insignias"
-                                    className="text-xs font-medium text-indigo-600 hover:underline"
+                                    className="text-xs font-medium text-brand-600 hover:underline"
                                 >
                                     ¿Cómo se consiguen las insignias?
                                 </Link>

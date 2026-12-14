@@ -22,7 +22,7 @@ export function ExchangeTimeline({ steps }: { steps: TimelineStep[] }) {
                     step.state === 'done'
                         ? 'bg-emerald-700 text-white'
                         : step.state === 'current'
-                          ? 'bg-white text-indigo-700 ring-2 ring-indigo-600'
+                          ? 'bg-white text-brand-700 ring-2 ring-brand-600'
                           : step.state === 'stopped'
                             ? 'bg-red-600 text-white'
                             : 'bg-white text-slate-500 ring-1 ring-slate-300';
@@ -49,7 +49,7 @@ export function ExchangeTimeline({ steps }: { steps: TimelineStep[] }) {
                         <span
                             className={`text-sm ${
                                 step.state === 'current'
-                                    ? 'font-bold text-indigo-800'
+                                    ? 'font-bold text-brand-800'
                                     : step.state === 'stopped'
                                       ? 'font-semibold text-red-800'
                                       : step.state === 'done'
@@ -68,7 +68,7 @@ export function ExchangeTimeline({ steps }: { steps: TimelineStep[] }) {
 }
 
 const TONE: Record<NextStep['tone'], { box: string; eyebrow: string; label: string }> = {
-    action: { box: 'bg-indigo-50 border-indigo-200', eyebrow: 'text-indigo-700', label: 'Próximo paso' },
+    action: { box: 'bg-brand-50 border-brand-200', eyebrow: 'text-brand-700', label: 'Próximo paso' },
     wait: { box: 'bg-slate-50 border-slate-200', eyebrow: 'text-slate-600', label: 'Próximo paso' },
     done: { box: 'bg-emerald-50 border-emerald-200', eyebrow: 'text-emerald-800', label: 'Estado' },
     stopped: { box: 'bg-slate-50 border-slate-200', eyebrow: 'text-slate-600', label: 'Estado' },

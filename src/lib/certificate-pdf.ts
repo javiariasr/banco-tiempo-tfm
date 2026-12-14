@@ -27,7 +27,7 @@ export interface CertificatePdfData {
     categoryBreakdown: CategoryLine[];
 }
 
-const INDIGO = rgb(0.31, 0.27, 0.9); // indigo-600
+const BRAND = rgb(0.145, 0.388, 0.922); // brand-600
 const SLATE_900 = rgb(0.06, 0.09, 0.16);
 const SLATE_600 = rgb(0.28, 0.33, 0.41);
 const SLATE_200 = rgb(0.89, 0.91, 0.94);
@@ -72,9 +72,9 @@ export async function buildCertificatePdf(data: CertificatePdfData): Promise<Uin
     const dateLabel = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'Europe/Madrid' }).format(data.issuedAt);
 
     // Cabecera
-    page.drawRectangle({ x: 0, y: A4.h - 8, width: A4.w, height: 8, color: INDIGO });
+    page.drawRectangle({ x: 0, y: A4.h - 8, width: A4.w, height: 8, color: BRAND });
     let y = A4.h - MARGIN - 4;
-    text(page, 'ChronoShare', MARGIN, y, bold, 20, INDIGO);
+    text(page, 'ChronoShare', MARGIN, y, bold, 20, BRAND);
     text(page, 'Banco de Tiempo Universitario', MARGIN, y - 16, regular, 10, SLATE_600);
     const codeWidth = bold.widthOfTextAtSize(data.verificationCode, 10);
     text(page, 'Código de verificación', A4.w - MARGIN - regular.widthOfTextAtSize('Código de verificación', 8), y + 2, regular, 8, SLATE_600);
@@ -129,7 +129,7 @@ export async function buildCertificatePdf(data: CertificatePdfData): Promise<Uin
     boxes.forEach(([value, label], i) => {
         const x = MARGIN + i * (boxW + gap);
         page.drawRectangle({ x, y: y - 52, width: boxW, height: 58, borderColor: SLATE_200, borderWidth: 1 });
-        text(page, value, x + 10, y - 22, bold, 16, INDIGO);
+        text(page, value, x + 10, y - 22, bold, 16, BRAND);
         text(page, label, x + 10, y - 40, regular, 8.5, SLATE_600);
     });
     y -= 84;

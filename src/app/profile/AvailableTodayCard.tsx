@@ -44,7 +44,7 @@ export default function AvailableTodayCard({ untilLabel }: { untilLabel: string 
                     className={`tap w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg text-sm font-semibold transition ${
                         active
                             ? 'border border-amber-400 bg-white text-amber-900 hover:bg-amber-100'
-                            : 'bg-slate-900 text-white hover:bg-indigo-600'
+                            : 'bg-brand-600 text-white hover:bg-brand-700'
                     }`}
                 >
                     {active ? 'Ya no estoy disponible' : 'Estoy disponible hoy'}

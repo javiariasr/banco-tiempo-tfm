@@ -40,12 +40,12 @@ function OfferForm({ requestId, again }: { requestId: string; again: boolean }) 
                     rows={3}
                     maxLength={500}
                     placeholder="Cuéntale por qué puedes ayudarle y tu disponibilidad..."
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
             </label>
             <SubmitButton
                 pendingLabel="Enviando…"
-                className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
+                className="tap w-full bg-brand-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-brand-700 transition cursor-pointer"
             >
                 {again ? 'Volver a ofrecerme' : '🙋 Ofrecer ayuda'}
             </SubmitButton>
@@ -155,7 +155,7 @@ async function HelpRequestDetail({
     return (
         <div className="space-y-6">
             <div>
-                <Link href="/?tab=requests" className="tap text-sm text-indigo-600 hover:underline">
+                <Link href="/?tab=requests" className="tap text-sm text-brand-600 hover:underline">
                     ← Volver al tablón «Busco ayuda»
                 </Link>
             </div>
@@ -189,12 +189,12 @@ async function HelpRequestDetail({
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Columna principal: detalle y ofertas */}
                 <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-5">
+                    <div className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-5">
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700">
                                 🙋 Busco ayuda
                             </span>
-                            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700">
+                            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-brand-50 text-brand-700">
                                 {helpRequest.category}
                             </span>
                             <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
@@ -214,7 +214,7 @@ async function HelpRequestDetail({
 
                     {/* Lista de ofertas: completa para el autor */}
                     {isOwner && (
-                        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                        <div className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-4">
                             <h2 className="text-base font-bold text-slate-900">
                                 Personas que se ofrecen ({visibleOffers.length})
                             </h2>
@@ -242,7 +242,7 @@ async function HelpRequestDetail({
                                                     <div className="min-w-0">
                                                         <Link
                                                             href={`/users/${offer.helper.id}`}
-                                                            className="tap-area text-sm font-semibold text-slate-800 hover:text-indigo-600"
+                                                            className="tap-area text-sm font-semibold text-slate-800 hover:text-brand-600"
                                                         >
                                                             {offer.helper.name}
                                                         </Link>
@@ -290,10 +290,10 @@ async function HelpRequestDetail({
 
                 {/* Columna lateral: acción principal y autor */}
                 <div className="space-y-6">
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                    <div className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-4">
                         <div>
                             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ofrece</p>
-                            <p className="text-2xl font-bold text-indigo-600 mt-1">
+                            <p className="text-2xl font-bold text-brand-600 mt-1">
                                 {formatHoursLong(helpRequest.hoursOffered)}
                             </p>
                             <p className="text-xs text-slate-500 mt-1">
@@ -304,7 +304,7 @@ async function HelpRequestDetail({
                         {isParticipant && activeExchange && (
                             <Link
                                 href={`/exchanges/${activeExchange.id}`}
-                                className="tap block text-center w-full bg-slate-900 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-600 transition"
+                                className="tap block text-center w-full bg-brand-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-brand-700 transition"
                             >
                                 Ir al intercambio →
                             </Link>
@@ -314,7 +314,7 @@ async function HelpRequestDetail({
                             isOpen && (
                                 <Link
                                     href="/login"
-                                    className="tap block text-center w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
+                                    className="tap block text-center w-full bg-brand-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-brand-700 transition"
                                 >
                                     Inicia sesión para ofrecer ayuda
                                 </Link>
@@ -385,13 +385,13 @@ async function HelpRequestDetail({
                     </div>
 
                     {/* Ficha del autor */}
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-3">
+                    <div className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-3">
                         <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                             Publicado por
                         </h3>
                         <Link
                             href={`/users/${requester.id}`}
-                            className="tap-area block text-lg font-bold text-slate-900 hover:text-indigo-600 transition"
+                            className="tap-area block text-lg font-bold text-slate-900 hover:text-brand-600 transition"
                         >
                             {requester.name}
                         </Link>

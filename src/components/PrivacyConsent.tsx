@@ -19,16 +19,16 @@ export default function PrivacyConsent({ id }: { id: string }) {
                 name={PRIVACY_FIELD}
                 type="checkbox"
                 required
-                className="mt-0.5 size-4 shrink-0 accent-indigo-600 cursor-pointer"
+                className="mt-0.5 size-4 shrink-0 accent-brand-600 cursor-pointer"
             />
             <label htmlFor={id} className="text-sm text-slate-700 leading-snug cursor-pointer">
                 He leído y acepto la{' '}
-                <Link href="/privacy" target="_blank" className="font-medium text-indigo-700 underline">
+                <Link href="/privacy" target="_blank" className="font-medium text-brand-700 underline">
                     Política de Privacidad
                     <span className="sr-only"> (se abre en otra pestaña)</span>
                 </Link>{' '}
                 y las{' '}
-                <Link href="/terms" target="_blank" className="font-medium text-indigo-700 underline">
+                <Link href="/terms" target="_blank" className="font-medium text-brand-700 underline">
                     Condiciones de Uso
                     <span className="sr-only"> (se abre en otra pestaña)</span>
                 </Link>

@@ -94,7 +94,7 @@ function AuthorFooter({
       <div className="flex items-center gap-2 min-w-0">
         <Link
           href={`/users/${author.id}`}
-          className="tap-area relative z-10 text-sm font-semibold text-slate-800 hover:text-indigo-600 transition truncate"
+          className="tap-area relative z-10 text-sm font-semibold text-slate-800 hover:text-brand-600 transition truncate"
         >
           {author.name}
         </Link>
@@ -152,7 +152,7 @@ function MarketplaceTabs({
           href={buildHref(tab.key)}
           aria-current={activeTab === tab.key ? 'page' : undefined}
           className={`tap flex items-center justify-center gap-1.5 text-center px-1.5 sm:px-4 py-2 rounded-lg sm:whitespace-nowrap transition ${activeTab === tab.key
-            ? 'bg-indigo-600 text-white'
+            ? 'bg-brand-600 text-white'
             : 'text-slate-600 hover:text-slate-900'
             }`}
         >
@@ -343,7 +343,7 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
         {isRequestsTab && authUser && (
           <Link
             href="/help-requests/new"
-            className="text-sm font-semibold text-indigo-600 hover:underline"
+            className="text-sm font-semibold text-brand-600 hover:underline"
           >
             + Pedir ayuda
           </Link>
@@ -351,7 +351,7 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
         {isWorkshopsTab && authUser && (
           <Link
             href="/workshops/new"
-            className="text-sm font-semibold text-indigo-600 hover:underline"
+            className="text-sm font-semibold text-brand-600 hover:underline"
           >
             + Organizar un taller
           </Link>
@@ -365,7 +365,7 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
             una sesión con fecha y plazas. Cada asistente paga la duración del taller. El ponente cobra como
             máximo {new Intl.NumberFormat('es-ES').format(PROVIDER_CAP_MULTIPLIER)} veces esa duración y{' '}
             <strong>el resto va al Fondo Comunitario</strong>, una bolsa común de horas de toda la comunidad.{' '}
-            <Link href="/impact#fondo-comunitario" className="text-indigo-600 font-medium hover:underline">
+            <Link href="/impact#fondo-comunitario" className="text-brand-600 font-medium hover:underline">
               ¿Por qué?
             </Link>
           </p>
@@ -407,7 +407,7 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
           </p>
           <Link
             href={tabHref}
-            className="text-indigo-600 text-sm font-medium hover:underline mt-2 inline-block"
+            className="text-brand-600 text-sm font-medium hover:underline mt-2 inline-block"
           >
             {isRequestsTab
               ? 'Ver todas las peticiones'
@@ -418,7 +418,7 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
           {isWorkshopsTab && authUser && (
             <p className="text-sm text-slate-500 mt-3">
               ¿Sabes algo que pueda interesar a varias personas?{' '}
-              <Link href="/workshops/new" className="text-indigo-600 font-medium hover:underline">
+              <Link href="/workshops/new" className="text-brand-600 font-medium hover:underline">
                 Organiza un taller
               </Link>
             </p>
@@ -503,7 +503,7 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
             : services.map((service) => (
               <div
                 key={service.id}
-                className="group relative bg-white rounded-2xl border border-slate-200 p-6 flex flex-col justify-between shadow-2xs hover:shadow-md hover:border-indigo-300 transition"
+                className="group relative bg-white rounded-2xl border border-line p-6 flex flex-col justify-between shadow-card hover:shadow-md hover:border-brand-300 transition"
               >
                 <CardHeader
                   category={service.category}
@@ -522,7 +522,7 @@ export async function MarketplaceGrid({ searchParams }: { searchParams: Marketpl
                     cardId={service.id}
                     showAvailability
                   />
-                  <span aria-hidden="true" className="shrink-0 text-sm font-semibold text-indigo-700">
+                  <span aria-hidden="true" className="shrink-0 text-sm font-semibold text-brand-700">
                     Ver →
                   </span>
                 </div>

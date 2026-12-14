@@ -38,14 +38,14 @@ export default function PrivacySection({
         <section
             id="privacidad"
             aria-labelledby="privacidad-title"
-            className="scroll-mt-20 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-5"
+            className="scroll-mt-20 bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-5"
         >
             <div>
                 <h2 id="privacidad-title" className="text-lg font-bold text-slate-900">
                     Tus datos y privacidad
                 </h2>
                 <p className="text-sm text-slate-600 mt-1">
-                    Consulta qué hacemos con tus datos en la <Link href="/privacy" className="text-indigo-700 underline">Política de Privacidad</Link>.
+                    Consulta qué hacemos con tus datos en la <Link href="/privacy" className="text-brand-700 underline">Política de Privacidad</Link>.
                 </p>
             </div>
 
@@ -109,7 +109,7 @@ export default function PrivacySection({
                                                     ? '1 intercambio en curso'
                                                     : `${activeExchanges} intercambios en curso`}{' '}
                                                 (pendiente, aceptado o en disputa).{' '}
-                                                <Link href="/exchanges" className="text-indigo-700 underline">
+                                                <Link href="/exchanges" className="text-brand-700 underline">
                                                     Ver mis intercambios
                                                 </Link>
                                             </li>

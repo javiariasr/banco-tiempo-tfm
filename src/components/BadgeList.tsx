@@ -61,7 +61,7 @@ export default function BadgeList({
                                             {mode === 'own' && !badge.earned && (
                                                 <div className="h-1.5 mt-1 rounded-full bg-slate-200 overflow-hidden">
                                                     <div
-                                                        className={`h-full rounded-full ${done ? 'bg-emerald-500' : 'bg-indigo-500'}`}
+                                                        className={`h-full rounded-full ${done ? 'bg-emerald-500' : 'bg-brand-500'}`}
                                                         style={{ width: `${pct}%` }}
                                                     />
                                                 </div>
@@ -74,7 +74,7 @@ export default function BadgeList({
                     ))}
                 </ul>
             )}
-            <Link href="/impact#insignias" className="tap inline-block text-xs font-medium text-indigo-600 hover:underline">
+            <Link href="/impact#insignias" className="tap inline-block text-xs font-medium text-brand-600 hover:underline">
                 ¿Cómo se consiguen las insignias? →
             </Link>
         </div>

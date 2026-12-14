@@ -32,7 +32,7 @@ const dateFormatter = new Intl.DateTimeFormat('es-ES', {
 });
 
 const BOOKING_STATUS: Partial<Record<ExchangeStatus, { label: string; style: string }>> = {
-    ACCEPTED: { label: 'Reservada', style: 'bg-indigo-50 text-indigo-700' },
+    ACCEPTED: { label: 'Reservada', style: 'bg-brand-50 text-brand-700' },
     COMPLETED: { label: 'Asistencia confirmada', style: 'bg-emerald-50 text-emerald-700' },
     DISPUTED: { label: 'En disputa', style: 'bg-red-50 text-red-700' },
 };
@@ -116,7 +116,7 @@ async function WorkshopDetail({
     return (
         <div className="space-y-6">
             <div>
-                <Link href="/?tab=workshops" className="tap text-sm text-indigo-600 hover:underline">
+                <Link href="/?tab=workshops" className="tap text-sm text-brand-600 hover:underline">
                     ← Volver a los talleres
                 </Link>
             </div>
@@ -144,12 +144,12 @@ async function WorkshopDetail({
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 {/* Columna principal */}
                 <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-5">
+                    <div className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-5">
                         <div className="flex flex-wrap items-center gap-2">
                             <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-violet-50 text-violet-700">
                                 👥 Taller grupal
                             </span>
-                            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700">
+                            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-brand-50 text-brand-700">
                                 {workshop.category}
                             </span>
                             <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
@@ -175,7 +175,7 @@ async function WorkshopDetail({
 
                     {/* Asistentes: solo el ponente ve los nombres */}
                     {isProvider && (
-                        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                        <div className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-4">
                             <h2 className="text-base font-bold text-slate-900">
                                 Asistentes ({workshop.exchanges.length}/{workshop.maxParticipants})
                             </h2>
@@ -191,7 +191,7 @@ async function WorkshopDetail({
                                             <li key={ex.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
                                                 <Link
                                                     href={`/users/${ex.requester.id}`}
-                                                    className="tap-area text-sm font-medium text-slate-800 hover:text-indigo-600"
+                                                    className="tap-area text-sm font-medium text-slate-800 hover:text-brand-600"
                                                 >
                                                     {ex.requester.name}
                                                 </Link>
@@ -209,12 +209,12 @@ async function WorkshopDetail({
 
                 {/* Columna lateral: precio, plazas y acción principal */}
                 <div className="space-y-6">
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
+                    <div className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-4">
                         <div>
                             <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
                                 Precio por asistente
                             </p>
-                            <p className="text-2xl font-bold text-indigo-600 mt-1">
+                            <p className="text-2xl font-bold text-brand-600 mt-1">
                                 {formatHours(workshop.durationHours)}
                             </p>
                             <p className="text-xs text-slate-500 mt-1">
@@ -282,7 +282,7 @@ async function WorkshopDetail({
                                     <p className="text-sm font-semibold text-emerald-700">✓ Tienes plaza en este taller</p>
                                     <Link
                                         href={`/exchanges/${myBooking.id}`}
-                                        className="tap block text-center w-full bg-slate-900 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-600 transition"
+                                        className="tap block text-center w-full bg-brand-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-brand-700 transition"
                                     >
                                         {started ? 'Confirmar asistencia →' : 'Ver mi reserva →'}
                                     </Link>
@@ -313,7 +313,7 @@ async function WorkshopDetail({
                             ) : !currentUser ? (
                                 <Link
                                     href="/login"
-                                    className="tap block text-center w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
+                                    className="tap block text-center w-full bg-brand-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-brand-700 transition"
                                 >
                                     Inicia sesión para reservar
                                 </Link>
@@ -321,7 +321,7 @@ async function WorkshopDetail({
                                 <form action={bookWorkshop.bind(null, workshop.id)}>
                                     <SubmitButton
                                         pendingLabel="Reservando…"
-                                        className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
+                                        className="tap w-full bg-brand-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-brand-700 transition cursor-pointer"
                                     >
                                         👥 Reservar plaza ({formatHours(workshop.durationHours)})
                                     </SubmitButton>
@@ -341,11 +341,11 @@ async function WorkshopDetail({
                     </div>
 
                     {/* Ficha del ponente */}
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-3">
+                    <div className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-3">
                         <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Imparte</h3>
                         <Link
                             href={`/users/${provider.id}`}
-                            className="tap-area block text-lg font-bold text-slate-900 hover:text-indigo-600 transition"
+                            className="tap-area block text-lg font-bold text-slate-900 hover:text-brand-600 transition"
                         >
                             {provider.name}
                         </Link>

@@ -103,10 +103,10 @@ export default function TransferHoursPanel({
                                         return (
                                             <label
                                                 key={value}
-                                                className={`tap relative flex items-center justify-center rounded-lg border px-2 py-2 text-sm font-semibold transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-600 has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-500/40 ${
+                                                className={`tap relative flex items-center justify-center rounded-lg border px-2 py-2 text-sm font-semibold transition has-[:checked]:border-brand-600 has-[:checked]:bg-brand-600 has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500/40 ${
                                                     disabled
                                                         ? 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
-                                                        : 'border-slate-300 bg-white text-slate-800 cursor-pointer hover:border-indigo-400'
+                                                        : 'border-slate-300 bg-white text-slate-800 cursor-pointer hover:border-brand-400'
                                                 }`}
                                             >
                                                 <input
@@ -154,7 +154,7 @@ export default function TransferHoursPanel({
 
                             <SubmitButton
                                 pendingLabel="Transfiriendo…"
-                                className="tap w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-indigo-600 transition"
+                                className="tap w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition"
                             >
                                 Transferir horas
                             </SubmitButton>

@@ -100,12 +100,12 @@ async function PublicProfileContent({
     // Cuenta borrada por su titular (Hito 6.4): no se muestra nada de su perfil
     if (user.isAnonymized) {
         return (
-            <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-2 text-center">
+            <section className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-2 text-center">
                 <h1 className="text-2xl font-bold text-slate-900">Usuario eliminado</h1>
                 <p className="text-sm text-slate-600">
                     Esta persona ha borrado su cuenta de ChronoShare y su perfil ya no está disponible.
                 </p>
-                <Link href="/" className="tap inline-block text-sm font-medium text-indigo-700 hover:underline">
+                <Link href="/" className="tap inline-block text-sm font-medium text-brand-700 hover:underline">
                     Volver al catálogo
                 </Link>
             </section>
@@ -133,7 +133,7 @@ async function PublicProfileContent({
     return (
         <div className="space-y-8">
             {/* Tarjeta principal de identidad universitaria */}
-            <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-5">
+            <section className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-5">
                 <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
                     <div className="space-y-2">
                         <div className="flex flex-wrap items-center gap-3">
@@ -207,7 +207,7 @@ async function PublicProfileContent({
             </section>
 
             {/* Insignias verificables (solo las conseguidas, con sus pruebas) */}
-            <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-4">
+            <section className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-4">
                 <h2 className="text-lg font-bold text-slate-900">🏅 Insignias</h2>
                 <BadgeList badges={badges} mode="public" />
             </section>
@@ -231,11 +231,11 @@ async function PublicProfileContent({
                         {user.servicesOffered.map((service) => (
                             <div
                                 key={service.id}
-                                className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col justify-between shadow-2xs hover:shadow-md transition"
+                                className="bg-white rounded-2xl border border-line p-5 flex flex-col justify-between shadow-card hover:shadow-md transition"
                             >
                                 <div className="space-y-2.5">
                                     <div className="flex items-center justify-between gap-2">
-                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700">
+                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-brand-50 text-brand-700">
                                             {service.category}
                                         </span>
                                         <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
@@ -251,12 +251,12 @@ async function PublicProfileContent({
                                 </div>
 
                                 <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
-                                    <span className="text-sm font-bold text-indigo-600">
+                                    <span className="text-sm font-bold text-brand-600">
                                         ⏱️ {formatHours(service.hoursCost)}
                                     </span>
                                     <Link
                                         href={`/services/${service.id}`}
-                                        className="tap bg-slate-900 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-indigo-600 transition"
+                                        className="tap bg-brand-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-brand-700 transition"
                                     >
                                         Ver detalle
                                     </Link>
@@ -296,7 +296,7 @@ async function PublicProfileContent({
             )}
 
             {/* Reseñas recibidas */}
-            <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-5">
+            <section className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-5">
                 <div className="flex items-center justify-between">
                     <div>
                         <h2 className="text-lg font-bold text-slate-900">
@@ -329,7 +329,7 @@ async function PublicProfileContent({
                                         <div className="flex items-center gap-2">
                                             <Link
                                                 href={`/users/${review.author.id}`}
-                                                className="tap-area text-sm font-semibold text-slate-800 hover:text-indigo-600 transition"
+                                                className="tap-area text-sm font-semibold text-slate-800 hover:text-brand-600 transition"
                                             >
                                                 {review.author.name}
                                             </Link>
@@ -340,7 +340,7 @@ async function PublicProfileContent({
                                         <span className="text-xs text-slate-500">{reviewDate}</span>
                                     </div>
 
-                                    <p className="text-xs text-indigo-600 font-medium">
+                                    <p className="text-xs text-brand-600 font-medium">
                                         Servicio: {getExchangeTitle(review.exchange)}
                                     </p>
 
@@ -367,7 +367,7 @@ export default function PublicUserProfilePage({
     return (
         <PageShell width="detail" className="space-y-6">
             <div>
-                <Link href="/" className="tap text-sm text-indigo-600 hover:underline">
+                <Link href="/" className="tap text-sm text-brand-600 hover:underline">
                     ← Volver al Marketplace
                 </Link>
             </div>

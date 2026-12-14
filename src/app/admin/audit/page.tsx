@@ -23,7 +23,7 @@ async function AuditContent() {
             <AdminNav active="audit" />
 
             <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+                <span className="text-xs font-semibold uppercase tracking-wider text-brand-600">
                     Consola de Administración
                 </span>
                 <h1 className="text-2xl font-bold text-slate-900 mt-1">🧾 Auditoría del libro mayor</h1>
@@ -56,7 +56,7 @@ async function AuditContent() {
                 </div>
             </section>
 
-            <section className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-2xs space-y-2">
+            <section className="bg-white rounded-2xl border border-line p-5 sm:p-6 shadow-card space-y-2">
                 <h2 className="text-base font-bold text-slate-900">Conservación global de horas</h2>
                 <p className="text-sm text-slate-700">
                     Emitidas {fmt(global.emitted)} = en circulación {fmt(global.circulating)} + reservadas{' '}
@@ -86,7 +86,7 @@ async function AuditContent() {
                                     <div className="min-w-0">
                                         <Link
                                             href={`/users/${d.userId}`}
-                                            className="tap-area text-base font-bold text-slate-900 hover:text-indigo-600"
+                                            className="tap-area text-base font-bold text-slate-900 hover:text-brand-600"
                                         >
                                             {d.name}
                                         </Link>

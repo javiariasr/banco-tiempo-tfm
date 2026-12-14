@@ -48,9 +48,9 @@ async function EditServiceContent({
     }
 
     return (
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
+        <div className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-6">
             <div>
-                <Link href={`/services/${service.id}`} className="tap text-sm text-indigo-600 hover:underline">
+                <Link href={`/services/${service.id}`} className="tap text-sm text-brand-600 hover:underline">
                     ← Volver al anuncio
                 </Link>
                 <h1 className="text-2xl font-bold text-slate-900 mt-2">Editar servicio</h1>

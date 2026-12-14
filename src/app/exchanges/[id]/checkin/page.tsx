@@ -57,7 +57,7 @@ async function CheckinContent({
 
     const title = getExchangeTitle(exchange);
     const backLink = (
-        <Link href={`/exchanges/${id}`} className="tap inline-block text-sm font-medium text-indigo-700 hover:underline">
+        <Link href={`/exchanges/${id}`} className="tap inline-block text-sm font-medium text-brand-700 hover:underline">
             Ir al intercambio
         </Link>
     );
@@ -77,7 +77,7 @@ async function CheckinContent({
     }
 
     return (
-        <article className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-5">
+        <article className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-5">
             <div className="space-y-1">
                 <p className="flex items-center gap-2 text-sm font-semibold text-emerald-800">
                     <MapPin aria-hidden="true" className="size-4" />

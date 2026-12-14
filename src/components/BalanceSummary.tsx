@@ -27,7 +27,7 @@ export default function BalanceSummary({
         <dl className={`grid gap-2 sm:gap-3 ${rating ? 'grid-cols-3' : 'grid-cols-2'} ${className}`}>
             <div className={card}>
                 <dt className="text-xs text-slate-600">Disponible</dt>
-                <dd className="text-xl font-bold text-indigo-600">{formatHours(availableHours)}</dd>
+                <dd className="text-xl font-bold text-brand-600">{formatHours(availableHours)}</dd>
             </div>
             <div className={card}>
                 <dt className="text-xs text-slate-600">Reservadas</dt>

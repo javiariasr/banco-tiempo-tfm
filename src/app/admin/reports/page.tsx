@@ -62,7 +62,7 @@ async function AdminReportsContent({
             <AdminNav active="reports" />
 
             <div>
-                <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
+                <span className="text-xs font-semibold uppercase tracking-wider text-brand-600">
                     Consola de Administración
                 </span>
                 <h1 className="text-2xl font-bold text-slate-900 mt-1">⚑ Denuncias de contenido</h1>
@@ -143,7 +143,7 @@ async function AdminReportsContent({
                                     </div>
 
                                     <div>
-                                        <Link href={content.href} className="text-lg font-bold text-slate-900 hover:text-indigo-600">
+                                        <Link href={content.href} className="text-lg font-bold text-slate-900 hover:text-brand-600">
                                             {content.title}
                                         </Link>
                                         <p className="text-sm text-slate-600 line-clamp-3 mt-1">{content.description}</p>
@@ -172,7 +172,7 @@ async function AdminReportsContent({
                                                 name="note"
                                                 rows={2}
                                                 maxLength={REPORT_NOTE_MAX}
-                                                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                                className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
                                             />
                                         </label>
                                         <div className="flex flex-col sm:flex-row gap-2">

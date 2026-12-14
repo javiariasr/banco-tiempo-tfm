@@ -34,7 +34,7 @@ export default function TelegramCard(props: TelegramCardProps) {
     return (
         <section
             aria-labelledby="telegram-title"
-            className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs space-y-4"
+            className="rounded-2xl border border-line bg-white p-5 sm:p-6 shadow-card space-y-4"
         >
             <div className="flex items-start gap-3">
                 <span
@@ -120,7 +120,7 @@ function Connect({ simulated }: { simulated: boolean }) {
                     <button
                         type="button"
                         onClick={() => router.refresh()}
-                        className="tap inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-600 cursor-pointer"
+                        className="tap inline-flex items-center justify-center rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 cursor-pointer"
                     >
                         Ya lo he hecho
                     </button>
@@ -232,7 +232,7 @@ function Preferences(props: TelegramCardProps) {
                 type="checkbox"
                 checked={checked}
                 onChange={(e) => onChange(e.target.checked)}
-                className="mt-0.5 size-5 shrink-0 accent-indigo-600"
+                className="mt-0.5 size-5 shrink-0 accent-brand-600"
             />
             <span className="min-w-0">
                 <span className="block text-sm font-medium text-slate-900">{label}</span>
@@ -242,7 +242,7 @@ function Preferences(props: TelegramCardProps) {
     );
 
     const selectClass =
-        'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100 disabled:text-slate-400';
+        'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:bg-slate-100 disabled:text-slate-400';
 
     return (
         <div className="space-y-4">
@@ -273,7 +273,7 @@ function Preferences(props: TelegramCardProps) {
                             type="checkbox"
                             checked={quietEnabled}
                             onChange={(e) => setQuietEnabled(e.target.checked)}
-                            className="mt-0.5 size-5 shrink-0 accent-indigo-600"
+                            className="mt-0.5 size-5 shrink-0 accent-brand-600"
                         />
                         <span className="min-w-0">
                             <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
@@ -344,7 +344,7 @@ function Preferences(props: TelegramCardProps) {
                 <button
                     type="submit"
                     disabled={isPending || quietInvalid}
-                    className="tap w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-600 disabled:opacity-60 cursor-pointer"
+                    className="tap w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-brand-700 disabled:opacity-60 cursor-pointer"
                 >
                     <BellRing aria-hidden="true" className="size-4" />
                     {isPending ? 'Guardando…' : 'Guardar preferencias'}
