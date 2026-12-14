@@ -6,7 +6,12 @@ import { ExchangeStatus, WorkshopStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/utils/supabase/server';
 import PageShell from '@/components/PageShell';
-import BadgeIcons from '@/components/BadgeIcons';
+import { CalendarDays, CheckCircle2, Clock, Users } from 'lucide-react';
+import DetailHero, { HeroChip, HeroFact, HoursPrice } from '@/components/DetailHero';
+import PersonCard from '@/components/PersonCard';
+import { categoryIcon } from '@/lib/category-icons';
+import { buttonClass } from '@/components/ui/button';
+import Avatar from '@/components/ui/Avatar';
 import CommunityFundExplainer from '@/components/CommunityFundExplainer';
 import { getBadgesForUsers } from '@/lib/badges';
 import { computeWorkshopSplit, formatHours, hasStarted } from '@/lib/workshops';
@@ -17,7 +22,7 @@ import { formatRating } from '@/lib/format';
 import ConfirmButton from '@/components/ConfirmButton';
 import SubmitButton from '@/components/SubmitButton';
 import HoursExplainer from '@/components/HoursExplainer';
-import { DetailSkeleton } from '@/components/Skeletons';
+import { HeroDetailSkeleton } from '@/components/Skeletons';
 import StatusBadge from '@/components/StatusBadge';
 import ModalityLabel from '@/components/ModalityLabel';
 
@@ -101,9 +106,12 @@ async function WorkshopDetail({
     const hasEnoughHours = (currentUser?.availableHours ?? 0) >= workshop.durationHours;
     const current = computeWorkshopSplit(workshop.durationHours, workshop.bookedCount);
     const provider = workshop.provider;
-    const affiliation = provider.university
-        ? `${provider.university.name}${provider.university.acronym ? ` (${provider.university.acronym})` : ''}`
-        : provider.universityOrArea;
+    const providerDetail = [
+        provider.university?.acronym || provider.university?.name || provider.universityOrArea,
+        provider.ratingCount > 0 ? `${formatRating(provider.ratingAvg)} de valoración` : 'Nuevo miembro',
+    ]
+        .filter(Boolean)
+        .join(' · ');
 
     const statusBadge = isCancelled
         ? { label: 'Cancelado', style: 'bg-slate-200 text-slate-700' }
@@ -115,113 +123,54 @@ async function WorkshopDetail({
 
     return (
         <div className="space-y-6">
-            <div>
-                <Link href="/?tab=workshops" className="tap text-sm text-brand-600 hover:underline">
-                    ← Volver a los talleres
-                </Link>
-            </div>
-
             {created === '1' && (
                 <Alert variant="success">
-                    ✓ Taller publicado. Te avisaremos cada vez que alguien reserve plaza.
+                    Taller publicado. Te avisaremos cada vez que alguien reserve plaza.
                 </Alert>
             )}
             {booked === '1' && (
                 <Alert variant="success">
-                    ✓ Plaza reservada. Hemos reservado {formatHours(workshop.durationHours)} de tu saldo; se pagan
+                    Plaza reservada. Hemos reservado {formatHours(workshop.durationHours)} de tu saldo; se pagan
                     cuando confirmes, después del taller, que se ha celebrado.
                 </Alert>
             )}
             {cancelled === '1' && (
                 <Alert variant="success">
-                    ✓ Taller cancelado. Hemos devuelto las horas a todas las personas que habían reservado.
+                    Taller cancelado. Hemos devuelto las horas a todas las personas que habían reservado.
                 </Alert>
             )}
             {error && (
                 <Alert variant="error">{error}</Alert>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Columna principal */}
-                <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-5">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-violet-50 text-violet-700">
-                                👥 Taller grupal
-                            </span>
-                            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-brand-50 text-brand-700">
-                                {workshop.category}
-                            </span>
-                            <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
-                                <ModalityLabel modality={workshop.modality} />
-                            </span>
-                            <StatusBadge badge={statusBadge} />
-                        </div>
-
-                        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{workshop.title}</h1>
-                        <p className="text-sm font-medium text-slate-700 first-letter:uppercase">
-                            📅 {dateFormatter.format(workshop.scheduledAt)} · ⏱️ {formatHours(workshop.durationHours)}
-                        </p>
-                        <p className="text-slate-700 text-sm sm:text-base whitespace-pre-line leading-relaxed">
-                            {workshop.description}
-                        </p>
-                    </div>
-
-                    <CommunityFundExplainer
-                        durationHours={workshop.durationHours}
-                        maxParticipants={workshop.maxParticipants}
-                        bookedCount={workshop.bookedCount}
-                    />
-
-                    {/* Asistentes: solo el ponente ve los nombres */}
-                    {isProvider && (
-                        <div className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-4">
-                            <h2 className="text-base font-bold text-slate-900">
-                                Asistentes ({workshop.exchanges.length}/{workshop.maxParticipants})
-                            </h2>
-                            {workshop.exchanges.length === 0 ? (
-                                <p className="text-sm text-slate-500 italic">
-                                    Todavía no hay reservas. Te avisaremos con una notificación.
-                                </p>
-                            ) : (
-                                <ul className="divide-y divide-slate-100">
-                                    {workshop.exchanges.map((ex) => {
-                                        const badge = BOOKING_STATUS[ex.status];
-                                        return (
-                                            <li key={ex.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
-                                                <Link
-                                                    href={`/users/${ex.requester.id}`}
-                                                    className="tap-area text-sm font-medium text-slate-800 hover:text-brand-600"
-                                                >
-                                                    {ex.requester.name}
-                                                </Link>
-                                                {badge && (
-                                                    <StatusBadge badge={badge} size="sm" />
-                                                )}
-                                            </li>
-                                        );
-                                    })}
-                                </ul>
-                            )}
-                        </div>
-                    )}
-                </div>
-
-                {/* Columna lateral: precio, plazas y acción principal */}
-                <div className="space-y-6">
-                    <div className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-4">
-                        <div>
-                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                                Precio por asistente
-                            </p>
-                            <p className="text-2xl font-bold text-brand-600 mt-1">
-                                {formatHours(workshop.durationHours)}
-                            </p>
-                            <p className="text-xs text-slate-500 mt-1">
-                                Se retienen al reservar y se pagan cuando confirmas, después del taller, que se ha
-                                celebrado.
-                            </p>
-                        </div>
+            <DetailHero
+                backHref="/?tab=workshops"
+                backLabel="Volver a los talleres"
+                title={workshop.title}
+                chips={
+                    <>
+                        <HeroChip solid icon={Users}>
+                            Taller grupal
+                        </HeroChip>
+                        <HeroChip icon={categoryIcon(workshop.category)}>{workshop.category}</HeroChip>
+                        <HeroChip>
+                            <ModalityLabel modality={workshop.modality} />
+                        </HeroChip>
+                        <StatusBadge badge={statusBadge} />
+                    </>
+                }
+                facts={
+                    <>
+                        <HeroFact icon={CalendarDays}>
+                            <strong>{dateFormatter.format(workshop.scheduledAt)}</strong>
+                        </HeroFact>
+                        <HeroFact icon={Clock}>Dura {formatHours(workshop.durationHours)}</HeroFact>
+                    </>
+                }
+                person={{ id: provider.id, name: provider.name, detail: providerDetail, isMe: isProvider }}
+                action={
+                    <div className="space-y-4">
+                        <HoursPrice label="Precio por asistente" hours={workshop.durationHours} />
 
                         <div className="text-sm text-slate-700 space-y-1">
                             <p>
@@ -236,7 +185,7 @@ async function WorkshopDetail({
                             </p>
                             <div className="h-2 rounded-full bg-slate-100 overflow-hidden" aria-hidden>
                                 <div
-                                    className="h-full bg-violet-500"
+                                    className="h-full rounded-full bg-violet-600"
                                     style={{ width: `${Math.min(100, (workshop.bookedCount / workshop.maxParticipants) * 100)}%` }}
                                 />
                             </div>
@@ -252,12 +201,12 @@ async function WorkshopDetail({
                             )}
                         </div>
 
-                        <div className="pt-2 border-t border-slate-100 space-y-3">
+                        <div className="pt-3 border-t border-line space-y-3">
                             {isProvider ? (
                                 !isCancelled && !started ? (
                                     <form action={cancelWorkshop.bind(null, workshop.id)} className="space-y-2">
                                         <ConfirmButton
-                                            className="w-full py-2 px-4 rounded-lg text-sm font-medium"
+                                            className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold"
                                             question={`¿Cancelar el taller? Se devolverán las horas a ${
                                                 workshop.bookedCount === 1 ? 'la persona' : `las ${workshop.bookedCount} personas`
                                             } con reserva y recibirán un aviso. No se puede deshacer.`}
@@ -266,12 +215,12 @@ async function WorkshopDetail({
                                         >
                                             Cancelar el taller
                                         </ConfirmButton>
-                                        <p className="text-xs text-slate-500">
+                                        <p className="text-xs text-slate-600">
                                             Se devolverán las horas a todas las personas con reserva y recibirán un aviso.
                                         </p>
                                     </form>
                                 ) : (
-                                    <p className="text-xs text-slate-500">
+                                    <p className="text-xs text-slate-600">
                                         {isCancelled
                                             ? 'Has cancelado este taller.'
                                             : 'Cobrarás cuando cada asistente confirme que el taller se ha celebrado.'}
@@ -279,31 +228,34 @@ async function WorkshopDetail({
                                 )
                             ) : myBooking ? (
                                 <>
-                                    <p className="text-sm font-semibold text-emerald-700">✓ Tienes plaza en este taller</p>
+                                    <p className="flex items-center gap-1.5 text-sm font-semibold text-emerald-700">
+                                        <CheckCircle2 aria-hidden="true" className="size-4 shrink-0" />
+                                        Tienes plaza en este taller
+                                    </p>
                                     <Link
                                         href={`/exchanges/${myBooking.id}`}
-                                        className="tap block text-center w-full bg-brand-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-brand-700 transition"
+                                        className={buttonClass('cta', 'md', 'w-full !py-3')}
                                     >
                                         {started ? 'Confirmar asistencia →' : 'Ver mi reserva →'}
                                     </Link>
                                     {!started && myBooking.status === ExchangeStatus.ACCEPTED && (
                                         <form action={cancelExchange.bind(null, myBooking.id)}>
                                             <ConfirmButton
-                                                className="w-full py-2 px-4 rounded-lg text-sm font-medium"
+                                                className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold"
                                                 question={`¿Cancelar tu reserva? Recuperarás ${formatHours(workshop.durationHours)} y tu plaza quedará libre para otra persona.`}
                                                 confirmLabel="Sí, cancelar"
                                                 pendingLabel="Cancelando…"
                                             >
                                                 Cancelar mi reserva
                                             </ConfirmButton>
-                                            <p className="text-xs text-slate-500 mt-2">
+                                            <p className="text-xs text-slate-600 mt-2">
                                                 Puedes cancelar hasta que empiece el taller y recuperas tus horas.
                                             </p>
                                         </form>
                                     )}
                                 </>
                             ) : !canBook ? (
-                                <p className="text-xs text-slate-500">
+                                <p className="text-xs text-slate-600">
                                     {isCancelled
                                         ? 'Este taller se ha cancelado.'
                                         : started
@@ -313,7 +265,7 @@ async function WorkshopDetail({
                             ) : !currentUser ? (
                                 <Link
                                     href="/login"
-                                    className="tap block text-center w-full bg-brand-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-brand-700 transition"
+                                    className={buttonClass('cta', 'md', 'w-full !py-3')}
                                 >
                                     Inicia sesión para reservar
                                 </Link>
@@ -321,9 +273,9 @@ async function WorkshopDetail({
                                 <form action={bookWorkshop.bind(null, workshop.id)}>
                                     <SubmitButton
                                         pendingLabel="Reservando…"
-                                        className="tap w-full bg-brand-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-brand-700 transition cursor-pointer"
+                                        className={buttonClass('cta', 'md', 'w-full !py-3')}
                                     >
-                                        👥 Reservar plaza ({formatHours(workshop.durationHours)})
+                                        Reservar plaza ({formatHours(workshop.durationHours)})
                                     </SubmitButton>
                                     <p className="mt-2 text-xs text-slate-600">
                                         Reservaremos {formatHours(workshop.durationHours)} de tu saldo. Se pagan cuando
@@ -332,37 +284,76 @@ async function WorkshopDetail({
                                     </p>
                                 </form>
                             ) : (
-                                <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
                                     Necesitas {formatHours(workshop.durationHours)} disponibles para reservar. Ahora
                                     tienes {formatHours(currentUser.availableHours)}.
                                 </div>
                             )}
                         </div>
                     </div>
+                }
+            />
 
-                    {/* Ficha del ponente */}
-                    <div className="bg-white rounded-2xl border border-line p-6 shadow-card space-y-3">
-                        <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Imparte</h3>
-                        <Link
-                            href={`/users/${provider.id}`}
-                            className="tap-area block text-lg font-bold text-slate-900 hover:text-brand-600 transition"
-                        >
-                            {provider.name}
-                        </Link>
-                        {affiliation && <p className="text-xs text-slate-600">🎓 {affiliation}</p>}
-                        <p className="text-xs text-slate-500">
-                            {provider.ratingCount > 0
-                                ? `⭐ ${formatRating(provider.ratingAvg)} (${provider.ratingCount} valoraciones)`
-                                : 'Nuevo miembro'}
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                <div className="space-y-6">
+                    <section className="rounded-3xl border border-line bg-white p-6 shadow-card sm:p-8">
+                        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600">Descripción del taller</h2>
+                        <p className="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-slate-700">
+                            {workshop.description}
                         </p>
-                        {badgesByUser.get(provider.id)?.some((b) => b.earned) && (
-                            <BadgeIcons badges={badgesByUser.get(provider.id) ?? []} uid="provider" withNames />
-                        )}
-                        {provider.bio && (
-                            <p className="text-sm text-slate-600 pt-2 border-t border-slate-100">{provider.bio}</p>
-                        )}
-                    </div>
+                    </section>
+
+                    <CommunityFundExplainer
+                        durationHours={workshop.durationHours}
+                        maxParticipants={workshop.maxParticipants}
+                        bookedCount={workshop.bookedCount}
+                    />
+
+                    {/* Asistentes: solo el ponente ve los nombres */}
+                    {isProvider && (
+                        <div className="space-y-4 rounded-3xl border border-line bg-white p-6 shadow-card sm:p-8">
+                            <h2 className="text-lg font-bold tracking-tight text-ink">
+                                Asistentes ({workshop.exchanges.length}/{workshop.maxParticipants})
+                            </h2>
+                            {workshop.exchanges.length === 0 ? (
+                                <p className="text-sm text-slate-600">
+                                    Todavía no hay reservas. Te avisaremos con una notificación.
+                                </p>
+                            ) : (
+                                <ul className="divide-y divide-slate-100">
+                                    {workshop.exchanges.map((ex) => {
+                                        const badge = BOOKING_STATUS[ex.status];
+                                        return (
+                                            <li key={ex.id} className="py-2.5 flex flex-wrap items-center justify-between gap-2">
+                                                <span className="flex min-w-0 items-center gap-3">
+                                                    <Avatar name={ex.requester.name} size="sm" />
+                                                    <Link
+                                                        href={`/users/${ex.requester.id}`}
+                                                        className="tap-area text-sm font-semibold text-ink hover:text-brand-700"
+                                                    >
+                                                        {ex.requester.name}
+                                                    </Link>
+                                                </span>
+                                                {badge && (
+                                                    <StatusBadge badge={badge} size="sm" />
+                                                )}
+                                            </li>
+                                        );
+                                    })}
+                                </ul>
+                            )}
+                        </div>
+                    )}
                 </div>
+
+                <aside className="lg:sticky lg:top-24 lg:self-start">
+                    <PersonCard
+                        heading="Imparte"
+                        person={provider}
+                        badges={badgesByUser.get(provider.id) ?? []}
+                        uid="provider"
+                    />
+                </aside>
             </div>
         </div>
     );
@@ -376,8 +367,8 @@ export default function WorkshopPage({
     searchParams: Promise<SearchParams>;
 }) {
     return (
-        <PageShell width="detail">
-            <Suspense fallback={<DetailSkeleton label="Cargando el taller…" />}>
+        <PageShell width="list">
+            <Suspense fallback={<HeroDetailSkeleton label="Cargando el taller…" />}>
                 <WorkshopDetail params={params} searchParams={searchParams} />
             </Suspense>
         </PageShell>

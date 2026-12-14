@@ -108,3 +108,35 @@ export function ListSkeleton({ label, rows = 4, withTitle = true }: { label: str
         </Status>
     );
 }
+
+/** Ficha con cabecera de degradado (Hito 8): servicio, petición, taller y perfil público */
+export function HeroDetailSkeleton({ label }: { label: string }) {
+    const light = 'rounded-lg bg-white/20 animate-pulse motion-reduce:animate-none';
+    return (
+        <Status label={label}>
+            <div className="space-y-6">
+                <div className="hero-surface grid items-center gap-6 rounded-3xl p-5 sm:p-8 lg:grid-cols-[1.4fr_1fr] lg:gap-12 lg:p-12">
+                    <div className="space-y-5">
+                        <div className={`${light} h-9 w-44`} />
+                        <div className={`${light} h-6 w-52`} />
+                        <div className={`${light} h-16 w-full lg:h-24`} />
+                        <div className={`${light} h-10 w-48`} />
+                    </div>
+                    <div className={`${light} mx-auto h-72 w-full max-w-md !rounded-3xl lg:max-w-sm`} />
+                </div>
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                    <Card>
+                        <div className={`${block} h-4 w-40`} />
+                        <div className={`${block} h-4 w-full`} />
+                        <div className={`${block} h-4 w-full`} />
+                        <div className={`${block} h-4 w-1/2`} />
+                    </Card>
+                    <Card>
+                        <div className={`${block} h-14 w-full`} />
+                        <div className={`${block} h-4 w-2/3`} />
+                    </Card>
+                </div>
+            </div>
+        </Status>
+    );
+}

@@ -6,6 +6,7 @@ import { transferHoursToPeer } from './actions';
 import SubmitButton from '@/components/SubmitButton';
 import Alert from '@/components/Alert';
 import { CharCount, FieldError, describedBy, fieldClass, useFocusFirstError } from '@/components/FormField';
+import { buttonClass } from '@/components/ui/button';
 import { formatHours } from '@/lib/format';
 import {
     TRANSFER_AMOUNTS,
@@ -56,7 +57,7 @@ export default function TransferHoursPanel({
                     onClick={() => setOpen(true)}
                     aria-expanded={false}
                     aria-controls="transfer-panel"
-                    className="tap inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+                    className={buttonClass('secondary')}
                 >
                     <Gift className="size-4" aria-hidden="true" />
                     Transferir horas
@@ -64,7 +65,7 @@ export default function TransferHoursPanel({
             )}
 
             {open && (
-                <div id="transfer-panel" className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 space-y-4">
+                <div id="transfer-panel" className="rounded-2xl border border-line bg-canvas p-4 sm:p-5 space-y-4">
                     <div className="flex items-start justify-between gap-3">
                         <div>
                             <h2 className="text-base font-bold text-slate-900">Transferir horas a {recipientName}</h2>
@@ -154,7 +155,7 @@ export default function TransferHoursPanel({
 
                             <SubmitButton
                                 pendingLabel="Transfiriendo…"
-                                className="tap w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-brand-600 text-white text-sm font-semibold hover:bg-brand-700 transition"
+                                className={buttonClass('primary', 'md', 'w-full sm:w-auto')}
                             >
                                 Transferir horas
                             </SubmitButton>

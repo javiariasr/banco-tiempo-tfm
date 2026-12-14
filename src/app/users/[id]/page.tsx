@@ -5,16 +5,24 @@ import { connection } from 'next/server';
 import { HelpRequestStatus, ServiceStatus } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/utils/supabase/server';
+import { Building2, CalendarDays, Clock, GraduationCap, Pencil, Star } from 'lucide-react';
+import DetailHero, { HeroFact } from '@/components/DetailHero';
+import ReviewItem from '@/components/ReviewItem';
+import Avatar from '@/components/ui/Avatar';
+import Chip from '@/components/ui/Chip';
+import { buttonClass } from '@/components/ui/button';
+import ServiceCard, { CARD_CLASS } from '@/app/_marketplace/ServiceCard';
 import PageShell from '@/components/PageShell';
 import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 import { getUserBadges } from '@/lib/badges';
 import BadgeList from '@/components/BadgeList';
 import { formatHours, formatRating } from '@/lib/format';
-import { DetailSkeleton } from '@/components/Skeletons';
-import ModalityLabel from '@/components/ModalityLabel';
+import { HeroDetailSkeleton } from '@/components/Skeletons';
 import { getTransferEligibility } from '@/lib/peer-transfer';
 import TransferHoursPanel from './TransferHoursPanel';
 import AvailableTodayBadge from '@/components/AvailableTodayBadge';
+
+const SECTION = 'rounded-3xl border border-line bg-white p-6 shadow-card sm:p-8';
 
 async function PublicProfileContent({
     params,
@@ -131,52 +139,53 @@ async function PublicProfileContent({
         : user.universityOrArea;
 
     return (
-        <div className="space-y-8">
-            {/* Tarjeta principal de identidad universitaria */}
-            <section className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-5">
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
-                    <div className="space-y-2">
-                        <div className="flex flex-wrap items-center gap-3">
-                            <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">
-                                {user.name}
-                            </h1>
-                            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200">
-                                {user.ratingCount > 0
-                                    ? `⭐ ${formatRating(user.ratingAvg)} (${user.ratingCount} ${user.ratingCount === 1 ? 'valoración' : 'valoraciones'})`
-                                    : '🌱 Nuevo miembro'}
-                            </span>
-                        </div>
-
-                        <p className="text-xs text-slate-500">
-                            Miembro desde {memberSince}
-                        </p>
-
-                        {user.availableTodayUntil && <AvailableTodayBadge until={user.availableTodayUntil} />}
-
-                        {(universityText || user.campusCenter) && (
-                            <div className="pt-1 space-y-1 text-sm text-slate-700">
-                                {universityText && (
-                                    <p className="font-medium">🎓 {universityText}</p>
-                                )}
-                                {user.campusCenter && (
-                                    <p className="text-xs text-slate-500">
-                                        🏛️ {user.campusCenter.name} ({user.campusCenter.municipality})
-                                    </p>
-                                )}
-                            </div>
+        <div className="space-y-6">
+            <DetailHero
+                backHref="/"
+                backLabel="Volver al catálogo"
+                title={
+                    <span className="flex items-center gap-3 sm:gap-5">
+                        <Avatar name={user.name} size="lg" className="ring-2 ring-white/50 lg:size-20 lg:text-2xl" />
+                        <span className="min-w-0">{user.name}</span>
+                    </span>
+                }
+                facts={
+                    <>
+                        <HeroFact icon={Star}>
+                            {user.ratingCount > 0 ? (
+                                <>
+                                    <strong>{formatRating(user.ratingAvg)}</strong> ({user.ratingCount}{' '}
+                                    {user.ratingCount === 1 ? 'valoración' : 'valoraciones'})
+                                </>
+                            ) : (
+                                'Nuevo miembro'
+                            )}
+                        </HeroFact>
+                        {universityText && <HeroFact icon={GraduationCap}>{universityText}</HeroFact>}
+                        {user.campusCenter && (
+                            <HeroFact icon={Building2}>
+                                {user.campusCenter.name} ({user.campusCenter.municipality})
+                            </HeroFact>
                         )}
-                    </div>
+                        <HeroFact icon={CalendarDays}>Miembro desde {memberSince}</HeroFact>
+                    </>
+                }
+                chips={user.availableTodayUntil && <AvailableTodayBadge until={user.availableTodayUntil} />}
+            />
 
+            <section className={`${SECTION} space-y-5`}>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                    <h2 className="text-lg font-bold tracking-tight text-ink">Sobre {isOwnProfile ? 'ti' : user.name}</h2>
                     {isOwnProfile && (
-                        <Link
-                            href="/profile"
-                            className="tap shrink-0 inline-flex items-center justify-center px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
-                        >
-                            ✏️ Editar mi perfil
+                        <Link href="/profile" className={buttonClass('secondary')}>
+                            <Pencil aria-hidden="true" className="size-4 shrink-0" />
+                            Editar mi perfil
                         </Link>
                     )}
                 </div>
-
+                <p className="whitespace-pre-line break-words leading-relaxed text-slate-700">
+                    {user.bio || 'Todavía no ha escrito su presentación.'}
+                </p>
                 {transfer && (
                     <TransferHoursPanel
                         recipientId={user.id}
@@ -187,81 +196,25 @@ async function PublicProfileContent({
                         remainingToday={transfer.remainingToday}
                     />
                 )}
-
-                {user.bio ? (
-                    <div className="pt-4 border-t border-slate-100">
-                        <h2 className="text-xs font-semibold uppercase tracking-wider text-slate-500 mb-1.5">
-                            Sobre mí
-                        </h2>
-                        <p className="text-sm text-slate-700 leading-relaxed whitespace-pre-line">
-                            {user.bio}
-                        </p>
-                    </div>
-                ) : (
-                    <div className="pt-4 border-t border-slate-100">
-                        <p className="text-xs text-slate-500 italic">
-                            Este usuario aún no ha añadido una biografía.
-                        </p>
-                    </div>
-                )}
             </section>
 
             {/* Insignias verificables (solo las conseguidas, con sus pruebas) */}
-            <section className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-4">
-                <h2 className="text-lg font-bold text-slate-900">🏅 Insignias</h2>
+            <section className={`${SECTION} space-y-4`}>
+                <h2 className="text-lg font-bold tracking-tight text-ink">Insignias</h2>
                 <BadgeList badges={badges} mode="public" />
             </section>
 
             {/* Servicios activos ofrecidos */}
             <section className="space-y-4">
-                <div className="flex items-center justify-between">
-                    <h2 className="text-lg font-bold text-slate-900">
-                        Servicios activos ({user.servicesOffered.length})
-                    </h2>
-                </div>
-
+                <h2 className="text-lg font-bold tracking-tight text-ink">Servicios activos ({user.servicesOffered.length})</h2>
                 {user.servicesOffered.length === 0 ? (
-                    <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center">
-                        <p className="text-sm text-slate-500">
-                            Actualmente no tiene servicios activos publicados.
-                        </p>
-                    </div>
+                    <p className="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-600">
+                        Ahora mismo no tiene servicios activos.
+                    </p>
                 ) : (
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {user.servicesOffered.map((service) => (
-                            <div
-                                key={service.id}
-                                className="bg-white rounded-2xl border border-line p-5 flex flex-col justify-between shadow-card hover:shadow-md transition"
-                            >
-                                <div className="space-y-2.5">
-                                    <div className="flex items-center justify-between gap-2">
-                                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-brand-50 text-brand-700">
-                                            {service.category}
-                                        </span>
-                                        <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
-                                            <ModalityLabel modality={service.modality} />
-                                        </span>
-                                    </div>
-                                    <h3 className="text-base font-bold text-slate-900 line-clamp-2">
-                                        {service.title}
-                                    </h3>
-                                    <p className="text-sm text-slate-600 line-clamp-2">
-                                        {service.description}
-                                    </p>
-                                </div>
-
-                                <div className="pt-4 mt-4 border-t border-slate-100 flex items-center justify-between">
-                                    <span className="text-sm font-bold text-brand-600">
-                                        ⏱️ {formatHours(service.hoursCost)}
-                                    </span>
-                                    <Link
-                                        href={`/services/${service.id}`}
-                                        className="tap bg-brand-600 text-white px-3.5 py-1.5 rounded-lg text-xs font-semibold hover:bg-brand-700 transition"
-                                    >
-                                        Ver detalle
-                                    </Link>
-                                </div>
-                            </div>
+                            <ServiceCard key={service.id} service={service} />
                         ))}
                     </div>
                 )}
@@ -270,24 +223,18 @@ async function PublicProfileContent({
             {/* Peticiones abiertas en el tablón «Busco ayuda» */}
             {user.helpRequests.length > 0 && (
                 <section className="space-y-4">
-                    <h2 className="text-lg font-bold text-slate-900">
-                        Busca ayuda con ({user.helpRequests.length})
-                    </h2>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <h2 className="text-lg font-bold tracking-tight text-ink">Busca ayuda con ({user.helpRequests.length})</h2>
+                    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                         {user.helpRequests.map((req) => (
-                            <Link
-                                key={req.id}
-                                href={`/help-requests/${req.id}`}
-                                className="bg-white rounded-2xl border border-rose-100 p-5 shadow-2xs hover:shadow-md transition flex items-center justify-between gap-3"
-                            >
-                                <div className="min-w-0">
-                                    <span className="text-xs font-semibold px-2 py-0.5 rounded-md bg-rose-50 text-rose-700">
-                                        🙋 {req.category}
-                                    </span>
-                                    <p className="text-sm font-bold text-slate-900 mt-2 truncate">{req.title}</p>
-                                </div>
-                                <span className="shrink-0 text-sm font-semibold text-rose-600">
-                                    {formatHours(req.hoursOffered)}
+                            <Link key={req.id} href={`/help-requests/${req.id}`} className={`${CARD_CLASS} gap-3`}>
+                                <span className="flex flex-wrap items-center gap-1.5">
+                                    <Chip tone="rose" icon={Clock}>
+                                        Ofrece {formatHours(req.hoursOffered)}
+                                    </Chip>
+                                    <Chip tone="brand">{req.category}</Chip>
+                                </span>
+                                <span className="line-clamp-2 font-bold leading-snug tracking-tight text-ink group-hover:text-brand-700">
+                                    {req.title}
                                 </span>
                             </Link>
                         ))}
@@ -296,63 +243,23 @@ async function PublicProfileContent({
             )}
 
             {/* Reseñas recibidas */}
-            <section className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-5">
-                <div className="flex items-center justify-between">
-                    <div>
-                        <h2 className="text-lg font-bold text-slate-900">
-                            Reseñas recibidas ({user.reviewsReceived.length})
-                        </h2>
-                        <p className="text-xs text-slate-500 mt-0.5">
-                            Valoraciones verificadas tras completar intercambios en ChronoShare.
-                        </p>
-                    </div>
+            <section className={`${SECTION} space-y-5`}>
+                <div>
+                    <h2 className="text-lg font-bold tracking-tight text-ink">
+                        Reseñas recibidas ({user.reviewsReceived.length})
+                    </h2>
+                    <p className="mt-0.5 text-sm text-slate-600">Solo puede valorar quien ha completado un intercambio.</p>
                 </div>
-
                 {user.reviewsReceived.length === 0 ? (
-                    <div className="text-center py-8 border border-dashed border-slate-200 rounded-xl">
-                        <p className="text-sm text-slate-500">
-                            Aún no ha recibido valoraciones de otros estudiantes.
-                        </p>
-                    </div>
+                    <p className="rounded-2xl border border-dashed border-slate-300 py-8 text-center text-sm text-slate-600">
+                        Aún no ha recibido valoraciones.
+                    </p>
                 ) : (
-                    <div className="divide-y divide-slate-100">
-                        {user.reviewsReceived.map((review) => {
-                            const reviewDate = new Intl.DateTimeFormat('es-ES', {
-                                day: '2-digit',
-                                month: 'short',
-                                year: 'numeric',
-                            }).format(new Date(review.createdAt));
-
-                            return (
-                                <div key={review.id} className="py-4 first:pt-0 last:pb-0 space-y-1.5">
-                                    <div className="flex flex-wrap items-center justify-between gap-2">
-                                        <div className="flex items-center gap-2">
-                                            <Link
-                                                href={`/users/${review.author.id}`}
-                                                className="tap-area text-sm font-semibold text-slate-800 hover:text-brand-600 transition"
-                                            >
-                                                {review.author.name}
-                                            </Link>
-                                            <span className="text-xs font-semibold text-amber-700">
-                                                {'⭐'.repeat(review.rating)} ({review.rating}/5)
-                                            </span>
-                                        </div>
-                                        <span className="text-xs text-slate-500">{reviewDate}</span>
-                                    </div>
-
-                                    <p className="text-xs text-brand-600 font-medium">
-                                        Servicio: {getExchangeTitle(review.exchange)}
-                                    </p>
-
-                                    {review.comment && (
-                                        <p className="text-sm text-slate-700 leading-relaxed">
-                                            “{review.comment}”
-                                        </p>
-                                    )}
-                                </div>
-                            );
-                        })}
-                    </div>
+                    <ul className="grid gap-3 lg:grid-cols-2">
+                        {user.reviewsReceived.map((review) => (
+                            <ReviewItem key={review.id} review={review} about={getExchangeTitle(review.exchange)} />
+                        ))}
+                    </ul>
                 )}
             </section>
         </div>
@@ -365,14 +272,8 @@ export default function PublicUserProfilePage({
     params: Promise<{ id: string }>;
 }) {
     return (
-        <PageShell width="detail" className="space-y-6">
-            <div>
-                <Link href="/" className="tap text-sm text-brand-600 hover:underline">
-                    ← Volver al Marketplace
-                </Link>
-            </div>
-
-            <Suspense fallback={<DetailSkeleton label="Cargando el perfil…" />}>
+        <PageShell width="list">
+            <Suspense fallback={<HeroDetailSkeleton label="Cargando el perfil…" />}>
                 <PublicProfileContent params={params} />
             </Suspense>
         </PageShell>

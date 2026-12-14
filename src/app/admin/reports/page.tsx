@@ -74,7 +74,7 @@ async function AdminReportsContent({
 
             {resolved === '1' && (
                 <Alert variant="success">
-                    ✓ Denuncia resuelta. Se ha notificado a las personas implicadas.
+                    Denuncia resuelta. Se ha notificado a las personas implicadas.
                 </Alert>
             )}
             {error && (

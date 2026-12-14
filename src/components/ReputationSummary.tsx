@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useTransition } from 'react';
+import { Sparkles } from 'lucide-react';
 import { summarizeProviderReputation } from '@/app/services/[id]/ai-reputation';
 import { MIN_REVIEWS_FOR_AI_SUMMARY } from '@/lib/reputation';
 
@@ -37,10 +38,10 @@ export default function ReputationSummary({
     };
 
     return (
-        <div className="p-4 rounded-xl bg-gradient-to-r from-brand-50/90 to-violet-50/90 border border-brand-100 space-y-2.5">
+        <div className="p-4 rounded-2xl bg-brand-50 border border-brand-100 space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
-                <span className="text-sm font-bold text-brand-950 flex items-center gap-1.5">
-                    <span aria-hidden="true">✨</span> Resumen de opiniones
+                <span className="text-sm font-bold text-brand-950 flex flex-wrap items-center gap-1.5">
+                    <Sparkles aria-hidden="true" className="size-4 shrink-0 text-violet-700" /> Resumen de opiniones
                     <span className="text-xs font-medium text-brand-800">(generado con IA)</span>
                 </span>
 

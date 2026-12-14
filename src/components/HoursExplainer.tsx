@@ -22,9 +22,9 @@ export default function HoursExplainer({ id, label = '¿Cómo funcionan las hora
                 popover="auto"
                 role="dialog"
                 aria-label="Cómo funcionan las horas"
-                className="m-auto w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-xl backdrop:bg-slate-900/30 whitespace-normal"
+                className="m-auto w-[min(22rem,calc(100vw-2rem))] rounded-3xl border border-line bg-white p-5 text-left text-ink shadow-lift backdrop:bg-slate-900/30 whitespace-normal"
             >
-                <span className="block text-base font-bold text-slate-900">⏱️ Cómo funcionan las horas</span>
+                <span className="block text-base font-bold text-slate-900">Cómo funcionan las horas</span>
                 <span role="list" className="mt-3 block space-y-2.5 text-sm text-slate-700">
                     <span role="listitem" className="block">
                         <strong>1. Al pedir un servicio</strong> reservamos sus horas de tu saldo. Siguen siendo tuyas: aparecen como{' '}

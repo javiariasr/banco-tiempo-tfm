@@ -96,7 +96,7 @@ async function AdminDisputesContent({
 
             {resolved === '1' && (
                 <Alert variant="success">
-                    ✓ Disputa resuelta atómicamente. Los saldos y notificaciones se han actualizado.
+                    Disputa resuelta atómicamente. Los saldos y notificaciones se han actualizado.
                 </Alert>
             )}
 

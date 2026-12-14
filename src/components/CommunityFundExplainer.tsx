@@ -38,8 +38,8 @@ export default function CommunityFundExplainer({
         : [];
 
     return (
-        <section id={id} className="scroll-mt-20 rounded-2xl border border-violet-200 bg-violet-50/60 p-5 space-y-3 text-sm text-slate-700">
-            <h2 className="text-base font-bold text-violet-950">💜 ¿Qué es el Fondo Comunitario?</h2>
+        <section id={id} className="scroll-mt-20 rounded-3xl border border-violet-200 bg-violet-50/60 p-5 sm:p-6 space-y-3 text-sm text-slate-700">
+            <h2 className="text-base font-bold text-violet-950">¿Qué es el Fondo Comunitario?</h2>
 
             <p>
                 En un taller, una persona enseña a muchas a la vez. Si cobrara una hora por cada asistente, con un solo

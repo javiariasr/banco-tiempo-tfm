@@ -81,7 +81,7 @@ export default function ProfileForm({
 
                 {saved && (
                     <Alert variant="success">
-                        ✓ Tus cambios se han guardado correctamente.
+                        Tus cambios se han guardado correctamente.
                     </Alert>
                 )}
 

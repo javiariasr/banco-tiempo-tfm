@@ -1,3 +1,4 @@
+import { Flag } from 'lucide-react';
 import { ReportReason } from '@prisma/client';
 import { createReport, type ReportTargetType } from '@/app/reports/actions';
 import { REPORT_DETAILS_MAX, REPORT_REASON_LABELS } from '@/lib/reports';
@@ -19,8 +20,8 @@ export default function ReportButton({
 }) {
     if (alreadyReported) {
         return (
-            <p className="text-xs text-slate-500 text-center">
-                ⚑ Ya has denunciado este contenido. Lo está revisando moderación.
+            <p className="text-xs text-slate-600 text-center">
+                Ya has denunciado este contenido. Lo está revisando moderación.
             </p>
         );
     }
@@ -33,9 +34,10 @@ export default function ReportButton({
             <button
                 type="button"
                 popoverTarget={popoverId}
-                className="tap w-full py-2 text-xs font-medium text-slate-500 hover:text-red-600 cursor-pointer"
+                className="tap w-full py-2 text-xs font-medium text-slate-600 hover:text-red-700 cursor-pointer inline-flex items-center justify-center gap-1.5 align-top"
             >
-                ⚑ Denunciar {what}
+                <Flag aria-hidden="true" className="size-3.5 shrink-0" />
+                Denunciar {what}
             </button>
 
             <div
@@ -43,12 +45,12 @@ export default function ReportButton({
                 popover="auto"
                 role="dialog"
                 aria-label={`Denunciar ${what}`}
-                className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-5 shadow-xl backdrop:bg-slate-900/40"
+                className="m-auto w-[min(26rem,calc(100vw-2rem))] rounded-3xl border border-line bg-white p-5 text-ink shadow-lift backdrop:bg-slate-900/40"
             >
                 <form action={createReport.bind(null, targetType, targetId)} className="space-y-4">
                     <div>
-                        <h2 className="text-base font-bold text-slate-900">⚑ Denunciar {what}</h2>
-                        <p className="text-xs text-slate-500 mt-1">
+                        <h2 className="text-base font-bold text-slate-900">Denunciar {what}</h2>
+                        <p className="text-xs text-slate-600 mt-1">
                             El equipo de moderación lo revisará. Tu denuncia es confidencial: el autor no sabrá
                             quién la ha enviado.
                         </p>
