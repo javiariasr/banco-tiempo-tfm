@@ -76,7 +76,7 @@ export default function ConfirmButton({
         <div
             role="group"
             aria-label="Confirmación"
-            className={`w-full rounded-xl border p-3.5 space-y-3 text-left ${
+            className={`w-full rounded-2xl border p-3.5 space-y-3 text-left ${
                 tone === 'danger'
                     ? 'border-red-200 bg-red-50'
                     : tone === 'primary'
@@ -92,7 +92,7 @@ export default function ConfirmButton({
                     name={name}
                     value={value}
                     pendingLabel={pendingLabel}
-                    className={`tap inline-flex items-center justify-center px-4 py-2 rounded-lg text-sm font-semibold transition cursor-pointer ${CONFIRM[tone]}`}
+                    className={`tap inline-flex items-center justify-center px-4 py-2 rounded-xl text-sm font-semibold transition cursor-pointer ${CONFIRM[tone]}`}
                 >
                     {confirmLabel}
                 </SubmitButton>
@@ -100,7 +100,7 @@ export default function ConfirmButton({
                     type="button"
                     ref={(el) => el?.focus()}
                     onClick={() => setOpen(false)}
-                    className="tap px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 transition cursor-pointer"
+                    className="tap px-4 py-2 rounded-xl text-sm font-semibold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 transition cursor-pointer"
                 >
                     {cancelLabel}
                 </button>

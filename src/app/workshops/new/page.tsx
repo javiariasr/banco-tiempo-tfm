@@ -1,9 +1,9 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import PageShell from '@/components/PageShell';
+import PageHero from '@/components/PageHero';
 import PublishIntentTabs from '@/components/PublishIntentTabs';
 import { HELP_REQUEST_CATEGORIES } from '@/lib/help-requests';
 import WorkshopForm from './WorkshopForm';
@@ -21,17 +21,7 @@ async function FormContent() {
     }
 
     return (
-        <div className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-6">
-            <div>
-                <Link href="/?tab=workshops" className="tap text-sm text-brand-600 hover:underline">
-                    ← Volver a los talleres
-                </Link>
-                <h1 className="text-2xl font-bold text-slate-900 mt-2">Organizar un taller grupal</h1>
-                <p className="text-sm text-slate-500 mt-1">
-                    Enseña algo a varias personas a la vez, en una única sesión con fecha y plazas limitadas.
-                </p>
-            </div>
-
+        <div className="rounded-3xl border border-line bg-white p-5 sm:p-8 shadow-card space-y-6">
             <PublishIntentTabs active="workshop" />
 
             <WorkshopForm categories={HELP_REQUEST_CATEGORIES} />
@@ -41,7 +31,12 @@ async function FormContent() {
 
 export default function NewWorkshopPage() {
     return (
-        <PageShell width="form">
+        <PageShell width="form" className="space-y-6">
+            <PageHero
+                title="Organizar un taller"
+                description="Enseña algo a varias personas a la vez, en una única sesión con fecha y plazas limitadas."
+                back={{ href: '/?tab=workshops', label: 'Volver a los talleres' }}
+            />
             <Suspense fallback={<FormSkeleton />}>
                 <FormContent />
             </Suspense>

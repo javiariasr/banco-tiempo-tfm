@@ -32,7 +32,7 @@ export default function GoogleSignInButton({
             type="button"
             onClick={handleGoogleLogin}
             disabled={loading}
-            className="w-full flex min-h-11 items-center justify-center gap-3 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition disabled:opacity-60 cursor-pointer"
+            className="w-full flex min-h-11 items-center justify-center gap-3 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-700 shadow-2xs hover:bg-slate-50 transition disabled:opacity-60 cursor-pointer"
         >
             <svg className="h-5 w-5" viewBox="0 0 24 24" aria-hidden="true">
                 <path
@@ -52,7 +52,7 @@ export default function GoogleSignInButton({
                     fill="#EA4335"
                 />
             </svg>
-            <span>{loading ? 'Conectando con Google...' : label}</span>
+            <span>{loading ? 'Conectando con Google…' : label}</span>
         </button>
     );
 }

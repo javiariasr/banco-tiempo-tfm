@@ -117,7 +117,7 @@ async function ServiceDetailContent({
         <div className="space-y-6">
             {created === '1' && (
                 <Alert variant="success">
-                    Servicio publicado. Ya aparece en el marketplace; te avisaremos cuando alguien lo solicite.
+                    Servicio publicado. Ya aparece en el catálogo; te avisaremos cuando alguien lo solicite.
                 </Alert>
             )}
             {updated === '1' && (

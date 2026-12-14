@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
+import { ArrowLeft, Gift, GraduationCap, ShieldCheck } from 'lucide-react';
 import Logo from '@/components/Logo';
 import Footer from '@/components/Footer';
 import { connection } from 'next/server';
@@ -15,6 +16,12 @@ const LOGIN_NOTICES: Record<string, string> = {
     'cuenta-borrada': 'Tu cuenta se ha borrado y tus datos personales se han eliminado. Gracias por haber formado parte de ChronoShare.',
     'registro-cancelado': 'No se ha creado ninguna cuenta y no hemos guardado tus datos.',
 };
+
+const BENEFITS = [
+    { icon: Gift, title: '5 h de regalo', text: 'Al crear la cuenta, para tu primer intercambio.' },
+    { icon: ShieldCheck, title: 'Horas protegidas', text: 'Solo se pagan cuando confirmas que el servicio se ha hecho.' },
+    { icon: GraduationCap, title: 'Comunidad universitaria y vecinal', text: 'Filtra por tu universidad o tu campus.' },
+];
 
 async function LoginContent({
     searchParams,
@@ -52,45 +59,39 @@ export default function LoginPage({
 }) {
     return (
         <div className="min-h-screen flex flex-col bg-canvas">
-            <main id="main" tabIndex={-1} className="flex-1 min-h-svh px-4 py-10 lg:py-16">
-                <div className="mx-auto w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 items-center">
-                    {/* Propuesta de valor: qué se obtiene al entrar (Hito 5, L-01) */}
-                    <div className="space-y-5 text-center lg:text-left">
-                        <Link href="/" className="tap text-2xl font-extrabold text-brand-600 tracking-tight">
-                            <Logo size="lg" />
+            <main id="main" tabIndex={-1} className="flex-1 min-h-svh px-4 py-6 sm:py-10 lg:py-16">
+                <div className="mx-auto w-full max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-12 items-center lg:items-start">
+                    {/* Propuesta de valor: qué se obtiene al entrar (Hito 5, L-01). En móvil,
+                        solo la marca y la frase, para que el formulario se vea sin bajar */}
+                    <section className="hero-surface rounded-3xl p-5 text-center text-white sm:p-8 lg:p-12 lg:text-left">
+                        <Link href="/" className="tap inline-flex rounded-2xl bg-white px-4 py-2">
+                            <Logo />
                         </Link>
-                        <p className="text-lg lg:text-2xl font-bold text-slate-900 lg:leading-snug">
+                        <p className="mt-4 text-balance text-xl font-extrabold leading-tight tracking-tight sm:text-3xl lg:mt-8 lg:text-4xl lg:leading-[1.15]">
                             Enseña lo que sabes y aprende lo que necesitas, pagando con tiempo.
                         </p>
-                        <ul className="hidden lg:block space-y-3 text-slate-700">
-                            <li className="flex gap-3">
-                                <span aria-hidden="true">🎁</span>
-                                <span>
-                                    <strong>5 h de regalo</strong> al crear la cuenta, para tu primer intercambio.
-                                </span>
-                            </li>
-                            <li className="flex gap-3">
-                                <span aria-hidden="true">🔒</span>
-                                <span>
-                                    <strong>Horas protegidas:</strong> solo se pagan cuando confirmas que el servicio se ha hecho.
-                                </span>
-                            </li>
-                            <li className="flex gap-3">
-                                <span aria-hidden="true">🎓</span>
-                                <span>
-                                    <strong>Comunidad universitaria y vecinal:</strong> filtra por tu universidad o tu campus.
-                                </span>
-                            </li>
+                        <ul className="mt-8 hidden space-y-4 lg:block">
+                            {BENEFITS.map(({ icon: Icon, title, text }) => (
+                                <li key={title} className="flex gap-3">
+                                    <span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-xl bg-ink/25 ring-1 ring-white/30">
+                                        <Icon className="size-5" />
+                                    </span>
+                                    <span>
+                                        <strong className="block">{title}</strong>
+                                        {text}
+                                    </span>
+                                </li>
+                            ))}
                         </ul>
-                    </div>
+                    </section>
 
                     <div className="flex flex-col items-center">
                         <Suspense fallback={<FormSkeleton label="Cargando el acceso…" />}>
                             <LoginContent searchParams={searchParams} />
                         </Suspense>
 
-                        <Link href="/" className="tap mt-6 text-sm font-medium text-slate-600 hover:text-brand-600 transition">
-                            ← Volver al marketplace
+                        <Link href="/" className="tap mt-6 inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-brand-700 transition">
+                            <ArrowLeft aria-hidden="true" className="size-4 shrink-0" /> Volver al catálogo
                         </Link>
                     </div>
                 </div>

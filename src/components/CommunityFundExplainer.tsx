@@ -39,7 +39,7 @@ export default function CommunityFundExplainer({
 
     return (
         <section id={id} className="scroll-mt-20 rounded-3xl border border-violet-200 bg-violet-50/60 p-5 sm:p-6 space-y-3 text-sm text-slate-700">
-            <h2 className="text-base font-bold text-violet-950">¿Qué es el Fondo Comunitario?</h2>
+            <h2 className="text-lg font-bold tracking-tight text-violet-950">¿Qué es el Fondo Comunitario?</h2>
 
             <p>
                 En un taller, una persona enseña a muchas a la vez. Si cobrara una hora por cada asistente, con un solo
@@ -63,7 +63,7 @@ export default function CommunityFundExplainer({
                     </li>
                     <li>
                         Por ahora el fondo solo acumula horas. Su saldo es público en{' '}
-                        <Link href="/impact#fondo-comunitario" className="text-brand-600 hover:underline">
+                        <Link href="/impact#fondo-comunitario" className="text-brand-700 underline">
                             Impacto
                         </Link>
                         .
@@ -77,7 +77,7 @@ export default function CommunityFundExplainer({
                         En este taller ({formatHours(durationHours)} por asistente):
                     </p>
                     <div className="overflow-x-auto -mx-1">
-                        <table className="w-full text-xs bg-white rounded-lg overflow-hidden">
+                        <table className="w-full text-xs bg-white rounded-xl overflow-hidden">
                             <thead className="bg-violet-100/70 text-violet-950">
                                 <tr>
                                     <th className="text-left font-semibold px-2.5 py-2">Asistentes</th>

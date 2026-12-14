@@ -5,6 +5,8 @@ import { connection } from 'next/server';
 import { BadgeCheck, Info, ShieldCheck, XCircle } from 'lucide-react';
 import { prisma } from '@/lib/prisma';
 import PageShell from '@/components/PageShell';
+import Chip from '@/components/ui/Chip';
+import { buttonClass } from '@/components/ui/button';
 import { DetailSkeleton } from '@/components/Skeletons';
 import { normalizeVerificationCode, type CategoryLine } from '@/lib/certificates';
 import { formatHours, formatRating } from '@/lib/format';
@@ -30,18 +32,18 @@ async function VerifyResult({ params }: { params: Promise<{ code: string }> }) {
 
     if (!certificate) {
         return (
-            <section className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-3">
-                <p className="flex items-center gap-2 text-sm font-semibold text-red-700">
-                    <XCircle aria-hidden="true" className="size-5" />
+            <section className="rounded-3xl border border-line bg-white p-5 sm:p-8 shadow-card space-y-3">
+                <p className="flex items-center gap-3 rounded-2xl border border-red-200 bg-red-50 p-3.5 text-sm font-semibold text-red-800">
+                    <XCircle aria-hidden="true" className="size-6 shrink-0" />
                     No verificado
                 </p>
-                <h1 className="text-2xl font-bold text-slate-900">No existe ningún certificado con este código</h1>
+                <h1 className="text-balance text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">No existe ningún certificado con este código</h1>
                 <p className="text-sm text-slate-700">
                     Revisa que esté bien escrito (<span className="font-mono break-all">{code || '—'}</span>). Si es
                     correcto, el certificado no lo ha emitido ChronoShare o se ha retirado porque su titular borró la
                     cuenta.
                 </p>
-                <Link href="/verify" className="tap inline-block text-sm font-medium text-brand-700 hover:underline">
+                <Link href="/verify" className={buttonClass('secondary')}>
                     Probar con otro código
                 </Link>
             </section>
@@ -55,19 +57,18 @@ async function VerifyResult({ params }: { params: Promise<{ code: string }> }) {
     const affiliation = [certificate.snapshotUniversity, certificate.snapshotCenter].filter(Boolean).join(' · ');
 
     return (
-        <section className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-6">
-            <div className="space-y-2">
-                <p className="flex items-center gap-2 text-sm font-semibold text-emerald-800">
-                    <ShieldCheck aria-hidden="true" className="size-5" />
+        <section className="rounded-3xl border border-line bg-white p-5 sm:p-8 shadow-card space-y-6">
+            <div className="space-y-3">
+                <p className="flex items-center gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-semibold text-emerald-800">
+                    <ShieldCheck aria-hidden="true" className="size-6 shrink-0" />
                     Certificado auténtico, emitido por ChronoShare el {issued}
                 </p>
-                <h1 className="text-2xl font-bold text-slate-900">{certificate.snapshotName}</h1>
+                <h1 className="text-balance text-2xl font-extrabold tracking-tight text-ink sm:text-3xl">{certificate.snapshotName}</h1>
                 {affiliation && <p className="text-sm text-slate-600">{affiliation}</p>}
                 {certificate.isVerifiedStudent && (
-                    <p className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-800 border border-emerald-200">
-                        <BadgeCheck aria-hidden="true" className="size-3.5" />
+                    <Chip tone="emerald" icon={BadgeCheck}>
                         Campus verificado
-                    </p>
+                    </Chip>
                 )}
                 <p className="font-mono text-xs text-slate-600">{certificate.verificationCode}</p>
             </div>
@@ -82,15 +83,15 @@ async function VerifyResult({ params }: { params: Promise<{ code: string }> }) {
                     ],
                     [String(certificate.inPersonVerifiedCount), 'confirmadas en persona'],
                 ].map(([value, label]) => (
-                    <div key={label} className="rounded-xl border border-slate-200 p-3">
+                    <div key={label} className="flex flex-col-reverse justify-end rounded-2xl border border-line bg-slate-50 p-4">
                         <dt className="text-xs text-slate-600">{label}</dt>
-                        <dd className="text-lg font-bold text-brand-700">{value}</dd>
+                        <dd className="text-xl font-extrabold tracking-tight text-brand-700">{value}</dd>
                     </div>
                 ))}
             </dl>
 
             <div className="space-y-2">
-                <h2 className="text-base font-bold text-slate-900">Horas por área</h2>
+                <h2 className="text-lg font-bold tracking-tight text-ink">Horas por área</h2>
                 <table className="w-full text-sm text-left">
                     <thead>
                         <tr className="border-b border-slate-200 text-slate-600">

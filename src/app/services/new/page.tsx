@@ -1,9 +1,9 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import PageShell from '@/components/PageShell';
+import PageHero from '@/components/PageHero';
 import PublishIntentTabs from '@/components/PublishIntentTabs';
 import NewServiceForm from './NewServiceForm';
 import { FormSkeleton } from '@/components/Skeletons';
@@ -43,17 +43,7 @@ async function FormContent({ searchParams }: { searchParams: Promise<PrefillPara
     const { values, prefilled } = prefillValues(await searchParams);
 
     return (
-        <div className="bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-6">
-            <div>
-                <Link href="/" className="tap text-sm text-brand-600 hover:underline">
-                    ← Volver al catálogo
-                </Link>
-                <h1 className="text-2xl font-bold text-slate-900 mt-2">Publicar un nuevo servicio</h1>
-                <p className="text-sm text-slate-500 mt-1">
-                    Ofrece tus conocimientos o ayuda a la comunidad y gana horas en tu monedero.
-                </p>
-            </div>
-
+        <div className="rounded-3xl border border-line bg-white p-5 sm:p-8 shadow-card space-y-6">
             <PublishIntentTabs active="offer" />
 
             {prefilled && (
@@ -69,7 +59,12 @@ async function FormContent({ searchParams }: { searchParams: Promise<PrefillPara
 
 export default function NewServicePage({ searchParams }: { searchParams: Promise<PrefillParams> }) {
     return (
-        <PageShell width="detail">
+        <PageShell width="detail" className="space-y-6">
+            <PageHero
+                title="Publicar un servicio"
+                description="Ofrece tus conocimientos o tu ayuda a la comunidad y gana horas para gastar en lo que necesites."
+                back={{ href: '/', label: 'Volver al catálogo' }}
+            />
             <Suspense fallback={<FormSkeleton />}>
                 <FormContent searchParams={searchParams} />
             </Suspense>

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Scale, type LucideIcon } from 'lucide-react';
+import { Scale, type LucideIcon } from 'lucide-react';
+import HeroBackLink from '@/components/HeroBackLink';
 import Avatar from '@/components/ui/Avatar';
 import { formatNumber } from '@/lib/format';
 
@@ -34,15 +35,7 @@ export default function DetailHero({
         <section className="hero-surface rounded-3xl p-5 text-white sm:p-8 lg:p-12">
             <div className={`grid items-center gap-6 lg:gap-12 ${action ? 'lg:grid-cols-[1.4fr_1fr]' : ''}`}>
                 <div className="min-w-0">
-                    <Link
-                        href={backHref}
-                        className="tap group inline-flex items-center gap-2 rounded-full bg-ink/25 py-1 pl-1.5 pr-3.5 text-xs font-semibold ring-1 ring-white/30 transition hover:bg-white hover:text-brand-700"
-                    >
-                        <span aria-hidden="true" className="grid size-6 place-items-center rounded-full bg-white text-brand-700">
-                            <ArrowLeft className="size-3.5" />
-                        </span>
-                        {backLabel}
-                    </Link>
+                    <HeroBackLink href={backHref} label={backLabel} />
                     {chips && <div className="mt-5 flex flex-wrap items-center gap-2 lg:mt-7">{chips}</div>}
                     <h1 className={`${chips ? 'mt-3 lg:mt-4' : 'mt-5 lg:mt-7'} text-balance break-words text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]`}>
                         {title}

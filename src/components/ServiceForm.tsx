@@ -2,8 +2,10 @@
 
 import { useActionState, useRef, useState, useTransition } from 'react';
 import Link from 'next/link';
+import { ChevronDown, Lightbulb, Sparkles } from 'lucide-react';
 import Alert from '@/components/Alert';
 import SubmitButton from '@/components/SubmitButton';
+import { buttonClass } from '@/components/ui/button';
 import CardHeader from '@/components/CardHeader';
 import { CharCount, FieldError, ModalityField, describedBy as fieldDescribedBy, fieldClass as inputClass, useFocusFirstError, submitWithoutReset } from '@/components/FormField';
 import { formatHours } from '@/lib/format';
@@ -61,7 +63,7 @@ export default function ServiceForm({ action, initialValues, submitLabel, pendin
 
                 <form ref={formRef} onSubmit={submitWithoutReset(formAction)} className="space-y-5" noValidate={false}>
                     <div>
-                        <label htmlFor="service-title" className="block text-sm font-medium text-slate-700">
+                        <label htmlFor="service-title" className="block text-sm font-semibold text-slate-800">
                             Título del servicio
                         </label>
                         <input
@@ -83,7 +85,7 @@ export default function ServiceForm({ action, initialValues, submitLabel, pendin
                     </div>
 
                     <div>
-                        <label htmlFor="service-description" className="block text-sm font-medium text-slate-700">
+                        <label htmlFor="service-description" className="block text-sm font-semibold text-slate-800">
                             Descripción detallada
                         </label>
                         <textarea
@@ -111,7 +113,7 @@ export default function ServiceForm({ action, initialValues, submitLabel, pendin
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
-                            <label htmlFor="service-category" className="block text-sm font-medium text-slate-700">
+                            <label htmlFor="service-category" className="block text-sm font-semibold text-slate-800">
                                 Categoría
                             </label>
                             <select
@@ -133,7 +135,7 @@ export default function ServiceForm({ action, initialValues, submitLabel, pendin
                         </div>
 
                         <div>
-                            <label htmlFor="service-hoursCost" className="block text-sm font-medium text-slate-700">
+                            <label htmlFor="service-hoursCost" className="block text-sm font-semibold text-slate-800">
                                 Duración (y coste en horas)
                             </label>
                             <select
@@ -166,14 +168,14 @@ export default function ServiceForm({ action, initialValues, submitLabel, pendin
                     <div className="pt-2 flex items-center justify-end gap-3">
                         <Link
                             href={cancelHref}
-                            className="tap px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+                            className={buttonClass('secondary')}
                         >
                             Cancelar
                         </Link>
                         <SubmitButton
                             pending={isPending}
                             pendingLabel={pendingLabel}
-                            className="tap bg-brand-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand-700 transition cursor-pointer"
+                            className={buttonClass('cta', 'md', 'px-6')}
                         >
                             {submitLabel}
                         </SubmitButton>
@@ -184,20 +186,20 @@ export default function ServiceForm({ action, initialValues, submitLabel, pendin
             {/* Vista previa en vivo de la tarjeta del catálogo, con la misma cabecera
                 (Hito 5, N-02). Solo en escritorio, donde cabe al lado. */}
             <aside aria-label="Vista previa del anuncio" className="hidden lg:block sticky top-24 space-y-3">
-                <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">Así se verá en el catálogo</p>
-                <div className="bg-white rounded-2xl border border-line p-5 shadow-card">
+                <p className="text-xs font-bold uppercase tracking-wider text-slate-600">Así se verá en el catálogo</p>
+                <div className="rounded-2xl border border-line bg-white p-5 shadow-card">
                     <CardHeader
                         category={values.category}
                         modality={values.modality}
                         title={values.title.trim() || 'Título de tu servicio'}
                         description={values.description.trim() || 'Aquí aparecerá el principio de la descripción.'}
                         price={formatHours(Number(values.hoursCost) || 0)}
-                        priceClass="bg-slate-900 text-white"
+                        priceClass="bg-ink text-white"
                     />
                 </div>
-                <p className="text-xs text-slate-600">
-                    <span aria-hidden="true">💡 </span>La mayoría de servicios cuestan entre 1 y 2 h. Piensa en lo que
-                    dura de verdad una sesión.
+                <p className="flex gap-2 text-xs text-slate-600">
+                    <Lightbulb aria-hidden="true" className="size-4 shrink-0 text-amber-700" />
+                    <span>La mayoría de servicios cuestan entre 1 y 2 h. Piensa en lo que dura de verdad una sesión.</span>
                 </p>
             </aside>
         </div>
@@ -232,27 +234,19 @@ function Assistant({ onFill }: { onFill: (data: Partial<ServiceFormValues>) => v
 
     return (
         // Plegado: es un atajo, no el camino principal (Hito 5, N-01)
-        <details className="group rounded-xl border border-brand-200/80 bg-brand-50/60">
-            <summary className="tap flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-brand-950 [&::-webkit-details-marker]:hidden">
-                <span>
-                    <span aria-hidden="true">✨ </span>¿Te ayudo a redactarlo?{' '}
-                    <span className="font-normal text-brand-800">Descríbelo en una frase</span>
+        <details className="group rounded-2xl border border-violet-200 bg-violet-50/60">
+            <summary className="tap flex cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-violet-950 [&::-webkit-details-marker]:hidden">
+                <span className="flex items-start gap-2">
+                    <Sparkles aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-violet-700" />
+                    <span>
+                        ¿Te ayudo a redactarlo?{' '}
+                        <span className="font-normal text-violet-900">Descríbelo en una frase</span>
+                    </span>
                 </span>
-                <svg
-                    aria-hidden="true"
-                    viewBox="0 0 20 20"
-                    fill="currentColor"
-                    className="size-4 shrink-0 transition-transform group-open:rotate-180"
-                >
-                    <path
-                        fillRule="evenodd"
-                        d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z"
-                        clipRule="evenodd"
-                    />
-                </svg>
+                <ChevronDown aria-hidden="true" className="size-4 shrink-0 transition-transform group-open:rotate-180" />
             </summary>
             <div className="space-y-3 px-4 pb-4">
-                <p className="text-xs text-brand-900">
+                <p className="text-xs text-violet-950">
                     La IA redactará el título y la descripción, y sugerirá la categoría y la duración. Después puedes
                     cambiar lo que quieras.
                 </p>
@@ -267,15 +261,16 @@ function Assistant({ onFill }: { onFill: (data: Partial<ServiceFormValues>) => v
                         value={idea}
                         onChange={(e) => setIdea(e.target.value)}
                         placeholder="Ej. Puedo ayudar a preparar el examen de cálculo o arreglar bicis..."
-                        className="flex-1 rounded-lg border border-brand-200 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                        className="min-h-11 flex-1 rounded-xl border border-violet-200 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                     />
                     <button
                         type="button"
                         onClick={handleGenerate}
                         disabled={isGenerating || !idea.trim()}
-                        className="tap bg-brand-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-brand-700 disabled:opacity-50 transition cursor-pointer whitespace-nowrap"
+                        className={buttonClass('primary', 'md', 'whitespace-nowrap disabled:opacity-50')}
                     >
-                        {isGenerating ? '✨ Redactando...' : '✨ Autocompletar'}
+                        <Sparkles aria-hidden="true" className="size-4 shrink-0" />
+                        {isGenerating ? 'Redactando…' : 'Autocompletar'}
                     </button>
                 </div>
 

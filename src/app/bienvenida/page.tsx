@@ -9,6 +9,7 @@ import Footer from '@/components/Footer';
 import Alert from '@/components/Alert';
 import SubmitButton from '@/components/SubmitButton';
 import PrivacyConsent from '@/components/PrivacyConsent';
+import { buttonClass } from '@/components/ui/button';
 import { FormSkeleton } from '@/components/Skeletons';
 import { acceptWelcome, declineWelcome } from './actions';
 
@@ -39,9 +40,9 @@ async function WelcomeContent({ searchParams }: { searchParams: Promise<{ error?
     const firstName = fullName.split(' ')[0];
 
     return (
-        <div className="w-full max-w-md bg-white rounded-2xl border border-line p-6 sm:p-8 shadow-card space-y-5">
+        <div className="w-full max-w-md rounded-3xl border border-line bg-white p-5 sm:p-8 shadow-lift space-y-5">
             <div className="space-y-2">
-                <h1 className="text-xl font-bold text-slate-900">
+                <h1 className="text-balance text-2xl font-extrabold tracking-tight text-ink">
                     Te damos la bienvenida{firstName ? `, ${firstName}` : ''}
                 </h1>
                 <p className="text-sm text-slate-700">
@@ -56,7 +57,7 @@ async function WelcomeContent({ searchParams }: { searchParams: Promise<{ error?
                 <PrivacyConsent id="welcome-privacy" />
                 <SubmitButton
                     pendingLabel="Creando tu cuenta…"
-                    className="tap w-full bg-brand-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-brand-700 transition cursor-pointer"
+                    className={buttonClass('cta', 'lg', 'w-full')}
                 >
                     Crear mi cuenta y recibir 5 h
                 </SubmitButton>

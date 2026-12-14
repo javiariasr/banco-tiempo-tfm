@@ -49,7 +49,7 @@ export default function ReportButton({
             >
                 <form action={createReport.bind(null, targetType, targetId)} className="space-y-4">
                     <div>
-                        <h2 className="text-base font-bold text-slate-900">Denunciar {what}</h2>
+                        <h2 className="text-lg font-bold tracking-tight text-ink">Denunciar {what}</h2>
                         <p className="text-xs text-slate-600 mt-1">
                             El equipo de moderación lo revisará. Tu denuncia es confidencial: el autor no sabrá
                             quién la ha enviado.
@@ -61,7 +61,7 @@ export default function ReportButton({
                         {Object.values(ReportReason).map((reason, i) => (
                             <label
                                 key={reason}
-                                className="flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-2.5 text-sm text-slate-700 has-checked:border-brand-400 has-checked:bg-brand-50 cursor-pointer"
+                                className="flex items-center gap-3 rounded-xl border border-slate-200 px-3 py-2.5 text-sm text-slate-700 has-checked:border-brand-400 has-checked:bg-brand-50 cursor-pointer"
                             >
                                 <input type="radio" name="reason" value={reason} required defaultChecked={i === 0} className="size-4" />
                                 {REPORT_REASON_LABELS[reason]}
@@ -76,7 +76,7 @@ export default function ReportButton({
                             rows={3}
                             maxLength={REPORT_DETAILS_MAX}
                             placeholder="Cuéntanos qué ocurre..."
-                            className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
+                            className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                         />
                     </label>
 
@@ -85,13 +85,13 @@ export default function ReportButton({
                             type="button"
                             popoverTarget={popoverId}
                             popoverTargetAction="hide"
-                            className="tap flex-1 py-2.5 rounded-lg border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                            className="tap flex-1 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
                         >
                             Cancelar
                         </button>
                         <SubmitButton
                             pendingLabel="Enviando…"
-                            className="tap flex-1 py-2.5 rounded-lg bg-red-600 text-white text-sm font-semibold hover:bg-red-700 cursor-pointer"
+                            className="tap flex-1 py-2.5 rounded-xl bg-red-600 text-white text-sm font-semibold hover:bg-red-700 cursor-pointer"
                         >
                             Enviar denuncia
                         </SubmitButton>

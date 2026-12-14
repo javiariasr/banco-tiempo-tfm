@@ -2,8 +2,10 @@
 
 import { useEffect } from 'react';
 import Link from 'next/link';
+import { TriangleAlert } from 'lucide-react';
 import Logo from '@/components/Logo';
 import Footer from '@/components/Footer';
+import { buttonClass } from '@/components/ui/button';
 
 /**
  * Página de error en castellano (Hito 5, G-06). Sustituye al mensaje por
@@ -27,29 +29,29 @@ export default function Error({ error, retry }: { error: unknown; retry: () => v
                 </div>
             </header>
             <main id="main" tabIndex={-1} className="flex-1 min-h-[calc(100svh-4rem)] px-4 py-16">
-                <div className="max-w-md mx-auto text-center space-y-4">
-                    <p className="text-5xl" aria-hidden="true">
-                        ⚠️
-                    </p>
-                    <h1 className="text-2xl font-bold text-slate-900">Algo ha fallado</h1>
+                <div className="max-w-md mx-auto rounded-3xl border border-line bg-white p-6 sm:p-10 shadow-card text-center space-y-4">
+                    <span aria-hidden="true" className="mx-auto grid size-16 place-items-center rounded-2xl bg-amber-50 text-amber-700">
+                        <TriangleAlert className="size-8" />
+                    </span>
+                    <h1 className="text-2xl font-extrabold tracking-tight text-ink">Algo ha fallado</h1>
                     <p className="text-sm text-slate-600">
                         No hemos podido cargar esta página. Prueba de nuevo en unos segundos; si el problema
-                        continúa, vuelve al marketplace.
+                        continúa, vuelve al catálogo.
                     </p>
-                    {digest && <p className="text-xs text-slate-500">Código del error: {digest}</p>}
+                    {digest && <p className="text-xs text-slate-600">Código del error: {digest}</p>}
                     <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
                         <button
                             type="button"
                             onClick={() => retry()}
-                            className="tap bg-brand-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand-700 transition cursor-pointer"
+                            className={buttonClass('primary')}
                         >
                             Reintentar
                         </button>
                         <Link
                             href="/"
-                            className="tap border border-slate-300 bg-white text-slate-800 px-5 py-2.5 rounded-xl text-sm font-semibold hover:bg-slate-50 transition"
+                            className={buttonClass('secondary')}
                         >
-                            Volver al marketplace
+                            Volver al catálogo
                         </Link>
                     </div>
                 </div>

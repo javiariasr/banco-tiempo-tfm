@@ -4,6 +4,7 @@ import { useActionState, useRef, useState } from 'react';
 import Link from 'next/link';
 import Alert from '@/components/Alert';
 import SubmitButton from '@/components/SubmitButton';
+import { buttonClass } from '@/components/ui/button';
 import { CharCount, FieldError, ModalityField, describedBy, fieldClass, useFocusFirstError, submitWithoutReset } from '@/components/FormField';
 import { formatHours } from '@/lib/format';
 import { HELP_REQUEST_CATEGORIES, HELP_REQUEST_HOURS_OPTIONS } from '@/lib/help-requests';
@@ -44,7 +45,7 @@ export default function HelpRequestForm({ availableHours }: { availableHours: nu
 
             <form ref={formRef} onSubmit={submitWithoutReset(formAction)} className="space-y-5">
                 <div>
-                    <label htmlFor="help-title" className="block text-sm font-medium text-slate-700">
+                    <label htmlFor="help-title" className="block text-sm font-semibold text-slate-800">
                         ¿Qué necesitas?
                     </label>
                     <input
@@ -65,7 +66,7 @@ export default function HelpRequestForm({ availableHours }: { availableHours: nu
                 </div>
 
                 <div>
-                    <label htmlFor="help-description" className="block text-sm font-medium text-slate-700">
+                    <label htmlFor="help-description" className="block text-sm font-semibold text-slate-800">
                         Descripción
                     </label>
                     <textarea
@@ -92,7 +93,7 @@ export default function HelpRequestForm({ availableHours }: { availableHours: nu
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
-                        <label htmlFor="help-category" className="block text-sm font-medium text-slate-700">
+                        <label htmlFor="help-category" className="block text-sm font-semibold text-slate-800">
                             Categoría
                         </label>
                         <select
@@ -113,7 +114,7 @@ export default function HelpRequestForm({ availableHours }: { availableHours: nu
                     </div>
 
                     <div>
-                        <label htmlFor="help-hoursOffered" className="block text-sm font-medium text-slate-700">
+                        <label htmlFor="help-hoursOffered" className="block text-sm font-semibold text-slate-800">
                             Horas que ofreces
                         </label>
                         <select
@@ -145,14 +146,14 @@ export default function HelpRequestForm({ availableHours }: { availableHours: nu
                 <div className="pt-2 flex items-center justify-end gap-3">
                     <Link
                         href="/?tab=requests"
-                        className="tap px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+                        className={buttonClass('secondary')}
                     >
                         Cancelar
                     </Link>
                     <SubmitButton
                         pending={isPending}
                         pendingLabel="Publicando…"
-                        className="tap bg-brand-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-brand-700 transition cursor-pointer"
+                        className={buttonClass('cta', 'md', 'px-6')}
                     >
                         Publicar petición
                     </SubmitButton>

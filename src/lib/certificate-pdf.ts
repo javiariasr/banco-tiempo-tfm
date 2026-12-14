@@ -1,5 +1,6 @@
 import { PDFDocument, StandardFonts, rgb, type PDFFont, type PDFPage } from 'pdf-lib';
 import QRCode from 'qrcode';
+import { CERTIFICATE_LOGO_PNG } from '@/lib/certificate-logo';
 import type { CategoryLine } from '@/lib/certificates';
 import { formatHours, formatRating } from '@/lib/format';
 
@@ -28,9 +29,11 @@ export interface CertificatePdfData {
 }
 
 const BRAND = rgb(0.145, 0.388, 0.922); // brand-600
-const SLATE_900 = rgb(0.06, 0.09, 0.16);
+const VIOLET = rgb(0.486, 0.227, 0.929); // violet-600, el otro extremo del degradado
+const PANEL = rgb(0.973, 0.976, 0.992); // canvas
+const SLATE_900 = rgb(0.059, 0.09, 0.165); // ink
 const SLATE_600 = rgb(0.28, 0.33, 0.41);
-const SLATE_200 = rgb(0.89, 0.91, 0.94);
+const SLATE_200 = rgb(0.914, 0.925, 0.953); // line
 const EMERALD = rgb(0.02, 0.47, 0.34); // emerald-700
 
 const A4 = { w: 595.28, h: 841.89 };
@@ -57,6 +60,23 @@ function text(page: PDFPage, value: string, x: number, y: number, font: PDFFont,
     page.drawText(value, { x, y, font, size, color });
 }
 
+/** Franja con el degradado de la marca: pdf-lib no los dibuja, así que se pinta a tramos */
+function gradientBand(page: PDFPage, x: number, y: number, width: number, height: number) {
+    const steps = 120;
+    const step = width / steps;
+    for (let i = 0; i < steps; i++) {
+        const t = i / (steps - 1);
+        const mix = (a: number, b: number) => a + (b - a) * t;
+        page.drawRectangle({
+            x: x + i * step,
+            y,
+            width: step + 0.5, // solape para que no se vean líneas entre tramos
+            height,
+            color: rgb(mix(BRAND.red, VIOLET.red), mix(BRAND.green, VIOLET.green), mix(BRAND.blue, VIOLET.blue)),
+        });
+    }
+}
+
 export async function buildCertificatePdf(data: CertificatePdfData): Promise<Uint8Array> {
     const pdf = await PDFDocument.create();
     pdf.setTitle(`Pasaporte de Competencias — ${data.snapshotName}`);
@@ -72,16 +92,21 @@ export async function buildCertificatePdf(data: CertificatePdfData): Promise<Uin
     const dateLabel = new Intl.DateTimeFormat('es-ES', { dateStyle: 'long', timeZone: 'Europe/Madrid' }).format(data.issuedAt);
 
     // Cabecera
-    page.drawRectangle({ x: 0, y: A4.h - 8, width: A4.w, height: 8, color: BRAND });
+    gradientBand(page, 0, A4.h - 10, A4.w, 10);
     let y = A4.h - MARGIN - 4;
-    text(page, 'ChronoShare', MARGIN, y, bold, 20, BRAND);
-    text(page, 'Banco de Tiempo Universitario', MARGIN, y - 16, regular, 10, SLATE_600);
+    const logo = await pdf.embedPng(CERTIFICATE_LOGO_PNG);
+    const logoW = 44;
+    page.drawImage(logo, { x: MARGIN, y: y - 20, width: logoW, height: (logoW * logo.height) / logo.width });
+    const brandX = MARGIN + logoW + 10;
+    text(page, 'Chrono', brandX, y, bold, 20);
+    text(page, 'Share', brandX + bold.widthOfTextAtSize('Chrono', 20), y, bold, 20, VIOLET);
+    text(page, 'Banco de Tiempo Universitario', brandX, y - 16, regular, 10, SLATE_600);
     const codeWidth = bold.widthOfTextAtSize(data.verificationCode, 10);
     text(page, 'Código de verificación', A4.w - MARGIN - regular.widthOfTextAtSize('Código de verificación', 8), y + 2, regular, 8, SLATE_600);
     text(page, data.verificationCode, A4.w - MARGIN - codeWidth, y - 12, bold, 10);
 
     y -= 70;
-    text(page, 'PASAPORTE DE COMPETENCIAS', MARGIN, y, bold, 11, SLATE_600);
+    text(page, 'PASAPORTE DE COMPETENCIAS', MARGIN, y, bold, 11, BRAND);
     y -= 30;
     text(page, 'Se certifica que', MARGIN, y, regular, 11, SLATE_600);
     y -= 30;
@@ -128,7 +153,7 @@ export async function buildCertificatePdf(data: CertificatePdfData): Promise<Uin
     const boxW = (width - gap * 3) / 4;
     boxes.forEach(([value, label], i) => {
         const x = MARGIN + i * (boxW + gap);
-        page.drawRectangle({ x, y: y - 52, width: boxW, height: 58, borderColor: SLATE_200, borderWidth: 1 });
+        page.drawRectangle({ x, y: y - 52, width: boxW, height: 58, color: PANEL, borderColor: SLATE_200, borderWidth: 1 });
         text(page, value, x + 10, y - 22, bold, 16, BRAND);
         text(page, label, x + 10, y - 40, regular, 8.5, SLATE_600);
     });

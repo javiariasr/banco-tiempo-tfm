@@ -95,13 +95,13 @@ export function ModalityField({
 }) {
     return (
         <fieldset aria-describedby={error ? `${prefix}-modality-error` : undefined}>
-            <legend className="block text-sm font-medium text-slate-700 mb-2">Modalidad</legend>
+            <legend className="block text-sm font-semibold text-slate-800 mb-2">Modalidad</legend>
             <div className="grid grid-cols-2 gap-3">
                 {MODALITY_OPTIONS.map((opt) => (
                     <label
                         key={opt.value}
                         className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer hover:bg-slate-50 ${
-                            value === opt.value ? 'border-brand-400 bg-brand-50/50' : 'border-slate-200'
+                            value === opt.value ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500' : 'border-slate-200'
                         }`}
                     >
                         <input
@@ -110,7 +110,7 @@ export function ModalityField({
                             value={opt.value}
                             checked={value === opt.value}
                             onChange={() => onChange(opt.value)}
-                            className="text-brand-600 focus:ring-brand-500"
+                            className="size-4 shrink-0 accent-brand-600"
                         />
                         <span className="whitespace-nowrap text-sm font-medium text-slate-800">
                             <ModalityLabel modality={opt.value} />
