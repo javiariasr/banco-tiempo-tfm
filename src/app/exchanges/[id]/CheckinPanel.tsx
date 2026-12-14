@@ -2,6 +2,7 @@
 
 import { useActionState, useEffect, useRef, useState } from 'react';
 import { MapPin, QrCode, RefreshCw } from 'lucide-react';
+import { buttonClass } from '@/components/ui/button';
 import Alert from '@/components/Alert';
 import ConfirmButton from '@/components/ConfirmButton';
 import SubmitButton from '@/components/SubmitButton';
@@ -38,9 +39,9 @@ export function ProviderCheckin({ exchangeId, otherName }: { exchangeId: string;
     return (
         <section
             aria-labelledby="checkin-title"
-            className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3"
+            className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 sm:p-5 space-y-3"
         >
-            <h2 id="checkin-title" className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <h2 id="checkin-title" className="flex items-center gap-2 text-base font-bold tracking-tight text-ink">
                 <MapPin aria-hidden="true" className="size-4 text-emerald-700" />
                 Cierre presencial rápido
             </h2>
@@ -55,7 +56,7 @@ export function ProviderCheckin({ exchangeId, otherName }: { exchangeId: string;
                     <form action={formAction}>
                         <SubmitButton
                             pendingLabel="Generando…"
-                            className="tap inline-flex items-center gap-2 bg-emerald-700 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-emerald-800 transition cursor-pointer"
+                            className={buttonClass('success')}
                         >
                             <QrCode aria-hidden="true" className="size-4" />
                             Mostrar QR de cierre
@@ -92,14 +93,14 @@ export function ProviderCheckin({ exchangeId, otherName }: { exchangeId: string;
                                 await navigator.clipboard.writeText(state.url);
                                 setCopied(true);
                             }}
-                            className="tap px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 cursor-pointer"
+                            className={buttonClass('secondary')}
                         >
                             {copied ? 'Enlace copiado' : 'Copiar enlace'}
                         </button>
                         <form action={formAction}>
                             <SubmitButton
                                 pendingLabel="Generando…"
-                                className="tap inline-flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold border border-slate-300 bg-white text-slate-800 hover:bg-slate-50 cursor-pointer"
+                                className={buttonClass('secondary')}
                             >
                                 <RefreshCw aria-hidden="true" className="size-4" />
                                 Generar otro
@@ -133,9 +134,9 @@ export function RequesterCheckin({
     return (
         <section
             aria-labelledby="checkin-title"
-            className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 space-y-3"
+            className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 sm:p-5 space-y-3"
         >
-            <h2 id="checkin-title" className="flex items-center gap-2 text-sm font-bold text-slate-900">
+            <h2 id="checkin-title" className="flex items-center gap-2 text-base font-bold tracking-tight text-ink">
                 <MapPin aria-hidden="true" className="size-4 text-emerald-700" />
                 ¿Estáis juntos? Cierre presencial
             </h2>
@@ -160,13 +161,13 @@ export function RequesterCheckin({
                         value={code}
                         onChange={(e) => setCode(e.target.value.toUpperCase())}
                         aria-invalid={state.error ? true : undefined}
-                        className="w-44 rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-lg tracking-[0.25em] uppercase focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
+                        className="w-44 rounded-xl border border-slate-300 bg-white px-3 py-2 font-mono text-lg tracking-[0.25em] uppercase focus:border-emerald-600 focus:outline-none focus:ring-2 focus:ring-emerald-600/30"
                     />
                 </div>
                 <ConfirmButton
                     tone="primary"
                     disabled={code.replace(/[\s-]/g, '').length !== CHECKIN_CODE_LENGTH}
-                    className="text-sm font-semibold px-4 py-2 rounded-lg"
+                    className="text-sm font-semibold px-4 py-2.5 rounded-xl"
                     question={`¿Confirmas que la sesión con ${otherName} se ha hecho? Se le pagarán las horas reservadas (${hoursLabel}) y no se puede deshacer.`}
                     confirmLabel="Sí, confirmar y pagar"
                     pendingLabel="Pagando…"

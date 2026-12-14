@@ -1,14 +1,19 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import { ChevronDown, GraduationCap } from 'lucide-react';
 import { login, signup } from './actions';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
 import Alert from '@/components/Alert';
 import SubmitButton from '@/components/SubmitButton';
+import { buttonClass } from '@/components/ui/button';
 import PasswordInput from '@/components/PasswordInput';
 import UniversityCombobox from '@/components/UniversityCombobox';
 import PrivacyConsent from '@/components/PrivacyConsent';
 import { readRememberedEmail, saveRememberedEmail } from '@/lib/remembered-email';
+
+const INPUT =
+    'w-full min-h-11 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30';
 
 export interface UniversityOption {
     id: string;
@@ -91,17 +96,17 @@ export default function LoginForm({
     }, [selectedUniversityId]);
 
     return (
-        <div className="w-full max-w-md bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
-            <h1 className="text-xl font-bold text-slate-900 text-center">
+        <div className="w-full max-w-md rounded-3xl border border-line bg-white p-5 sm:p-8 shadow-lift space-y-6">
+            <h1 className="text-balance text-center text-2xl font-extrabold tracking-tight text-ink">
                 {mode === 'login' ? 'Entra en ChronoShare' : 'Crea tu cuenta y recibe 5 horas'}
             </h1>
-            <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl text-sm font-medium">
+            <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl text-sm font-semibold">
                 <button
                     type="button"
                     onClick={() => setMode('login')}
                     aria-pressed={mode === 'login'}
                     className={`tap py-2 rounded-lg transition cursor-pointer ${mode === 'login'
-                        ? 'bg-white text-slate-900 shadow-2xs'
+                        ? 'bg-white text-brand-700 shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900'
                         }`}
                 >
@@ -112,7 +117,7 @@ export default function LoginForm({
                     onClick={() => setMode('signup')}
                     aria-pressed={mode === 'signup'}
                     className={`tap py-2 rounded-lg transition cursor-pointer ${mode === 'signup'
-                        ? 'bg-white text-slate-900 shadow-2xs'
+                        ? 'bg-white text-brand-700 shadow-2xs'
                         : 'text-slate-600 hover:text-slate-900'
                         }`}
                 >
@@ -157,7 +162,7 @@ export default function LoginForm({
                 >
                     {next && <input type="hidden" name="next" value={next} />}
                     <div>
-                        <label htmlFor="login-email" className="block text-sm font-medium text-slate-700 mb-1">
+                        <label htmlFor="login-email" className="block text-sm font-semibold text-slate-800 mb-1">
                             Correo electrónico
                         </label>
                         <input
@@ -170,12 +175,12 @@ export default function LoginForm({
                             autoComplete="username"
                             autoCapitalize="none"
                             spellCheck={false}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                            className={INPUT}
                         />
                     </div>
 
                     <div>
-                        <label htmlFor="login-password" className="block text-sm font-medium text-slate-700 mb-1">
+                        <label htmlFor="login-password" className="block text-sm font-semibold text-slate-800 mb-1">
                             Contraseña
                         </label>
                         <PasswordInput
@@ -184,7 +189,7 @@ export default function LoginForm({
                             required
                             placeholder="••••••••"
                             autoComplete="current-password"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                            className={INPUT}
                         />
                     </div>
 
@@ -193,7 +198,7 @@ export default function LoginForm({
                             ref={rememberRef}
                             id="login-remember"
                             type="checkbox"
-                            className="size-4 shrink-0 accent-indigo-600 cursor-pointer"
+                            className="size-4 shrink-0 accent-brand-600 cursor-pointer"
                         />
                         <label htmlFor="login-remember" className="tap-area text-sm text-slate-700 cursor-pointer">
                             Recordar mi correo en este dispositivo
@@ -202,7 +207,7 @@ export default function LoginForm({
 
                     <SubmitButton
                         pendingLabel="Entrando…"
-                        className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                        className={buttonClass('cta', 'lg', 'w-full')}
                     >
                         Entrar en ChronoShare
                     </SubmitButton>
@@ -210,7 +215,7 @@ export default function LoginForm({
             ) : (
                 <form action={signup} className="space-y-4">
                     <div>
-                        <label htmlFor="signup-name" className="block text-sm font-medium text-slate-700 mb-1">
+                        <label htmlFor="signup-name" className="block text-sm font-semibold text-slate-800 mb-1">
                             Nombre completo *
                         </label>
                         <input
@@ -220,12 +225,12 @@ export default function LoginForm({
                             required
                             autoComplete="name"
                             placeholder="Ej. Laura García"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                            className={INPUT}
                         />
                     </div>
 
                     <div>
-                        <label htmlFor="signup-email" className="block text-sm font-medium text-slate-700 mb-1">
+                        <label htmlFor="signup-email" className="block text-sm font-semibold text-slate-800 mb-1">
                             Correo electrónico *
                         </label>
                         <input
@@ -237,12 +242,12 @@ export default function LoginForm({
                             autoComplete="email"
                             autoCapitalize="none"
                             spellCheck={false}
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                            className={INPUT}
                         />
                     </div>
 
                     <div>
-                        <label htmlFor="signup-password" className="block text-sm font-medium text-slate-700 mb-1">
+                        <label htmlFor="signup-password" className="block text-sm font-semibold text-slate-800 mb-1">
                             Contraseña *
                         </label>
                         <PasswordInput
@@ -253,7 +258,7 @@ export default function LoginForm({
                             aria-describedby="signup-password-hint"
                             autoComplete="new-password"
                             placeholder="••••••••"
-                            className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                            className={INPUT}
                         />
                         <p id="signup-password-hint" className="mt-1 text-xs text-slate-600">
                             Al menos 6 caracteres.
@@ -262,14 +267,13 @@ export default function LoginForm({
 
                     {/* Afiliación opcional, plegada para que el registro sea corto (Hito 5, L-02) */}
                     <details className="group rounded-xl border border-slate-200">
-                        <summary className="tap-area cursor-pointer list-none flex min-h-11 items-center justify-between gap-3 px-3.5 text-sm font-medium text-slate-800">
-                            <span>
-                                🎓 Añadir mi universidad o comunidad{' '}
-                                <span className="text-xs font-normal text-slate-500">(opcional, puedes hacerlo después)</span>
+                        <summary className="tap-area cursor-pointer list-none flex min-h-11 items-center justify-between gap-3 px-3.5 py-2.5 text-sm font-medium text-slate-800">
+                            <GraduationCap aria-hidden="true" className="size-5 shrink-0 text-brand-700" />
+                            <span className="flex-1">
+                                Añadir mi universidad o comunidad{' '}
+                                <span className="text-xs font-normal text-slate-600">(opcional, puedes hacerlo después)</span>
                             </span>
-                            <svg aria-hidden="true" viewBox="0 0 20 20" fill="currentColor" className="size-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180">
-                                <path fillRule="evenodd" d="M5.23 7.21a.75.75 0 0 1 1.06.02L10 11.17l3.71-3.94a.75.75 0 1 1 1.08 1.04l-4.25 4.5a.75.75 0 0 1-1.08 0l-4.25-4.5a.75.75 0 0 1 .02-1.06Z" clipRule="evenodd" />
-                            </svg>
+                            <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
                         </summary>
                     <div className="px-3.5 pb-3.5 pt-1 space-y-3">
                         <div>
@@ -288,7 +292,7 @@ export default function LoginForm({
                         </div>
 
                         <div>
-                            <label htmlFor="signup-campuscenterid" className="block text-sm font-medium text-slate-700 mb-1">
+                            <label htmlFor="signup-campuscenterid" className="block text-sm font-semibold text-slate-800 mb-1">
                                 Centro / Facultad / Campus
                             </label>
                             <select
@@ -297,7 +301,7 @@ export default function LoginForm({
                                 value={selectedCenterId}
                                 onChange={(e) => setSelectedCenterId(e.target.value)}
                                 disabled={!selectedUniversityId || loadingCenters}
-                                className="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm disabled:bg-slate-100 disabled:text-slate-400 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                                className={`${INPUT} disabled:bg-slate-100 disabled:text-slate-500`}
                             >
                                 <option value="">
                                     {!selectedUniversityId
@@ -324,7 +328,7 @@ export default function LoginForm({
                                     name="universityOrArea"
                                     type="text"
                                     placeholder="Ej. Asociación Vecinal Centro, Escuela de Idiomas..."
-                                    className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500/30"
+                                    className={INPUT}
                                 />
                             </div>
                         )}
@@ -335,7 +339,7 @@ export default function LoginForm({
 
                     <SubmitButton
                         pendingLabel="Creando tu cuenta…"
-                        className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                        className={buttonClass('cta', 'lg', 'w-full')}
                     >
                         Registrarse y recibir 5 horas
                     </SubmitButton>

@@ -1,10 +1,10 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import PageShell from '@/components/PageShell';
+import PageHero from '@/components/PageHero';
 import { updateService } from '../actions';
 import ServiceForm from '@/components/ServiceForm';
 import { FormSkeleton } from '@/components/Skeletons';
@@ -48,17 +48,13 @@ async function EditServiceContent({
     }
 
     return (
-        <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
-            <div>
-                <Link href={`/services/${service.id}`} className="tap text-sm text-indigo-600 hover:underline">
-                    ← Volver al anuncio
-                </Link>
-                <h1 className="text-2xl font-bold text-slate-900 mt-2">Editar servicio</h1>
-                <p className="text-sm text-slate-500 mt-1">
-                    Actualiza los detalles, categoría, modalidad o coste en horas de tu publicación.
-                </p>
-            </div>
-
+        <div className="space-y-6">
+            <PageHero
+                title="Editar servicio"
+                description="Actualiza los detalles, la categoría, la modalidad o el coste en horas de tu anuncio."
+                back={{ href: `/services/${service.id}`, label: 'Volver al anuncio' }}
+            />
+            <div className="rounded-3xl border border-line bg-white p-5 sm:p-8 shadow-card">
             <ServiceForm
                 action={updateService.bind(null, service.id)}
                 initialValues={{
@@ -72,6 +68,7 @@ async function EditServiceContent({
                 pendingLabel="Guardando…"
                 cancelHref={`/services/${service.id}`}
             />
+            </div>
         </div>
     );
 }

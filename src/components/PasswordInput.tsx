@@ -21,7 +21,7 @@ export default function PasswordInput({
                 onClick={() => setVisible((v) => !v)}
                 aria-pressed={visible}
                 aria-controls={id}
-                className="absolute inset-y-0 right-0 min-w-11 px-3 text-xs font-semibold text-indigo-700 hover:text-indigo-900 cursor-pointer"
+                className="absolute inset-y-0 right-0 min-w-11 px-3 text-xs font-semibold text-brand-700 hover:text-brand-900 cursor-pointer"
             >
                 {visible ? 'Ocultar' : 'Mostrar'}
                 <span className="sr-only"> la contraseña</span>

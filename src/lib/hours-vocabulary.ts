@@ -21,7 +21,7 @@ export const TRANSACTION_LABELS: Record<
         label: 'Bono de bienvenida',
         outgoing: false,
         fallback: 'Horas de regalo al crear la cuenta',
-        badgeClass: 'bg-indigo-50 text-indigo-700 border-indigo-200',
+        badgeClass: 'bg-brand-50 text-brand-700 border-brand-200',
     },
     ESCROW_HOLD: {
         label: 'Reserva de horas',

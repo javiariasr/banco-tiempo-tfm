@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect, useId, useState, useTransition } from 'react';
-import { CalendarPlus, Plus, X } from 'lucide-react';
+import { CalendarPlus, Plus, Send, X } from 'lucide-react';
+import { buttonClass } from '@/components/ui/button';
 import SubmitButton from '@/components/SubmitButton';
 import Alert from '@/components/Alert';
 import { PROPOSAL_MAX_SLOTS, PROPOSAL_MIN_LEAD_MINUTES } from '@/lib/schedule-proposal-shared';
@@ -83,7 +84,7 @@ export default function ChatComposer({
                 <form
                     onSubmit={submitProposal}
                     aria-labelledby={`${baseId}-title`}
-                    className="space-y-3 rounded-xl border border-indigo-200 bg-indigo-50/60 p-4"
+                    className="space-y-3 rounded-xl border border-brand-200 bg-brand-50/60 p-4"
                 >
                     <div>
                         <h3 id={`${baseId}-title`} className="text-sm font-bold text-slate-900">
@@ -110,7 +111,7 @@ export default function ChatComposer({
                                         min={minValue}
                                         value={value}
                                         onChange={(e) => setSlots((s) => s.map((v, j) => (j === i ? e.target.value : v)))}
-                                        className="w-full min-h-11 appearance-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                        className="w-full min-h-11 appearance-none rounded-xl border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
                                     />
                                 </div>
                                 {slots.length > 1 && (
@@ -131,7 +132,7 @@ export default function ChatComposer({
                         <button
                             type="button"
                             onClick={() => setSlots((s) => [...s, ''])}
-                            className="tap inline-flex items-center gap-1.5 text-sm font-medium text-indigo-700 hover:underline cursor-pointer"
+                            className="tap inline-flex items-center gap-1.5 text-sm font-medium text-brand-700 hover:underline cursor-pointer"
                         >
                             <Plus aria-hidden="true" className="size-4" />
                             Añadir otro hueco
@@ -142,14 +143,14 @@ export default function ChatComposer({
                         <button
                             type="button"
                             onClick={close}
-                            className="tap rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 cursor-pointer"
+                            className={buttonClass('secondary')}
                         >
                             Cancelar
                         </button>
                         <button
                             type="submit"
                             disabled={isPending}
-                            className="tap rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-700 disabled:opacity-60 cursor-pointer"
+                            className={buttonClass('primary', 'md', 'disabled:opacity-60')}
                         >
                             {isPending ? 'Enviando…' : 'Enviar propuesta'}
                         </button>
@@ -169,10 +170,10 @@ export default function ChatComposer({
                         aria-expanded={open}
                         aria-label="Proponer horario"
                         title="Proponer horario"
-                        className={`tap shrink-0 inline-flex items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-sm font-medium transition cursor-pointer ${
+                        className={`tap shrink-0 inline-flex items-center justify-center gap-1.5 rounded-xl border px-3 py-2.5 text-sm font-semibold transition cursor-pointer ${
                             open
-                                ? 'border-indigo-300 bg-indigo-50 text-indigo-700'
-                                : 'border-slate-300 bg-white text-slate-700 hover:bg-indigo-50 hover:text-indigo-700'
+                                ? 'border-brand-300 bg-brand-50 text-brand-700'
+                                : 'border-slate-300 bg-white text-slate-700 hover:bg-brand-50 hover:text-brand-700'
                         }`}
                     >
                         <CalendarPlus aria-hidden="true" className="size-4" />
@@ -187,14 +188,15 @@ export default function ChatComposer({
                     name="content"
                     type="text"
                     required
-                    placeholder="Escribe un mensaje para coordinar el servicio..."
-                    className="flex-1 min-w-0 rounded-lg border border-slate-300 px-3.5 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    placeholder="Escribe un mensaje…"
+                    className="flex-1 min-w-0 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
                 <SubmitButton
                     pendingLabel="Enviando…"
-                    className="tap shrink-0 bg-slate-900 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-600 transition cursor-pointer"
+                    className={buttonClass('primary', 'md', 'shrink-0 max-sm:!px-3')}
                 >
-                    Enviar
+                    <Send aria-hidden="true" className="size-4 shrink-0" />
+                    <span className="max-sm:sr-only">Enviar</span>
                 </SubmitButton>
             </form>
         </div>

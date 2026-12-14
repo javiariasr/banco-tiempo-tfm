@@ -3,6 +3,7 @@
 import { useState, useSyncExternalStore } from 'react';
 import { scheduleExchange } from './actions';
 import SubmitButton from '@/components/SubmitButton';
+import { buttonClass } from '@/components/ui/button';
 
 const emptySubscribe = () => () => {};
 
@@ -52,7 +53,7 @@ export default function ScheduleForm({
             <div className="flex-1 min-w-56">
                 <label
                     htmlFor="scheduledAt"
-                    className="block text-xs font-medium text-slate-700 mb-1"
+                    className="block text-sm font-medium text-slate-700 mb-1"
                 >
                     {initialScheduledAt
                         ? 'Reprogramar fecha y hora de la sesión'
@@ -66,13 +67,13 @@ export default function ScheduleForm({
                     min={minValue}
                     value={localValue}
                     onChange={(e) => setDraftValue(e.target.value)}
-                    className="w-full min-h-11 appearance-none rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="w-full min-h-11 appearance-none rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
             </div>
 
             <SubmitButton
                 pendingLabel="Guardando…"
-                className="min-h-11 lg:min-h-0 bg-indigo-600 text-white text-xs font-medium px-4 py-2.5 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                className={buttonClass('primary', 'md', 'flex-1')}
             >
                 {initialScheduledAt ? 'Actualizar fecha' : 'Guardar fecha'}
             </SubmitButton>

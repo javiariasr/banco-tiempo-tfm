@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Clock } from 'lucide-react';
 import ModalityLabel from '@/components/ModalityLabel';
+import Chip from '@/components/ui/Chip';
 
 /**
  * Cabecera de tarjeta (Hito 5, M-06): el precio va como insignia junto a la
@@ -16,6 +17,7 @@ export default function CardHeader({
   href,
   price,
   priceClass,
+  heading: Heading = 'h2',
 }: {
   category: string;
   modality: 'ONLINE' | 'IN_PERSON';
@@ -25,38 +27,38 @@ export default function CardHeader({
   href?: string;
   price: string;
   priceClass: string;
+  /** Nivel del título según dónde esté la tarjeta */
+  heading?: 'h2' | 'h3';
 }) {
   return (
     <div className="space-y-3">
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-start justify-between gap-1.5">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-md ${priceClass}`}>
+          <span className={`inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1 rounded-full ${priceClass}`}>
             <Clock aria-hidden="true" className="size-3.5 shrink-0" strokeWidth={2.5} />
             {price}
           </span>
-          <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700">
-            {category}
-          </span>
+          <Chip tone="brand">{category}</Chip>
         </div>
-        <span className="shrink-0 text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
+        <Chip className="shrink-0">
           <ModalityLabel modality={modality} />
-        </span>
+        </Chip>
       </div>
 
-      <h2 className="text-lg font-bold text-slate-900 line-clamp-2">
+      <Heading className="text-base font-bold leading-snug tracking-tight text-ink line-clamp-2">
         {href ? (
           <Link
             href={href}
-            className="after:absolute after:inset-0 after:rounded-2xl hover:text-indigo-700 group-hover:text-indigo-700 transition"
+            className="after:absolute after:inset-0 after:rounded-2xl hover:text-brand-700 group-hover:text-brand-700 transition"
           >
             {title}
           </Link>
         ) : (
           title
         )}
-      </h2>
+      </Heading>
 
-      <p className="text-sm text-slate-600 line-clamp-3">{description}</p>
+      <p className="text-sm leading-relaxed text-slate-600 line-clamp-2">{description}</p>
     </div>
   );
 }

@@ -1,0 +1,38 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 3175,
+ "sw": 390,
+ "contrast": [],
+ "contrastCount": 0,
+ "tiny": [],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 33,
+ "headings": [
+  "H1 Organización y técnicas de estudio para el primer curso",
+  "H2 COSTE DEL SERVICIO",
+  "H2 DESCRIPCIÓN DEL SERVICIO",
+  "H2 Valoraciones de admin admin (1)",
+  "H2 OFRECIDO POR",
+  "H2 También te puede interesar",
+  "H3 Resolución de dudas y esquemas para exámenes tipo test",
+  "H3 Comprensión y lectura fácil de documentos y textos legales",
+  "H3 Dominio de Excel: Tablas dinámicas y fórmulas avanzadas",
+  "H3 Corrección de trabajos académicos",
+  "H2 COMUNIDAD",
+  "H2 LEGAL"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 3,
+  "header": 1,
+  "footer": 1
+ },
+ "imgsNoAlt": 0,
+ "titles": [
+  "button «Insignia Mentor Estrella: Ha completado 5 o más in» title=«Mentor Estrella\nHa completado 5 o más intercambios»"
+ ],
+ "url": "http://localhost:3457/services/f6f1c5a7-b190-4dba-870c-0cde7066387e"
+}

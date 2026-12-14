@@ -57,7 +57,7 @@ async function CheckinContent({
 
     const title = getExchangeTitle(exchange);
     const backLink = (
-        <Link href={`/exchanges/${id}`} className="tap inline-block text-sm font-medium text-indigo-700 hover:underline">
+        <Link href={`/exchanges/${id}`} className="tap inline-block text-sm font-medium text-brand-700 hover:underline">
             Ir al intercambio
         </Link>
     );
@@ -77,13 +77,13 @@ async function CheckinContent({
     }
 
     return (
-        <article className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-5">
+        <article className="bg-white rounded-3xl border border-line p-6 sm:p-8 shadow-card space-y-5">
             <div className="space-y-1">
                 <p className="flex items-center gap-2 text-sm font-semibold text-emerald-800">
                     <MapPin aria-hidden="true" className="size-4" />
                     Cierre presencial
                 </p>
-                <h1 className="text-xl font-bold text-slate-900">{title}</h1>
+                <h1 className="text-2xl font-extrabold tracking-tight text-ink">{title}</h1>
                 <p className="text-sm text-slate-600">
                     Con {exchange.provider.name} · {formatHours(exchange.hoursAmount)} reservadas
                 </p>
@@ -102,7 +102,7 @@ async function CheckinContent({
                     </p>
                     <ConfirmButton
                         tone="primary"
-                        className="text-sm font-semibold px-4 py-2 rounded-lg"
+                        className="text-sm font-semibold px-4 py-2.5 rounded-xl"
                         question={`¿Confirmas que la sesión con ${exchange.provider.name} se ha hecho? Se le pagarán ${formatHours(exchange.hoursAmount)} y no se puede deshacer.`}
                         confirmLabel="Sí, confirmar y pagar"
                         pendingLabel="Pagando…"

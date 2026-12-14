@@ -11,7 +11,7 @@ export default function HoursExplainer({ id, label = '¿Cómo funcionan las hora
             <button
                 type="button"
                 popoverTarget={popoverId}
-                className="tap-area text-xs font-medium text-indigo-700 underline decoration-indigo-300 underline-offset-2 hover:text-indigo-900 cursor-pointer"
+                className="tap-area text-xs font-medium text-brand-700 underline decoration-brand-300 underline-offset-2 hover:text-brand-900 cursor-pointer"
             >
                 {label}
             </button>
@@ -22,9 +22,9 @@ export default function HoursExplainer({ id, label = '¿Cómo funcionan las hora
                 popover="auto"
                 role="dialog"
                 aria-label="Cómo funcionan las horas"
-                className="m-auto w-[min(22rem,calc(100vw-2rem))] rounded-2xl border border-slate-200 bg-white p-5 text-left shadow-xl backdrop:bg-slate-900/30 whitespace-normal"
+                className="m-auto w-[min(22rem,calc(100vw-2rem))] rounded-3xl border border-line bg-white p-5 text-left text-ink shadow-lift backdrop:bg-slate-900/30 whitespace-normal"
             >
-                <span className="block text-base font-bold text-slate-900">⏱️ Cómo funcionan las horas</span>
+                <span className="block text-base font-bold text-slate-900">Cómo funcionan las horas</span>
                 <span role="list" className="mt-3 block space-y-2.5 text-sm text-slate-700">
                     <span role="listitem" className="block">
                         <strong>1. Al pedir un servicio</strong> reservamos sus horas de tu saldo. Siguen siendo tuyas: aparecen como{' '}
@@ -45,7 +45,7 @@ export default function HoursExplainer({ id, label = '¿Cómo funcionan las hora
                     type="button"
                     popoverTarget={popoverId}
                     popoverTargetAction="hide"
-                    className="tap mt-4 w-full rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white hover:bg-indigo-600 cursor-pointer"
+                    className="tap mt-4 w-full rounded-lg bg-brand-600 px-4 py-2 text-sm font-semibold text-white hover:bg-brand-700 cursor-pointer"
                 >
                     Entendido
                 </button>

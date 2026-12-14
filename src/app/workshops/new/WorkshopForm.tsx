@@ -6,6 +6,7 @@ import CommunityFundExplainer from '@/components/CommunityFundExplainer';
 import { computeWorkshopSplit, formatHours, WORKSHOP_LIMITS } from '@/lib/workshop-rules';
 import { createWorkshop } from '../actions';
 import SubmitButton from '@/components/SubmitButton';
+import { buttonClass } from '@/components/ui/button';
 import Alert from '@/components/Alert';
 import { CharCount, FieldError, ModalityField, describedBy, fieldClass, useFocusFirstError, submitWithoutReset } from '@/components/FormField';
 import { SERVICE_LIMITS } from '@/lib/service-form';
@@ -75,7 +76,7 @@ export default function WorkshopForm({ categories }: { categories: string[] }) {
             <input type="hidden" name="scheduledAtIso" value={isoValue} />
 
             <div>
-                <label className="block text-sm font-medium text-slate-700" htmlFor="workshop-title">
+                <label className="block text-sm font-semibold text-slate-800" htmlFor="workshop-title">
                     Título del taller
                 </label>
                 <input
@@ -96,7 +97,7 @@ export default function WorkshopForm({ categories }: { categories: string[] }) {
             </div>
 
             <div>
-                <label className="block text-sm font-medium text-slate-700" htmlFor="workshop-description">
+                <label className="block text-sm font-semibold text-slate-800" htmlFor="workshop-description">
                     ¿Qué se aprenderá?
                 </label>
                 <textarea
@@ -123,7 +124,7 @@ export default function WorkshopForm({ categories }: { categories: string[] }) {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                    <label className="block text-sm font-medium text-slate-700" htmlFor="workshop-category">
+                    <label className="block text-sm font-semibold text-slate-800" htmlFor="workshop-category">
                         Categoría
                     </label>
                     <select
@@ -143,7 +144,7 @@ export default function WorkshopForm({ categories }: { categories: string[] }) {
                     <FieldError id="workshop-category-error" message={errors.category} />
                 </div>
                 <div>
-                    <label className="block text-sm font-medium text-slate-700" htmlFor="workshop-durationHours">
+                    <label className="block text-sm font-semibold text-slate-800" htmlFor="workshop-durationHours">
                         Duración (lo que paga cada asistente)
                     </label>
                     <select
@@ -163,7 +164,7 @@ export default function WorkshopForm({ categories }: { categories: string[] }) {
                     <FieldError id="workshop-durationHours-error" message={errors.durationHours} />
                 </div>
                 <div>
-                    <label className="block text-sm font-medium text-slate-700" htmlFor="workshop-maxParticipants">
+                    <label className="block text-sm font-semibold text-slate-800" htmlFor="workshop-maxParticipants">
                         Plazas
                     </label>
                     <select
@@ -187,7 +188,7 @@ export default function WorkshopForm({ categories }: { categories: string[] }) {
             <ModalityField prefix="workshop" value={modality} onChange={setModality} error={errors.modality} />
 
             <div>
-                <label className="block text-sm font-medium text-slate-700" htmlFor="workshop-scheduledAt">
+                <label className="block text-sm font-semibold text-slate-800" htmlFor="workshop-scheduledAt">
                     Fecha y hora de inicio
                 </label>
                 <input
@@ -201,21 +202,21 @@ export default function WorkshopForm({ categories }: { categories: string[] }) {
                     className={`${fieldClass(Boolean(errors.scheduledAt))} min-h-11 appearance-none`}
                     {...aria('scheduledAt', 'workshop-scheduledAt-hint')}
                 />
-                <p id="workshop-scheduledAt-hint" className="text-xs text-slate-500 mt-1">
+                <p id="workshop-scheduledAt-hint" className="text-xs text-slate-600 mt-1">
                     Con al menos {L.minLeadMinutes} minutos de antelación. Las reservas se cierran al empezar.
                 </p>
                 <FieldError id="workshop-scheduledAt-error" message={errors.scheduledAt} />
             </div>
 
             {/* Resumen en una frase con las cifras que ha elegido */}
-            <div className="rounded-xl bg-indigo-50 border border-indigo-100 p-4 text-sm text-indigo-950">
+            <div className="rounded-2xl bg-brand-50 border border-brand-100 p-4 text-sm text-brand-950">
                 <p>
                     Cada asistente pagará <strong>{formatHours(duration)}</strong>. Si se llenan las{' '}
                     <strong>{places} plazas</strong>, se pagarán <strong>{formatHours(full.paidTotal)}</strong> en
                     total: <strong>{formatHours(full.providerTotal)} para ti</strong> y{' '}
                     <strong>{formatHours(full.fundTotal)} para el Fondo Comunitario</strong>.
                 </p>
-                <p className="text-xs text-indigo-800 mt-1.5">
+                <p className="text-xs text-brand-800 mt-1.5">
                     Cobras cuando cada asistente confirma, después del taller. Publicar no te cuesta horas.
                 </p>
             </div>
@@ -225,14 +226,14 @@ export default function WorkshopForm({ categories }: { categories: string[] }) {
             <div className="pt-2 flex items-center justify-end gap-3">
                 <Link
                     href="/?tab=workshops"
-                    className="tap px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+                    className={buttonClass('secondary')}
                 >
                     Cancelar
                 </Link>
                 <SubmitButton
                     pending={isPending}
                     pendingLabel="Publicando…"
-                    className="tap bg-indigo-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold hover:bg-indigo-700 transition cursor-pointer"
+                    className={buttonClass('cta', 'md', 'px-6')}
                 >
                     Publicar taller
                 </SubmitButton>

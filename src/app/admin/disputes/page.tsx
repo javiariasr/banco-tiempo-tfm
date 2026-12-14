@@ -1,8 +1,12 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
 import { connection } from 'next/server';
+import { CircleAlert, CircleCheck, Lock, Scale, Undo2 } from 'lucide-react';
 import { DisputeStatus } from '@prisma/client';
 import PageShell from '@/components/PageShell';
+import PageHero from '@/components/PageHero';
+import StatTile from '@/components/StatTile';
+import { buttonClass } from '@/components/ui/button';
 import AdminNav from '@/components/AdminNav';
 import { requireAdminUser } from '@/lib/admin';
 import { prisma } from '@/lib/prisma';
@@ -17,7 +21,7 @@ const DISPUTE_BADGES: Record<DisputeStatus, { label: string; style: string }> = 
     OPEN: { label: 'Abierta', style: 'bg-red-100 text-red-800' },
     RESOLVED_REFUND: { label: 'Reembolso 100 %', style: 'bg-slate-100 text-slate-700' },
     RESOLVED_RELEASE: { label: 'Liberación 100 %', style: 'bg-emerald-100 text-emerald-800' },
-    RESOLVED_SPLIT: { label: 'Reparto 50 / 50', style: 'bg-indigo-100 text-indigo-800' },
+    RESOLVED_SPLIT: { label: 'Reparto 50 / 50', style: 'bg-brand-100 text-brand-800' },
 };
 
 async function AdminDisputesContent({
@@ -58,62 +62,35 @@ async function AdminDisputesContent({
     });
 
     return (
-        <div className="space-y-8">
+        <div className="space-y-6">
             <AdminNav active="disputes" />
 
-            <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                    <span className="text-xs font-semibold uppercase tracking-wider text-indigo-600">
-                        Consola de Administración
-                    </span>
-                    <h1 className="text-2xl font-bold text-slate-900 mt-1">
-                        🛡️ Moderación y Resolución de Disputas
-                    </h1>
-                    <p className="text-sm text-slate-500 mt-1">
-                        Revisa las incidencias abiertas y decide qué pasa con las horas reservadas (operación atómica).
-                    </p>
-                </div>
-
-                <div className="flex gap-3">
-                    <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
-                        <p className="text-xs text-slate-500">Abiertas</p>
-                        <p className="text-xl font-bold text-red-600">{openDisputes.length}</p>
-                    </div>
-                    <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
-                        <p className="text-xs text-slate-500">Horas congeladas</p>
-                        <p className="text-xl font-bold text-amber-700">
-                            {formatHours(frozenHoursTotal)}
-                        </p>
-                    </div>
-                    <div className="bg-white border border-slate-200 rounded-xl px-4 py-3">
-                        <p className="text-xs text-slate-500">Resueltas</p>
-                        <p className="text-xl font-bold text-emerald-700">
-                            {resolvedDisputes.length}
-                        </p>
-                    </div>
-                </div>
-            </div>
+            <section aria-label="Resumen de las disputas" className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                <StatTile icon={CircleAlert} tone="rose" label="Abiertas" value={openDisputes.length} />
+                <StatTile icon={Lock} tone="amber" label="Horas reservadas en disputa" value={formatHours(frozenHoursTotal)} />
+                <StatTile icon={CircleCheck} tone="emerald" label="Resueltas" value={resolvedDisputes.length} />
+            </section>
 
             {resolved === '1' && (
                 <Alert variant="success">
-                    ✓ Disputa resuelta atómicamente. Los saldos y notificaciones se han actualizado.
+                    Disputa resuelta. Los saldos y notificaciones se han actualizado.
                 </Alert>
             )}
 
             {error && (
                 <Alert variant="error">
-                    ⚠️ {error}
+                    {error}
                 </Alert>
             )}
 
             {/* Disputas abiertas */}
             <section className="space-y-4">
-                <h2 className="text-lg font-bold text-slate-900">
+                <h2 className="text-lg font-bold tracking-tight text-ink">
                     Incidencias pendientes ({openDisputes.length})
                 </h2>
 
                 {openDisputes.length === 0 ? (
-                    <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">
+                    <div className="rounded-3xl border border-line bg-white p-8 text-center text-sm text-slate-600 shadow-card">
                         No hay disputas abiertas en este momento.
                     </div>
                 ) : (
@@ -124,21 +101,21 @@ async function AdminDisputesContent({
                             return (
                                 <div
                                     key={dispute.id}
-                                    className="bg-white rounded-2xl border border-red-200 p-6 shadow-2xs space-y-4"
+                                    className="rounded-3xl border border-red-200 bg-white p-5 sm:p-8 shadow-card space-y-4"
                                 >
                                     <div className="flex flex-wrap items-start justify-between gap-4">
                                         <div className="space-y-1">
-                                            <div className="flex items-center gap-2">
+                                            <div className="flex flex-wrap items-center gap-2">
                                                 <span
-                                                    className={`text-xs font-semibold px-2.5 py-1 rounded-md ${DISPUTE_BADGES[dispute.status].style}`}
+                                                    className={`text-xs font-semibold px-2.5 py-1 rounded-full ${DISPUTE_BADGES[dispute.status].style}`}
                                                 >
                                                     {DISPUTE_BADGES[dispute.status].label}
                                                 </span>
-                                                <span className="text-xs text-slate-500">
+                                                <span className="text-xs text-slate-600">
                                                     {dateFormatter.format(dispute.createdAt)}
                                                 </span>
                                             </div>
-                                            <h3 className="text-lg font-bold text-slate-900 pt-1">
+                                            <h3 className="text-lg font-bold tracking-tight text-ink pt-1">
                                                 {getExchangeTitle(exchange)}
                                             </h3>
                                             <p className="text-xs text-slate-600">
@@ -152,13 +129,13 @@ async function AdminDisputesContent({
                                                 </span>{' '}
                                                 ({exchange.provider.email})
                                             </p>
-                                            <p className="text-xs text-slate-500">
+                                            <p className="text-xs text-slate-600">
                                                 Abierta por{' '}
                                                 <span className="font-semibold text-slate-700">
                                                     {dispute.openedBy.name}
                                                 </span>{' '}
                                                 · Reservadas:{' '}
-                                                <span className="font-bold text-amber-700">
+                                                <span className="font-bold text-amber-800">
                                                     {formatHours(exchange.hoursAmount)}
                                                 </span>
                                             </p>
@@ -166,13 +143,13 @@ async function AdminDisputesContent({
 
                                         <Link
                                             href={`/exchanges/${exchange.id}`}
-                                            className="tap text-xs font-semibold bg-slate-100 text-slate-800 px-3 py-2 rounded-lg hover:bg-slate-200 transition"
+                                            className={buttonClass('secondary')}
                                         >
-                                            Ver sala y chat →
+                                            Ver sala y chat
                                         </Link>
                                     </div>
 
-                                    <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-700 whitespace-pre-line">
+                                    <div className="rounded-2xl bg-slate-50 p-4 text-sm text-slate-700 whitespace-pre-line">
                                         {dispute.reason}
                                     </div>
 
@@ -183,7 +160,7 @@ async function AdminDisputesContent({
                                         <div>
                                             <label
                                                 htmlFor={`note-${dispute.id}`}
-                                                className="block text-xs font-medium text-slate-700 mb-1"
+                                                className="block text-sm font-semibold text-slate-800 mb-1"
                                             >
                                                 Nota de resolución (visible para ambas partes)
                                             </label>
@@ -193,7 +170,7 @@ async function AdminDisputesContent({
                                                 type="text"
                                                 maxLength={1000}
                                                 placeholder="Ej: Acuerdo verificado en el chat / Compensación parcial por sesión incompleta..."
-                                                className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                                                className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                                             />
                                         </div>
 
@@ -202,34 +179,34 @@ async function AdminDisputesContent({
                                                 tone="neutral"
                                                 name="resolution"
                                                 value={DisputeStatus.RESOLVED_REFUND}
-                                                className="text-xs font-semibold px-3.5 py-2 rounded-lg"
+                                                className="inline-flex items-center justify-center gap-2 max-sm:w-full text-sm font-semibold px-4 py-2.5 rounded-xl"
                                                 question={`¿Devolver las horas reservadas (${formatHours(exchange.hoursAmount)}) a ${exchange.requester.name}? Se cierra la disputa y no se puede deshacer.`}
                                                 confirmLabel="Sí, reembolsar"
                                                 pendingLabel="Resolviendo…"
                                             >
-                                                ↩️ Reembolso 100 % al solicitante ({formatHours(exchange.hoursAmount)})
+                                                <Undo2 aria-hidden="true" className="size-4 shrink-0" /> Reembolso 100 % al solicitante ({formatHours(exchange.hoursAmount)})
                                             </ConfirmButton>
                                             <ConfirmButton
                                                 tone="primary"
                                                 name="resolution"
                                                 value={DisputeStatus.RESOLVED_RELEASE}
-                                                className="text-xs font-semibold px-3.5 py-2 rounded-lg"
+                                                className="inline-flex items-center justify-center gap-2 max-sm:w-full text-sm font-semibold px-4 py-2.5 rounded-xl"
                                                 question={`¿Pagar las horas reservadas (${formatHours(exchange.hoursAmount)}) a ${exchange.provider.name}? Se cierra la disputa y no se puede deshacer.`}
                                                 confirmLabel="Sí, liberar"
                                                 pendingLabel="Resolviendo…"
                                             >
-                                                ✅ Liberar 100 % al proveedor ({formatHours(exchange.hoursAmount)})
+                                                <CircleCheck aria-hidden="true" className="size-4 shrink-0" /> Liberar 100 % al proveedor ({formatHours(exchange.hoursAmount)})
                                             </ConfirmButton>
                                             <ConfirmButton
                                                 tone="neutral"
                                                 name="resolution"
                                                 value={DisputeStatus.RESOLVED_SPLIT}
-                                                className="text-xs font-semibold px-3.5 py-2 rounded-lg"
+                                                className="inline-flex items-center justify-center gap-2 max-sm:w-full text-sm font-semibold px-4 py-2.5 rounded-xl"
                                                 question={`¿Repartir a partes iguales? ${halfShare} para ${exchange.requester.name} y ${halfShare} para ${exchange.provider.name}. Se cierra la disputa y no se puede deshacer.`}
                                                 confirmLabel="Sí, repartir"
                                                 pendingLabel="Resolviendo…"
                                             >
-                                                ⚖️ Reparto 50 / 50 ({halfShare} / {halfShare})
+                                                <Scale aria-hidden="true" className="size-4 shrink-0" /> Reparto 50 / 50 ({halfShare} / {halfShare})
                                             </ConfirmButton>
                                         </div>
                                     </form>
@@ -243,33 +220,33 @@ async function AdminDisputesContent({
             {/* Historial resuelto */}
             {resolvedDisputes.length > 0 && (
                 <section className="space-y-4">
-                    <h2 className="text-lg font-bold text-slate-900">
+                    <h2 className="text-lg font-bold tracking-tight text-ink">
                         Historial de resoluciones ({resolvedDisputes.length})
                     </h2>
-                    <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 shadow-2xs">
+                    <div className="rounded-3xl border border-line bg-white divide-y divide-slate-100 shadow-card">
                         {resolvedDisputes.map((dispute) => {
                             const badge = DISPUTE_BADGES[dispute.status];
                             return (
                                 <div
                                     key={dispute.id}
-                                    className="p-4 flex flex-wrap items-center justify-between gap-3"
+                                    className="p-4 sm:px-6 flex flex-wrap items-center justify-between gap-3"
                                 >
                                     <div className="space-y-1">
-                                        <div className="flex items-center gap-2">
+                                        <div className="flex flex-wrap items-center gap-2">
                                             <span
-                                                className={`text-xs font-semibold px-2 py-0.5 rounded-md ${badge.style}`}
+                                                className={`text-xs font-semibold px-2.5 py-1 rounded-full ${badge.style}`}
                                             >
                                                 {badge.label}
                                             </span>
-                                            <span className="text-sm font-semibold text-slate-900">
+                                            <span className="text-sm font-semibold text-ink">
                                                 {getExchangeTitle(dispute.exchange)}
                                             </span>
-                                            <span className="text-xs text-slate-500">
+                                            <span className="text-xs text-slate-600">
                                                 ({formatHours(dispute.exchange.hoursAmount)})
                                             </span>
                                         </div>
-                                        <p className="text-xs text-slate-500">
-                                            {dispute.exchange.requester.name} ↔{' '}
+                                        <p className="text-xs text-slate-600">
+                                            {dispute.exchange.requester.name} y{' '}
                                             {dispute.exchange.provider.name}
                                             {dispute.resolvedBy
                                                 ? ` · Resuelta por ${dispute.resolvedBy.name}`
@@ -287,9 +264,9 @@ async function AdminDisputesContent({
 
                                     <Link
                                         href={`/exchanges/${dispute.exchangeId}`}
-                                        className="tap text-xs font-medium text-indigo-600 hover:underline"
+                                        className="tap text-sm font-medium text-brand-700 hover:underline"
                                     >
-                                        Ver intercambio →
+                                        Ver intercambio
                                     </Link>
                                 </div>
                             );
@@ -307,9 +284,13 @@ export default function AdminDisputesPage({
     searchParams: Promise<{ resolved?: string; error?: string }>;
 }) {
     return (
-        <PageShell width="list">
+        <PageShell width="list" className="space-y-6">
+            <PageHero
+                title="Disputas"
+                description="Revisa las incidencias abiertas y decide qué pasa con las horas reservadas: se devuelven, se pagan o se reparten."
+            />
             <Suspense
-                fallback={<ListSkeleton label="Cargando la consola de moderación…" />}
+                fallback={<ListSkeleton label="Cargando la consola de moderación…" withTitle={false} />}
             >
                 <AdminDisputesContent searchParams={searchParams} />
             </Suspense>

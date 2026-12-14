@@ -13,7 +13,7 @@ import ModalityLabel from '@/components/ModalityLabel';
 
 /** Clase de las casillas, con borde rojo si el campo tiene error */
 export const fieldClass = (invalid: boolean) =>
-    `mt-1 w-full rounded-xl border px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/30 focus:border-indigo-500 ${
+    `mt-1 w-full rounded-xl border px-3.5 py-2.5 text-sm text-slate-900 bg-white focus:outline-none focus:ring-2 focus:ring-brand-500/30 focus:border-brand-500 ${
         invalid ? 'border-red-400' : 'border-slate-300'
     }`;
 
@@ -95,13 +95,13 @@ export function ModalityField({
 }) {
     return (
         <fieldset aria-describedby={error ? `${prefix}-modality-error` : undefined}>
-            <legend className="block text-sm font-medium text-slate-700 mb-2">Modalidad</legend>
+            <legend className="block text-sm font-semibold text-slate-800 mb-2">Modalidad</legend>
             <div className="grid grid-cols-2 gap-3">
                 {MODALITY_OPTIONS.map((opt) => (
                     <label
                         key={opt.value}
                         className={`flex items-center gap-2.5 p-3 rounded-xl border cursor-pointer hover:bg-slate-50 ${
-                            value === opt.value ? 'border-indigo-400 bg-indigo-50/50' : 'border-slate-200'
+                            value === opt.value ? 'border-brand-500 bg-brand-50 ring-1 ring-brand-500' : 'border-slate-200'
                         }`}
                     >
                         <input
@@ -110,7 +110,7 @@ export function ModalityField({
                             value={opt.value}
                             checked={value === opt.value}
                             onChange={() => onChange(opt.value)}
-                            className="text-indigo-600 focus:ring-indigo-500"
+                            className="size-4 shrink-0 accent-brand-600"
                         />
                         <span className="whitespace-nowrap text-sm font-medium text-slate-800">
                             <ModalityLabel modality={opt.value} />

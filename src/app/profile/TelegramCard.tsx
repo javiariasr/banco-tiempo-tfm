@@ -3,6 +3,7 @@
 import { useId, useState, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import { BellRing, CheckCircle2, Copy, ExternalLink, Moon, Send } from 'lucide-react';
+import { buttonClass } from '@/components/ui/button';
 import Alert from '@/components/Alert';
 import SubmitButton from '@/components/SubmitButton';
 import {
@@ -34,17 +35,17 @@ export default function TelegramCard(props: TelegramCardProps) {
     return (
         <section
             aria-labelledby="telegram-title"
-            className="rounded-2xl border border-slate-200 bg-white p-5 sm:p-6 shadow-2xs space-y-4"
+            className="rounded-3xl border border-line bg-white p-6 sm:p-8 shadow-card space-y-4"
         >
             <div className="flex items-start gap-3">
                 <span
                     aria-hidden="true"
-                    className="mt-0.5 inline-flex size-9 shrink-0 items-center justify-center rounded-full bg-sky-500 text-white"
+                    className="mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-xl bg-sky-600 text-white"
                 >
                     <Send className="size-4" />
                 </span>
                 <div className="min-w-0">
-                    <h2 id="telegram-title" className="flex flex-wrap items-center gap-2 text-base font-bold text-slate-900">
+                    <h2 id="telegram-title" className="flex flex-wrap items-center gap-2 text-lg font-bold tracking-tight text-ink">
                         Avisos en Telegram
                         {props.linked && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-800">
@@ -112,7 +113,7 @@ function Connect({ simulated }: { simulated: boolean }) {
                         href={link.url}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="tap inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                        className={buttonClass('secondary')}
                     >
                         <ExternalLink aria-hidden="true" className="size-4" />
                         Abrir Telegram otra vez
@@ -120,7 +121,7 @@ function Connect({ simulated }: { simulated: boolean }) {
                     <button
                         type="button"
                         onClick={() => router.refresh()}
-                        className="tap inline-flex items-center justify-center rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white hover:bg-indigo-600 cursor-pointer"
+                        className={buttonClass('primary')}
                     >
                         Ya lo he hecho
                     </button>
@@ -137,12 +138,12 @@ function Connect({ simulated }: { simulated: boolean }) {
                 type="button"
                 onClick={connect}
                 disabled={isPending}
-                className="tap w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700 disabled:opacity-60 cursor-pointer"
+                className="tap w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-xl bg-sky-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-800 disabled:opacity-60 cursor-pointer"
             >
                 <Send aria-hidden="true" className="size-4" />
                 {isPending ? 'Preparando el enlace…' : 'Conectar con Telegram (sin dar tu teléfono)'}
             </button>
-            <p className="text-xs text-slate-500">
+            <p className="text-xs text-slate-600">
                 Solo guardamos el identificador del chat, nunca tu número. Puedes desconectarlo cuando quieras.
             </p>
         </div>
@@ -166,7 +167,7 @@ function ManualLink({ url, token }: { url: string; token: string }) {
     };
 
     return (
-        <details className="rounded-lg border border-slate-200 bg-slate-50 px-4">
+        <details className="rounded-xl border border-line bg-slate-50 px-4">
             <summary className="cursor-pointer py-3 text-sm font-medium text-slate-800">
                 ¿No se abre Telegram o usas Telegram Web?
             </summary>
@@ -184,7 +185,7 @@ function ManualLink({ url, token }: { url: string; token: string }) {
                 <button
                     type="button"
                     onClick={copy}
-                    className="tap inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 hover:bg-slate-100 sm:w-auto cursor-pointer"
+                    className={buttonClass('secondary', 'md', 'w-full sm:w-auto')}
                 >
                     <Copy aria-hidden="true" className="size-4" />
                     {copyState === 'copied' ? 'Mensaje copiado' : 'Copiar mensaje'}
@@ -226,13 +227,13 @@ function Preferences(props: TelegramCardProps) {
     };
 
     const checkboxRow = (id: string, checked: boolean, onChange: (v: boolean) => void, label: string, hint: string) => (
-        <label htmlFor={id} className="flex cursor-pointer items-start gap-3 rounded-lg border border-slate-200 p-3 hover:bg-slate-50">
+        <label htmlFor={id} className="flex cursor-pointer items-start gap-3 rounded-xl border border-line p-3 hover:bg-slate-50">
             <input
                 id={id}
                 type="checkbox"
                 checked={checked}
                 onChange={(e) => onChange(e.target.checked)}
-                className="mt-0.5 size-5 shrink-0 accent-indigo-600"
+                className="mt-0.5 size-5 shrink-0 accent-brand-600"
             />
             <span className="min-w-0">
                 <span className="block text-sm font-medium text-slate-900">{label}</span>
@@ -242,7 +243,7 @@ function Preferences(props: TelegramCardProps) {
     );
 
     const selectClass =
-        'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:bg-slate-100 disabled:text-slate-400';
+        'min-h-11 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-base sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500 disabled:bg-slate-100 disabled:text-slate-400';
 
     return (
         <div className="space-y-4">
@@ -265,7 +266,7 @@ function Preferences(props: TelegramCardProps) {
                     'Los lunes, ideas de tu campus que encajan contigo.'
                 )}
 
-                <fieldset className="space-y-3 rounded-lg border border-slate-200 p-3">
+                <fieldset className="space-y-3 rounded-xl border border-line p-3">
                     <legend className="sr-only">Horas de silencio</legend>
                     <label htmlFor={`${baseId}-quiet`} className="flex cursor-pointer items-start gap-3">
                         <input
@@ -273,7 +274,7 @@ function Preferences(props: TelegramCardProps) {
                             type="checkbox"
                             checked={quietEnabled}
                             onChange={(e) => setQuietEnabled(e.target.checked)}
-                            className="mt-0.5 size-5 shrink-0 accent-indigo-600"
+                            className="mt-0.5 size-5 shrink-0 accent-brand-600"
                         />
                         <span className="min-w-0">
                             <span className="flex items-center gap-1.5 text-sm font-medium text-slate-900">
@@ -344,14 +345,14 @@ function Preferences(props: TelegramCardProps) {
                 <button
                     type="submit"
                     disabled={isPending || quietInvalid}
-                    className="tap w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-indigo-600 disabled:opacity-60 cursor-pointer"
+                    className={buttonClass('primary', 'md', 'w-full sm:w-auto disabled:opacity-60')}
                 >
                     <BellRing aria-hidden="true" className="size-4" />
                     {isPending ? 'Guardando…' : 'Guardar preferencias'}
                 </button>
             </form>
 
-            <form action={unlinkTelegram} className="border-t border-slate-100 pt-3">
+            <form action={unlinkTelegram} className="border-t border-line pt-3">
                 <SubmitButton
                     pendingLabel="Desconectando…"
                     className="tap text-sm font-medium text-red-700 underline hover:text-red-900 cursor-pointer"

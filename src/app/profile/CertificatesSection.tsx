@@ -3,6 +3,7 @@
 import { useActionState } from 'react';
 import Link from 'next/link';
 import { Award, Download, ExternalLink } from 'lucide-react';
+import { buttonClass } from '@/components/ui/button';
 import Alert from '@/components/Alert';
 import SubmitButton from '@/components/SubmitButton';
 import { formatHours } from '@/lib/format';
@@ -42,11 +43,11 @@ export default function CertificatesSection({
         <section
             id="pasaporte"
             aria-labelledby="pasaporte-title"
-            className="scroll-mt-20 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-4"
+            className="scroll-mt-20 bg-white rounded-3xl border border-line p-6 sm:p-8 shadow-card space-y-4"
         >
             <div>
-                <h2 id="pasaporte-title" className="flex items-center gap-2 text-lg font-bold text-slate-900">
-                    <Award aria-hidden="true" className="size-5 text-indigo-600" />
+                <h2 id="pasaporte-title" className="flex items-center gap-2 text-lg font-bold tracking-tight text-ink">
+                    <Award aria-hidden="true" className="size-5 text-brand-600" />
                     Pasaporte de competencias
                 </h2>
                 <p className="text-sm text-slate-600 mt-1">
@@ -72,7 +73,7 @@ export default function CertificatesSection({
                 <form action={formAction}>
                     <SubmitButton
                         pendingLabel="Emitiendo…"
-                        className="tap inline-flex items-center gap-2 bg-indigo-600 text-white text-sm font-semibold px-4 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                        className={buttonClass('primary')}
                     >
                         <Award aria-hidden="true" className="size-4" />
                         {certificates.length > 0 ? 'Emitir uno actualizado' : 'Emitir mi certificado'}
@@ -83,17 +84,17 @@ export default function CertificatesSection({
             {certificates.length > 0 && (
                 <div className="space-y-2">
                     <h3 className="text-sm font-semibold text-slate-900">Certificados emitidos</h3>
-                    <ul className="divide-y divide-slate-100 rounded-xl border border-slate-200">
+                    <ul className="divide-y divide-line rounded-2xl border border-line">
                         {certificates.map((c) => (
                             <li
                                 key={c.id}
-                                className={`flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between ${c.id === justIssuedId ? 'bg-indigo-50/60' : ''}`}
+                                className={`flex flex-col gap-2 p-3 sm:flex-row sm:items-center sm:justify-between ${c.id === justIssuedId ? 'bg-brand-50/60' : ''}`}
                             >
                                 <div className="min-w-0">
                                     <p className="font-mono text-sm font-semibold text-slate-900">{c.verificationCode}</p>
                                     <p className="text-xs text-slate-600">
                                         {dateFormat.format(new Date(c.issuedAt))} · {formatHours(c.totalHoursProvided)}
-                                        {c.id === justIssuedId && <span role="status" className="font-semibold text-indigo-700">
+                                        {c.id === justIssuedId && <span role="status" className="font-semibold text-brand-700">
                                                 {justIssuedIsNew ? ' · Recién emitido' : ' · Sin cambios desde este, sigue al día'}
                                             </span>}
                                     </p>
@@ -102,7 +103,7 @@ export default function CertificatesSection({
                                     <a
                                         href={`/api/certificates/${c.id}/pdf`}
                                         download
-                                        className="tap inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                                        className={buttonClass('secondary', 'sm')}
                                     >
                                         <Download aria-hidden="true" className="size-4" />
                                         PDF
@@ -110,7 +111,7 @@ export default function CertificatesSection({
                                     <Link
                                         href={`/verify/${c.verificationCode}`}
                                         target="_blank"
-                                        className="tap inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                                        className={buttonClass('secondary', 'sm')}
                                     >
                                         <ExternalLink aria-hidden="true" className="size-4" />
                                         Verificación

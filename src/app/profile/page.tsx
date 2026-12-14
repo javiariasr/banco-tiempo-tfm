@@ -1,15 +1,16 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
+import { PartyPopper } from 'lucide-react';
 import PageShell from '@/components/PageShell';
 import ProfileForm from './ProfileForm';
 import TransactionHistory from './TransactionHistory';
 import { getUserBadges } from '@/lib/badges';
 import BadgeList from '@/components/BadgeList';
-import BalanceSummary from '@/components/BalanceSummary';
+import MyBalance from '@/components/MyBalance';
+import PageHero from '@/components/PageHero';
 import { ListSkeleton } from '@/components/Skeletons';
 import PrivacySection from './PrivacySection';
 import CertificatesSection from './CertificatesSection';
@@ -49,9 +50,6 @@ async function ProfileContent({
                 campusCenterId: true,
                 universityOrArea: true,
                 availableHours: true,
-                heldHours: true,
-                ratingAvg: true,
-                ratingCount: true,
                 availableTodayUntil: true,
                 telegramChatId: true,
                 telegramNotifyEvents: true,
@@ -112,41 +110,47 @@ async function ProfileContent({
     return (
         <div className="space-y-6">
             {welcome === '1' && (
-                <div className="p-4 rounded-xl bg-indigo-50 border border-indigo-200 text-sm text-indigo-900">
-                    🎉 <strong>¡Bienvenido a ChronoShare!</strong> Ya tienes <strong>5 horas</strong> en tu cuenta. Completa tu universidad y centro para conectar con estudiantes de tu campus.
+                <div className="flex items-start gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-4 text-sm text-brand-900">
+                    <PartyPopper aria-hidden="true" className="mt-0.5 size-5 shrink-0" />
+                    <p><strong>¡Bienvenido a ChronoShare!</strong> Ya tienes <strong>5 horas</strong> en tu cuenta. Completa tu universidad y centro para conectar con estudiantes de tu campus.</p>
                 </div>
             )}
-
-            <BalanceSummary
-                availableHours={dbUser.availableHours}
-                heldHours={dbUser.heldHours}
-                rating={{ avg: dbUser.ratingAvg, count: dbUser.ratingCount }}
-                explainerId="profile"
-            />
 
             <AvailableTodayCard untilLabel={availableTodayLabel(dbUser.availableTodayUntil)} />
 
             <ServiceSuggestionsCard hasActiveServices={activeServices > 0} />
 
-            {/* Dos columnas en escritorio (Hito 5, G-12): datos a la izquierda;
-                insignias e historial a la derecha */}
+            {/* Dos columnas en escritorio (Hito 5, G-12): datos e insignias a
+                la izquierda; avisos, pasaporte e historial a la derecha */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
-                {/* La key reinicia el formulario si cambian universidad o centro tras guardar */}
-                <ProfileForm
-                    key={`${dbUser.universityId ?? ''}-${dbUser.campusCenterId ?? ''}`}
-                    profile={{
-                        email: dbUser.email,
-                        name: dbUser.name,
-                        bio: dbUser.bio || '',
-                        universityId: dbUser.universityId || '',
-                        campusCenterId: dbUser.campusCenterId || '',
-                        universityOrArea: !dbUser.universityId ? dbUser.universityOrArea || '' : '',
-                    }}
-                    universities={universities}
-                    initialCenters={initialCenters}
-                    saved={saved === '1'}
-                    errorMessage={error}
-                />
+                <div className="space-y-6 min-w-0">
+                    {/* La key reinicia el formulario si cambian universidad o centro tras guardar */}
+                    <ProfileForm
+                        key={`${dbUser.universityId ?? ''}-${dbUser.campusCenterId ?? ''}`}
+                        profile={{
+                            email: dbUser.email,
+                            name: dbUser.name,
+                            bio: dbUser.bio || '',
+                            universityId: dbUser.universityId || '',
+                            campusCenterId: dbUser.campusCenterId || '',
+                            universityOrArea: !dbUser.universityId ? dbUser.universityOrArea || '' : '',
+                        }}
+                        universities={universities}
+                        initialCenters={initialCenters}
+                        saved={saved === '1'}
+                        errorMessage={error}
+                    />
+
+                    <section className="bg-white rounded-3xl border border-line p-6 sm:p-8 shadow-card space-y-4">
+                        <div>
+                            <h2 className="text-lg font-bold tracking-tight text-ink">Mis insignias</h2>
+                            <p className="text-sm text-slate-600 mt-0.5">
+                                Se calculan automáticamente con tu actividad. Este es tu progreso hacia cada una.
+                            </p>
+                        </div>
+                        <BadgeList badges={badges} mode="own" />
+                    </section>
+                </div>
 
                 <div className="space-y-6 min-w-0">
                     <TelegramCard
@@ -158,16 +162,6 @@ async function ProfileContent({
                         quietStart={dbUser.telegramQuietStartHour}
                         quietEnd={dbUser.telegramQuietEndHour}
                     />
-
-                    <section className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-4">
-                        <div>
-                            <h2 className="text-lg font-bold text-slate-900">🏅 Mis insignias</h2>
-                            <p className="text-xs text-slate-500 mt-0.5">
-                                Se calculan automáticamente con tu actividad. Este es tu progreso hacia cada una.
-                            </p>
-                        </div>
-                        <BadgeList badges={badges} mode="own" />
-                    </section>
 
                     <CertificatesSection
                         hoursProvided={certSnapshot?.totalHoursProvided ?? 0}
@@ -198,17 +192,12 @@ export default function ProfilePage({
 }) {
     return (
         <PageShell width="list" className="space-y-6">
-            <div className="flex flex-col-reverse items-start gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900">Mi Perfil</h1>
-                    <p className="text-sm text-slate-500">
-                        Gestiona tu información pública, centro universitario e historial de horas
-                    </p>
-                </div>
-                <Link href="/" className="tap shrink-0 text-sm text-indigo-600 hover:underline">
-                    ← Volver al Marketplace
-                </Link>
-            </div>
+            <PageHero
+                title="Mi perfil"
+                description="Tu información pública, tu centro universitario, tus avisos y el historial de tus horas."
+            >
+                <MyBalance explainerId="profile" />
+            </PageHero>
 
             <Suspense fallback={<ListSkeleton label="Cargando tu perfil…" rows={2} withTitle={false} />}>
                 <ProfileContent searchParams={searchParams} />

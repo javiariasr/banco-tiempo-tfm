@@ -1,4 +1,6 @@
-# ChronoShare ⏳ — Banco de Tiempo Universitario
+<img src="./public/logo.svg" alt="" width="96">
+
+# ChronoShare — Banco de Tiempo Universitario
 
 **ChronoShare** es una plataforma web de intercambio colaborativo de conocimientos, habilidades y ayuda entre estudiantes universitarios, donde la única moneda de cambio es el **tiempo** (`1 hora prestada = 1 hora recibida`).
 
@@ -70,11 +72,18 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Avisos por Telegram:** aceptar, rechazar o elegir hora desde el chat, sin dar el teléfono, con horas de silencio y resumen semanal.
 * **Pendiente:** comprobar a mano las acciones con el bot real y, al desplegar, registrar el webhook y programar el resumen. Ver [`docs/HITO7.md`](./docs/HITO7.md#8-pendiente).
 
+### Hito 8 — Rediseño Visual y Nueva Identidad
+* **Identidad propia:** logo, colores con nombre, tipografía Plus Jakarta Sans servida por la aplicación e iconos SVG en lugar de emojis.
+* **Todas las pantallas rediseñadas** con piezas comunes: portada con buscador y monedero de horas, fichas con el coste en la cabecera, zona personal, formularios, administración y PDF del pasaporte.
+* **Menú de cuenta** en escritorio, que descarga la barra superior.
+* **Mediciones v3:** 0 fallos de contraste, etiquetas y foco en 48 vistas, Lighthouse 100 en accesibilidad y ningún salto de página al cargar. Ver [`docs/HITO8.md`](./docs/HITO8.md).
+
+![Inicio con sesión](./docs/img/hito8/escritorio-inicio.png)
+
 ---
 
 ## 🗺️ Hoja de Ruta (hitos futuros)
 
-* **Hito 8 — Rediseño visual y nueva identidad:** logo, colores, tipografía y todas las pantallas. Propuesto en [`docs/planificacion/PLAN_HITO_8.md`](./docs/planificacion/PLAN_HITO_8.md).
 * **Envío de correos:** verificación del correo universitario (OTP), enlace mágico y recuperación de la contraseña (pendientes del Hito 6).
 * **Tests de toda la aplicación:** cobertura automatizada de la lógica crítica (Escrow, concurrencia, disputas, conservación de horas e insignias) sin dejar datos en la base de datos.
 * **Revisión de seguridad en profundidad:** uno de los últimos hitos, antes de la versión final.
@@ -102,13 +111,15 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 │   ├── HITO5.md                  # Memoria técnica del Hito 5 (evaluación heurística y refinamiento de la interfaz)
 │   ├── HITO6.md                  # Memoria técnica del Hito 6 (RGPD, cierre con QR y Pasaporte de Competencias)
 │   ├── HITO7.md                  # Memoria técnica del Hito 7 (transferencias, horarios, recomendaciones y Telegram)
+│   ├── HITO8.md                  # Memoria técnica del Hito 8 (rediseño visual y nueva identidad)
 │   ├── UX_UI_AUDIT.md            # Auditoría UX/UI v1 (estado inicial, congelada)
 │   ├── UX_UI_AUDIT_v2.md         # Auditoría UX/UI v2 (tras el Hito 5, mismo método)
-│   ├── lighthouse/               # Informes Lighthouse v1 y v2 con su RESUMEN.md
-│   ├── ux-audit/                 # Mediciones de las 24 vistas por tamaño (v1 y v2)
+│   ├── UX_UI_AUDIT_v3.md         # Mediciones v3 (tras el rediseño del Hito 8)
+│   ├── lighthouse/               # Informes Lighthouse v1, v2 y v3 con su RESUMEN.md
+│   ├── ux-audit/                 # Mediciones de las 24 vistas por tamaño (v1, v2 y v3)
 │   ├── planificacion/            # Especificación de los hitos 6 y 7, y plan del Hito 8
 │   ├── diseno/                   # Guía, maqueta y logo del rediseño (Hito 8)
-│   └── img/                      # Capturas (hito4 a hito7 y auditoría)
+│   └── img/                      # Capturas (hito4 a hito8 y auditoría)
 ├── prisma/
 │   ├── schema.prisma             # Esquema relacional (User, University, CampusCenter, Service, Exchange, Transaction, Review, Notification, Dispute, HelpRequest, HelpOffer, Report, Workshop, CompetencyCertificate)
 │   ├── seed-ruct.ts              # Script de carga del catálogo oficial RUCT
@@ -212,8 +223,8 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 
 7. **Medición de la interfaz** (sobre el build de producción: `npm run build && npx next start -p 3457`):
    ```bash
-   BASE_URL=http://localhost:3457 LABEL=v2 npm run lighthouse   # Lighthouse, 8 páginas, móvil y escritorio
-   W=390 H=844 npm run audit:ux -- docs/ux-audit/v2/movil http://localhost:3457   # 24 vistas
+   BASE_URL=http://localhost:3457 LABEL=v3 RUNS=5 npm run lighthouse   # Lighthouse, 8 páginas, móvil y escritorio
+   W=390 H=844 npm run audit:ux -- docs/ux-audit/v3/movil http://localhost:3457   # 24 vistas
    ```
 
 ---
@@ -238,4 +249,5 @@ La cuenta de administrador da acceso a la consola de moderación `/admin/dispute
 * [Detalle técnico del Hito 5 (`docs/HITO5.md`)](./docs/HITO5.md), con el apartado «Evaluación Heurística y Refinamiento Iterativo de la Interfaz»
 * [Detalle técnico del Hito 6 (`docs/HITO6.md`)](./docs/HITO6.md): RGPD, cierre presencial con QR, Pasaporte de Competencias y lo pendiente de correo
 * [Detalle técnico del Hito 7 (`docs/HITO7.md`)](./docs/HITO7.md): transferencias, horarios, recomendaciones y avisos por Telegram
-* [Auditoría UX/UI v1 (`docs/UX_UI_AUDIT.md`)](./docs/UX_UI_AUDIT.md) y [v2 (`docs/UX_UI_AUDIT_v2.md`)](./docs/UX_UI_AUDIT_v2.md)
+* [Detalle técnico del Hito 8 (`docs/HITO8.md`)](./docs/HITO8.md): rediseño visual, piezas comunes y mediciones
+* [Auditoría UX/UI v1 (`docs/UX_UI_AUDIT.md`)](./docs/UX_UI_AUDIT.md), [v2 (`docs/UX_UI_AUDIT_v2.md`)](./docs/UX_UI_AUDIT_v2.md) y [v3 (`docs/UX_UI_AUDIT_v3.md`)](./docs/UX_UI_AUDIT_v3.md)

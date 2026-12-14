@@ -1,4 +1,9 @@
+import type { ReactNode } from 'react';
 import Link from 'next/link';
+import Logo from '@/components/Logo';
+import NavLink from '@/components/NavLink';
+import UserMenu from '@/components/UserMenu';
+import { buttonClass } from '@/components/ui/button';
 import { connection } from 'next/server';
 import { redirect } from 'next/navigation';
 import { DisputeStatus, HelpOfferStatus, HelpRequestStatus, ReportStatus, UserRole } from '@prisma/client';
@@ -7,7 +12,7 @@ import { prisma } from '@/lib/prisma';
 import { signout } from '@/app/login/actions';
 import NotificationBell from '@/components/NotificationBell';
 import MobileTabBar from '@/components/MobileTabBar';
-import { BarChart3, Clock, LogOut, Menu, Plus, ShieldCheck, UserRound } from 'lucide-react';
+import { ArrowLeftRight, BarChart3, Clock, LogOut, Plus, ShieldCheck, UserRound } from 'lucide-react';
 import { formatHours } from '@/lib/format';
 import SubmitButton from '@/components/SubmitButton';
 
@@ -83,49 +88,71 @@ export default async function Navbar({ allowPendingWelcome = false }: { allowPen
     const moderationCount = openDisputesCount + openReportsCount;
     const moderationHref = openReportsCount > 0 && openDisputesCount === 0 ? '/admin/reports' : '/admin/disputes';
 
-    // En móvil y tableta (< lg) con sesión solo se ven logo, campana y menú ☰; el resto va
-    // a la barra inferior (MobileTabBar) y al menú. Así la cabecera cabe en 360 px.
-    const desktopOnly = 'hidden lg:inline-flex';
+    const moderationBadge = moderationCount > 0 && (
+        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-xs font-bold leading-none">
+            {moderationCount}
+        </span>
+    );
+    const menuItem = 'flex items-center gap-3 rounded-xl px-3 py-3 font-medium transition hover:bg-brand-50 hover:text-brand-700';
 
+    // En móvil y tableta (< lg) con sesión solo se ven logo, campana y menú; el resto va
+    // a la barra inferior (MobileTabBar) y al menú. Así la cabecera cabe en 320 px.
     return (
         <>
-        <header className="sticky top-0 z-30 bg-white/90 backdrop-blur border-b border-slate-200">
-            <div className="container-list px-4 h-16 flex items-center justify-between gap-4">
-                <Link href="/" className="flex items-center gap-2 font-bold text-xl text-slate-900 min-h-11">
-                    <span>ChronoShare</span>
-                    <span className="text-indigo-600">⏳</span>
-                </Link>
-
-                <nav className="flex items-center gap-2 lg:gap-4">
-                    <Link
+            <NavbarFrame>
+                <nav aria-label="Principal" className="flex items-center gap-1 max-sm:ml-1 lg:ml-4">
+                    <NavLink
                         href="/impact"
                         title="Impacto de la comunidad"
-                        className={`${dbUser ? desktopOnly : 'inline-flex'} tap items-center gap-1.5 text-sm font-medium text-slate-700 hover:text-indigo-600 transition px-2 py-1`}
+                        className={dbUser ? 'hidden lg:inline-flex' : 'inline-flex'}
                     >
                         <BarChart3 aria-hidden="true" className="size-4 shrink-0" />
-                        <span className="sr-only lg:hidden">Impacto</span>
-                        <span className="hidden lg:inline">Impacto</span>
-                    </Link>
+                        <span className={dbUser ? '' : 'sr-only sm:not-sr-only'}>Impacto</span>
+                    </NavLink>
+                    {dbUser && (
+                        <NavLink href="/exchanges" className="hidden lg:inline-flex">
+                            Mis intercambios
+                            {pendingActionsCount > 0 && (
+                                <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-amber-400 text-amber-950 text-xs font-bold leading-none">
+                                    {pendingActionsCount}
+                                    <span className="sr-only">
+                                        {pendingActionsCount === 1 ? ' acción pendiente' : ' acciones pendientes'}
+                                    </span>
+                                </span>
+                            )}
+                        </NavLink>
+                    )}
+                    {dbUser?.role === UserRole.ADMIN && (
+                        <NavLink
+                            href={moderationHref}
+                            section="/admin"
+                            title="Moderación: disputas, denuncias y auditoría"
+                            className="hidden lg:inline-flex"
+                        >
+                            <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
+                            <span className="sr-only xl:not-sr-only">Moderación</span>
+                            {moderationBadge}
+                        </NavLink>
+                    )}
+                </nav>
+
+                <div className="ml-auto flex items-center gap-1.5 sm:gap-2">
                     {dbUser ? (
                         <>
-                            <div className="hidden lg:flex items-center gap-2 bg-indigo-50 whitespace-nowrap text-indigo-800 px-3 py-1.5 rounded-full text-xs font-semibold border border-indigo-100">
-                                <span className="inline-flex items-center gap-1"><Clock aria-hidden="true" className="size-3.5 shrink-0" /> {formatHours(dbUser.availableHours)} disponibles</span>
-                                {dbUser.heldHours > 0 && (
-                                    <span className="text-amber-800">· {formatHours(dbUser.heldHours)} reservadas</span>
-                                )}
-                            </div>
-
                             <Link
                                 href="/exchanges"
-                                className="hidden lg:inline-flex items-center whitespace-nowrap gap-1.5 text-sm font-medium text-slate-700 hover:text-indigo-600 transition px-2 py-1"
+                                title="Tu monedero de horas"
+                                className="border-gradient-brand hidden lg:flex items-center gap-2.5 whitespace-nowrap rounded-full py-1 pl-1 pr-4 text-sm text-slate-600 transition hover:shadow-card"
                             >
-                                <span>Mis intercambios</span>
-                                {pendingActionsCount > 0 && (
-                                    <span
-                                        title={`${pendingActionsCount} ${pendingActionsCount === 1 ? 'acción pendiente' : 'acciones pendientes'}`}
-                                        className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-amber-400 text-amber-950 text-xs font-bold leading-none"
-                                    >
-                                        {pendingActionsCount}
+                                <span className="bg-gradient-brand grid size-7 place-items-center rounded-full text-white">
+                                    <Clock aria-hidden="true" className="size-4" />
+                                </span>
+                                <span>
+                                    <strong className="text-brand-700">{formatHours(dbUser.availableHours)}</strong> disponibles
+                                </span>
+                                {dbUser.heldHours > 0 && (
+                                    <span className="hidden xl:inline border-l border-line pl-2.5">
+                                        <strong className="text-amber-700">{formatHours(dbUser.heldHours)}</strong> reservadas
                                     </span>
                                 )}
                             </Link>
@@ -139,120 +166,88 @@ export default async function Navbar({ allowPendingWelcome = false }: { allowPen
                                 initialUnreadCount={unreadNotificationsCount}
                             />
 
-                            {dbUser.role === UserRole.ADMIN && (
-                                <Link
-                                    href={moderationHref}
-                                    title="Moderación: disputas, denuncias y auditoría"
-                                    className="hidden lg:inline-flex items-center whitespace-nowrap gap-1.5 text-sm font-medium text-slate-700 hover:text-indigo-600 transition px-2 py-1"
-                                >
-                                    <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
-                                    <span className="hidden lg:inline">Moderación</span>
-                                    {moderationCount > 0 && (
-                                        <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-xs font-bold leading-none">
-                                            {moderationCount}
-                                        </span>
-                                    )}
-                                </Link>
-                            )}
-
                             <Link
                                 href="/services/new"
-                                className="hidden lg:inline-flex items-center gap-1 whitespace-nowrap bg-indigo-600 text-white px-3.5 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
+                                className={buttonClass('cta', 'md', 'max-lg:hidden whitespace-nowrap !rounded-full')}
                             >
                                 <Plus aria-hidden="true" className="size-4 shrink-0" strokeWidth={2.5} />
                                 Publicar
                             </Link>
 
-                            <Link
-                                href="/profile"
-                                title="Editar mi perfil"
-                                className="hidden lg:flex items-center gap-1.5 whitespace-nowrap text-sm text-slate-700 hover:text-indigo-600 font-medium px-2 py-1 rounded-lg hover:bg-slate-50 transition"
+                            <UserMenu
+                                name={dbUser.name}
+                                alert={moderationCount > 0}
+                                alertLabel={`${moderationCount} en moderación`}
                             >
-                                <UserRound aria-hidden="true" className="size-4 shrink-0" />
-                                <span className="sr-only xl:not-sr-only xl:whitespace-nowrap">{dbUser.name}</span>
-                            </Link>
-                            <form action={signout} className="hidden lg:block">
-                                <SubmitButton
-                                    pendingLabel="Saliendo…"
-                                    className="text-sm text-slate-500 hover:text-red-600 transition px-2 py-1 cursor-pointer"
-                                >
-                                    Salir
-                                </SubmitButton>
-                            </form>
-
-                            {/* Menú ☰ (solo móvil): ventana emergente nativa, se cierra tocando fuera */}
-                            <button
-                                type="button"
-                                popoverTarget="mobile-menu"
-                                aria-label="Abrir menú"
-                                className="lg:hidden relative inline-flex items-center justify-center w-11 h-11 rounded-lg text-slate-700 hover:bg-slate-100 cursor-pointer"
-                            >
-                                <Menu aria-hidden="true" className="size-6" />
-                                {moderationCount > 0 && (
-                                    <span className="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-red-600 ring-2 ring-white" />
-                                )}
-                            </button>
-                            <div
-                                id="mobile-menu"
-                                popover="auto"
-                                className="lg:hidden m-0 inset-auto top-[4.25rem] right-2 w-[min(18rem,calc(100vw-1rem))] rounded-2xl border border-slate-200 bg-white p-2 shadow-xl text-sm text-slate-700"
-                            >
-                                <div className="px-3 py-2.5 border-b border-slate-100">
-                                    <p className="font-semibold text-slate-900 truncate">{dbUser.name}</p>
-                                    <p className="text-xs text-slate-500 mt-0.5">
-                                        <Clock aria-hidden="true" className="inline size-3.5 -mt-0.5" />{' '}<strong className="text-indigo-700">{formatHours(dbUser.availableHours)}</strong> disponibles
-                                        {dbUser.heldHours > 0 && (
-                                            <>
-                                                {' · '}
-                                                <span className="text-amber-800">{formatHours(dbUser.heldHours)} reservadas</span>
-                                            </>
-                                        )}
-                                    </p>
+                                <div className="rounded-xl bg-canvas p-3">
+                                    <p className="truncate font-bold text-ink">{dbUser.name}</p>
+                                    <dl className="mt-2 grid grid-cols-2 gap-2">
+                                        <div>
+                                            <dt className="text-xs text-slate-600">Disponibles</dt>
+                                            <dd className="text-lg font-extrabold text-brand-700">{formatHours(dbUser.availableHours)}</dd>
+                                        </div>
+                                        <div>
+                                            <dt className="text-xs text-slate-600">Reservadas</dt>
+                                            <dd className="text-lg font-extrabold text-amber-700">{formatHours(dbUser.heldHours)}</dd>
+                                        </div>
+                                    </dl>
                                 </div>
-                                <Link href="/profile" className="flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-slate-50">
-                                    <UserRound aria-hidden="true" className="size-4 shrink-0" /> Mi perfil
-                                </Link>
-                                {dbUser.role === UserRole.ADMIN && (
-                                    <Link href={moderationHref} className="flex items-center gap-3 px-3 py-3 rounded-lg hover:bg-slate-50">
-                                        <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
-                                        <span className="flex-1">Moderación</span>
-                                        {moderationCount > 0 && (
-                                            <span className="inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-red-600 text-white text-xs font-bold leading-none">
-                                                {moderationCount}
-                                            </span>
-                                        )}
+                                <div className="pt-1">
+                                    <Link href="/profile" className={menuItem}>
+                                        <UserRound aria-hidden="true" className="size-4 shrink-0" /> Mi perfil
                                     </Link>
-                                )}
-                                <form action={signout} className="border-t border-slate-100 mt-1 pt-1">
+                                    <Link href="/exchanges" className={menuItem}>
+                                        <ArrowLeftRight aria-hidden="true" className="size-4 shrink-0" /> Mis intercambios
+                                    </Link>
+                                    {dbUser.role === UserRole.ADMIN && (
+                                        <Link href={moderationHref} className={menuItem}>
+                                            <ShieldCheck aria-hidden="true" className="size-4 shrink-0" />
+                                            <span className="flex-1">Moderación</span>
+                                            {moderationBadge}
+                                        </Link>
+                                    )}
+                                </div>
+                                <form action={signout} className="mt-1 border-t border-line pt-1">
                                     <SubmitButton
                                         pendingLabel="Saliendo…"
-                                        className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-left text-red-700 hover:bg-red-50 cursor-pointer"
+                                        className="flex w-full items-center gap-3 rounded-xl px-3 py-3 text-left font-medium text-red-700 transition hover:bg-red-50 cursor-pointer"
                                     >
                                         <LogOut aria-hidden="true" className="size-4 shrink-0" /> Cerrar sesión
                                     </SubmitButton>
                                 </form>
-                            </div>
+                            </UserMenu>
                         </>
                     ) : pendingWelcome ? (
-                        <Link
-                            href="/bienvenida"
-                            className="tap whitespace-nowrap bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
-                        >
+                        <Link href="/bienvenida" className={buttonClass('primary', 'md', 'whitespace-nowrap !rounded-full')}>
                             Terminar registro
                         </Link>
                     ) : (
-                        <Link
-                            href="/login"
-                            className="tap whitespace-nowrap bg-indigo-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
-                        >
-                            <span className="sm:hidden">Entrar</span>
-                            <span className="hidden sm:inline">Entrar / Registrarse</span>
+                        <Link href="/login" className={buttonClass('primary', 'md', 'whitespace-nowrap !rounded-full')}>
+                            <span>
+                                Entrar<span className="max-sm:hidden"> o registrarse</span>
+                            </span>
                         </Link>
                     )}
-                </nav>
+                </div>
+            </NavbarFrame>
+            {dbUser && <MobileTabBar pendingActionsCount={pendingActionsCount} />}
+        </>
+    );
+}
+
+/**
+ * Cabecera con el logo. PageShell la usa también mientras se comprueba la
+ * sesión, para que el logo no aparezca de golpe después que la página.
+ */
+export function NavbarFrame({ children }: { children?: ReactNode }) {
+    return (
+        <header className="sticky top-0 z-30 border-b border-line bg-white/90 px-4 backdrop-blur">
+            <div className="container-list flex h-16 items-center gap-1 sm:gap-2">
+                <Link href="/" className="flex min-h-11 shrink-0 items-center">
+                    <Logo />
+                </Link>
+                {children}
             </div>
         </header>
-        {dbUser && <MobileTabBar pendingActionsCount={pendingActionsCount} />}
-        </>
     );
 }

@@ -5,6 +5,7 @@ import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { ExchangeStatus, HelpOfferStatus, HelpRequestStatus } from '@prisma/client';
+import { ArrowRight, CheckCircle2, ChevronDown, CircleArrowRight, HandHelping, Users } from 'lucide-react';
 import PageShell from '@/components/PageShell';
 import { getPendingReminderInfo } from '@/lib/exchange-reminders';
 import { acceptExchange, completeExchange } from './actions';
@@ -19,14 +20,16 @@ import { HELP_OFFER_STATUS_BADGES, HELP_REQUEST_STATUS_BADGES } from '@/lib/help
 import { formatHours } from '@/lib/format';
 import ConfirmButton from '@/components/ConfirmButton';
 import SubmitButton from '@/components/SubmitButton';
-import BalanceSummary from '@/components/BalanceSummary';
+import MyBalance from '@/components/MyBalance';
+import PageHero from '@/components/PageHero';
+import Avatar from '@/components/ui/Avatar';
+import Chip from '@/components/ui/Chip';
+import { buttonClass } from '@/components/ui/button';
 import { MINUS, TRANSACTION_LABELS, displayTransactionDescription, exchangeHoursLabel, transferCounterpartPrefix } from '@/lib/hours-vocabulary';
 import { getNextStep } from '@/lib/exchange-steps';
 import { ListSkeleton } from '@/components/Skeletons';
 import { EXCHANGE_STATUS_BADGES } from '@/lib/exchange-status';
 import StatusBadge from '@/components/StatusBadge';
-
-
 
 async function ExchangesDashboard() {
     await connection();
@@ -37,11 +40,7 @@ async function ExchangesDashboard() {
 
     if (!user) redirect('/login');
 
-    const [dbUser, exchanges, transactions, myHelpRequests, myHelpOffers] = await Promise.all([
-        prisma.user.findUnique({
-            where: { id: user.id },
-            select: { availableHours: true, heldHours: true },
-        }),
+    const [exchanges, transactions, myHelpRequests, myHelpOffers] = await Promise.all([
         prisma.exchange.findMany({
             where: {
                 OR: [{ requesterId: user.id }, { providerId: user.id }],
@@ -140,32 +139,34 @@ async function ExchangesDashboard() {
         return (
             <article
                 key={ex.id}
-                className="relative bg-white rounded-2xl border border-slate-200 p-5 shadow-2xs space-y-3 hover:border-indigo-300 transition"
+                className="relative bg-white rounded-2xl border border-line p-5 shadow-card space-y-3 hover:border-brand-200 hover:shadow-lift transition"
             >
                 <div className="flex flex-wrap items-center gap-1.5">
                     <StatusBadge badge={badge} />
                     {isHelpRequestExchange(ex) && (
-                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700">
-                            🙋 Busco ayuda
-                        </span>
+                        <Chip tone="rose" icon={HandHelping}>
+                            Busco ayuda
+                        </Chip>
                     )}
                     {isWorkshop && (
-                        <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-violet-50 text-violet-700">
-                            👥 Taller
-                        </span>
+                        <Chip tone="violet" icon={Users}>
+                            Taller
+                        </Chip>
                     )}
                 </div>
-                <div>
-                    <h3 className="text-base font-bold text-slate-900">
+                <div className="flex items-start gap-3">
+                    <Avatar name={otherName} />
+                    <div className="min-w-0">
+                    <h3 className="text-base font-bold leading-snug tracking-tight text-ink">
                         {/* Enlace «estirado»: toda la tarjeta abre la sala; los botones quedan por encima */}
                         <Link
                             href={`/exchanges/${ex.id}`}
-                            className="after:absolute after:inset-0 after:rounded-2xl hover:text-indigo-700"
+                            className="after:absolute after:inset-0 after:rounded-2xl hover:text-brand-700"
                         >
                             {getExchangeTitle(ex)}
                         </Link>
                     </h3>
-                    <p className="text-xs text-slate-500 mt-0.5">
+                    <p className="text-sm text-slate-600 mt-0.5">
                         {isWorkshop
                             ? isRequester
                                 ? `Taller de ${ex.provider.name}`
@@ -176,13 +177,16 @@ async function ExchangesDashboard() {
                         {' · '}
                         <span className="font-semibold text-slate-700">{exchangeHoursLabel(ex.status, ex.hoursAmount)}</span>
                     </p>
+                    </div>
                 </div>
                 <p
-                    className={`text-sm ${
-                        nextStep.tone === 'action' ? 'font-semibold text-indigo-800' : 'text-slate-700'
+                    className={`flex items-start gap-2 rounded-xl px-3 py-2 text-sm ${
+                        nextStep.tone === 'action' ? 'bg-brand-50 font-semibold text-brand-800' : 'bg-canvas text-slate-700'
                     }`}
                 >
-                    {nextStep.tone === 'action' ? '👉 ' : ''}
+                    {nextStep.tone === 'action' && (
+                        <CircleArrowRight aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+                    )}
                     {nextStep.title}
                 </p>
                 {(quickAccept || quickComplete) && (
@@ -191,9 +195,9 @@ async function ExchangesDashboard() {
                             <form action={acceptExchange.bind(null, ex.id)}>
                                 <SubmitButton
                                     pendingLabel="Aceptando…"
-                                    className="tap bg-indigo-600 text-white text-xs font-semibold px-3.5 py-2 rounded-lg hover:bg-indigo-700 transition cursor-pointer"
+                                    className={buttonClass('primary')}
                                 >
-                                    ✓ Aceptar solicitud
+                                    Aceptar solicitud
                                 </SubmitButton>
                             </form>
                         )}
@@ -201,12 +205,13 @@ async function ExchangesDashboard() {
                             <form action={completeExchange.bind(null, ex.id)}>
                                 <ConfirmButton
                                     tone="primary"
-                                    className="text-xs font-semibold px-3.5 py-2 rounded-lg"
+                                    className="inline-flex items-center gap-2 text-sm font-semibold px-4 py-2.5 rounded-xl"
                                     question={completeQuestion}
                                     confirmLabel="Sí, pagar"
                                     pendingLabel="Pagando…"
                                 >
-                                    {isWorkshop ? '✅ Confirmar asistencia y pagar' : '✅ Confirmar entrega y pagar'}
+                                    <CheckCircle2 aria-hidden="true" className="size-4 shrink-0" />
+                                    {isWorkshop ? 'Confirmar asistencia y pagar' : 'Confirmar entrega y pagar'}
                                 </ConfirmButton>
                             </form>
                         )}
@@ -217,36 +222,16 @@ async function ExchangesDashboard() {
     };
 
     return (
-        <div className="space-y-8">
-            {/* Cabecera y Resumen de Monedero */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div>
-                    <h1 className="text-2xl font-bold text-slate-900">Mis Intercambios y Monedero</h1>
-                    <p className="text-sm text-slate-500 mt-1">
-                        Gestiona tus solicitudes activas, confirma entregas y consulta tus movimientos de tiempo.
-                    </p>
-                </div>
-
-                {dbUser && (
-                    <BalanceSummary
-                        availableHours={dbUser.availableHours}
-                        heldHours={dbUser.heldHours}
-                        explainerId="exchanges"
-                        className="sm:w-80 shrink-0"
-                    />
-                )}
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_22rem]">
                 {/* Columna izquierda (2/3): Listado de Intercambios */}
-                <div className="lg:col-span-2 space-y-4">
+                <div className="min-w-0 space-y-4">
                     {(myHelpRequests.length > 0 || myHelpOffers.length > 0) && (
-                        <div className="bg-white rounded-2xl border border-rose-100 p-5 shadow-2xs space-y-4">
-                            <h2 className="text-base font-bold text-slate-900">🙋 Tablón «Busco ayuda»</h2>
+                        <div className="bg-white rounded-3xl border border-line p-6 shadow-card space-y-4">
+                            <h2 className="text-lg font-bold tracking-tight text-ink">Tablón «Busco ayuda»</h2>
 
                             {myHelpRequests.length > 0 && (
                                 <div className="space-y-2">
-                                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    <p className="text-xs font-semibold text-slate-600 uppercase tracking-wider">
                                         Mis peticiones
                                     </p>
                                     <ul className="divide-y divide-slate-100">
@@ -258,10 +243,10 @@ async function ExchangesDashboard() {
                                                 <li key={req.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
                                                     <Link
                                                         href={`/help-requests/${req.id}`}
-                                                        className="tap flex items-center min-w-0 max-w-full text-sm font-medium text-slate-800 hover:text-indigo-600"
+                                                        className="tap flex items-center min-w-0 max-w-full text-sm font-medium text-slate-800 hover:text-brand-600"
                                                     >
                                                         <span className="truncate">{req.title}</span>
-                                                        <span className="ml-1 shrink-0 text-xs text-slate-500">
+                                                        <span className="ml-1 shrink-0 text-xs text-slate-600">
                                                             ({formatHours(req.hoursOffered)})
                                                         </span>
                                                     </Link>
@@ -282,7 +267,7 @@ async function ExchangesDashboard() {
 
                             {myHelpOffers.length > 0 && (
                                 <div className="space-y-2">
-                                    <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
+                                    <p className="text-xs font-semibold text-slate-600 uppercase tracking-wider">
                                         Me he ofrecido a ayudar
                                     </p>
                                     <ul className="divide-y divide-slate-100">
@@ -290,10 +275,10 @@ async function ExchangesDashboard() {
                                             <li key={offer.id} className="py-2 flex flex-wrap items-center justify-between gap-2">
                                                 <Link
                                                     href={`/help-requests/${offer.request.id}`}
-                                                    className="tap flex items-center min-w-0 max-w-full text-sm font-medium text-slate-800 hover:text-indigo-600"
+                                                    className="tap flex items-center min-w-0 max-w-full text-sm font-medium text-slate-800 hover:text-brand-600"
                                                 >
                                                     <span className="truncate">{offer.request.title}</span>
-                                                    <span className="ml-1 shrink-0 text-xs text-slate-500">
+                                                    <span className="ml-1 shrink-0 text-xs text-slate-600">
                                                         ({formatHours(offer.request.hoursOffered)})
                                                     </span>
                                                 </Link>
@@ -306,20 +291,20 @@ async function ExchangesDashboard() {
                         </div>
                     )}
 
-                    <h2 className="text-lg font-bold text-slate-900">Actividad de Intercambios</h2>
+                    <h2 className="text-lg font-bold tracking-tight text-ink">Actividad de intercambios</h2>
 
                     {exchanges.length === 0 ? (
-                        <div className="bg-white rounded-2xl border border-slate-200 p-8 text-center space-y-2">
+                        <div className="rounded-3xl border border-dashed border-slate-300 bg-white p-8 text-center space-y-3">
                             <p className="text-slate-600 font-medium">Aún no tienes intercambios.</p>
-                            <Link href="/" className="text-sm text-indigo-600 hover:underline inline-block">
-                                Explorar el catálogo de servicios →
+                            <Link href="/" className={buttonClass('primary')}>
+                                Explorar el catálogo <ArrowRight aria-hidden="true" className="size-4" />
                             </Link>
                         </div>
                     ) : (
                         <div className="space-y-6">
                             {needsAction.length > 0 && (
                                 <section aria-labelledby="ex-action" className="space-y-3">
-                                    <h3 id="ex-action" className="text-sm font-bold text-indigo-800 uppercase tracking-wider">
+                                    <h3 id="ex-action" className="text-sm font-bold text-brand-800 uppercase tracking-wider">
                                         Requieren tu acción ({needsAction.length})
                                     </h3>
                                     {needsAction.map(renderCard)}
@@ -337,9 +322,10 @@ async function ExchangesDashboard() {
                                 <details className="group space-y-3">
                                     <summary className="tap-area cursor-pointer list-none flex min-h-11 items-center justify-between gap-3 text-sm font-bold text-slate-700 uppercase tracking-wider">
                                         <span>Historial ({history.length})</span>
-                                        <span className="text-xs font-medium normal-case tracking-normal text-indigo-700">
+                                        <span className="inline-flex items-center gap-1 text-sm font-semibold normal-case tracking-normal text-brand-700">
                                             <span className="group-open:hidden">Ver</span>
                                             <span className="hidden group-open:inline">Ocultar</span>
+                                            <ChevronDown aria-hidden="true" className="size-4 transition-transform group-open:rotate-180" />
                                         </span>
                                     </summary>
                                     <div className="space-y-3 pt-1">{history.map(renderCard)}</div>
@@ -351,41 +337,42 @@ async function ExchangesDashboard() {
 
                 {/* Columna derecha (1/3): Libro Contable */}
                 <div className="space-y-4">
-                    <h2 className="text-lg font-bold text-slate-900">Extracto de Horas</h2>
+                    <h2 className="text-lg font-bold tracking-tight text-ink">Extracto de horas</h2>
 
-                    <div className="bg-white rounded-2xl border border-slate-200 divide-y divide-slate-100 shadow-2xs">
+                    <div className="bg-white rounded-3xl border border-line divide-y divide-line shadow-card">
                         {transactions.length === 0 ? (
-                            <p className="p-6 text-sm text-slate-500">Sin movimientos registrados.</p>
+                            <p className="p-6 text-sm text-slate-600">Sin movimientos registrados.</p>
                         ) : (
                             transactions.map((tx) => {
                                 const meta = TRANSACTION_LABELS[tx.type];
                                 return (
                                     <div key={tx.id} className="p-4 flex items-start justify-between gap-3">
                                         <div className="space-y-0.5">
-                                            <p className="text-xs font-semibold text-slate-800">{meta.label}</p>
+                                            <p className="text-sm font-semibold text-ink">{meta.label}</p>
                                             {tx.counterpart && (
                                                 <p className="text-xs text-slate-600">
                                                     {transferCounterpartPrefix(tx.type)}{' '}
-                                                    <Link href={`/users/${tx.counterpart.id}`} className="font-medium text-slate-800 hover:text-indigo-700 hover:underline">
+                                                    <Link href={`/users/${tx.counterpart.id}`} className="font-medium text-slate-800 hover:text-brand-700 hover:underline">
                                                         {tx.counterpart.name}
                                                     </Link>
                                                 </p>
                                             )}
                                             <p className="text-xs text-slate-600 line-clamp-2">
                                                 {tx.exchangeId ? (
-                                                    <Link href={`/exchanges/${tx.exchangeId}`} className="hover:text-indigo-700 hover:underline">
+                                                    <Link href={`/exchanges/${tx.exchangeId}`} className="hover:text-brand-700 hover:underline">
                                                         {displayTransactionDescription(tx.description, tx.type)}
                                                     </Link>
                                                 ) : (
                                                     displayTransactionDescription(tx.description, tx.type)
                                                 )}
                                             </p>
-                                            <p className="text-xs text-slate-500">
+                                            <p className="text-xs text-slate-600">
                                                 {new Date(tx.createdAt).toLocaleDateString('es-ES', {
                                                     day: '2-digit',
                                                     month: 'short',
                                                     hour: '2-digit',
                                                     minute: '2-digit',
+                                                    timeZone: 'Europe/Madrid',
                                                 })}
                                             </p>
                                         </div>
@@ -400,16 +387,19 @@ async function ExchangesDashboard() {
                     </div>
                 </div>
             </div>
-        </div>
     );
 }
 
 export default function ExchangesPage() {
     return (
-        <PageShell width="list">
-            <Suspense
-                fallback={<ListSkeleton label="Cargando tus intercambios…" />}
+        <PageShell width="list" className="space-y-6 sm:space-y-8">
+            <PageHero
+                title="Mis intercambios"
+                description="Responde a tus solicitudes, confirma lo que ya se ha hecho y consulta tus movimientos de horas."
             >
+                <MyBalance explainerId="exchanges" />
+            </PageHero>
+            <Suspense fallback={<ListSkeleton label="Cargando tus intercambios…" withTitle={false} />}>
                 <ExchangesDashboard />
             </Suspense>
         </PageShell>

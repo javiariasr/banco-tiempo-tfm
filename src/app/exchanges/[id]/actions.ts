@@ -240,7 +240,7 @@ export async function submitReview(exchangeId: string, formData: FormData) {
                 userId: targetId,
                 type: NotificationType.NEW_REVIEW,
                 title: 'Nueva valoración recibida',
-                body: `${authorName} te ha valorado con ${rating} ⭐ en «${getExchangeTitle(exchange)}».`,
+                body: `${authorName} te ha valorado con ${rating} ${rating === 1 ? 'estrella' : 'estrellas'} en «${getExchangeTitle(exchange)}».`,
                 link: `/exchanges/${exchangeId}`,
             },
             tx

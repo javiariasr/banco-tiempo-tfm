@@ -1,0 +1,44 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 2264,
+ "sw": 1425,
+ "contrast": [],
+ "contrastCount": 0,
+ "tiny": [],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 48,
+ "headings": [
+  "H1 Enseña lo que sabes. Aprende lo que necesitas.",
+  "H2 Cómo funciona",
+  "H2 Por qué puedes confiar",
+  "H2 La comunidad, en cifras",
+  "H2 Quién busca ayuda",
+  "H3 Busco ayuda: Repaso de Cálculo I y II",
+  "H3 Busco ayuda: Francés para principiantes",
+  "H3 Busco ayuda: Organización y técnicas de estudio para el prim",
+  "H3 Ayuda en piso compartido con el contrato de alquiler",
+  "H3 Ayuda para montar un armario de IKEA",
+  "H3 Quiero preparar examen de Filosofía",
+  "H2 COMUNIDAD",
+  "H2 LEGAL"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 2,
+  "header": 1,
+  "footer": 1
+ },
+ "imgsNoAlt": 0,
+ "titles": [
+  "a «Impacto» title=«Impacto de la comunidad»",
+  "button «Insignia Mentor Estrella: Ha completado 5 o más in» title=«Mentor Estrella\nHa completado 5 o más intercambios»",
+  "button «Insignia Embajador de Campus: Ha hecho intercambio» title=«Embajador de Campus\nHa hecho intercambios con 3 o »",
+  "button «Insignia Mentor Estrella: Ha completado 5 o más in» title=«Mentor Estrella\nHa completado 5 o más intercambios»",
+  "button «Insignia Polivalente: Ha ayudado a otros en 3 o má» title=«Polivalente\nHa ayudado a otros en 3 o más categorí»",
+  "button «Insignia Embajador de Campus: Ha hecho intercambio» title=«Embajador de Campus\nHa hecho intercambios con 3 o »"
+ ],
+ "url": "http://localhost:3457/?tab=requests"
+}

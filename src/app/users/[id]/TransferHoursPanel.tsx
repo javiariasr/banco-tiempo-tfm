@@ -6,6 +6,7 @@ import { transferHoursToPeer } from './actions';
 import SubmitButton from '@/components/SubmitButton';
 import Alert from '@/components/Alert';
 import { CharCount, FieldError, describedBy, fieldClass, useFocusFirstError } from '@/components/FormField';
+import { buttonClass } from '@/components/ui/button';
 import { formatHours } from '@/lib/format';
 import {
     TRANSFER_AMOUNTS,
@@ -56,7 +57,7 @@ export default function TransferHoursPanel({
                     onClick={() => setOpen(true)}
                     aria-expanded={false}
                     aria-controls="transfer-panel"
-                    className="tap inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50 transition"
+                    className={buttonClass('secondary')}
                 >
                     <Gift className="size-4" aria-hidden="true" />
                     Transferir horas
@@ -64,7 +65,7 @@ export default function TransferHoursPanel({
             )}
 
             {open && (
-                <div id="transfer-panel" className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 sm:p-5 space-y-4">
+                <div id="transfer-panel" className="rounded-2xl border border-line bg-canvas p-4 sm:p-5 space-y-4">
                     <div className="flex items-start justify-between gap-3">
                         <div>
                             <h2 className="text-base font-bold text-slate-900">Transferir horas a {recipientName}</h2>
@@ -103,10 +104,10 @@ export default function TransferHoursPanel({
                                         return (
                                             <label
                                                 key={value}
-                                                className={`tap relative flex items-center justify-center rounded-lg border px-2 py-2 text-sm font-semibold transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-600 has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-indigo-500/40 ${
+                                                className={`tap relative flex items-center justify-center rounded-lg border px-2 py-2 text-sm font-semibold transition has-[:checked]:border-brand-600 has-[:checked]:bg-brand-600 has-[:checked]:text-white has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-brand-500/40 ${
                                                     disabled
                                                         ? 'border-slate-200 bg-slate-100 text-slate-400 cursor-not-allowed'
-                                                        : 'border-slate-300 bg-white text-slate-800 cursor-pointer hover:border-indigo-400'
+                                                        : 'border-slate-300 bg-white text-slate-800 cursor-pointer hover:border-brand-400'
                                                 }`}
                                             >
                                                 <input
@@ -154,7 +155,7 @@ export default function TransferHoursPanel({
 
                             <SubmitButton
                                 pendingLabel="Transfiriendo…"
-                                className="tap w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-slate-900 text-white text-sm font-semibold hover:bg-indigo-600 transition"
+                                className={buttonClass('primary', 'md', 'w-full sm:w-auto')}
                             >
                                 Transferir horas
                             </SubmitButton>

@@ -11,16 +11,23 @@ import {
 import { prisma } from '@/lib/prisma';
 import { createClient } from '@/utils/supabase/server';
 import PageShell from '@/components/PageShell';
+import { CalendarDays, HandHelping, Lock } from 'lucide-react';
+import DetailHero, { HeroChip, HeroFact, HoursPrice } from '@/components/DetailHero';
+import PersonCard from '@/components/PersonCard';
+import { categoryIcon } from '@/lib/category-icons';
+import { buttonClass } from '@/components/ui/button';
 import BadgeIcons from '@/components/BadgeIcons';
 import { getBadgesForUsers } from '@/lib/badges';
 import ReportButton from '@/components/ReportButton';
 import { HELP_OFFER_STATUS_BADGES, HELP_REQUEST_STATUS_BADGES } from '@/lib/help-requests';
 import { acceptOffer, closeHelpRequest, offerHelp, withdrawOffer } from '../actions';
 import Alert from '@/components/Alert';
-import { formatHours, formatHoursLong, formatRating } from '@/lib/format';
+import { formatHours, formatRating } from '@/lib/format';
+import Avatar from '@/components/ui/Avatar';
+import Rating from '@/components/ui/Rating';
 import ConfirmButton from '@/components/ConfirmButton';
 import SubmitButton from '@/components/SubmitButton';
-import { DetailSkeleton } from '@/components/Skeletons';
+import { HeroDetailSkeleton } from '@/components/Skeletons';
 import StatusBadge from '@/components/StatusBadge';
 import ModalityLabel from '@/components/ModalityLabel';
 
@@ -33,21 +40,21 @@ const dateFormatter = new Intl.DateTimeFormat('es-ES', {
 function OfferForm({ requestId, again }: { requestId: string; again: boolean }) {
     return (
         <form action={offerHelp.bind(null, requestId)} className="space-y-3">
-            <label className="block text-xs font-medium text-slate-600">
+            <label className="block text-sm font-medium text-slate-700">
                 Mensaje para el autor (opcional)
                 <textarea
                     name="message"
                     rows={3}
                     maxLength={500}
                     placeholder="Cuéntale por qué puedes ayudarle y tu disponibilidad..."
-                    className="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                    className="mt-1.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
             </label>
             <SubmitButton
                 pendingLabel="Enviando…"
-                className="tap w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition cursor-pointer"
+                className={buttonClass('cta', 'md', 'w-full !py-3')}
             >
-                {again ? 'Volver a ofrecerme' : '🙋 Ofrecer ayuda'}
+                {again ? 'Volver a ofrecerme' : 'Ofrecer ayuda'}
             </SubmitButton>
         </form>
     );
@@ -148,36 +155,31 @@ async function HelpRequestDetail({
     const isOpen = helpRequest.status === HelpRequestStatus.OPEN;
     const statusBadge = HELP_REQUEST_STATUS_BADGES[helpRequest.status];
     const requester = helpRequest.requester;
-    const affiliation = requester.university
-        ? `${requester.university.name}${requester.university.acronym ? ` (${requester.university.acronym})` : ''}`
-        : requester.universityOrArea;
+    const requesterDetail = [
+        requester.university?.acronym || requester.university?.name || requester.universityOrArea,
+        requester.ratingCount > 0 ? `${formatRating(requester.ratingAvg)} de valoración` : 'Nuevo miembro',
+    ]
+        .filter(Boolean)
+        .join(' · ');
 
     return (
         <div className="space-y-6">
-            <div>
-                <Link href="/?tab=requests" className="tap text-sm text-indigo-600 hover:underline">
-                    ← Volver al tablón «Busco ayuda»
-                </Link>
-            </div>
-
             {reported === '1' && (
                 <Alert variant="success">
-                    ✓ Denuncia enviada. El equipo de moderación la revisará. Gracias por ayudar a cuidar la comunidad.
+                    Denuncia enviada. El equipo de moderación la revisará. Gracias por ayudar a cuidar la comunidad.
                 </Alert>
             )}
             {removedByModeration && (
-                <div className="p-3.5 rounded-xl border text-sm bg-red-50 border-red-200 text-red-800">
-                    🚫 Esta petición ha sido retirada por el equipo de moderación.
-                </div>
+                <Alert variant="blocked">Esta petición ha sido retirada por el equipo de moderación.</Alert>
             )}
             {created === '1' && (
                 <Alert variant="success">
-                    ✓ Petición publicada. Te avisaremos cuando alguien se ofrezca.
+                    Petición publicada. Te avisaremos cuando alguien se ofrezca.
                 </Alert>
             )}
             {offered === '1' && (
                 <Alert variant="success">
-                    ✓ Oferta enviada. El autor recibirá una notificación.
+                    Oferta enviada. El autor recibirá una notificación.
                 </Alert>
             )}
             {error && (
@@ -186,48 +188,147 @@ async function HelpRequestDetail({
                 </Alert>
             )}
 
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                {/* Columna principal: detalle y ofertas */}
-                <div className="lg:col-span-2 space-y-6">
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-5">
-                        <div className="flex flex-wrap items-center gap-2">
-                            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-rose-50 text-rose-700">
-                                🙋 Busco ayuda
-                            </span>
-                            <span className="text-xs font-semibold px-2.5 py-1 rounded-md bg-indigo-50 text-indigo-700">
-                                {helpRequest.category}
-                            </span>
-                            <span className="text-xs font-medium px-2.5 py-1 rounded-md bg-slate-100 text-slate-600">
-                                <ModalityLabel modality={helpRequest.modality} />
-                            </span>
-                            <StatusBadge badge={statusBadge} />
-                        </div>
-
-                        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900">{helpRequest.title}</h1>
-                        <p className="text-xs text-slate-500">
-                            Publicada el {dateFormatter.format(helpRequest.createdAt)}
+            <DetailHero
+                backHref="/?tab=requests"
+                backLabel="Volver a «Busco ayuda»"
+                title={helpRequest.title}
+                chips={
+                    <>
+                        <HeroChip solid icon={HandHelping}>
+                            Busco ayuda
+                        </HeroChip>
+                        <HeroChip icon={categoryIcon(helpRequest.category)}>{helpRequest.category}</HeroChip>
+                        <HeroChip>
+                            <ModalityLabel modality={helpRequest.modality} />
+                        </HeroChip>
+                        <StatusBadge badge={statusBadge} />
+                    </>
+                }
+                facts={<HeroFact icon={CalendarDays}>Publicada el {dateFormatter.format(helpRequest.createdAt)}</HeroFact>}
+                person={{
+                    id: requester.id,
+                    name: requester.name,
+                    detail: requesterDetail,
+                    isMe: isOwner,
+                }}
+                action={
+                    <div className="space-y-4">
+                        <HoursPrice label="Ofrece" hours={helpRequest.hoursOffered} />
+                        <p className="text-xs leading-relaxed text-slate-600">
+                            Se reservan del saldo del autor cuando elige ayudante y se pagan al confirmar el servicio.
                         </p>
-                        <p className="text-slate-700 text-sm sm:text-base whitespace-pre-line leading-relaxed">
+
+                        {isParticipant && activeExchange && (
+                            <Link
+                                href={`/exchanges/${activeExchange.id}`}
+                                className={buttonClass('cta', 'md', 'w-full !py-3')}
+                            >
+                                Ir al intercambio →
+                            </Link>
+                        )}
+
+                        {!currentUser ? (
+                            isOpen && (
+                                <Link
+                                    href="/login"
+                                    className={buttonClass('cta', 'md', 'w-full !py-3')}
+                                >
+                                    Inicia sesión para ofrecer ayuda
+                                </Link>
+                            )
+                        ) : isOwner ? (
+                            isOpen && (
+                                <form action={closeHelpRequest.bind(null, helpRequest.id)} className="pt-3 border-t border-line">
+                                    <ConfirmButton
+                                        className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold"
+                                        question="¿Cerrar la petición? Dejará de aparecer en el tablón y no admitirá más ofertas. No se puede reabrir."
+                                        confirmLabel="Sí, cerrar"
+                                        pendingLabel="Cerrando…"
+                                    >
+                                        <Lock aria-hidden="true" className="mr-1.5 inline size-4 -mt-0.5" />
+                                        Cerrar petición
+                                    </ConfirmButton>
+                                    <p className="text-xs text-slate-600 mt-2">
+                                        Dejará de aparecer en el tablón y no admitirá más ofertas.
+                                    </p>
+                                </form>
+                            )
+                        ) : myOffer && myOffer.status !== HelpOfferStatus.WITHDRAWN ? (
+                            <div className="space-y-3 pt-3 border-t border-line">
+                                <div className="flex items-center justify-between text-xs">
+                                    <span className="text-slate-600">Tu oferta:</span>
+                                    <StatusBadge badge={HELP_OFFER_STATUS_BADGES[myOffer.status]} size="sm" />
+                                </div>
+                                {myOffer.status === HelpOfferStatus.PENDING &&
+                                    (isOpen ? (
+                                        <form action={withdrawOffer.bind(null, myOffer.id)}>
+                                            <ConfirmButton
+                                                className="w-full py-2.5 px-4 rounded-xl text-sm font-semibold"
+                                                question="¿Retirar tu oferta? El autor dejará de verla entre las propuestas."
+                                                confirmLabel="Sí, retirar"
+                                                pendingLabel="Retirando…"
+                                            >
+                                                Retirar mi oferta
+                                            </ConfirmButton>
+                                        </form>
+                                    ) : (
+                                        <p className="text-xs text-slate-600">
+                                            {helpRequest.status === HelpRequestStatus.MATCHED
+                                                ? 'El autor ha elegido a otra persona por ahora.'
+                                                : 'La petición se ha cerrado.'}
+                                        </p>
+                                    ))}
+                            </div>
+                        ) : isOpen ? (
+                            <div className="pt-3 border-t border-line">
+                                <OfferForm requestId={helpRequest.id} again={Boolean(myOffer)} />
+                            </div>
+                        ) : (
+                            !isParticipant && (
+                                <p className="text-xs text-slate-600 pt-3 border-t border-line">
+                                    Esta petición ya no admite ofertas.
+                                </p>
+                            )
+                        )}
+
+                        {currentUser && !isOwner && !removedByModeration && (
+                            <div className="pt-3 border-t border-line">
+                                <ReportButton
+                                    targetType="helpRequest"
+                                    targetId={helpRequest.id}
+                                    alreadyReported={myReports > 0}
+                                />
+                            </div>
+                        )}
+                    </div>
+                }
+            />
+
+            <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_22rem]">
+                <div className="space-y-8 rounded-3xl border border-line bg-white p-6 shadow-card sm:p-8 lg:self-start">
+                    <section>
+                        <h2 className="text-xs font-bold uppercase tracking-wider text-slate-600">Qué necesita</h2>
+                        <p className="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-slate-700">
                             {helpRequest.description}
                         </p>
-                    </div>
+                    </section>
 
                     {/* Lista de ofertas: completa para el autor */}
                     {isOwner && (
-                        <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
-                            <h2 className="text-base font-bold text-slate-900">
+                        <div className="space-y-4 border-t border-line pt-8">
+                            <h2 className="text-lg font-bold tracking-tight text-ink">
                                 Personas que se ofrecen ({visibleOffers.length})
                             </h2>
 
                             {isOpen && pendingOffersCount > 0 && !hasEnoughHours && (
-                                <div className="p-3 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-800">
+                                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-800">
                                     Ahora mismo no tienes {formatHours(helpRequest.hoursOffered)} disponibles: no
                                     podrás aceptar ninguna oferta hasta recuperar saldo.
                                 </div>
                             )}
 
                             {visibleOffers.length === 0 ? (
-                                <p className="text-sm text-slate-500 italic">
+                                <p className="text-sm text-slate-600">
                                     Todavía nadie se ha ofrecido. Te avisaremos con una notificación.
                                 </p>
                             ) : (
@@ -239,26 +340,26 @@ async function HelpRequestDetail({
                                         return (
                                             <li key={offer.id} className="py-4 first:pt-0 last:pb-0 space-y-2">
                                                 <div className="flex flex-wrap items-center justify-between gap-3">
-                                                    <div className="min-w-0">
-                                                        <Link
-                                                            href={`/users/${offer.helper.id}`}
-                                                            className="tap-area text-sm font-semibold text-slate-800 hover:text-indigo-600"
-                                                        >
-                                                            {offer.helper.name}
-                                                        </Link>
-                                                        <p className="text-xs text-slate-500">
-                                                            {offer.helper.ratingCount > 0
-                                                                ? `⭐ ${formatRating(offer.helper.ratingAvg)} (${offer.helper.ratingCount})`
-                                                                : 'Nuevo miembro'}
-                                                            {offer.helper.university
-                                                                ? ` · 🎓 ${offer.helper.university.acronym || offer.helper.university.name}`
-                                                                : ''}
-                                                        </p>
-                                                        {badgesByUser.get(offer.helper.id)?.some((b) => b.earned) && (
-                                                            <div className="mt-1">
-                                                                <BadgeIcons badges={badgesByUser.get(offer.helper.id) ?? []} uid={offer.id} withNames />
-                                                            </div>
-                                                        )}
+                                                    <div className="flex min-w-0 items-start gap-3">
+                                                        <Avatar name={offer.helper.name} />
+                                                        <div className="min-w-0">
+                                                            <Link
+                                                                href={`/users/${offer.helper.id}`}
+                                                                className="tap-area text-sm font-semibold text-slate-800 hover:text-brand-600"
+                                                            >
+                                                                {offer.helper.name}
+                                                            </Link>
+                                                            <p className="text-xs text-slate-600">
+                                                                <Rating average={offer.helper.ratingAvg} count={offer.helper.ratingCount} />
+                                                                {offer.helper.university &&
+                                                                    ` · ${offer.helper.university.acronym || offer.helper.university.name}`}
+                                                            </p>
+                                                            {badgesByUser.get(offer.helper.id)?.some((b) => b.earned) && (
+                                                                <div className="mt-1">
+                                                                    <BadgeIcons badges={badgesByUser.get(offer.helper.id) ?? []} uid={offer.id} withNames />
+                                                                </div>
+                                                            )}
+                                                        </div>
                                                     </div>
                                                     <div className="flex items-center gap-2">
                                                         <StatusBadge badge={badge} size="sm" />
@@ -266,7 +367,7 @@ async function HelpRequestDetail({
                                                             <form action={acceptOffer.bind(null, offer.id)}>
                                                                 <SubmitButton
                                                                     pendingLabel="Aceptando…"
-                                                                    className="tap bg-emerald-700 text-white px-3 py-1.5 rounded-lg text-xs font-semibold hover:bg-emerald-800 transition cursor-pointer"
+                                                                    className={buttonClass('success', 'sm')}
                                                                 >
                                                                     Aceptar ({formatHours(helpRequest.hoursOffered)})
                                                                 </SubmitButton>
@@ -275,7 +376,7 @@ async function HelpRequestDetail({
                                                     </div>
                                                 </div>
                                                 {offer.message && (
-                                                    <p className="text-sm text-slate-600 bg-slate-50 rounded-lg p-3 whitespace-pre-line">
+                                                    <p className="text-sm text-slate-600 bg-canvas rounded-xl p-3 whitespace-pre-line">
                                                         {offer.message}
                                                     </p>
                                                 )}
@@ -288,132 +389,14 @@ async function HelpRequestDetail({
                     )}
                 </div>
 
-                {/* Columna lateral: acción principal y autor */}
-                <div className="space-y-6">
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-4">
-                        <div>
-                            <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Ofrece</p>
-                            <p className="text-2xl font-bold text-indigo-600 mt-1">
-                                {formatHoursLong(helpRequest.hoursOffered)}
-                            </p>
-                            <p className="text-xs text-slate-500 mt-1">
-                                Se reservan del saldo del autor cuando elige ayudante y se pagan al confirmar el servicio.
-                            </p>
-                        </div>
-
-                        {isParticipant && activeExchange && (
-                            <Link
-                                href={`/exchanges/${activeExchange.id}`}
-                                className="tap block text-center w-full bg-slate-900 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-600 transition"
-                            >
-                                Ir al intercambio →
-                            </Link>
-                        )}
-
-                        {!currentUser ? (
-                            isOpen && (
-                                <Link
-                                    href="/login"
-                                    className="tap block text-center w-full bg-indigo-600 text-white py-2.5 px-4 rounded-lg text-sm font-medium hover:bg-indigo-700 transition"
-                                >
-                                    Inicia sesión para ofrecer ayuda
-                                </Link>
-                            )
-                        ) : isOwner ? (
-                            isOpen && (
-                                <form action={closeHelpRequest.bind(null, helpRequest.id)} className="pt-2 border-t border-slate-100">
-                                    <ConfirmButton
-                                        className="w-full py-2 px-4 rounded-lg text-sm font-medium"
-                                        question="¿Cerrar la petición? Dejará de aparecer en el tablón y no admitirá más ofertas. No se puede reabrir."
-                                        confirmLabel="Sí, cerrar"
-                                        pendingLabel="Cerrando…"
-                                    >
-                                        🔒 Cerrar petición
-                                    </ConfirmButton>
-                                    <p className="text-xs text-slate-500 mt-2">
-                                        Dejará de aparecer en el tablón y no admitirá más ofertas.
-                                    </p>
-                                </form>
-                            )
-                        ) : myOffer && myOffer.status !== HelpOfferStatus.WITHDRAWN ? (
-                            <div className="space-y-3 pt-2 border-t border-slate-100">
-                                <div className="flex items-center justify-between text-xs">
-                                    <span className="text-slate-500">Tu oferta:</span>
-                                    <StatusBadge badge={HELP_OFFER_STATUS_BADGES[myOffer.status]} size="sm" />
-                                </div>
-                                {myOffer.status === HelpOfferStatus.PENDING &&
-                                    (isOpen ? (
-                                        <form action={withdrawOffer.bind(null, myOffer.id)}>
-                                            <ConfirmButton
-                                                className="w-full py-2 px-4 rounded-lg text-sm font-medium"
-                                                question="¿Retirar tu oferta? El autor dejará de verla entre las propuestas."
-                                                confirmLabel="Sí, retirar"
-                                                pendingLabel="Retirando…"
-                                            >
-                                                Retirar mi oferta
-                                            </ConfirmButton>
-                                        </form>
-                                    ) : (
-                                        <p className="text-xs text-slate-500">
-                                            {helpRequest.status === HelpRequestStatus.MATCHED
-                                                ? 'El autor ha elegido a otra persona por ahora.'
-                                                : 'La petición se ha cerrado.'}
-                                        </p>
-                                    ))}
-                            </div>
-                        ) : isOpen ? (
-                            <div className="pt-2 border-t border-slate-100">
-                                <OfferForm requestId={helpRequest.id} again={Boolean(myOffer)} />
-                            </div>
-                        ) : (
-                            !isParticipant && (
-                                <p className="text-xs text-slate-500 pt-2 border-t border-slate-100">
-                                    Esta petición ya no admite ofertas.
-                                </p>
-                            )
-                        )}
-
-                        {currentUser && !isOwner && !removedByModeration && (
-                            <div className="pt-2 border-t border-slate-100">
-                                <ReportButton
-                                    targetType="helpRequest"
-                                    targetId={helpRequest.id}
-                                    alreadyReported={myReports > 0}
-                                />
-                            </div>
-                        )}
-                    </div>
-
-                    {/* Ficha del autor */}
-                    <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-2xs space-y-3">
-                        <h3 className="text-xs font-semibold text-slate-500 uppercase tracking-wider">
-                            Publicado por
-                        </h3>
-                        <Link
-                            href={`/users/${requester.id}`}
-                            className="tap-area block text-lg font-bold text-slate-900 hover:text-indigo-600 transition"
-                        >
-                            {requester.name}
-                        </Link>
-                        {affiliation && <p className="text-xs text-slate-600">🎓 {affiliation}</p>}
-                        {requester.campusCenter && (
-                            <p className="text-xs text-slate-500">
-                                🏛️ {requester.campusCenter.name} ({requester.campusCenter.municipality})
-                            </p>
-                        )}
-                        <p className="text-xs text-slate-500">
-                            {requester.ratingCount > 0
-                                ? `⭐ ${formatRating(requester.ratingAvg)} (${requester.ratingCount} valoraciones)`
-                                : 'Nuevo miembro'}
-                        </p>
-                        {badgesByUser.get(requester.id)?.some((b) => b.earned) && (
-                            <BadgeIcons badges={badgesByUser.get(requester.id) ?? []} uid="requester" withNames />
-                        )}
-                        {requester.bio && (
-                            <p className="text-sm text-slate-600 pt-2 border-t border-slate-100">{requester.bio}</p>
-                        )}
-                    </div>
-                </div>
+                <aside className="lg:sticky lg:top-24 lg:self-start">
+                    <PersonCard
+                        heading="Publicado por"
+                        person={requester}
+                        badges={badgesByUser.get(requester.id) ?? []}
+                        uid="requester"
+                    />
+                </aside>
             </div>
         </div>
     );
@@ -427,8 +410,8 @@ export default function HelpRequestPage({
     searchParams: Promise<{ error?: string; created?: string; offered?: string; reported?: string }>;
 }) {
     return (
-        <PageShell width="detail">
-            <Suspense fallback={<DetailSkeleton label="Cargando la petición…" />}>
+        <PageShell width="list">
+            <Suspense fallback={<HeroDetailSkeleton label="Cargando la petición…" />}>
                 <HelpRequestDetail params={params} searchParams={searchParams} />
             </Suspense>
         </PageShell>

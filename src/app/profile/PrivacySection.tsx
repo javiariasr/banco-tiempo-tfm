@@ -3,6 +3,7 @@
 import { useActionState, useState } from 'react';
 import Link from 'next/link';
 import { Download, Trash2 } from 'lucide-react';
+import { buttonClass } from '@/components/ui/button';
 import Alert from '@/components/Alert';
 import ConfirmButton from '@/components/ConfirmButton';
 import { formatHours } from '@/lib/format';
@@ -38,14 +39,14 @@ export default function PrivacySection({
         <section
             id="privacidad"
             aria-labelledby="privacidad-title"
-            className="scroll-mt-20 bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-5"
+            className="scroll-mt-20 bg-white rounded-3xl border border-line p-6 sm:p-8 shadow-card space-y-5"
         >
             <div>
-                <h2 id="privacidad-title" className="text-lg font-bold text-slate-900">
+                <h2 id="privacidad-title" className="text-lg font-bold tracking-tight text-ink">
                     Tus datos y privacidad
                 </h2>
                 <p className="text-sm text-slate-600 mt-1">
-                    Consulta qué hacemos con tus datos en la <Link href="/privacy" className="text-indigo-700 underline">Política de Privacidad</Link>.
+                    Consulta qué hacemos con tus datos en la <Link href="/privacy" className="text-brand-700 underline">Política de Privacidad</Link>.
                 </p>
             </div>
 
@@ -57,14 +58,14 @@ export default function PrivacySection({
                 <a
                     href="/api/profile/export"
                     download
-                    className="tap shrink-0 inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-800 hover:bg-slate-50"
+                    className={buttonClass('secondary', 'md', 'shrink-0')}
                 >
                     <Download aria-hidden="true" className="size-4" />
                     Descargar mis datos
                 </a>
             </div>
 
-            <details className="group rounded-xl border border-red-200">
+            <details className="group rounded-2xl border border-red-200">
                 <summary className="tap-area cursor-pointer list-none flex min-h-11 items-center justify-between gap-3 px-4 text-sm font-semibold text-red-700">
                     <span className="inline-flex items-center gap-2">
                         <Trash2 aria-hidden="true" className="size-4" />
@@ -109,7 +110,7 @@ export default function PrivacySection({
                                                     ? '1 intercambio en curso'
                                                     : `${activeExchanges} intercambios en curso`}{' '}
                                                 (pendiente, aceptado o en disputa).{' '}
-                                                <Link href="/exchanges" className="text-indigo-700 underline">
+                                                <Link href="/exchanges" className="text-brand-700 underline">
                                                     Ver mis intercambios
                                                 </Link>
                                             </li>
@@ -142,13 +143,13 @@ export default function PrivacySection({
                                     spellCheck={false}
                                     value={typed}
                                     onChange={(e) => setTyped(e.target.value)}
-                                    className="w-full sm:max-w-xs rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30"
+                                    className="w-full sm:max-w-xs rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-red-500 focus:outline-none focus:ring-2 focus:ring-red-500/30"
                                 />
                             </div>
                             <ConfirmButton
                                 tone="danger"
                                 disabled={!ready}
-                                className="px-4 py-2 rounded-lg text-sm font-semibold"
+                                className="px-4 py-2.5 rounded-xl text-sm font-semibold"
                                 question="Se borrarán tus datos personales y no podrás volver a entrar. Esto no se puede deshacer."
                                 confirmLabel="Sí, borrar mi cuenta"
                                 pendingLabel="Borrando tu cuenta…"

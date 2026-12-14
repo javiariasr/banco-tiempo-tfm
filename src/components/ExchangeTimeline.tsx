@@ -1,4 +1,5 @@
 import { Children, type ReactNode } from 'react';
+import { Check, X } from 'lucide-react';
 import type { NextStep, TimelineStep } from '@/lib/exchange-steps';
 
 /**
@@ -22,7 +23,7 @@ export function ExchangeTimeline({ steps }: { steps: TimelineStep[] }) {
                     step.state === 'done'
                         ? 'bg-emerald-700 text-white'
                         : step.state === 'current'
-                          ? 'bg-white text-indigo-700 ring-2 ring-indigo-600'
+                          ? 'bg-white text-brand-700 ring-2 ring-brand-600'
                           : step.state === 'stopped'
                             ? 'bg-red-600 text-white'
                             : 'bg-white text-slate-500 ring-1 ring-slate-300';
@@ -37,7 +38,13 @@ export function ExchangeTimeline({ steps }: { steps: TimelineStep[] }) {
                                 aria-hidden="true"
                                 className={`size-7 shrink-0 rounded-full flex items-center justify-center text-xs font-bold ${dot}`}
                             >
-                                {step.state === 'done' ? '✓' : step.state === 'stopped' ? '✕' : i + 1}
+                                {step.state === 'done' ? (
+                                    <Check className="size-4" strokeWidth={3} />
+                                ) : step.state === 'stopped' ? (
+                                    <X className="size-4" strokeWidth={3} />
+                                ) : (
+                                    i + 1
+                                )}
                             </span>
                             {!isLast && (
                                 <span
@@ -49,7 +56,7 @@ export function ExchangeTimeline({ steps }: { steps: TimelineStep[] }) {
                         <span
                             className={`text-sm ${
                                 step.state === 'current'
-                                    ? 'font-bold text-indigo-800'
+                                    ? 'font-bold text-brand-800'
                                     : step.state === 'stopped'
                                       ? 'font-semibold text-red-800'
                                       : step.state === 'done'
@@ -68,20 +75,20 @@ export function ExchangeTimeline({ steps }: { steps: TimelineStep[] }) {
 }
 
 const TONE: Record<NextStep['tone'], { box: string; eyebrow: string; label: string }> = {
-    action: { box: 'bg-indigo-50 border-indigo-200', eyebrow: 'text-indigo-700', label: 'Próximo paso' },
-    wait: { box: 'bg-slate-50 border-slate-200', eyebrow: 'text-slate-600', label: 'Próximo paso' },
+    action: { box: 'bg-brand-50 border-brand-200', eyebrow: 'text-brand-700', label: 'Próximo paso' },
+    wait: { box: 'bg-canvas border-line', eyebrow: 'text-slate-600', label: 'Próximo paso' },
     done: { box: 'bg-emerald-50 border-emerald-200', eyebrow: 'text-emerald-800', label: 'Estado' },
-    stopped: { box: 'bg-slate-50 border-slate-200', eyebrow: 'text-slate-600', label: 'Estado' },
+    stopped: { box: 'bg-canvas border-line', eyebrow: 'text-slate-600', label: 'Estado' },
 };
 
 /** Recuadro «Próximo paso» con la acción principal dentro (Hito 5, X-01) */
 export function NextStepBox({ step, children }: { step: NextStep; children?: ReactNode }) {
     const tone = TONE[step.tone];
     return (
-        <section aria-labelledby="next-step-title" className={`rounded-xl border p-4 space-y-3 ${tone.box}`}>
+        <section aria-labelledby="next-step-title" className={`rounded-2xl border p-4 sm:p-5 space-y-3 ${tone.box}`}>
             <div className="space-y-1">
-                <p className={`text-xs font-semibold uppercase tracking-wider ${tone.eyebrow}`}>{tone.label}</p>
-                <h2 id="next-step-title" className="text-base font-bold text-slate-900">
+                <p className={`text-xs font-bold uppercase tracking-wider ${tone.eyebrow}`}>{tone.label}</p>
+                <h2 id="next-step-title" className="text-lg font-bold tracking-tight text-ink">
                     {step.title}
                 </h2>
                 <p className="text-sm text-slate-700">{step.body}</p>

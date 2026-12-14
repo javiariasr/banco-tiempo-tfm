@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { connection } from 'next/server';
-import { ArrowDown, ChevronDown, Repeat, Target } from 'lucide-react';
+import { ArrowRight, ChevronDown, Repeat, Target } from 'lucide-react';
 import { createClient } from '@/utils/supabase/server';
 import { getSmartMatches } from '@/lib/matching';
 import type { ChainStep, Recommendation, RecommendationReason } from '@/lib/matching-core';
@@ -8,8 +8,8 @@ import { formatHours } from '@/lib/format';
 
 /**
  * «Recomendado para ti» y «Cadena de intercambio detectada» en la portada
- * (Hito 7.4). Solo con sesión y solo si hay algo que mostrar. Va en su propio
- * Suspense para no frenar el catálogo.
+ * (Hito 7.4). Solo con sesión y solo si hay algo que mostrar. Comparte
+ * Suspense con el catálogo para no desplazarlo al llegar (Hito 8).
  */
 export default async function SmartMatches() {
     await connection();
@@ -50,28 +50,28 @@ function Section({
     icon: React.ReactNode;
     title: string;
     subtitle: string;
-    tone: 'indigo' | 'emerald';
+    tone: 'brand' | 'emerald';
     children: React.ReactNode;
 }) {
     const toneClass =
-        tone === 'emerald' ? 'border-emerald-200 bg-emerald-50/50' : 'border-slate-200 bg-white';
+        tone === 'emerald' ? 'border-emerald-200 bg-emerald-50/50' : 'border-line bg-white';
     return (
-        <details open className={`group rounded-2xl border shadow-2xs ${toneClass}`}>
+        <details open className={`group rounded-3xl border shadow-card ${toneClass}`}>
             <summary className="tap flex cursor-pointer list-none items-center justify-between gap-3 px-5 py-4 [&::-webkit-details-marker]:hidden">
-                <span className="flex items-start gap-3 min-w-0">
+                <div className="flex items-start gap-3 min-w-0">
                     <span
                         aria-hidden="true"
-                        className={`mt-0.5 inline-flex size-8 shrink-0 items-center justify-center rounded-full text-white ${
-                            tone === 'emerald' ? 'bg-emerald-600' : 'bg-indigo-600'
+                        className={`mt-0.5 inline-flex size-10 shrink-0 items-center justify-center rounded-xl text-white ${
+                            tone === 'emerald' ? 'bg-emerald-600' : 'bg-brand-600'
                         }`}
                     >
                         {icon}
                     </span>
-                    <span className="min-w-0">
-                        <span className="block text-base font-bold text-slate-900">{title}</span>
+                    <div className="min-w-0">
+                        <h2 className="text-base font-bold tracking-tight text-ink">{title}</h2>
                         <span className="block text-sm text-slate-600">{subtitle}</span>
-                    </span>
-                </span>
+                    </div>
+                </div>
                 <ChevronDown aria-hidden="true" className="size-5 shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
             </summary>
             <div className="px-5 pb-5">{children}</div>
@@ -104,7 +104,7 @@ function RecommendedSection({ items, names }: { items: Recommendation[]; names: 
             icon={<Target className="size-4" />}
             title="Recomendado para ti"
             subtitle="Según tu campus, lo que sueles buscar y lo que sabes hacer."
-            tone="indigo"
+            tone="brand"
         >
             {/* En el móvil, carrusel horizontal para no empujar el catálogo hacia abajo */}
             <ul className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-3 overflow-x-auto px-5 pb-1 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:px-0">
@@ -115,17 +115,17 @@ function RecommendedSection({ items, names }: { items: Recommendation[]; names: 
                     return (
                         <li
                             key={`${rec.kind}-${rec.item.id}`}
-                            className="relative flex w-64 shrink-0 snap-start flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 transition hover:border-indigo-300 hover:shadow-sm lg:w-auto"
+                            className="relative flex w-64 shrink-0 snap-start flex-col gap-2 rounded-2xl border border-line bg-white p-4 transition hover:border-brand-200 hover:shadow-lift lg:w-auto"
                         >
                             <p className="flex items-center justify-between gap-2 text-xs">
                                 <span
                                     className={`rounded-full px-2 py-0.5 font-semibold ${
-                                        isService ? 'bg-slate-900 text-white' : 'bg-rose-100 text-rose-800'
+                                        isService ? 'bg-ink text-white' : 'bg-rose-100 text-rose-800'
                                     }`}
                                 >
                                     {isService ? 'Servicio' : 'Pide ayuda'}
                                 </span>
-                                <span className="text-slate-500">
+                                <span className="font-semibold text-slate-600">
                                     {isService
                                         ? formatHours(rec.item.hoursCost)
                                         : `Ofrece ${formatHours(rec.kind === 'request' ? rec.item.hoursOffered : 0)}`}
@@ -133,7 +133,7 @@ function RecommendedSection({ items, names }: { items: Recommendation[]; names: 
                             </p>
                             <h3 className="text-sm font-bold text-slate-900 line-clamp-2">
                                 {/* El enlace cubre toda la tarjeta */}
-                                <Link href={href} className="after:absolute after:inset-0 hover:text-indigo-700">
+                                <Link href={href} className="after:absolute after:inset-0 after:rounded-2xl hover:text-brand-700">
                                     {rec.item.title}
                                 </Link>
                             </h3>
@@ -147,7 +147,7 @@ function RecommendedSection({ items, names }: { items: Recommendation[]; names: 
                                                 ? 'bg-amber-100 text-amber-900'
                                                 : r === 'canHelp'
                                                   ? 'bg-emerald-100 text-emerald-800'
-                                                  : 'bg-indigo-50 text-indigo-800'
+                                                  : 'bg-brand-50 text-brand-800'
                                         }`}
                                     >
                                         {reasonLabel(r, rec.item.category)}
@@ -185,13 +185,14 @@ function ChainSection({
             subtitle={`Tú, ${others.map((id) => names[id]).join(' y ')} podéis ayudaros en círculo.`}
             tone="emerald"
         >
-            <ol className="space-y-1">
+            {/* En horizontal también en el móvil, para no empujar el catálogo hacia abajo */}
+            <ol className="-mx-5 flex snap-x snap-mandatory scroll-px-5 items-stretch gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:grid lg:grid-cols-[1fr_1fr_1fr] lg:overflow-visible lg:px-0">
                 {steps.map((step, i) => {
                     const helperIsMe = step.helperId === userId;
                     const helpedIsMe = step.helpedId === userId;
                     return (
-                        <li key={i}>
-                            <div className="rounded-xl border border-emerald-200 bg-white px-4 py-3 sm:p-4">
+                        <li key={i} className="flex w-72 shrink-0 snap-start items-center gap-2 lg:w-auto">
+                            <div className="flex h-full min-w-0 flex-1 flex-col rounded-2xl border border-emerald-200 bg-white p-4">
                                 <p className="text-sm text-slate-800">
                                     <span className="font-semibold">{who(step.helperId, true)}</span>{' '}
                                     {helperIsMe ? 'puedes ayudar a' : helpedIsMe ? 'puede ayudarte' : 'puede ayudar a'}{' '}
@@ -209,7 +210,7 @@ function ChainSection({
                                     </Link>{' '}
                                     · {step.service.category}
                                 </p>
-                                <p className="mt-1.5 text-xs font-semibold">
+                                <p className="mt-auto pt-2 text-xs font-semibold">
                                     {helperIsMe ? (
                                         <Link href={`/help-requests/${step.request.id}`} className="tap text-emerald-700 hover:underline">
                                             Ofrecerme →
@@ -219,12 +220,12 @@ function ChainSection({
                                             Solicitar este servicio →
                                         </Link>
                                     ) : (
-                                        <span className="text-slate-500">Lo acuerdan entre ellos</span>
+                                        <span className="text-slate-600">Lo acuerdan entre ellos</span>
                                     )}
                                 </p>
                             </div>
                             {i < steps.length - 1 && (
-                                <ArrowDown aria-hidden="true" className="mx-auto my-1 size-4 text-emerald-500" />
+                                <ArrowRight aria-hidden="true" className="size-4 shrink-0 text-emerald-600" />
                             )}
                         </li>
                     );
