@@ -1,6 +1,6 @@
 # Plan del Hito 8 — Rediseño visual y nueva identidad
 
-**Estado:** 📝 Propuesta, pendiente de aprobación. No hay código escrito.  
+**Estado:** ✅ Aprobado y completado el 14 de diciembre de 2026 (opciones recomendadas en las tres decisiones). Resultado en [`docs/HITO8.md`](../HITO8.md).  
 **Rama base:** `dev` (tras `v0.7.0-hito7`). `main` no se toca.  
 **Referencias:** [`docs/diseno/`](../diseno/): guía (`DESIGN.md`), maqueta (`maqueta.html`) y logo original.
 

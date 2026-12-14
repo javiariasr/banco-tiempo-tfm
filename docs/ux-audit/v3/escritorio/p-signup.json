@@ -1,0 +1,27 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 1154,
+ "sw": 1425,
+ "contrast": [],
+ "contrastCount": 0,
+ "tiny": [],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 22,
+ "headings": [
+  "H1 Crea tu cuenta y recibe 5 horas",
+  "H2 COMUNIDAD",
+  "H2 LEGAL"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 1,
+  "header": 0,
+  "footer": 1
+ },
+ "imgsNoAlt": 0,
+ "titles": [],
+ "url": "http://localhost:3457/login?mode=signup"
+}

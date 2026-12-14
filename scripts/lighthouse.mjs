@@ -182,6 +182,8 @@ function runLighthouse(url, form, cookie, outBase) {
 
 // Quita capturas y trazas: el JSON queda en decenas de KB en lugar de cientos
 function trim(report) {
+    // La cookie de sesión con la que se miden las páginas privadas no puede acabar en git
+    delete report.configSettings?.extraHeaders;
     for (const id of ['screenshot-thumbnails', 'final-screenshot', 'script-treemap-data']) delete report.audits[id];
     delete report.fullPageScreenshot;
     delete report.timing;
