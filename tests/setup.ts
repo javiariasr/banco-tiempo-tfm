@@ -31,7 +31,7 @@ vi.mock('next/server', async (importOriginal) => {
 
 const { prisma } = await import('@/lib/prisma');
 const { resetDatabase } = await import('./helpers/db');
-const { actAs } = await import('./helpers/session');
+const { actAs, resetAuthAccounts } = await import('./helpers/session');
 const { afterCallbacks } = await import('./helpers/after');
 
 // Comprobación definitiva: a qué base se ha conectado Prisma de verdad
@@ -41,6 +41,7 @@ if (db !== TEST_DB.database) throw new Error(`Pruebas detenidas: Prisma está co
 
 beforeEach(async () => {
     actAs(null);
+    resetAuthAccounts();
     afterCallbacks.length = 0;
     await resetDatabase();
 });

@@ -16,6 +16,20 @@ export default defineConfig({
         fileParallelism: false,
         testTimeout: 20_000,
         hookTimeout: 90_000,
+        // `npm run test:coverage`: la lógica de servidor que cubren estas pruebas
+        // (src/lib, acciones y rutas de API), contando también los archivos que
+        // ninguna prueba carga. Las páginas y los componentes no se miden aquí.
+        coverage: {
+            provider: 'v8',
+            include: [
+                'src/lib/**/*.ts',
+                'src/app/**/actions.ts',
+                'src/app/**/*-actions.ts',
+                'src/app/api/**/route.ts',
+            ],
+            reporter: ['text-summary', 'text', 'html', 'json-summary'],
+            reportsDirectory: 'coverage',
+        },
         // Prisma carga .env al arrancar, pero nunca sobrescribe una variable que ya
         // existe: por eso aquí se fijan TODAS las que hay en .env, para que ninguna
         // clave real llegue a las pruebas. La dirección de la base la fija
