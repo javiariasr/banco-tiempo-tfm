@@ -55,3 +55,42 @@ export async function createService(
         },
     });
 }
+
+/** Taller abierto, por defecto dentro de dos días, de 1 h y 10 plazas */
+export async function createWorkshop(
+    provider: { id: string },
+    overrides: Partial<Prisma.WorkshopUncheckedCreateInput> = {}
+) {
+    const n = next();
+    return prisma.workshop.create({
+        data: {
+            title: `Taller de prueba ${n}`,
+            description: 'Descripción del taller de prueba con detalle suficiente.',
+            category: 'Tecnología',
+            modality: ServiceModality.ONLINE,
+            durationHours: 1,
+            maxParticipants: 10,
+            scheduledAt: new Date(Date.now() + 2 * 86_400_000),
+            providerId: provider.id,
+            ...overrides,
+        },
+    });
+}
+
+/** Petición «Busco ayuda» abierta, por defecto de 1 h */
+export async function createHelpRequest(
+    requester: { id: string },
+    overrides: Partial<Prisma.HelpRequestUncheckedCreateInput> = {}
+) {
+    const n = next();
+    return prisma.helpRequest.create({
+        data: {
+            title: `Petición de prueba ${n}`,
+            description: 'Descripción de la petición de prueba con detalle.',
+            category: 'Académico',
+            hoursOffered: 1,
+            requesterId: requester.id,
+            ...overrides,
+        },
+    });
+}
