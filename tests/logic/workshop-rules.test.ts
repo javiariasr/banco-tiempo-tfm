@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
     PROVIDER_CAP_MULTIPLIER,
     WORKSHOP_LIMITS,
+    computeWorkshopDisputeShares,
     computeWorkshopSplit,
     fundThreshold,
     hasStarted,
@@ -76,5 +77,24 @@ describe('Inicio del taller', () => {
         expect(hasStarted(at, new Date('2026-12-16T16:59:59Z'))).toBe(false);
         expect(hasStarted(at, at)).toBe(true);
         expect(hasStarted(at, new Date('2026-12-16T18:00:00Z'))).toBe(true);
+    });
+});
+
+describe('computeWorkshopDisputeShares (Hito 11.6)', () => {
+    it('en todas las combinaciones: no se pierden centésimas y el ponente nunca cobra más que sin disputa', () => {
+        for (let d = 0.5; d <= 4; d += 0.5) {
+            for (let n = 1; n <= 30; n++) {
+                const { providerPerBooking } = computeWorkshopSplit(d, n);
+                for (const charged of [d, Math.round(d * 50) / 100]) {
+                    const { provider, fund } = computeWorkshopDisputeShares(d, n, charged);
+                    expect(Math.round((provider + fund) * 100)).toBe(Math.round(charged * 100));
+                    expect(provider).toBeGreaterThanOrEqual(0);
+                    expect(fund).toBeGreaterThanOrEqual(0);
+                    expect(provider).toBeLessThanOrEqual(providerPerBooking + 1e-9);
+                    // Cobrando la plaza entera, el reparto es el mismo que al confirmar la asistencia
+                    if (charged === d) expect(provider).toBe(providerPerBooking);
+                }
+            }
+        }
     });
 });

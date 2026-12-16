@@ -13,6 +13,8 @@ import { prisma } from '@/lib/prisma';
 import { createNotification } from '@/lib/notifications';
 import { transitionExchangeStatus } from '@/lib/exchange-state';
 import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
+import { computeWorkshopDisputeShares } from '@/lib/workshop-rules';
+import { formatHours } from '@/lib/format';
 
 const VALID_RESOLUTIONS = new Set<DisputeStatus>([
     DisputeStatus.RESOLVED_REFUND,
@@ -123,6 +125,7 @@ export async function resolveDispute(disputeId: string, formData: FormData) {
             }
 
             // 3) Mover las horas retenidas según la resolución
+            let fundNote = '';
             if (resolution === DisputeStatus.RESOLVED_REFUND) {
                 await tx.user.update({
                     where: { id: exchange.requesterId },
@@ -141,86 +144,92 @@ export async function resolveDispute(disputeId: string, formData: FormData) {
                         description: `Reembolso 100 % por disputa: ${getExchangeTitle(exchange)}`,
                     },
                 });
-            } else if (resolution === DisputeStatus.RESOLVED_RELEASE) {
-                await tx.user.update({
-                    where: { id: exchange.requesterId },
-                    data: { heldHours: { decrement: hours } },
-                });
-
-                await tx.user.update({
-                    where: { id: exchange.providerId },
-                    data: { availableHours: { increment: hours } },
-                });
-
-                await tx.transaction.createMany({
-                    data: [
-                        {
-                            userId: exchange.requesterId,
-                            exchangeId: exchange.id,
-                            type: TransactionType.EXPENSE,
-                            amount: hours,
-                            description: `Pago por resolución de disputa: ${getExchangeTitle(exchange)}`,
-                        },
-                        {
-                            userId: exchange.providerId,
-                            exchangeId: exchange.id,
-                            type: TransactionType.INCOME,
-                            amount: hours,
-                            description: `Cobro por resolución de disputa: ${getExchangeTitle(exchange)}`,
-                        },
-                    ],
-                });
             } else {
-                // Reparto 50/50 conservando exactamente la masa monetaria
-                const providerShare = Math.round(hours * 50) / 100;
-                const requesterRefund = Math.round((hours - providerShare) * 100) / 100;
+                // Liberación (todo) o reparto 50/50, conservando exactamente la masa monetaria
+                const release = resolution === DisputeStatus.RESOLVED_RELEASE;
+                const charged = release ? hours : Math.round(hours * 50) / 100;
+                const requesterRefund = Math.round((hours - charged) * 100) / 100;
+
+                // Plaza de taller: lo cobrado se reparte con el Fondo Comunitario
+                // como al confirmar la asistencia (Hito 11.6)
+                let providerShare = charged;
+                let fundShare = 0;
+                if (exchange.workshopId) {
+                    const workshop = await tx.workshop.findUnique({
+                        where: { id: exchange.workshopId },
+                        select: { bookedCount: true },
+                    });
+                    const shares = computeWorkshopDisputeShares(hours, workshop?.bookedCount ?? 1, charged);
+                    providerShare = shares.provider;
+                    fundShare = shares.fund;
+                    if (fundShare > 0) {
+                        fundNote = ` Como es un taller, ${formatHours(providerShare)} son para el ponente y ${formatHours(fundShare)} van al Fondo Comunitario.`;
+                    }
+                }
 
                 await tx.user.update({
                     where: { id: exchange.requesterId },
                     data: {
                         heldHours: { decrement: hours },
-                        availableHours: { increment: requesterRefund },
+                        ...(requesterRefund > 0 ? { availableHours: { increment: requesterRefund } } : {}),
                     },
                 });
 
                 await tx.user.update({
                     where: { id: exchange.providerId },
-                    data: {
-                        availableHours: { increment: providerShare },
-                    },
+                    data: { availableHours: { increment: providerShare } },
                 });
 
+                const title = getExchangeTitle(exchange);
                 await tx.transaction.createMany({
                     data: [
-                        {
-                            userId: exchange.requesterId,
-                            exchangeId: exchange.id,
-                            type: TransactionType.ESCROW_RELEASE,
-                            amount: requesterRefund,
-                            description: `Devolución 50 % por disputa: ${getExchangeTitle(exchange)}`,
-                        },
+                        ...(requesterRefund > 0
+                            ? [
+                                {
+                                    userId: exchange.requesterId,
+                                    exchangeId: exchange.id,
+                                    type: TransactionType.ESCROW_RELEASE,
+                                    amount: requesterRefund,
+                                    description: `Devolución 50 % por disputa: ${title}`,
+                                },
+                            ]
+                            : []),
                         {
                             userId: exchange.requesterId,
                             exchangeId: exchange.id,
                             type: TransactionType.EXPENSE,
-                            amount: providerShare,
-                            description: `Cargo 50 % por disputa: ${getExchangeTitle(exchange)}`,
+                            amount: charged,
+                            description: release
+                                ? `Pago por resolución de disputa: ${title}`
+                                : `Cargo 50 % por disputa: ${title}`,
                         },
                         {
                             userId: exchange.providerId,
                             exchangeId: exchange.id,
                             type: TransactionType.INCOME,
                             amount: providerShare,
-                            description: `Cobro 50 % por disputa: ${getExchangeTitle(exchange)}`,
+                            description: release
+                                ? `Cobro por resolución de disputa: ${title}`
+                                : `Cobro 50 % por disputa: ${title}`,
                         },
+                        ...(fundShare > 0
+                            ? [
+                                {
+                                    userId: null,
+                                    exchangeId: exchange.id,
+                                    type: TransactionType.COMMUNITY_RESERVE,
+                                    amount: fundShare,
+                                    description: `Aportación al Fondo Comunitario del taller (disputa): ${title}`,
+                                },
+                            ]
+                            : []),
                     ],
                 });
             }
 
             const meta = RESOLUTION_LABELS[resolution];
-            const body = resolutionNote
-                ? `${meta.summary} Nota: ${resolutionNote}`
-                : meta.summary;
+            const summary = `${meta.summary}${fundNote}`;
+            const body = resolutionNote ? `${summary} Nota: ${resolutionNote}` : summary;
 
             await createNotification(
                 {
