@@ -161,6 +161,17 @@ describe('Completar y pagar', () => {
         await expectLedgerBalanced();
     });
 
+    it('una solicitud que aún no se ha aceptado no se puede pagar', async () => {
+        const { provider, requester, exchangeId } = await setupExchange();
+        actAs(requester);
+        await expect(completeExchange(exchangeId)).rejects.toThrow('No se puede completar este intercambio.');
+        expect((await exchangeOf(exchangeId)).status).toBe(ExchangeStatus.PENDING);
+        expect(await balanceOf(requester.id)).toEqual({ availableHours: 4, heldHours: 1 });
+        expect(await balanceOf(provider.id)).toEqual({ availableHours: 5, heldHours: 0 });
+        expect(await ledgerTypesOf(exchangeId)).toEqual(['ESCROW_HOLD']);
+        await expectLedgerBalanced();
+    });
+
     it('un intercambio cancelado no se puede pagar', async () => {
         const { requester, exchangeId } = await setupExchange({ accept: true });
         actAs(requester);
