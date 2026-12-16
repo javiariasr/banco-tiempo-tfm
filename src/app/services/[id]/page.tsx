@@ -264,7 +264,7 @@ async function ServiceDetailContent({
                         <h2 className="text-lg font-bold tracking-tight text-ink">
                             Valoraciones de {provider.name} ({provider.ratingCount})
                         </h2>
-                        <ReputationSummary providerId={provider.id} ratingCount={provider.ratingCount} />
+                        <ReputationSummary providerId={provider.id} ratingCount={provider.ratingCount} signedIn={Boolean(currentUser)} />
                         {provider.reviewsReceived.length === 0 ? (
                             <p className="rounded-2xl border border-dashed border-slate-300 p-6 text-center text-sm text-slate-600">
                                 Este miembro aún no tiene valoraciones.

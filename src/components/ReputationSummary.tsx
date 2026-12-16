@@ -13,15 +13,18 @@ import { MIN_REVIEWS_FOR_AI_SUMMARY } from '@/lib/reputation';
 export default function ReputationSummary({
     providerId,
     ratingCount,
+    signedIn,
 }: {
     providerId: string;
     ratingCount: number;
+    /** El resumen cuesta una petición a Gemini: solo con sesión (Hito 11.4) */
+    signedIn: boolean;
 }) {
     const [summary, setSummary] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [isPending, startTransition] = useTransition();
 
-    if (ratingCount < MIN_REVIEWS_FOR_AI_SUMMARY) {
+    if (!signedIn || ratingCount < MIN_REVIEWS_FOR_AI_SUMMARY) {
         return null;
     }
 
