@@ -7,6 +7,7 @@ import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { hasAcceptedPrivacy, PRIVACY_REQUIRED_MESSAGE } from '@/lib/privacy';
 import { isAnonymizedAccount } from '@/lib/account-status';
+import { TEXT_LIMITS } from '@/lib/text-limits';
 
 export async function login(formData: FormData) {
     const supabase = await createClient();
@@ -60,6 +61,14 @@ export async function signup(formData: FormData) {
         redirect(
             `/login?mode=signup&error=${encodeURIComponent(
                 'Completa nombre, correo y una contraseña de al menos 6 caracteres.'
+            )}`
+        );
+    }
+
+    if (name.length > TEXT_LIMITS.name || customArea.length > TEXT_LIMITS.area) {
+        redirect(
+            `/login?mode=signup&error=${encodeURIComponent(
+                `El nombre puede tener como mucho ${TEXT_LIMITS.name} caracteres y la universidad o zona, ${TEXT_LIMITS.area}.`
             )}`
         );
     }

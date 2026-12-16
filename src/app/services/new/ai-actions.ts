@@ -3,6 +3,7 @@
 import { Type } from '@google/genai';
 import { generateWithFallback } from '@/lib/gemini';
 import { createClient } from '@/utils/supabase/server';
+import { TEXT_LIMITS } from '@/lib/text-limits';
 
 export interface GeneratedServiceDraft {
     title: string;
@@ -26,6 +27,9 @@ export async function generateServiceWithAI(
     const cleanIdea = idea.trim();
     if (cleanIdea.length < 5) {
         return { error: 'Escribe una breve idea (al menos 5 caracteres) para generar el anuncio.' };
+    }
+    if (cleanIdea.length > TEXT_LIMITS.aiIdea) {
+        return { error: `La idea puede tener como mucho ${TEXT_LIMITS.aiIdea} caracteres.` };
     }
 
     try {

@@ -12,6 +12,7 @@ import PasswordInput from '@/components/PasswordInput';
 import UniversityCombobox from '@/components/UniversityCombobox';
 import PrivacyConsent from '@/components/PrivacyConsent';
 import { readRememberedEmail, saveRememberedEmail } from '@/lib/remembered-email';
+import { TEXT_LIMITS } from '@/lib/text-limits';
 
 const INPUT =
     'w-full min-h-11 rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30';
@@ -230,6 +231,7 @@ export default function LoginForm({
                             name="name"
                             type="text"
                             required
+                            maxLength={TEXT_LIMITS.name}
                             autoComplete="name"
                             placeholder="Ej. Laura García"
                             className={INPUT}
@@ -334,6 +336,7 @@ export default function LoginForm({
                                     id="signup-universityorarea"
                                     name="universityOrArea"
                                     type="text"
+                                    maxLength={TEXT_LIMITS.area}
                                     placeholder="Ej. Asociación Vecinal Centro, Escuela de Idiomas..."
                                     className={INPUT}
                                 />

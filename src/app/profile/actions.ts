@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
+import { TEXT_LIMITS } from '@/lib/text-limits';
 
 export async function updateProfile(formData: FormData) {
     const supabase = await createClient();
@@ -23,6 +24,17 @@ export async function updateProfile(formData: FormData) {
 
     if (!name) {
         redirect(`/profile?error=${encodeURIComponent('El nombre no puede estar vacío.')}`);
+    }
+    const tooLong =
+        name.length > TEXT_LIMITS.name
+            ? `El nombre puede tener como mucho ${TEXT_LIMITS.name} caracteres.`
+            : bioRaw.length > TEXT_LIMITS.bio
+              ? `La presentación puede tener como mucho ${TEXT_LIMITS.bio} caracteres.`
+              : customArea.length > TEXT_LIMITS.area
+                ? `La universidad o zona puede tener como mucho ${TEXT_LIMITS.area} caracteres.`
+                : null;
+    if (tooLong) {
+        redirect(`/profile?error=${encodeURIComponent(tooLong)}`);
     }
 
     let validUniversityId: string | null = null;
