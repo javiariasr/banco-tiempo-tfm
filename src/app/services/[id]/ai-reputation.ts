@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { createClient } from '@/utils/supabase/server';
 import { generateWithFallback } from '@/lib/gemini';
 import { MIN_REVIEWS_FOR_AI_SUMMARY } from '@/lib/reputation';
+import { RATE_LIMIT_MESSAGES, consumeRateLimit } from '@/lib/rate-limit';
 
 /** Cada reseña se recorta antes de enviarla: basta para resumir y acota lo que se paga */
 const REVIEW_EXCERPT_MAX = 300;
@@ -17,7 +18,7 @@ export async function summarizeProviderReputation(
         data: { user },
     } = await supabase.auth.getUser();
     const account = user
-        ? await prisma.user.findUnique({ where: { id: user.id }, select: { isAnonymized: true } })
+        ? await prisma.user.findUnique({ where: { id: user.id }, select: { id: true, isAnonymized: true } })
         : null;
     if (!account || account.isAnonymized) {
         return { error: 'Inicia sesión para ver el resumen de opiniones.' };
@@ -47,6 +48,9 @@ export async function summarizeProviderReputation(
     // Con menos de 3 reseñas no hay nada que resumir (Hito 5, S-06)
     if (provider.reviewsReceived.length < MIN_REVIEWS_FOR_AI_SUMMARY) {
         return { error: `El resumen está disponible a partir de ${MIN_REVIEWS_FOR_AI_SUMMARY} valoraciones.` };
+    }
+    if (!(await consumeRateLimit(account.id, 'ai'))) {
+        return { error: RATE_LIMIT_MESSAGES.ai };
     }
 
     const formattedReviews = provider.reviewsReceived

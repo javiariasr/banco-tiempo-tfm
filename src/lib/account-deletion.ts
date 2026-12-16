@@ -152,6 +152,8 @@ export async function anonymizeAccount(userId: string): Promise<void> {
         //    datos personales, no contabilidad; su verificación deja de funcionar
         await tx.notification.deleteMany({ where: { userId } });
         await tx.competencyCertificate.deleteMany({ where: { userId } });
+        // Usos recientes de las acciones con límite (Hito 11.5): ya no hacen falta
+        await tx.rateLimitEvent.deleteMany({ where: { userId } });
 
         // 3. Textos que escribió
         await tx.message.updateMany({ where: { senderId: userId }, data: { content: REMOVED_TEXT } });

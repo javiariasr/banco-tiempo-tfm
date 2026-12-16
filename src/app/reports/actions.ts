@@ -7,6 +7,7 @@ import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { createNotification } from '@/lib/notifications';
 import { REPORT_DETAILS_MAX, REPORT_REASON_LABELS } from '@/lib/reports';
+import { RATE_LIMIT_MESSAGES, consumeRateLimit } from '@/lib/rate-limit';
 
 export type ReportTargetType = 'service' | 'helpRequest';
 
@@ -54,6 +55,9 @@ export async function createReport(targetType: ReportTargetType, targetId: strin
     }
     if (content.authorId === user.id) {
         fail('No puedes denunciar tu propio contenido.');
+    }
+    if (!(await consumeRateLimit(user.id, 'report'))) {
+        fail(RATE_LIMIT_MESSAGES.report);
     }
 
     let duplicate = false;

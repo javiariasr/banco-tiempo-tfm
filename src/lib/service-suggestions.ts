@@ -2,6 +2,7 @@ import { Type } from '@google/genai';
 import { prisma } from '@/lib/prisma';
 import { generateWithFallback } from '@/lib/gemini';
 import { SERVICE_CATEGORIES } from '@/lib/service-form';
+import { consumeRateLimit } from '@/lib/rate-limit';
 import {
     SUGGESTION_COUNT,
     SUGGESTION_DESCRIPTION_MAX,
@@ -49,6 +50,8 @@ export async function getSuggestedServicesForUser(userId: string, seen: string[]
     const fallback = (): SuggestionsResult => ({ suggestions: fallbackSuggestions(profileText, exclude), source: 'fallback' });
 
     if (!process.env.GEMINI_API_KEY) return fallback();
+    // Sin cupo de IA no hay error: se enseñan las ideas por palabras clave
+    if (!(await consumeRateLimit(userId, 'ai'))) return fallback();
 
     try {
         const response = await generateWithFallback({

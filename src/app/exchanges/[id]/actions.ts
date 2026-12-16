@@ -10,6 +10,7 @@ import { transitionExchangeStatus } from '@/lib/exchange-state';
 import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 import { formatHours } from '@/lib/format';
 import { TEXT_LIMITS } from '@/lib/text-limits';
+import { RATE_LIMIT_MESSAGES, consumeRateLimit } from '@/lib/rate-limit';
 import {
     ProposalError,
     acceptScheduleSlot,
@@ -44,6 +45,10 @@ export async function sendMessage(exchangeId: string, formData: FormData) {
         (exchange.requesterId !== user.id && exchange.providerId !== user.id)
     ) {
         redirect('/exchanges');
+    }
+
+    if (!(await consumeRateLimit(user.id, 'chatMessage'))) {
+        redirect(`/exchanges/${exchangeId}?error=${encodeURIComponent(RATE_LIMIT_MESSAGES.chatMessage)}`);
     }
 
     const isRequester = exchange.requesterId === user.id;

@@ -15,6 +15,7 @@ import { prisma } from '@/lib/prisma';
 import { createNotification } from '@/lib/notifications';
 import { formatHours } from '@/lib/format';
 import { parseHelpRequestForm, type HelpRequestFormState } from '@/lib/help-request-form';
+import { RATE_LIMIT_MESSAGES, consumeRateLimit } from '@/lib/rate-limit';
 
 /**
  * Errores de negocio cuyo mensaje se puede mostrar tal cual al usuario. Cualquier
@@ -65,6 +66,9 @@ export async function createHelpRequest(
                 hoursOffered: `No tienes horas disponibles suficientes: tu saldo es ${formatHours(author?.availableHours ?? 0)}.`,
             },
         };
+    }
+    if (!(await consumeRateLimit(user.id, 'publish'))) {
+        return { errors: {}, message: RATE_LIMIT_MESSAGES.publish };
     }
 
     let helpRequestId: string;

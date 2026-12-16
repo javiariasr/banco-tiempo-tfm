@@ -4,6 +4,7 @@ import { Type } from '@google/genai';
 import { generateWithFallback } from '@/lib/gemini';
 import { createClient } from '@/utils/supabase/server';
 import { TEXT_LIMITS } from '@/lib/text-limits';
+import { RATE_LIMIT_MESSAGES, consumeRateLimit } from '@/lib/rate-limit';
 
 export interface GeneratedServiceDraft {
     title: string;
@@ -30,6 +31,9 @@ export async function generateServiceWithAI(
     }
     if (cleanIdea.length > TEXT_LIMITS.aiIdea) {
         return { error: `La idea puede tener como mucho ${TEXT_LIMITS.aiIdea} caracteres.` };
+    }
+    if (!(await consumeRateLimit(user.id, 'ai'))) {
+        return { error: RATE_LIMIT_MESSAGES.ai };
     }
 
     try {

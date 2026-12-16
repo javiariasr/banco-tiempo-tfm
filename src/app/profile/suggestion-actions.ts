@@ -3,6 +3,7 @@
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
+import { RATE_LIMIT_MESSAGES, consumeRateLimit } from '@/lib/rate-limit';
 import { getSuggestedServicesForUser, type SuggestionsResult } from '@/lib/service-suggestions';
 import {
     SUGGESTION_HOURS,
@@ -56,6 +57,9 @@ export async function publishSuggestedService(suggestion: ServiceSuggestion): Pr
     const duplicate = existing.find((s) => normalizeText(s.title.trim()) === normalizeText(clean.title));
     if (duplicate) {
         return { ok: false, error: 'Ya tienes un servicio con este título.', serviceId: duplicate.id };
+    }
+    if (!(await consumeRateLimit(userId, 'publish'))) {
+        return { ok: false, error: RATE_LIMIT_MESSAGES.publish };
     }
 
     const service = await prisma.service.create({
