@@ -15,6 +15,7 @@ import { FormSkeleton } from '@/components/Skeletons';
 const LOGIN_NOTICES: Record<string, string> = {
     'cuenta-borrada': 'Tu cuenta se ha borrado y tus datos personales se han eliminado. Gracias por haber formado parte de ChronoShare.',
     'registro-cancelado': 'No se ha creado ninguna cuenta y no hemos guardado tus datos.',
+    'contrasena-cambiada': 'Contraseña cambiada. Ya puedes entrar con la nueva.',
 };
 
 const BENEFITS = [

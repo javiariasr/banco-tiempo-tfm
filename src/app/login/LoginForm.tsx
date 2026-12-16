@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import Link from 'next/link';
 import { ChevronDown, GraduationCap } from 'lucide-react';
 import { login, signup } from './actions';
 import GoogleSignInButton from '@/components/GoogleSignInButton';
@@ -191,6 +192,12 @@ export default function LoginForm({
                             autoComplete="current-password"
                             className={INPUT}
                         />
+                        <Link
+                            href="/recuperar-contrasena"
+                            className="tap mt-1.5 inline-block text-sm font-medium text-brand-700 underline hover:text-brand-800"
+                        >
+                            ¿Has olvidado tu contraseña?
+                        </Link>
                     </div>
 
                     <div className="flex items-center gap-2.5">
