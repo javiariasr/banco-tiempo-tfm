@@ -21,7 +21,10 @@
     "telegram:simulate": "tsx --env-file=.env scripts/telegram-simulate.ts",
     "check:mobile": "node scripts/check-mobile.mjs",
     "lighthouse": "node scripts/lighthouse.mjs",
-    "audit:ux": "node scripts/audit-ux.mjs"
+    "audit:ux": "node scripts/audit-ux.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
@@ -37,15 +40,17 @@
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@types/node": "^22.20.8",
     "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "prisma": "^6.19.3",
     "tailwindcss": "4.3.3",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
   }
 }

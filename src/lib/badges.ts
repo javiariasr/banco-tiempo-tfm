@@ -95,8 +95,8 @@ interface BadgeExchangeData {
     workshop: { category: string } | null;
 }
 
-/** Aplica las reglas de las insignias a los datos ya cargados de un usuario (función pura). */
-function computeBadges(user: BadgeUserData, exchanges: BadgeExchangeData[]): UserBadge[] {
+/** Aplica las reglas de las insignias a los datos ya cargados de un usuario (función pura; exportada para las pruebas). */
+export function computeBadges(user: BadgeUserData, exchanges: BadgeExchangeData[]): UserBadge[] {
     const userId = user.id;
     const asProvider = exchanges.filter((ex) => ex.providerId === userId);
     const categories = new Set(

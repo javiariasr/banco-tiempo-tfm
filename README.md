@@ -80,12 +80,17 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 
 ![Inicio con sesión](./docs/img/hito8/escritorio-inicio.png)
 
+### Hito 9 — Pruebas Automáticas
+* **230 pruebas con `npm test`**, sobre una base de datos PostgreSQL 17 propia en Docker que se crea y se borra sola: nunca tocan Supabase ni envían nada a Telegram o a Gemini.
+* **Las horas, protegidas:** cada operación que mueve horas comprueba al final que el libro mayor cuadra, y las dobles pulsaciones y peticiones simultáneas tienen su propia prueba.
+* **Tres fallos encontrados y corregidos**, entre ellos dos textos de una cuenta borrada que quedaban en avisos de otras personas.
+* **GitHub Actions** ejecuta tipos, lint y pruebas al subir a `dev`. Ver [`docs/HITO9.md`](./docs/HITO9.md).
+
 ---
 
 ## 🗺️ Hoja de Ruta (hitos futuros)
 
 * **Envío de correos:** verificación del correo universitario (OTP), enlace mágico y recuperación de la contraseña (pendientes del Hito 6).
-* **Tests de toda la aplicación:** cobertura automatizada de la lógica crítica (Escrow, concurrencia, disputas, conservación de horas e insignias) sin dejar datos en la base de datos.
 * **Revisión de seguridad en profundidad:** uno de los últimos hitos, antes de la versión final.
 * **Despliegue:** solo cuando se decida que es la versión final del TFM.
 
@@ -98,6 +103,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Base de Datos y ORM:** PostgreSQL + Prisma ORM
 * **Autenticación:** Supabase Auth (Email/Password + Google OAuth 2.0 con PKCE)
 * **Tiempo real:** Supabase Realtime (notificaciones in-app)
+* **Pruebas:** Vitest con una base de datos PostgreSQL 17 en Docker, y GitHub Actions
 
 ---
 
@@ -112,12 +118,13 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 │   ├── HITO6.md                  # Memoria técnica del Hito 6 (RGPD, cierre con QR y Pasaporte de Competencias)
 │   ├── HITO7.md                  # Memoria técnica del Hito 7 (transferencias, horarios, recomendaciones y Telegram)
 │   ├── HITO8.md                  # Memoria técnica del Hito 8 (rediseño visual y nueva identidad)
+│   ├── HITO9.md                  # Memoria técnica del Hito 9 (pruebas automáticas)
 │   ├── UX_UI_AUDIT.md            # Auditoría UX/UI v1 (estado inicial, congelada)
 │   ├── UX_UI_AUDIT_v2.md         # Auditoría UX/UI v2 (tras el Hito 5, mismo método)
 │   ├── UX_UI_AUDIT_v3.md         # Mediciones v3 (tras el rediseño del Hito 8)
 │   ├── lighthouse/               # Informes Lighthouse v1, v2 y v3 con su RESUMEN.md
 │   ├── ux-audit/                 # Mediciones de las 24 vistas por tamaño (v1, v2 y v3)
-│   ├── planificacion/            # Especificación de los hitos 6 y 7, y plan del Hito 8
+│   ├── planificacion/            # Especificación de los hitos 6 y 7, y planes de los hitos 8 y 9
 │   ├── diseno/                   # Guía, maqueta y logo del rediseño (Hito 8)
 │   └── img/                      # Capturas (hito4 a hito8 y auditoría)
 ├── prisma/
@@ -139,6 +146,10 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 │   ├── telegram-simulate.ts      # Simulador de Telegram sin bot (npm run telegram:simulate)
 │   ├── audit-ux.mjs              # Medición de accesibilidad de 24 vistas (npm run audit:ux)
 │   └── lighthouse.mjs            # Lighthouse de 8 páginas, móvil y escritorio (npm run lighthouse)
+├── tests/                        # Pruebas automáticas (npm test): lógica, intercambios, comunidad, moderación y Telegram
+│   ├── global-setup.ts           # Crea y borra la base de datos PostgreSQL 17 de pruebas en Docker
+│   └── helpers/                  # Sesión simulada, datos de prueba y comprobación del libro mayor
+├── .github/workflows/pruebas.yml # Tipos, lint y pruebas en GitHub Actions al subir a dev
 └── src/
     ├── app/
     │   ├── admin/                # Consola ADMIN: disputas, denuncias (reports) y auditoría del libro mayor (audit)
@@ -221,7 +232,13 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
    npm run check:mobile
    ```
 
-7. **Medición de la interfaz** (sobre el build de producción: `npm run build && npx next start -p 3457`):
+7. **Pruebas automáticas** (necesitan Docker en marcha; no tocan la base de datos de `.env`):
+   ```bash
+   npm test                 # 230 pruebas, menos de un minuto
+   npm run test:coverage    # con informe de cobertura en coverage/index.html
+   ```
+
+8. **Medición de la interfaz** (sobre el build de producción: `npm run build && npx next start -p 3457`):
    ```bash
    BASE_URL=http://localhost:3457 LABEL=v3 RUNS=5 npm run lighthouse   # Lighthouse, 8 páginas, móvil y escritorio
    W=390 H=844 npm run audit:ux -- docs/ux-audit/v3/movil http://localhost:3457   # 24 vistas
@@ -250,4 +267,5 @@ La cuenta de administrador da acceso a la consola de moderación `/admin/dispute
 * [Detalle técnico del Hito 6 (`docs/HITO6.md`)](./docs/HITO6.md): RGPD, cierre presencial con QR, Pasaporte de Competencias y lo pendiente de correo
 * [Detalle técnico del Hito 7 (`docs/HITO7.md`)](./docs/HITO7.md): transferencias, horarios, recomendaciones y avisos por Telegram
 * [Detalle técnico del Hito 8 (`docs/HITO8.md`)](./docs/HITO8.md): rediseño visual, piezas comunes y mediciones
+* [Detalle técnico del Hito 9 (`docs/HITO9.md`)](./docs/HITO9.md): pruebas automáticas, fallos corregidos y cobertura
 * [Auditoría UX/UI v1 (`docs/UX_UI_AUDIT.md`)](./docs/UX_UI_AUDIT.md), [v2 (`docs/UX_UI_AUDIT_v2.md`)](./docs/UX_UI_AUDIT_v2.md) y [v3 (`docs/UX_UI_AUDIT_v3.md`)](./docs/UX_UI_AUDIT_v3.md)

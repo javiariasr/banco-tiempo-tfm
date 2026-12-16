@@ -2,6 +2,7 @@ import {
     ExchangeStatus,
     HelpOfferStatus,
     HelpRequestStatus,
+    NotificationType,
     Prisma,
     ServiceStatus,
     TransactionType,
@@ -95,7 +96,7 @@ export async function anonymizeAccount(userId: string): Promise<void> {
         }
 
         // 1. Su nombre en las notificaciones de otras personas sobre su actividad
-        const [exchanges, services, helpRequests, workshops, offers] = await Promise.all([
+        const [exchanges, services, helpRequests, workshops, offers, sentTransfers] = await Promise.all([
             tx.exchange.findMany({
                 where: { OR: [{ requesterId: userId }, { providerId: userId }] },
                 select: { id: true },
@@ -105,6 +106,11 @@ export async function anonymizeAccount(userId: string): Promise<void> {
             tx.workshop.findMany({ where: { providerId: userId }, select: { id: true } }),
             // Peticiones de otras personas en las que se ofreció a ayudar
             tx.helpOffer.findMany({ where: { helperId: userId }, select: { requestId: true } }),
+            // Motivos de sus envíos de horas, que también aparecen en el aviso de quien las recibió
+            tx.transaction.findMany({
+                where: { userId, type: TransactionType.PEER_TRANSFER_OUT },
+                select: { description: true },
+            }),
         ]);
         const links = [
             ...exchanges.map((e) => `/exchanges/${e.id}`),
@@ -112,7 +118,12 @@ export async function anonymizeAccount(userId: string): Promise<void> {
             ...helpRequests.map((r) => `/help-requests/${r.id}`),
             ...workshops.map((w) => `/workshops/${w.id}`),
             ...offers.map((o) => `/help-requests/${o.requestId}`),
+            // Aviso «te ha transferido horas» (Hito 7.6), que enlaza a su perfil
+            `/users/${userId}`,
         ];
+        const sentReasons = sentTransfers
+            .map((t) => t.description)
+            .filter((d): d is string => Boolean(d && d.trim()));
         if (links.length > 0 && user.name.trim().length > 0) {
             const mentions = await tx.notification.findMany({
                 where: {
@@ -120,15 +131,19 @@ export async function anonymizeAccount(userId: string): Promise<void> {
                     link: { in: links },
                     OR: [{ title: { contains: user.name } }, { body: { contains: user.name } }],
                 },
-                select: { id: true, title: true, body: true },
+                select: { id: true, type: true, title: true, body: true },
             });
             for (const n of mentions) {
+                // Algunos avisos copian lo que escribió: el principio de un mensaje
+                // del chat o el motivo de una transferencia (Hito 9.5)
+                let body = n.body.replaceAll(user.name, ANONYMIZED_NAME);
+                if (n.type === NotificationType.NEW_MESSAGE) body = REMOVED_TEXT;
+                if (n.type === NotificationType.HOURS_RECEIVED) {
+                    for (const reason of sentReasons) body = body.replaceAll(reason, REMOVED_TEXT);
+                }
                 await tx.notification.update({
                     where: { id: n.id },
-                    data: {
-                        title: n.title.replaceAll(user.name, ANONYMIZED_NAME),
-                        body: n.body.replaceAll(user.name, ANONYMIZED_NAME),
-                    },
+                    data: { title: n.title.replaceAll(user.name, ANONYMIZED_NAME), body },
                 });
             }
         }

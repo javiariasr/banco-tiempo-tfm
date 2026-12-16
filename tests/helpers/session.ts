@@ -1,0 +1,63 @@
+import { randomUUID } from 'node:crypto';
+
+/**
+ * Sesión simulada de Supabase Auth. Cubre lo que usa el cliente de servidor
+ * de la aplicación: getUser, signOut, signUp y signInWithPassword. Las altas
+ * se guardan solo en memoria; nunca se contacta con Supabase.
+ */
+type SessionUser = { id: string; email: string; user_metadata?: Record<string, string> } | null;
+
+let current: SessionUser = null;
+const accounts = new Map<string, { id: string; password: string }>();
+
+/** Persona conectada en las acciones que se llamen a continuación (null: nadie) */
+export function actAs(user: { id: string; email: string; user_metadata?: Record<string, string> } | null): void {
+    current = user ? { id: user.id, email: user.email, user_metadata: user.user_metadata } : null;
+}
+
+/** Cuenta de Auth simulada, para probar el inicio de sesión */
+export function registerAuthAccount(email: string, password: string, id: string = randomUUID()): string {
+    accounts.set(email, { id, password });
+    return id;
+}
+
+export function resetAuthAccounts(): void {
+    accounts.clear();
+}
+
+/**
+ * La persona se fija al crear el cliente, como pasa con la cookie de cada
+ * petición real. Las acciones llaman a createClient() nada más empezar, así
+ * que dos acciones lanzadas a la vez con actAs() distintos no se mezclan.
+ */
+export const supabaseServerMock = {
+    createClient: async () => {
+        let user = current;
+        return {
+            auth: {
+                getUser: async () => ({ data: { user }, error: null }),
+                signOut: async () => {
+                    current = null;
+                    user = null;
+                    return { error: null };
+                },
+                signUp: async ({ email, password }: { email: string; password: string }) => {
+                    if (accounts.has(email)) {
+                        return { data: { user: null }, error: { message: 'User already registered' } };
+                    }
+                    const id = registerAuthAccount(email, password);
+                    current = { id, email };
+                    return { data: { user: { id, email } }, error: null };
+                },
+                signInWithPassword: async ({ email, password }: { email: string; password: string }) => {
+                    const account = accounts.get(email);
+                    if (!account || account.password !== password) {
+                        return { data: { user: null }, error: { message: 'Invalid login credentials' } };
+                    }
+                    current = { id: account.id, email };
+                    return { data: { user: { id: account.id, email } }, error: null };
+                },
+            },
+        };
+    },
+};

@@ -24,12 +24,9 @@ export async function settleExchange(
         },
     });
 
-    if (
-        !exchange ||
-        exchange.requesterId !== requesterId ||
-        (exchange.status !== ExchangeStatus.PENDING &&
-            exchange.status !== ExchangeStatus.ACCEPTED)
-    ) {
+    // Solo se paga lo ya aceptado: una solicitud pendiente se cancela, no se paga
+    // (Hito 9.3; antes el servidor admitía PENDING aunque la interfaz no lo ofrecía).
+    if (!exchange || exchange.requesterId !== requesterId || exchange.status !== ExchangeStatus.ACCEPTED) {
         throw new Error('No se puede completar este intercambio.');
     }
 
@@ -56,7 +53,7 @@ export async function settleExchange(
     const completed = await transitionExchangeStatus(
         tx,
         exchangeId,
-        [ExchangeStatus.PENDING, ExchangeStatus.ACCEPTED],
+        [ExchangeStatus.ACCEPTED],
         ExchangeStatus.COMPLETED
     );
     if (!completed) {
