@@ -11,14 +11,22 @@ export function actAs(user: { id: string; email: string } | null): void {
     current = user ? { id: user.id, email: user.email } : null;
 }
 
+/**
+ * La persona se fija al crear el cliente, como pasa con la cookie de cada
+ * petición real. Las acciones llaman a createClient() nada más empezar, así
+ * que dos acciones lanzadas a la vez con actAs() distintos no se mezclan.
+ */
 export const supabaseServerMock = {
-    createClient: async () => ({
-        auth: {
-            getUser: async () => ({ data: { user: current }, error: null }),
-            signOut: async () => {
-                current = null;
-                return { error: null };
+    createClient: async () => {
+        const user = current;
+        return {
+            auth: {
+                getUser: async () => ({ data: { user }, error: null }),
+                signOut: async () => {
+                    current = null;
+                    return { error: null };
+                },
             },
-        },
-    }),
+        };
+    },
 };
