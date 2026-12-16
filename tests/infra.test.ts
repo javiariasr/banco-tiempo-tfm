@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ExchangeStatus, TransactionType } from '@prisma/client';
 import { prisma } from '@/lib/prisma';
@@ -11,6 +12,23 @@ import { balanceOf, expectLedgerBalanced, redirectOf } from './helpers/assertion
  * Comprueba la propia preparación de las pruebas (bloque 9.1): la protección de
  * la base de datos, la sesión simulada y la comprobación del libro mayor.
  */
+describe('variables de entorno', () => {
+    it('ningún valor real de .env llega a las pruebas', async () => {
+        // Prisma carga .env al conectar; se fuerza para comprobarlo después
+        await prisma.$queryRaw`SELECT 1`;
+        if (!existsSync('.env')) return;
+        const entries = readFileSync('.env', 'utf8')
+            .split('\n')
+            .map((line) => line.match(/^\s*([A-Z0-9_]+)\s*=\s*"?(.*?)"?\s*$/))
+            .filter((m): m is RegExpMatchArray => Boolean(m && m[2]));
+        expect(entries.length).toBeGreaterThan(0);
+        for (const [, key, value] of entries) {
+            // Solo se informa del nombre, nunca del valor
+            expect(process.env[key] === value, `${key} tiene el valor de .env`).toBe(false);
+        }
+    });
+});
+
 describe('protección de la base de datos', () => {
     it('acepta solo la base local de pruebas', () => {
         expect(() => assertTestDatabaseUrl(TEST_DATABASE_URL)).not.toThrow();

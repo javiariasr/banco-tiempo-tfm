@@ -16,8 +16,10 @@ export default defineConfig({
         fileParallelism: false,
         testTimeout: 20_000,
         hookTimeout: 90_000,
-        // Vitest no lee .env: ninguna clave real llega a las pruebas. La dirección de la
-        // base la fija tests/setup.ts, junto a su protección
+        // Prisma carga .env al arrancar, pero nunca sobrescribe una variable que ya
+        // existe: por eso aquí se fijan TODAS las que hay en .env, para que ninguna
+        // clave real llegue a las pruebas. La dirección de la base la fija
+        // tests/setup.ts, junto a su protección
         env: {
             NODE_ENV: 'test',
             TELEGRAM_BOT_TOKEN: '',
@@ -27,6 +29,8 @@ export default defineConfig({
             NEXT_PUBLIC_SUPABASE_URL: 'http://127.0.0.1:1',
             NEXT_PUBLIC_SUPABASE_ANON_KEY: 'sin-clave',
             SUPABASE_SECRET_KEY: '',
+            SUPABASE_SERVICE_ROLE_KEY: '',
+            NEXT_PUBLIC_TELEGRAM_BOT_USERNAME: '',
             NEXT_PUBLIC_APP_URL: 'http://localhost:3000',
         },
     },
