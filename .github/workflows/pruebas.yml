@@ -35,6 +35,10 @@ jobs:
       - name: Generar el cliente de Prisma
         run: npx prisma generate
 
+      # Tipos de las rutas (LayoutProps, PageProps…) que Next genera en el build
+      - name: Generar los tipos de Next
+        run: npx next typegen
+
       - name: Tipos
         run: npx tsc --noEmit
 

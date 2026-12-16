@@ -1,6 +1,6 @@
 # Plan del Hito 9 — Pruebas automáticas
 
-**Estado:** ✅ Aprobado el 16 de diciembre de 2026, con las recomendaciones de las tres decisiones.  
+**Estado:** ✅ Completado el 16 de diciembre de 2026 (aprobado ese mismo día, con las recomendaciones de las tres decisiones). Resultado en [`HITO9.md`](../HITO9.md).  
 **Rama base:** `dev` (tras `v0.8.0-hito8`). `main` no se toca.
 
 ## 1. Objetivo
