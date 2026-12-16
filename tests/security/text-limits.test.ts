@@ -86,7 +86,8 @@ describe('Alta de cuenta', () => {
     const valid = { name: 'Nueva Persona', email: 'nueva@pruebas.test', password: 'secreto123', [PRIVACY_FIELD]: 'on' };
 
     it('rechaza un nombre o una zona demasiado largos antes de crear nada', async () => {
-        for (const extra of [{ name: text(TEXT_LIMITS.name + 1) }, { universityOrArea: text(TEXT_LIMITS.area + 1) }]) {
+        const extras: Record<string, string>[] = [{ name: text(TEXT_LIMITS.name + 1) }, { universityOrArea: text(TEXT_LIMITS.area + 1) }];
+        for (const extra of extras) {
             const target = await redirectOf(signup(form({ ...valid, ...extra })));
             expect(target).toContain('/login?mode=signup&error=');
             expect(errorOf(target)).toContain(`como mucho ${TEXT_LIMITS.name} caracteres`);
