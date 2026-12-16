@@ -13,6 +13,7 @@ const accounts = new Map<string, { id: string; password: string }>();
 /** Enlaces de recuperación «enviados» (token_hash → cuenta) y correos a los que se pidieron */
 const recoveryTokens = new Map<string, { id: string; email: string }>();
 export const resetEmailsRequested: string[] = [];
+export const resetRedirectsRequested: (string | undefined)[] = [];
 
 /** Persona conectada en las acciones que se llamen a continuación (null: nadie) */
 export function actAs(user: { id: string; email: string; user_metadata?: Record<string, string> } | null): void {
@@ -29,6 +30,7 @@ export function resetAuthAccounts(): void {
     accounts.clear();
     recoveryTokens.clear();
     resetEmailsRequested.length = 0;
+    resetRedirectsRequested.length = 0;
 }
 
 /** Simula el enlace del correo: devuelve el token_hash que llevaría */
@@ -61,8 +63,9 @@ export const supabaseServerMock = {
                     user = null;
                     return { error: null };
                 },
-                resetPasswordForEmail: async (email: string) => {
+                resetPasswordForEmail: async (email: string, options?: { redirectTo?: string }) => {
                     resetEmailsRequested.push(email);
+                    resetRedirectsRequested.push(options?.redirectTo);
                     return { data: {}, error: null };
                 },
                 verifyOtp: async ({ token_hash, type }: { token_hash: string; type: string }) => {

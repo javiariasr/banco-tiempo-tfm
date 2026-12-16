@@ -4,7 +4,7 @@ import { updatePassword } from '@/app/nueva-contrasena/actions';
 import { GET as confirmLink } from '@/app/auth/confirm/route';
 import { login } from '@/app/login/actions';
 import { RESET_LINK_INVALID } from '@/lib/password-reset';
-import { actAs, issueRecoveryToken, passwordOf, registerAuthAccount, resetEmailsRequested } from '../helpers/session';
+import { actAs, issueRecoveryToken, passwordOf, registerAuthAccount, resetEmailsRequested, resetRedirectsRequested } from '../helpers/session';
 import { createUser } from '../helpers/factories';
 import { redirectOf } from '../helpers/assertions';
 
@@ -33,6 +33,8 @@ describe('Pedir el enlace de recuperación', () => {
             '/recuperar-contrasena?enviado=1'
         );
         expect(resetEmailsRequested).toEqual([user.email.toUpperCase()]);
+        // El enlace vuelve a la instalación que lo pidió, no a la Site URL de Supabase
+        expect(resetRedirectsRequested).toEqual(['http://localhost:3000/auth/confirm']);
     });
 
     it('responde lo mismo si el correo no tiene cuenta, sin enviar nada', async () => {
