@@ -194,6 +194,6 @@ Cuando se configure el envío de correos (SMTP propio o un servicio como Resend,
 
 1. **6.1 — Verificación del correo universitario**: código de un solo uso (OTP) enviado al correo de la universidad, para marcar la cuenta como verificada.
 2. **6.3 — Enlace mágico**: acceder sin contraseña con un enlace enviado por correo.
-3. **«¿Has olvidado tu contraseña?»**: recuperación con enlace de restablecimiento.
+3. **«¿Has olvidado tu contraseña?»**: recuperación con enlace de restablecimiento. *Hecho en el Hito 10 ([`HITO10.md`](./HITO10.md)); los puntos 1 y 2 siguen como mejoras posibles.*
 
 Ninguno de los bloques cerrados depende de ellos.
