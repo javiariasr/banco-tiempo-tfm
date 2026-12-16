@@ -86,13 +86,31 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Tres fallos encontrados y corregidos**, entre ellos dos textos de una cuenta borrada que quedaban en avisos de otras personas.
 * **GitHub Actions** ejecuta tipos, lint y pruebas al subir a `dev`. Ver [`docs/HITO9.md`](./docs/HITO9.md).
 
+### Hito 10 — Recuperar la Contraseña por Correo
+* **«¿Has olvidado tu contraseña?»** en el acceso: llega un enlace por correo, se elige una contraseña nueva y se cierran todas las sesiones.
+* **La solución más sencilla que funciona:** el correo lo envía Supabase Auth con una cuenta de Gmail conectada por SMTP, sin servicios de pago ni dominio propio.
+* **Seguro por defecto:** la respuesta es igual exista o no la cuenta, el enlace caduca en una hora y solo sirve una vez, y las cuentas borradas no reciben nada.
+* **10 pruebas nuevas** (240 en total). Configuración paso a paso en [`docs/HITO10.md`](./docs/HITO10.md).
+
 ---
 
 ## 🗺️ Hoja de Ruta (hitos futuros)
 
-* **Envío de correos:** verificación del correo universitario (OTP), enlace mágico y recuperación de la contraseña (pendientes del Hito 6).
 * **Revisión de seguridad en profundidad:** uno de los últimos hitos, antes de la versión final.
-* **Despliegue:** solo cuando se decida que es la versión final del TFM.
+* **Despliegue:** solo cuando se decida que es la versión final del TFM. Al desplegar, hay que añadir la dirección de producción a las *Redirect URLs* de Supabase para que funcione el enlace de recuperación de la contraseña.
+
+---
+
+## ✉️ Mejoras posibles del correo
+
+El correo se ha resuelto de la forma más sencilla posible: solo se envía el enlace para recuperar la contraseña, a través de Supabase Auth y una cuenta de Gmail. Quien quiera mejorarlo tiene estas opciones, explicadas en [`docs/HITO10.md`](./docs/HITO10.md#7-mejoras-posibles-del-correo):
+
+* Verificación del correo universitario con un código (OTP).
+* Acceso con enlace mágico, sin contraseña.
+* Confirmación del correo al registrarse.
+* Un proveedor de correo con dominio propio (Resend, Brevo, Amazon SES…), para no depender del límite de Gmail ni caer en «no deseado».
+* Avisos de la aplicación por correo, con opción de darse de baja.
+* Plantillas con la identidad visual de ChronoShare.
 
 ---
 
@@ -101,7 +119,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Frontend & Fullstack Framework:** Next.js 16 (App Router, Server Components, Server Actions) + React 19 + TypeScript
 * **Estilos:** Tailwind CSS
 * **Base de Datos y ORM:** PostgreSQL + Prisma ORM
-* **Autenticación:** Supabase Auth (Email/Password + Google OAuth 2.0 con PKCE)
+* **Autenticación:** Supabase Auth (Email/Password + Google OAuth 2.0 con PKCE), con recuperación de la contraseña por correo (SMTP de Gmail)
 * **Tiempo real:** Supabase Realtime (notificaciones in-app)
 * **Pruebas:** Vitest con una base de datos PostgreSQL 17 en Docker, y GitHub Actions
 
@@ -119,6 +137,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 │   ├── HITO7.md                  # Memoria técnica del Hito 7 (transferencias, horarios, recomendaciones y Telegram)
 │   ├── HITO8.md                  # Memoria técnica del Hito 8 (rediseño visual y nueva identidad)
 │   ├── HITO9.md                  # Memoria técnica del Hito 9 (pruebas automáticas)
+│   ├── HITO10.md                 # Memoria técnica del Hito 10 (recuperar la contraseña por correo)
 │   ├── UX_UI_AUDIT.md            # Auditoría UX/UI v1 (estado inicial, congelada)
 │   ├── UX_UI_AUDIT_v2.md         # Auditoría UX/UI v2 (tras el Hito 5, mismo método)
 │   ├── UX_UI_AUDIT_v3.md         # Mediciones v3 (tras el rediseño del Hito 8)
@@ -126,7 +145,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 │   ├── ux-audit/                 # Mediciones de las 24 vistas por tamaño (v1, v2 y v3)
 │   ├── planificacion/            # Especificación de los hitos 6 y 7, y planes de los hitos 8 y 9
 │   ├── diseno/                   # Guía, maqueta y logo del rediseño (Hito 8)
-│   └── img/                      # Capturas (hito4 a hito8 y auditoría)
+│   └── img/                      # Capturas (hito4 a hito10 y auditoría)
 ├── prisma/
 │   ├── schema.prisma             # Esquema relacional (User, University, CampusCenter, Service, Exchange, Transaction, Review, Notification, Dispute, HelpRequest, HelpOffer, Report, Workshop, CompetencyCertificate)
 │   ├── seed-ruct.ts              # Script de carga del catálogo oficial RUCT
@@ -211,6 +230,8 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
    ```
    La clave secreta está en Supabase → Project Settings → API Keys → *Secret keys*. No debe exponerse nunca en el cliente.
 
+   El correo de «¿Has olvidado tu contraseña?» no necesita variables: se configura en el panel de Supabase (SMTP y plantilla), como se explica en [`docs/HITO10.md`](./docs/HITO10.md#4-configuración-en-supabase).
+
 4. **Sincronizar esquema de base de datos y generar cliente Prisma:**
    ```bash
    npx prisma generate
@@ -234,7 +255,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 
 7. **Pruebas automáticas** (necesitan Docker en marcha; no tocan la base de datos de `.env`):
    ```bash
-   npm test                 # 230 pruebas, menos de un minuto
+   npm test                 # 240 pruebas, menos de un minuto
    npm run test:coverage    # con informe de cobertura en coverage/index.html
    ```
 
@@ -268,4 +289,5 @@ La cuenta de administrador da acceso a la consola de moderación `/admin/dispute
 * [Detalle técnico del Hito 7 (`docs/HITO7.md`)](./docs/HITO7.md): transferencias, horarios, recomendaciones y avisos por Telegram
 * [Detalle técnico del Hito 8 (`docs/HITO8.md`)](./docs/HITO8.md): rediseño visual, piezas comunes y mediciones
 * [Detalle técnico del Hito 9 (`docs/HITO9.md`)](./docs/HITO9.md): pruebas automáticas, fallos corregidos y cobertura
+* [Detalle técnico del Hito 10 (`docs/HITO10.md`)](./docs/HITO10.md): recuperar la contraseña por correo, configuración de Supabase y Gmail, y mejoras posibles
 * [Auditoría UX/UI v1 (`docs/UX_UI_AUDIT.md`)](./docs/UX_UI_AUDIT.md), [v2 (`docs/UX_UI_AUDIT_v2.md`)](./docs/UX_UI_AUDIT_v2.md) y [v3 (`docs/UX_UI_AUDIT_v3.md`)](./docs/UX_UI_AUDIT_v3.md)
