@@ -1,0 +1,31 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 2868,
+ "sw": 390,
+ "contrast": [],
+ "contrastCount": 0,
+ "tiny": [
+  "11px «2»"
+ ],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 27,
+ "headings": [
+  "H1 Mi Perfil",
+  "H2 Datos personales y afiliación",
+  "H3 Afiliación académica o comunidad",
+  "H2 🏅 Mis insignias",
+  "H2 Historial de movimientos de tiempo"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 3,
+  "header": 1,
+  "footer": 1
+ },
+ "imgsNoAlt": 0,
+ "titles": [],
+ "url": "http://localhost:3457/profile"
+}

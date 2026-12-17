@@ -1,0 +1,57 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 1240,
+ "sw": 1440,
+ "contrast": [
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 12,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "Sobre mí",
+   "cls": "text-xs font-semibold uppercase tracking-wider text-slate-400 mb-1.5"
+  },
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 12,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "24 nov 2026",
+   "cls": "text-xs text-slate-400"
+  },
+  {
+   "ratio": 3.2,
+   "need": 4.5,
+   "size": 12,
+   "color": "lab(60.3514 40.5624 87.1228)",
+   "text": "⭐⭐⭐⭐⭐ (5/5)",
+   "cls": "text-xs font-semibold text-amber-600"
+  }
+ ],
+ "contrastCount": 3,
+ "tiny": [],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 8,
+ "headings": [
+  "H1 Carlos Ruiz",
+  "H2 SOBRE MÍ",
+  "H2 🏅 Insignias",
+  "H2 Servicios activos (1)",
+  "H3 Conversación en Inglés y preparación B2/C1",
+  "H2 Reseñas recibidas (2)"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 1,
+  "header": 1,
+  "footer": 0
+ },
+ "imgsNoAlt": 0,
+ "titles": [
+  "a «📊 Impacto» title=«Impacto de la comunidad»"
+ ],
+ "url": "http://localhost:3000/users/f5edb174-381c-4803-8b94-8a52fa31f7d9"
+}

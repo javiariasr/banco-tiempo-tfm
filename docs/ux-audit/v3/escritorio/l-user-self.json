@@ -1,0 +1,38 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 1740,
+ "sw": 1425,
+ "contrast": [],
+ "contrastCount": 0,
+ "tiny": [],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 24,
+ "headings": [
+  "H1 AA admin admin",
+  "H2 Sobre ti",
+  "H2 Insignias",
+  "H2 Servicios activos (2)",
+  "H3 Paseo guiado por el campus para nuevos estudiantes",
+  "H3 Organización y técnicas de estudio para el primer curso",
+  "H2 Busca ayuda con (2)",
+  "H2 Reseñas recibidas (1)",
+  "H2 COMUNIDAD",
+  "H2 LEGAL"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 3,
+  "header": 1,
+  "footer": 1
+ },
+ "imgsNoAlt": 0,
+ "titles": [
+  "a «Impacto» title=«Impacto de la comunidad»",
+  "a «Moderación» title=«Moderación: disputas, denuncias y auditoría»",
+  "a «6,5 h disponibles 2 h reservadas» title=«Tu monedero de horas»"
+ ],
+ "url": "http://localhost:3457/users/7f3e63a4-caf1-4296-b37a-62941835a113"
+}

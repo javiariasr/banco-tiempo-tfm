@@ -1,0 +1,34 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 2242,
+ "sw": 390,
+ "contrast": [],
+ "contrastCount": 0,
+ "tiny": [],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 45,
+ "headings": [
+  "H1 Tu tiempo es la moneda del campus.",
+  "H2 Cadena de intercambio detectada (3 personas)",
+  "H2 Recomendado para ti",
+  "H3 Quiero preparar examen de Filosofía",
+  "H3 Resolución de dudas y esquemas para exámenes tipo test",
+  "H3 Comprensión y lectura fácil de documentos y textos legales",
+  "H3 Dominio de Excel: Tablas dinámicas y fórmulas avanzadas",
+  "H2 Resultados de «ingl»",
+  "H2 COMUNIDAD",
+  "H2 LEGAL"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 3,
+  "header": 1,
+  "footer": 1
+ },
+ "imgsNoAlt": 0,
+ "titles": [],
+ "url": "http://localhost:3457/?category=Idiomas&modality=ONLINE&universityId=7b69b5a2-be4d-48d5-be33-816e8dba58d4&q=ingl"
+}

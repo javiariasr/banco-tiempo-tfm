@@ -1,26 +1,192 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8f9fd; /* canvas: el mismo fondo que las páginas */
+  --foreground: #0f172a; /* ink */
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
+  --font-sans: var(--font-jakarta), system-ui, sans-serif;
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+/* Identidad visual (Hito 8; docs/diseno/DESIGN.md). Para cambiar el color de
+   la marca basta con esta escala: nada usa los azules de Tailwind directamente. */
+@theme {
+  --color-brand-50: #eef2ff;
+  --color-brand-100: #dbe4ff;
+  --color-brand-200: #bfd0fe;
+  --color-brand-300: #93b4fd;
+  --color-brand-400: #609afa;
+  --color-brand-500: #3b7cf6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+  --color-brand-950: #172554;
+  --color-ink: #0f172a;
+  --color-line: #e9ecf3;
+  --color-canvas: #f8f9fd;
+
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 8px 24px -12px rgb(15 23 42 / 0.08);
+  --shadow-lift: 0 2px 4px rgb(15 23 42 / 0.04), 0 24px 48px -20px rgb(37 99 235 / 0.28);
+  --shadow-glow: 0 10px 30px -10px rgb(124 58 237 / 0.55);
+}
+
+/* Degradado de la marca: solo en el logo, las cabeceras, «Publicar» y el precio
+   destacado de una ficha. */
+@utility bg-gradient-brand {
+  background-image: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+}
+/* Cabecera con degradado y rejilla sutil. El texto encima va siempre en blanco
+   opaco: translúcido no llega al contraste AA (4,5) en la zona azul. */
+@utility hero-surface {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(135deg, #2563eb 0%, #4f46e5 50%, #7c3aed 100%);
+  box-shadow: var(--shadow-lift);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    mask-image: radial-gradient(ellipse at 30% 40%, #000 20%, transparent 75%);
   }
+}
+/* Entrada suave de las tarjetas. Solo se desplazan: el contenido se puede leer
+   desde el primer momento. */
+@utility animate-rise {
+  animation: rise 0.4s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+@keyframes rise {
+  from {
+    transform: translateY(10px);
+  }
+}
+/* Borde con el degradado de la marca, para el monedero de la barra */
+@utility border-gradient-brand {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(135deg, rgb(37 99 235 / 0.45), rgb(124 58 237 / 0.45)) border-box;
+}
+@utility text-gradient {
+  background-image: linear-gradient(135deg, #2563eb, #7c3aed);
+  background-clip: text;
+  color: transparent;
+}
+
+/* La interfaz solo tiene tema claro: sin esto, un móvil en modo oscuro pintaba
+   el fondo y el texto por defecto en oscuro sobre tarjetas claras. */
+:root {
+  color-scheme: light;
+}
+
+/* Reserva siempre el hueco de la barra de desplazamiento: si aparece al llegar
+   el contenido, el contenido centrado no se recoloca (CLS; Hito 5, 5.9). */
+html {
+  scrollbar-gutter: stable;
 }
 
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: var(--font-sans);
+}
+
+/* Foco visible y común en toda la aplicación (Hito 5, G-09; WCAG 2.4.7).
+   :focus-visible solo aparece al usar el teclado, no al tocar o hacer clic. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-brand-600);
+    outline-offset: 2px;
+  }
+  /* El destino del enlace «Saltar al contenido» recibe el foco sin marco */
+  main:focus {
+    outline: none;
+  }
+}
+
+/* Quien pide menos movimiento en su sistema no ve animaciones (WCAG 2.3.3) */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Barra de navegación inferior (móvil, con sesión): reserva su altura, más la
+   zona de la barra de gestos del iPhone, para que no tape el final de la página. */
+@media (width < 64rem) {
+  body:has(#mobile-tabbar) {
+    padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+  }
+  /* Barra fija de acción de una ficha (p. ej. «Solicitar»): suma su altura. */
+  body:has(#sticky-action-bar) {
+    padding-bottom: calc(4.5rem + env(safe-area-inset-bottom));
+  }
+  body:has(#mobile-tabbar):has(#sticky-action-bar) {
+    padding-bottom: calc(8.5rem + env(safe-area-inset-bottom));
+  }
+}
+
+/* iOS Safari hace zoom al enfocar una casilla con letra de menos de 16 px. En
+   móvil y tableta todas las casillas usan 16 px; en el ordenador mantienen su
+   tamaño. Es CSS sin capa, así que prevalece sobre las utilidades text-sm/text-xs. */
+@media (width < 64rem) {
+  input:not([type="checkbox"], [type="radio"], [type="range"]),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/* Zonas táctiles de al menos 44 px (recomendación de Apple y WCAG 2.5.5) solo
+   en móvil y tableta; en el ordenador cada botón conserva su tamaño. */
+@utility tap {
+  @media (width < 64rem) {
+    min-height: 2.75rem;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+}
+
+/* Para elementos pequeños dentro del texto (p. ej. insignias): agranda la zona
+   que responde al dedo sin cambiar cómo se ven. */
+@utility tap-area {
+  @media (width < 64rem) {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -0.75rem -0.25rem;
+    }
+  }
+}
+
+/* Tres anchos de página con nombre (Hito 5, G-12): formularios, fichas y
+   listados. Así el borde izquierdo del contenido no «salta» al navegar. */
+@utility container-form {
+  max-width: 42rem;
+  margin-inline: auto;
+}
+@utility container-detail {
+  max-width: 56rem;
+  margin-inline: auto;
+}
+@utility container-list {
+  max-width: 80rem;
+  margin-inline: auto;
 }

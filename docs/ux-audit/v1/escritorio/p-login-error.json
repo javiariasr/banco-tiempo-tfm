@@ -1,0 +1,32 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 900,
+ "sw": 1440,
+ "contrast": [
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 12,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "o con correo",
+   "cls": "bg-white px-3 text-xs text-slate-400 uppercase tracking-wider whitespace-nowrap"
+  }
+ ],
+ "contrastCount": 1,
+ "tiny": [],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 7,
+ "headings": [],
+ "landmarks": {
+  "main": 0,
+  "nav": 0,
+  "header": 0,
+  "footer": 0
+ },
+ "imgsNoAlt": 0,
+ "titles": [],
+ "url": "http://localhost:3000/login?error=Credenciales%20incorrectas"
+}

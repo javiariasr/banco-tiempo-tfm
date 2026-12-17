@@ -1,0 +1,61 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 1190,
+ "sw": 390,
+ "contrast": [
+  {
+   "ratio": 2.13,
+   "need": 4.5,
+   "size": 10,
+   "color": "rgb(255, 255, 255)",
+   "text": "2",
+   "cls": "absolute -top-1 -right-1 inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 roun"
+  },
+  {
+   "ratio": 2.51,
+   "need": 4.5,
+   "size": 12,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "Aún no hay mensajes. Escribe abajo para acordar día, hora o ",
+   "cls": "text-xs text-slate-400 text-center py-6"
+  },
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 12,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "Desplegar",
+   "cls": "text-xs text-slate-400 group-open:hidden"
+  }
+ ],
+ "contrastCount": 3,
+ "tiny": [
+  "11px «Inicio»",
+  "10px «2»",
+  "11px «Intercambios»",
+  "11px «Publicar»",
+  "11px «Impacto»",
+  "11px «Perfil»"
+ ],
+ "unlabeled": [
+  "input «Escribe un mensaje para coordinar el servicio...» (solo placeholder)"
+ ],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 15,
+ "headings": [
+  "H1 Organización y técnicas de estudio para el primer curso",
+  "H2 📅 Agenda de la sesión",
+  "H2 Chat de coordinación con Álvaro Serrano"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 2,
+  "header": 1,
+  "footer": 0
+ },
+ "imgsNoAlt": 0,
+ "titles": [],
+ "url": "http://localhost:3000/exchanges/d300e3f5-2206-44aa-b030-632b34970548"
+}

@@ -1,0 +1,45 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 955,
+ "sw": 1440,
+ "contrast": [
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 12,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "o con correo",
+   "cls": "bg-white px-3 text-xs text-slate-400 uppercase tracking-wider whitespace-nowrap"
+  },
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 12,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "(opcional)",
+   "cls": "text-xs font-normal text-slate-400"
+  }
+ ],
+ "contrastCount": 2,
+ "tiny": [],
+ "unlabeled": [
+  "input «🔍 Filtrar universidad por nombre o siglas (ej. UC» (solo placeholder)",
+  "select «— Selecciona una universidad (100) — CUNEF — CUNEF»",
+  "select «Primero elige una universidad»",
+  "input «Ej. Asociación Vecinal Centro, Escuela de Idiomas.» (solo placeholder)"
+ ],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 11,
+ "headings": [],
+ "landmarks": {
+  "main": 0,
+  "nav": 0,
+  "header": 0,
+  "footer": 0
+ },
+ "imgsNoAlt": 0,
+ "titles": [],
+ "url": "http://localhost:3000/login?mode=signup"
+}

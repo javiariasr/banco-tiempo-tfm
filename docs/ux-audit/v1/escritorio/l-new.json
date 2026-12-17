@@ -1,0 +1,56 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 920,
+ "sw": 1440,
+ "contrast": [
+  {
+   "ratio": 2.13,
+   "need": 4.5,
+   "size": 11,
+   "color": "rgb(255, 255, 255)",
+   "text": "2",
+   "cls": "inline-flex items-center justify-center min-w-5 h-5 px-1.5 rounded-full bg-amber-500 text-"
+  },
+  {
+   "ratio": 4.5,
+   "need": 4.5,
+   "size": 12,
+   "color": "lab(47.2709 42.9082 69.2966)",
+   "text": "(2.0h ret.)",
+   "cls": "text-amber-700"
+  }
+ ],
+ "contrastCount": 2,
+ "tiny": [
+  "11px «2»"
+ ],
+ "unlabeled": [
+  "input «Ej. Puedo ayudar a preparar el examen de cálculo o» (solo placeholder)",
+  "input «Ej. Clases particulares de SQL y bases de datos» (solo placeholder)",
+  "textarea «Explica qué incluye tu servicio, nivel recomendado» (solo placeholder)",
+  "select «Académico Idiomas Tecnología Hogar Otros»",
+  "select «0.5 horas (30 min) 1.0 hora 1.5 horas 2.0 horas 3.»",
+  "select «💻 Online 📍 Presencial»"
+ ],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 20,
+ "headings": [
+  "H1 Publicar un nuevo servicio"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 2,
+  "header": 1,
+  "footer": 0
+ },
+ "imgsNoAlt": 0,
+ "titles": [
+  "a «📊 Impacto» title=«Impacto de la comunidad»",
+  "span «2» title=«2 acciones pendientes»",
+  "a «🛡️ Moderación» title=«Moderación: disputas, denuncias y auditoría»",
+  "a «👤 admin admin» title=«Editar mi perfil»"
+ ],
+ "url": "http://localhost:3000/services/new"
+}

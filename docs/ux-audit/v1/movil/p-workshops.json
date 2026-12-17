@@ -1,0 +1,62 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 2125,
+ "sw": 390,
+ "contrast": [
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 11,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "🏛️ Escuela Técnica Superior de Ingeniería y Sistemas de Tel",
+   "cls": "text-[11px] text-slate-400 truncate mt-0.5"
+  },
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 11,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "🏛️ Facultad de Ciencias",
+   "cls": "text-[11px] text-slate-400 truncate mt-0.5"
+  },
+  {
+   "ratio": 2.63,
+   "need": 4.5,
+   "size": 11,
+   "color": "lab(65.5349 -2.25151 -14.5072)",
+   "text": "🏛️ Facultad de Informática",
+   "cls": "text-[11px] text-slate-400 truncate mt-0.5"
+  }
+ ],
+ "contrastCount": 3,
+ "tiny": [
+  "11px «🏛️ Escuela Técnica Superior de Ingenier»",
+  "11px «🏛️ Facultad de Ciencias»",
+  "11px «🏛️ Facultad de Informática»"
+ ],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 28,
+ "headings": [
+  "H1 Marketplace de Talento y Tiempo",
+  "H2 Técnicas de estudio para los exámenes de enero",
+  "H2 Excel para el TFG: tablas dinámicas y gráficos",
+  "H2 Cocina de táper: menú semanal por 25 €"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 1,
+  "header": 1,
+  "footer": 0
+ },
+ "imgsNoAlt": 0,
+ "titles": [
+  "a «📊 Impacto» title=«Impacto de la comunidad»",
+  "button «📣» title=«📣 Embajador de Campus\nHa hecho intercambios con 3»",
+  "button «🌟» title=«🌟 Mentor Estrella\nHa completado 5 o más intercamb»",
+  "button «📣» title=«📣 Embajador de Campus\nHa hecho intercambios con 3»"
+ ],
+ "url": "http://localhost:3000/?tab=workshops"
+}

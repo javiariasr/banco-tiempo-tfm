@@ -1,0 +1,57 @@
+# Pruebas automáticas (Hito 9). Se ejecutan al subir a dev y en las peticiones
+# de cambio hacia dev. No usan ningún secreto: la base de datos es un
+# PostgreSQL 17 de un solo uso que las propias pruebas crean con Docker, y
+# Telegram, Gemini y Supabase Auth están simulados.
+name: Pruebas
+
+on:
+  push:
+    branches: [dev]
+  pull_request:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Generar el cliente de Prisma
+        run: npx prisma generate
+
+      # Tipos de las rutas (LayoutProps, PageProps…) que Next genera en el build
+      - name: Generar los tipos de Next
+        run: npx next typegen
+
+      - name: Tipos
+        run: npx tsc --noEmit
+
+      - name: Lint
+        run: npm run lint
+
+      - name: Pruebas con cobertura
+        run: npm run test:coverage
+
+      - name: Guardar el informe de cobertura
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cobertura
+          path: coverage/
+          retention-days: 14

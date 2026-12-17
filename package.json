@@ -6,27 +6,58 @@
     "dev": "next dev --turbopack",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "seed:demo": "tsx prisma/seed-demo.ts",
+    "seed:demo-workshops": "tsx prisma/seed-demo-workshops.ts",
+    "seed:demo-admin": "tsx prisma/seed-demo-admin.ts",
+    "seed:demo-borrado": "tsx --env-file=.env prisma/seed-demo-borrado.ts",
+    "seed:demo-checkin": "tsx --env-file=.env prisma/seed-demo-checkin.ts",
+    "seed:demo-certificado": "tsx --env-file=.env prisma/seed-demo-certificado.ts",
+    "seed:demo-transferencias": "tsx --env-file=.env prisma/seed-demo-transferencias.ts",
+    "seed:demo-disponible-hoy": "tsx --env-file=.env prisma/seed-demo-disponible-hoy.ts",
+    "seed:demo-horarios": "tsx --env-file=.env prisma/seed-demo-horarios.ts",
+    "seed:demo-cadena": "tsx --env-file=.env prisma/seed-demo-cadena.ts",
+    "telegram:poll": "tsx --env-file=.env scripts/telegram-poll.ts",
+    "telegram:simulate": "tsx --env-file=.env scripts/telegram-simulate.ts",
+    "telegram:webhook": "tsx --env-file=.env scripts/telegram-webhook.ts",
+    "check:mobile": "node scripts/check-mobile.mjs",
+    "lighthouse": "node scripts/lighthouse.mjs",
+    "audit:ux": "node scripts/audit-ux.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:coverage": "vitest run --coverage"
   },
   "dependencies": {
     "@google/genai": "^3.6.1",
     "@prisma/client": "^6.19.3",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.119.2",
+    "lucide-react": "^1.89.0",
     "next": "16.4.6",
-    "react": "19.3.0",
-    "react-dom": "19.3.0"
+    "pdf-lib": "^1.17.1",
+    "qrcode": "^1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@tailwindcss/turbopack": "4.3.3",
-    "@types/node": "^20",
+    "@tailwindcss/turbopack": "4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/qrcode": "^1.5.6",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9",
     "eslint-config-next": "16.4.6",
     "prisma": "^6.19.3",
-    "tailwindcss": "4.3.3",
+    "tailwindcss": "4.3.5",
     "tsx": "^4.23.15",
-    "typescript": "^5"
+    "typescript": "^5",
+    "vitest": "^5.1.2"
+  },
+  "overrides": {
+    "@prisma/config": {
+      "effect": "3.22.6",
+      "deepmerge-ts": "8.0.2"
+    }
   }
 }

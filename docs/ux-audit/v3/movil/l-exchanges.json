@@ -1,0 +1,40 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 4791,
+ "sw": 390,
+ "contrast": [],
+ "contrastCount": 0,
+ "tiny": [],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 42,
+ "headings": [
+  "H1 Mis intercambios",
+  "H2 Tablón «Busco ayuda»",
+  "H2 Actividad de intercambios",
+  "H3 REQUIEREN TU ACCIÓN (3)",
+  "H3 Paseo guiado por el campus para nuevos estudiantes",
+  "H3 Paseo guiado por el campus para nuevos estudiantes",
+  "H3 Paseo guiado por el campus para nuevos estudiantes",
+  "H3 EN CURSO (5)",
+  "H3 Paseo guiado por el campus para nuevos estudiantes",
+  "H3 Paseo guiado por el campus para nuevos estudiantes",
+  "H3 Paseo guiado por el campus para nuevos estudiantes",
+  "H3 Organización y técnicas de estudio para el primer curso",
+  "H3 Excel para el TFG: tablas dinámicas y gráficos",
+  "H2 Extracto de horas",
+  "H2 COMUNIDAD",
+  "H2 LEGAL"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 3,
+  "header": 1,
+  "footer": 1
+ },
+ "imgsNoAlt": 0,
+ "titles": [],
+ "url": "http://localhost:3457/exchanges"
+}

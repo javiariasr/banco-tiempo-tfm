@@ -1,0 +1,30 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 1763,
+ "sw": 390,
+ "contrast": [],
+ "contrastCount": 0,
+ "tiny": [
+  "11px «2»"
+ ],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 22,
+ "headings": [
+  "H1 Organización y técnicas de estudio para el primer curso",
+  "H2 Sesión el viernes, 11 de diciembre, 20:00",
+  "H2 📅 Agenda de la sesión",
+  "H2 Chat de coordinación con Álvaro Serrano"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 3,
+  "header": 1,
+  "footer": 1
+ },
+ "imgsNoAlt": 0,
+ "titles": [],
+ "url": "http://localhost:3457/exchanges/d300e3f5-2206-44aa-b030-632b34970548"
+}

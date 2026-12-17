@@ -1,0 +1,27 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 900,
+ "sw": 1440,
+ "contrast": [],
+ "contrastCount": 0,
+ "tiny": [],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 20,
+ "headings": [
+  "H1 Marketplace de Talento y Tiempo"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 1,
+  "header": 1,
+  "footer": 0
+ },
+ "imgsNoAlt": 0,
+ "titles": [
+  "a «📊 Impacto» title=«Impacto de la comunidad»"
+ ],
+ "url": "http://localhost:3000/?q=zzzzqqq"
+}

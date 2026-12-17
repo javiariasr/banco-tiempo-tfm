@@ -1,16 +1,35 @@
 import { Suspense } from 'react';
-import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { connection } from 'next/server';
 import { createClient } from '@/utils/supabase/server';
-import Navbar from '@/components/Navbar';
+import PageShell from '@/components/PageShell';
+import PageHero from '@/components/PageHero';
+import PublishIntentTabs from '@/components/PublishIntentTabs';
 import NewServiceForm from './NewServiceForm';
+import { FormSkeleton } from '@/components/Skeletons';
+import Alert from '@/components/Alert';
+import { SERVICE_CATEGORIES, SERVICE_HOUR_OPTIONS, SERVICE_LIMITS, type ServiceFormValues } from '@/lib/service-form';
 
-async function FormContent({
-    searchParams,
-}: {
-    searchParams: Promise<{ error?: string }>;
-}) {
+type PrefillParams = { title?: string; description?: string; category?: string; hoursCost?: string };
+
+/**
+ * Valores iniciales desde la URL: «Editar antes de publicar» de las ideas en
+ * 1 clic (Hito 7.1). Se recortan a los límites y lo desconocido se ignora.
+ */
+function prefillValues(params: PrefillParams): { values: ServiceFormValues; prefilled: boolean } {
+    const one = (v: unknown) => (typeof v === 'string' ? v : '');
+    const title = one(params.title).trim().slice(0, SERVICE_LIMITS.titleMax);
+    const description = one(params.description).trim().slice(0, SERVICE_LIMITS.descriptionMax);
+    const category = (SERVICE_CATEGORIES as readonly string[]).includes(one(params.category)) ? one(params.category) : 'Tecnología';
+    const hours = Number(one(params.hoursCost));
+    const hoursCost = SERVICE_HOUR_OPTIONS.includes(hours) ? String(hours) : '1';
+    return {
+        values: { title, description, category, hoursCost, modality: 'ONLINE' },
+        prefilled: Boolean(title || description),
+    };
+}
+
+async function FormContent({ searchParams }: { searchParams: Promise<PrefillParams> }) {
     await connection();
     const supabase = await createClient();
     const {
@@ -21,41 +40,34 @@ async function FormContent({
         redirect('/login');
     }
 
-    const { error } = await searchParams;
+    const { values, prefilled } = prefillValues(await searchParams);
 
     return (
-        <div className="max-w-2xl mx-auto bg-white rounded-2xl border border-slate-200 p-6 sm:p-8 shadow-2xs space-y-6">
-            <div>
-                <Link href="/" className="text-sm text-indigo-600 hover:underline">
-                    ← Volver al catálogo
-                </Link>
-                <h1 className="text-2xl font-bold text-slate-900 mt-2">Publicar un nuevo servicio</h1>
-                <p className="text-sm text-slate-500 mt-1">
-                    Ofrece tus conocimientos o ayuda a la comunidad y gana horas en tu monedero.
-                </p>
-            </div>
+        <div className="rounded-3xl border border-line bg-white p-5 sm:p-8 shadow-card space-y-6">
+            <PublishIntentTabs active="offer" />
 
-            <NewServiceForm serverError={error} />
+            {prefilled && (
+                <Alert variant="info">
+                    Hemos rellenado el formulario con la idea que elegiste en tu perfil. Cámbiala a tu gusto antes de publicar.
+                </Alert>
+            )}
+
+            <NewServiceForm initialValues={values} />
         </div>
     );
 }
 
-export default function NewServicePage({
-    searchParams,
-}: {
-    searchParams: Promise<{ error?: string }>;
-}) {
+export default function NewServicePage({ searchParams }: { searchParams: Promise<PrefillParams> }) {
     return (
-        <div className="min-h-screen bg-slate-50">
-            <Suspense fallback={<div className="h-16 bg-white border-b border-slate-200" />}>
-                <Navbar />
+        <PageShell width="detail" className="space-y-6">
+            <PageHero
+                title="Publicar un servicio"
+                description="Ofrece tus conocimientos o tu ayuda a la comunidad y gana horas para gastar en lo que necesites."
+                back={{ href: '/', label: 'Volver al catálogo' }}
+            />
+            <Suspense fallback={<FormSkeleton />}>
+                <FormContent searchParams={searchParams} />
             </Suspense>
-
-            <main className="px-4 py-8">
-                <Suspense fallback={<div className="text-center text-sm text-slate-500">Cargando formulario...</div>}>
-                    <FormContent searchParams={searchParams} />
-                </Suspense>
-            </main>
-        </div>
+        </PageShell>
     );
 }

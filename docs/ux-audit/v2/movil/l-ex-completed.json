@@ -1,0 +1,31 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 1826,
+ "sw": 390,
+ "contrast": [],
+ "contrastCount": 0,
+ "tiny": [
+  "11px «2»"
+ ],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 17,
+ "headings": [
+  "H1 Conversación en inglés (B2-C1)",
+  "H2 Intercambio completado",
+  "H2 📅 Agenda de la sesión",
+  "H2 Valoración de la experiencia con Claudia Rubio",
+  "H2 Chat de coordinación con Claudia Rubio"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 3,
+  "header": 1,
+  "footer": 1
+ },
+ "imgsNoAlt": 0,
+ "titles": [],
+ "url": "http://localhost:3457/exchanges/796053a4-4669-49d8-8438-33a0f3a2d736"
+}

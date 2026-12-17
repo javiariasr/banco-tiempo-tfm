@@ -1,5 +1,3 @@
-// prisma/schema.prisma
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -10,10 +8,6 @@ datasource db {
   directUrl = env("DIRECT_URL")
 }
 
-// ==========================================
-// ENUMS (Estados y Tipos Controlados)
-// ==========================================
-
 enum ServiceModality {
   ONLINE
   IN_PERSON
@@ -22,136 +16,508 @@ enum ServiceModality {
 enum ServiceStatus {
   ACTIVE
   PAUSED
+  BLOCKED // Retirado por moderación: el autor no puede reactivarlo
 }
 
 enum ExchangeStatus {
-  PENDING     // Solicitado (horas retenidas)
-  ACCEPTED    // Aceptado por el proveedor
-  COMPLETED   // Realizado y confirmado (horas transferidas)
-  CANCELLED   // Cancelado (horas devueltas)
-  DISPUTED    // En revisión por incidencia
+  PENDING
+  ACCEPTED
+  COMPLETED
+  CANCELLED
+  DISPUTED
 }
 
 enum TransactionType {
-  WELCOME_BONUS // Bono inicial al registrarse
-  ESCROW_HOLD   // Retención preventiva al solicitar servicio
-  ESCROW_RELEASE// Liberación de retención (por cancelación)
-  INCOME        // Horas ganadas tras completar un servicio
-  EXPENSE       // Horas gastadas tras recibir un servicio
+  WELCOME_BONUS
+  ESCROW_HOLD
+  ESCROW_RELEASE
+  INCOME
+  EXPENSE
+  COMMUNITY_RESERVE // Excedente de un taller que va al Fondo Comunitario (sin usuario)
+  PEER_TRANSFER_OUT // Horas enviadas a otra persona (Hito 7.6); importe en positivo
+  PEER_TRANSFER_IN // Horas recibidas de otra persona (Hito 7.6); importe en positivo
 }
 
-// ==========================================
-// MODELOS PRINCIPALES
-// ==========================================
+enum NotificationType {
+  EXCHANGE_REQUESTED
+  EXCHANGE_ACCEPTED
+  EXCHANGE_COMPLETED
+  EXCHANGE_CANCELLED
+  EXCHANGE_SCHEDULED
+  EXCHANGE_DISPUTED
+  DISPUTE_RESOLVED
+  EXCHANGE_PENDING_REMINDER
+  NEW_MESSAGE
+  NEW_REVIEW
+  HELP_OFFER_RECEIVED
+  HELP_OFFER_ACCEPTED
+  HELP_OFFER_NOT_SELECTED
+  REPORT_CREATED
+  REPORT_RESOLVED
+  CONTENT_REMOVED
+  WORKSHOP_BOOKED
+  WORKSHOP_CANCELLED
+  HOURS_RECEIVED
+  SCHEDULE_PROPOSED
+  SCHEDULE_DECLINED
+}
+
+// Propuesta rápida de horario en el chat (Hito 7.2)
+enum MessageType {
+  TEXT
+  SCHEDULE_PROPOSAL
+}
+
+enum ScheduleProposalStatus {
+  PENDING
+  ACCEPTED
+  DECLINED
+  SUPERSEDED // Otra propuesta posterior o una fecha fijada a mano la deja sin efecto
+}
+
+enum WorkshopStatus {
+  OPEN
+  CANCELLED
+}
+
+enum ReportReason {
+  INAPPROPRIATE
+  FRAUD
+  SPAM
+  OTHER
+}
+
+enum ReportStatus {
+  OPEN
+  DISMISSED
+  ACTION_TAKEN
+}
+
+enum HelpRequestStatus {
+  OPEN
+  MATCHED
+  CLOSED
+}
+
+enum HelpOfferStatus {
+  PENDING
+  ACCEPTED
+  WITHDRAWN
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum DisputeStatus {
+  OPEN
+  RESOLVED_REFUND
+  RESOLVED_RELEASE
+  RESOLVED_SPLIT
+}
 
 model User {
-  id               String   @id @default(uuid())
-  email            String   @unique
-  name             String
-  bio              String?
-  avatarUrl        String?
-  universityOrArea String?  // Ej: "Campus Moncloa" o "Barrio Centro"
+  id                String    @id @default(uuid())
+  email             String    @unique
+  name              String
+  bio               String?
+  universityOrArea  String?
+  role              UserRole  @default(USER)
+  availableHours    Float     @default(5.0)
+  heldHours         Float     @default(0.0)
+  ratingAvg         Float     @default(0.0)
+  ratingCount       Int       @default(0)
+  // RGPD (Hito 6.4): consentimiento explícito y cuenta borrada a petición del
+  // usuario (se anonimiza en lugar de borrarse para no romper el libro mayor)
+  privacyAcceptedAt DateTime?
+  isAnonymized      Boolean   @default(false)
+  // «Disponible hoy» (Hito 7.3): hasta cuándo. Caduca sola al compararla con la
+  // hora actual (máximo hasta las 23:59 de Madrid o 6 horas, lo que llegue antes)
+  availableTodayUntil DateTime?
+  // Avisos por Telegram (Hito 7.5): solo el id del chat, nunca el teléfono. Del
+  // token de vinculación se guarda el hash (SHA-256) y caduca a los 30 minutos
+  telegramChatId         String?   @unique
+  telegramLinkTokenHash  String?   @unique
+  telegramLinkExpires    DateTime?
+  telegramNotifyEvents   Boolean   @default(true)
+  telegramWeeklyDigest   Boolean   @default(true)
+  // Horas de silencio en hora de Madrid (0..23), como mucho 12 horas seguidas
+  telegramQuietStartHour Int?
+  telegramQuietEndHour   Int?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
 
-  // Monedero de Tiempo (en horas, ej: 2.5 = 2h 30m)
-  availableHours   Float    @default(2.0)
-  heldHours        Float    @default(0.0)
+  universityId String?
+  university   University? @relation(fields: [universityId], references: [id], onDelete: SetNull)
 
-  ratingAvg        Float    @default(0.0)
-  ratingCount      Int      @default(0)
-  createdAt        DateTime @default(now())
-  updatedAt        DateTime @updatedAt
+  campusCenterId String?
+  campusCenter   CampusCenter? @relation(fields: [campusCenterId], references: [id], onDelete: SetNull)
 
-  // Relaciones
-  servicesOffered    Service[]
-  exchangesRequested Exchange[]    @relation("RequesterExchanges")
-  exchangesProvided  Exchange[]    @relation("ProviderExchanges")
-  transactions       Transaction[]
-  messagesSent       Message[]
-  reviewsWritten     Review[]      @relation("ReviewsWritten")
-  reviewsReceived    Review[]      @relation("ReviewsReceived")
+  servicesOffered  Service[]               @relation("ProviderServices")
+  exchangesAsReq   Exchange[]              @relation("RequesterExchanges")
+  exchangesAsProv  Exchange[]              @relation("ProviderExchanges")
+  messages         Message[]
+  reviewsWritten   Review[]                @relation("ReviewAuthor")
+  reviewsReceived  Review[]                @relation("ReviewTarget")
+  transactions     Transaction[]          @relation("TransactionOwner")
+  transfersWith    Transaction[]          @relation("TransactionCounterpart")
+  notifications    Notification[]
+  disputesOpened   Dispute[]               @relation("DisputeOpener")
+  disputesResolved Dispute[]               @relation("DisputeResolver")
+  helpRequests     HelpRequest[]           @relation("HelpRequestAuthor")
+  helpOffers       HelpOffer[]             @relation("HelpOfferHelper")
+  reportsMade      Report[]                @relation("ReportAuthor")
+  reportsResolved  Report[]                @relation("ReportResolver")
+  workshops        Workshop[]
+  certificates     CompetencyCertificate[]
+
+  @@index([universityId])
+  @@index([campusCenterId])
+  @@index([availableTodayUntil])
+}
+
+model University {
+  id        String   @id @default(uuid())
+  code      String   @unique
+  name      String
+  acronym   String?
+  createdAt DateTime @default(now())
+
+  centers CampusCenter[]
+  users   User[]
+
+  @@index([name])
+}
+
+model CampusCenter {
+  id           String   @id @default(uuid())
+  code         String   @unique
+  name         String
+  centerType   String
+  municipality String
+  province     String
+  createdAt    DateTime @default(now())
+
+  universityId String
+  university   University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  users        User[]
+
+  @@index([universityId])
+  @@index([name])
 }
 
 model Service {
   id          String          @id @default(uuid())
   title       String
   description String
-  category    String          // Ej: "Académico", "Idiomas", "Tecnología", "Hogar"
-  hoursCost   Float           // Ej: 0.5, 1.0, 2.0
+  category    String
+  hoursCost   Float
   modality    ServiceModality @default(ONLINE)
   status      ServiceStatus   @default(ACTIVE)
   createdAt   DateTime        @default(now())
   updatedAt   DateTime        @updatedAt
 
-  // Relaciones
-  providerId  String
-  provider    User            @relation(fields: [providerId], references: [id], onDelete: Cascade)
-  exchanges   Exchange[]
+  providerId String
+  provider   User       @relation("ProviderServices", fields: [providerId], references: [id], onDelete: Cascade)
+  exchanges  Exchange[]
+  reports    Report[]
+
+  @@index([category])
+  @@index([status])
+  @@index([providerId])
 }
 
 model Exchange {
-  id          String         @id @default(uuid())
-  hoursAmount Float
-  status      ExchangeStatus @default(PENDING)
-  scheduledAt DateTime?
-  createdAt   DateTime       @default(now())
-  updatedAt   DateTime       @updatedAt
+  id              String         @id @default(uuid())
+  hoursAmount     Float
+  status          ExchangeStatus @default(PENDING)
+  notes           String?
+  scheduledAt     DateTime?
+  staleRemindedAt DateTime?
 
-  // Relaciones
-  serviceId   String
-  service     Service        @relation(fields: [serviceId], references: [id])
+  // Cierre presencial con QR (Hito 6.5). Solo se guardan los hashes del enlace
+  // del QR y del código corto; caducan a los 15 minutos y el código admite
+  // pocos intentos. `inPersonVerifiedAt` deja constancia de que se confirmó en
+  // persona (lo usa el certificado del Hito 6.2).
+  checkinTokenHash   String?
+  checkinCodeHash    String?
+  checkinExpiresAt   DateTime?
+  checkinAttempts    Int       @default(0)
+  inPersonVerifiedAt DateTime?
+  createdAt          DateTime  @default(now())
+  updatedAt          DateTime  @updatedAt
+
+  // Origen del intercambio: EXACTAMENTE uno de los dos (servicio ofertado o
+  // petición «Busco ayuda»). La regla se aplica en código: Prisma no admite
+  // restricciones CHECK declaradas en el esquema con `db push`.
+  serviceId String?
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  helpRequestId String?
+  helpRequest   HelpRequest? @relation(fields: [helpRequestId], references: [id], onDelete: Cascade)
+
+  // Reserva de plaza en un taller grupal (tercer origen posible)
+  workshopId String?
+  workshop   Workshop? @relation(fields: [workshopId], references: [id], onDelete: Cascade)
 
   requesterId String
-  requester   User           @relation("RequesterExchanges", fields: [requesterId], references: [id])
+  requester   User   @relation("RequesterExchanges", fields: [requesterId], references: [id], onDelete: Cascade)
 
-  providerId  String
-  provider    User           @relation("ProviderExchanges", fields: [providerId], references: [id])
+  providerId String
+  provider   User   @relation("ProviderExchanges", fields: [providerId], references: [id], onDelete: Cascade)
 
-  transactions Transaction[]
   messages     Message[]
   reviews      Review[]
+  transactions Transaction[]
+  dispute      Dispute?
+
+  @@index([requesterId])
+  @@index([providerId])
+  @@index([status])
+  @@index([helpRequestId])
+  @@index([workshopId])
+}
+
+model Message {
+  id        String   @id @default(uuid())
+  // En las propuestas de horario, un resumen legible de los huecos
+  content   String
+  createdAt DateTime @default(now())
+
+  // Propuesta rápida de horario (Hito 7.2): de 1 a 3 huecos; la otra persona
+  // acepta uno (selectedSlot) o ninguno
+  type           MessageType             @default(TEXT)
+  proposedSlots  DateTime[]
+  selectedSlot   DateTime?
+  proposalStatus ScheduleProposalStatus?
+
+  exchangeId String
+  exchange   Exchange @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
+
+  senderId String
+  sender   User   @relation(fields: [senderId], references: [id], onDelete: Cascade)
+
+  @@index([exchangeId])
+  @@index([exchangeId, type, proposalStatus])
+}
+
+model Review {
+  id        String   @id @default(uuid())
+  rating    Int
+  comment   String?
+  createdAt DateTime @default(now())
+
+  exchangeId String
+  exchange   Exchange @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
+
+  authorId String
+  author   User   @relation("ReviewAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  targetId String
+  target   User   @relation("ReviewTarget", fields: [targetId], references: [id], onDelete: Cascade)
+
+  @@index([exchangeId])
+  @@index([targetId])
 }
 
 model Transaction {
   id          String          @id @default(uuid())
+  amount      Float
   type        TransactionType
-  amount      Float           // Siempre positivo; el tipo indica si suma o resta
   description String
   createdAt   DateTime        @default(now())
 
-  // Relaciones
-  userId      String
-  user        User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Opcional: los asientos COMMUNITY_RESERVE pertenecen al Fondo Comunitario, no a un usuario
+  userId String?
+  user   User?   @relation("TransactionOwner", fields: [userId], references: [id], onDelete: Cascade)
 
-  exchangeId  String?
-  exchange    Exchange?       @relation(fields: [exchangeId], references: [id])
+  // Transferencias entre compañeros (Hito 7.6): la otra persona del movimiento.
+  // Se guarda como relación y no en el concepto para que, si borra su cuenta,
+  // se muestre «Usuario eliminado» en lugar de su nombre.
+  counterpartId String?
+  counterpart   User?   @relation("TransactionCounterpart", fields: [counterpartId], references: [id], onDelete: SetNull)
+
+  exchangeId String?
+  exchange   Exchange? @relation(fields: [exchangeId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([userId, type, createdAt])
 }
 
-model Message {
-  id         String   @id @default(uuid())
-  content    String
-  createdAt  DateTime @default(now())
+model Notification {
+  id        String           @id @default(uuid())
+  type      NotificationType
+  title     String
+  body      String
+  link      String?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
 
-  // Relaciones
-  exchangeId String
-  exchange   Exchange @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  senderId   String
-  sender     User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  @@index([userId, isRead])
+  @@index([userId, createdAt])
 }
 
-model Review {
-  id         String   @id @default(uuid())
-  rating     Int      // 1 a 5 estrellas
-  comment    String?
-  createdAt  DateTime @default(now())
+model Dispute {
+  id             String        @id @default(uuid())
+  reason         String
+  status         DisputeStatus @default(OPEN)
+  resolutionNote String?
+  resolvedAt     DateTime?
+  createdAt      DateTime      @default(now())
+  updatedAt      DateTime      @updatedAt
 
-  // Relaciones
-  exchangeId String
+  exchangeId String   @unique
   exchange   Exchange @relation(fields: [exchangeId], references: [id], onDelete: Cascade)
 
-  authorId   String
-  author     User     @relation("ReviewsWritten", fields: [authorId], references: [id])
+  openedById String
+  openedBy   User   @relation("DisputeOpener", fields: [openedById], references: [id], onDelete: Cascade)
 
-  targetId   String
-  target     User     @relation("ReviewsReceived", fields: [targetId], references: [id])
+  resolvedById String?
+  resolvedBy   User?   @relation("DisputeResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([status])
+  @@index([openedById])
+}
+
+// Tablón de demanda inversa («Busco ayuda»): un usuario publica lo que necesita
+// y otros se ofrecen. Las horas NO se retienen al publicar, solo al aceptar una
+// oferta, momento en que se crea el Exchange con bloqueo Escrow.
+model HelpRequest {
+  id           String            @id @default(uuid())
+  title        String
+  description  String
+  category     String
+  modality     ServiceModality   @default(ONLINE)
+  hoursOffered Float
+  status       HelpRequestStatus @default(OPEN)
+  createdAt    DateTime          @default(now())
+  updatedAt    DateTime          @updatedAt
+
+  requesterId String
+  requester   User   @relation("HelpRequestAuthor", fields: [requesterId], references: [id], onDelete: Cascade)
+
+  offers    HelpOffer[]
+  exchanges Exchange[]
+  reports   Report[]
+
+  @@index([status])
+  @@index([category])
+  @@index([requesterId])
+}
+
+model HelpOffer {
+  id        String          @id @default(uuid())
+  message   String?
+  status    HelpOfferStatus @default(PENDING)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  requestId String
+  request   HelpRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+
+  helperId String
+  helper   User   @relation("HelpOfferHelper", fields: [helperId], references: [id], onDelete: Cascade)
+
+  @@unique([requestId, helperId])
+  @@index([helperId])
+}
+
+// Denuncias de contenido (servicios o peticiones «Busco ayuda»). Exactamente uno
+// de serviceId / helpRequestId; la regla se aplica en código. Una denuncia por
+// persona y contenido. Retirar contenido nunca borra: Service → BLOCKED,
+// HelpRequest → CLOSED.
+model Report {
+  id             String       @id @default(uuid())
+  reason         ReportReason
+  details        String?
+  status         ReportStatus @default(OPEN)
+  resolutionNote String?
+  resolvedAt     DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  reporterId String
+  reporter   User   @relation("ReportAuthor", fields: [reporterId], references: [id], onDelete: Cascade)
+
+  resolvedById String?
+  resolvedBy   User?   @relation("ReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  serviceId String?
+  service   Service? @relation(fields: [serviceId], references: [id], onDelete: Cascade)
+
+  helpRequestId String?
+  helpRequest   HelpRequest? @relation(fields: [helpRequestId], references: [id], onDelete: Cascade)
+
+  @@unique([reporterId, serviceId])
+  @@unique([reporterId, helpRequestId])
+  @@index([status])
+  @@index([serviceId])
+  @@index([helpRequestId])
+}
+
+// Taller grupal (1 ponente → N asistentes). Cada reserva es un Exchange con
+// workshopId. bookedCount se incrementa de forma condicionada para no vender
+// más plazas que maxParticipants y queda congelado al empezar el taller: es el
+// N con el que se reparte el pago entre ponente y Fondo Comunitario.
+model Workshop {
+  id              String          @id @default(uuid())
+  title           String
+  description     String
+  category        String
+  modality        ServiceModality @default(ONLINE)
+  durationHours   Float
+  maxParticipants Int
+  bookedCount     Int             @default(0)
+  scheduledAt     DateTime
+  status          WorkshopStatus  @default(OPEN)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  providerId String
+  provider   User   @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  exchanges Exchange[]
+
+  @@index([status, scheduledAt])
+  @@index([providerId])
+}
+
+// Pasaporte de Competencias (Hito 6.2): instantánea inmutable de las horas
+// prestadas, emitida a petición del usuario y verificable en /verify/[code].
+// Se borra si el usuario borra su cuenta (son datos personales, no contabilidad).
+model CompetencyCertificate {
+  id                    String   @id @default(uuid())
+  verificationCode      String   @unique
+  snapshotName          String
+  snapshotUniversity    String?
+  snapshotCenter        String?
+  isVerifiedStudent     Boolean  @default(false)
+  totalHoursProvided    Float
+  totalExchangesCount   Int
+  totalWorkshopsCount   Int
+  inPersonVerifiedCount Int
+  ratingAvg             Float
+  ratingCount           Int
+  categoryBreakdown     Json
+  issuedAt              DateTime @default(now())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, issuedAt])
+}
+
+/// Usos recientes de las acciones con límite (Hito 11.5): una fila por uso.
+/// Solo se guardan mientras cuentan; las antiguas se borran al registrar otra.
+model RateLimitEvent {
+  id        String   @id @default(uuid())
+  userId    String
+  action    String
+  createdAt DateTime @default(now())
+
+  @@index([userId, action, createdAt])
 }

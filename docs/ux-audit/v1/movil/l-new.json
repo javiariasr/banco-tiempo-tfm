@@ -1,0 +1,48 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 1283,
+ "sw": 390,
+ "contrast": [
+  {
+   "ratio": 2.13,
+   "need": 4.5,
+   "size": 10,
+   "color": "rgb(255, 255, 255)",
+   "text": "2",
+   "cls": "absolute -top-1 -right-1 inline-flex items-center justify-center min-w-4.5 h-4.5 px-1 roun"
+  }
+ ],
+ "contrastCount": 1,
+ "tiny": [
+  "11px «Inicio»",
+  "10px «2»",
+  "11px «Intercambios»",
+  "11px «Publicar»",
+  "11px «Impacto»",
+  "11px «Perfil»"
+ ],
+ "unlabeled": [
+  "input «Ej. Puedo ayudar a preparar el examen de cálculo o» (solo placeholder)",
+  "input «Ej. Clases particulares de SQL y bases de datos» (solo placeholder)",
+  "textarea «Explica qué incluye tu servicio, nivel recomendado» (solo placeholder)",
+  "select «Académico Idiomas Tecnología Hogar Otros»",
+  "select «0.5 horas (30 min) 1.0 hora 1.5 horas 2.0 horas 3.»",
+  "select «💻 Online 📍 Presencial»"
+ ],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 20,
+ "headings": [
+  "H1 Publicar un nuevo servicio"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 2,
+  "header": 1,
+  "footer": 0
+ },
+ "imgsNoAlt": 0,
+ "titles": [],
+ "url": "http://localhost:3000/services/new"
+}

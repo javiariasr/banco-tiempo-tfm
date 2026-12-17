@@ -1,0 +1,32 @@
+{
+ "title": "ChronoShare — Banco de Tiempo Universitario",
+ "h": 1654,
+ "sw": 390,
+ "contrast": [],
+ "contrastCount": 0,
+ "tiny": [
+  "11px «2»"
+ ],
+ "unlabeled": [],
+ "noname": [],
+ "nofocus": [],
+ "nofocusCount": 0,
+ "focusTotal": 18,
+ "headings": [
+  "H1 Carlos Ruiz",
+  "H2 SOBRE MÍ",
+  "H2 🏅 Insignias",
+  "H2 Servicios activos (1)",
+  "H3 Conversación en Inglés y preparación B2/C1",
+  "H2 Reseñas recibidas (2)"
+ ],
+ "landmarks": {
+  "main": 1,
+  "nav": 3,
+  "header": 1,
+  "footer": 1
+ },
+ "imgsNoAlt": 0,
+ "titles": [],
+ "url": "http://localhost:3457/users/f5edb174-381c-4803-8b94-8a52fa31f7d9"
+}
