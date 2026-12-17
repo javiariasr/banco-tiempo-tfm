@@ -7,6 +7,7 @@ import { createClient } from '@/utils/supabase/server';
 import { createAdminClient } from '@/utils/supabase/admin';
 import { prisma } from '@/lib/prisma';
 import { hasAcceptedPrivacy, PRIVACY_REQUIRED_MESSAGE } from '@/lib/privacy';
+import { TEXT_LIMITS } from '@/lib/text-limits';
 
 /**
  * Primer acceso con Google (Hito 6.4). La sesión de Auth ya existe, pero la
@@ -28,8 +29,12 @@ export async function acceptWelcome(formData: FormData) {
     const existing = await prisma.user.findUnique({ where: { id: authUser.id }, select: { id: true } });
     if (existing) redirect('/');
 
-    const fullName =
-        authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email.split('@')[0];
+    // El nombre viene de Google: se recorta al mismo máximo que en el alta con correo
+    const fullName = String(
+        authUser.user_metadata?.full_name || authUser.user_metadata?.name || authUser.email.split('@')[0]
+    )
+        .trim()
+        .slice(0, TEXT_LIMITS.name);
 
     await prisma.$transaction(async (tx) => {
         await tx.user.create({

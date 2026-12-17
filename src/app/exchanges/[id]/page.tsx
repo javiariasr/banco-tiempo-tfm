@@ -46,6 +46,7 @@ import { buttonClass } from '@/components/ui/button';
 import { HeroDetailSkeleton } from '@/components/Skeletons';
 import { EXCHANGE_STATUS_BADGES } from '@/lib/exchange-status';
 import StatusBadge from '@/components/StatusBadge';
+import { TEXT_LIMITS } from '@/lib/text-limits';
 
 
 const DISPUTE_STATUS_LABELS: Record<DisputeStatus, { label: string; style: string }> = {
@@ -472,6 +473,7 @@ async function ExchangeRoomContent({
                                                 name="comment"
                                                 type="text"
                                                 required
+                                                maxLength={TEXT_LIMITS.reviewComment}
                                                 placeholder={`¿Cómo fue la sesión con ${otherUserName}?`}
                                                 className="mt-1 w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900"
                                             />

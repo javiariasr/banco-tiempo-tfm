@@ -9,6 +9,8 @@ import { createNotification } from '@/lib/notifications';
 import { transitionExchangeStatus } from '@/lib/exchange-state';
 import { exchangeOriginSelect, getExchangeTitle } from '@/lib/exchange-display';
 import { formatHours } from '@/lib/format';
+import { TEXT_LIMITS } from '@/lib/text-limits';
+import { RATE_LIMIT_MESSAGES, consumeRateLimit } from '@/lib/rate-limit';
 import {
     ProposalError,
     acceptScheduleSlot,
@@ -26,7 +28,7 @@ export async function sendMessage(exchangeId: string, formData: FormData) {
     if (!user) redirect('/login');
 
     const content = (formData.get('content') as string)?.trim();
-    if (!content) return;
+    if (!content || content.length > TEXT_LIMITS.chatMessage) return;
 
     const exchange = await prisma.exchange.findUnique({
         where: { id: exchangeId },
@@ -43,6 +45,10 @@ export async function sendMessage(exchangeId: string, formData: FormData) {
         (exchange.requesterId !== user.id && exchange.providerId !== user.id)
     ) {
         redirect('/exchanges');
+    }
+
+    if (!(await consumeRateLimit(user.id, 'chatMessage'))) {
+        redirect(`/exchanges/${exchangeId}?error=${encodeURIComponent(RATE_LIMIT_MESSAGES.chatMessage)}`);
     }
 
     const isRequester = exchange.requesterId === user.id;
@@ -171,6 +177,7 @@ export async function submitReview(exchangeId: string, formData: FormData) {
     const comment = (formData.get('comment') as string)?.trim() || null;
 
     if (isNaN(rating) || rating < 1 || rating > 5) return;
+    if (comment && comment.length > TEXT_LIMITS.reviewComment) return;
 
     await prisma.$transaction(async (tx) => {
         const exchange = await tx.exchange.findUnique({

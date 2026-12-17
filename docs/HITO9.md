@@ -199,6 +199,6 @@ Comprobaciones del 16 de diciembre de 2026.
 ## 9. Pendiente
 
 1. Pruebas de lo que aún no tiene (apartado 6), sobre todo los dos procesos programados.
-2. Observación sin cambiar: si moderación resuelve a favor del ponente la disputa de una plaza de taller, el ponente cobra la duración entera de esa plaza, sin el reparto con el Fondo Comunitario. Es un caso raro y la diferencia es pequeña. Se revisará en el hito de seguridad.
-3. `npm audit` señala 4 vulnerabilidades altas en dependencias de la herramienta de Prisma. Arreglarlas exige pasar a Prisma 7, que es un cambio mayor; queda para el hito de seguridad.
+2. Observación sin cambiar: si moderación resuelve a favor del ponente la disputa de una plaza de taller, el ponente cobra la duración entera de esa plaza, sin el reparto con el Fondo Comunitario. Es un caso raro y la diferencia es pequeña. Se revisará en el hito de seguridad. *Resuelto en el Hito 11 ([`HITO11.md`](./HITO11.md#6-disputa-de-una-plaza-de-taller-116)).*
+3. `npm audit` señala 4 vulnerabilidades altas en dependencias de la herramienta de Prisma. Arreglarlas exige pasar a Prisma 7, que es un cambio mayor; queda para el hito de seguridad. *Resuelto en el Hito 11 sin pasar a Prisma 7 ([`HITO11.md`](./HITO11.md#7-dependencias-117)).*
 4. Comprobar a mano las acciones con el bot real de Telegram (del [Hito 7](./HITO7.md#8-pendiente)).

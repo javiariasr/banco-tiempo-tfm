@@ -14,6 +14,7 @@ import { createNotification } from '@/lib/notifications';
 import { transitionExchangeStatus } from '@/lib/exchange-state';
 import { formatHours } from '@/lib/workshops';
 import { parseWorkshopForm, type WorkshopFormState } from '@/lib/workshop-form';
+import { RATE_LIMIT_MESSAGES, consumeRateLimit } from '@/lib/rate-limit';
 
 /** Errores de negocio cuyo mensaje se puede mostrar al usuario. */
 class WorkshopError extends Error {}
@@ -44,6 +45,9 @@ export async function createWorkshop(_prev: WorkshopFormState, formData: FormDat
 
     const { data, errors } = parseWorkshopForm(formData);
     if (!data) return { errors };
+    if (!(await consumeRateLimit(user.id, 'publish'))) {
+        return { errors: {}, message: RATE_LIMIT_MESSAGES.publish };
+    }
 
     let workshopId: string;
     try {

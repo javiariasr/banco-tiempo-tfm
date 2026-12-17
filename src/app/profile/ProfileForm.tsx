@@ -6,6 +6,7 @@ import Alert from '@/components/Alert';
 import SubmitButton from '@/components/SubmitButton';
 import { buttonClass } from '@/components/ui/button';
 import UniversityCombobox from '@/components/UniversityCombobox';
+import { TEXT_LIMITS } from '@/lib/text-limits';
 
 export interface UniversityOption {
     id: string;
@@ -103,6 +104,7 @@ export default function ProfileForm({
                                 name="name"
                                 type="text"
                                 required
+                                maxLength={TEXT_LIMITS.name}
                                 defaultValue={profile.name}
                                 className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
                             />
@@ -135,6 +137,7 @@ export default function ProfileForm({
                             id="profile-bio"
                             name="bio"
                             rows={3}
+                            maxLength={TEXT_LIMITS.bio}
                             defaultValue={profile.bio}
                             placeholder="Cuéntale a la comunidad qué estudias, qué se te da bien o qué te gustaría aprender..."
                             className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"
@@ -195,6 +198,7 @@ export default function ProfileForm({
                                     id="profile-universityorarea"
                                     name="universityOrArea"
                                     type="text"
+                                    maxLength={TEXT_LIMITS.area}
                                     defaultValue={profile.universityOrArea}
                                     placeholder="Ej. Asociación Vecinal Centro, Escuela Oficial de Idiomas..."
                                     className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/30"

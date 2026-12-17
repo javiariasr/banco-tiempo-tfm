@@ -56,6 +56,22 @@ export function computeWorkshopSplit(durationHours: number, bookings: number): W
     };
 }
 
+/**
+ * Reparto de lo que se cobra en una plaza cuando moderación resuelve una
+ * disputa a favor del ponente (todo) o a medias (Hito 11.6). Se aplica la
+ * misma proporción que al confirmar la asistencia, redondeando hacia abajo
+ * la parte del ponente: nunca cobra más que en un taller sin disputa.
+ */
+export function computeWorkshopDisputeShares(
+    durationHours: number,
+    bookings: number,
+    chargedHours: number
+): { provider: number; fund: number } {
+    const { providerPerBooking } = computeWorkshopSplit(durationHours, bookings);
+    const provider = Math.floor(((chargedHours * providerPerBooking) / durationHours) * 100 + 1e-9) / 100;
+    return { provider, fund: round2(chargedHours - provider) };
+}
+
 /** Número de asistentes a partir del cual una parte del pago va al fondo. */
 export function fundThreshold(): number {
     return Math.floor(PROVIDER_CAP_MULTIPLIER) + 1;

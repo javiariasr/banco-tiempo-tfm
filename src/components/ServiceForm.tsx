@@ -18,6 +18,7 @@ import {
     type ServiceFormValues,
 } from '@/lib/service-form';
 import { generateServiceWithAI } from '@/app/services/new/ai-actions';
+import { TEXT_LIMITS } from '@/lib/text-limits';
 
 /**
  * Formulario único de servicio para el alta y la edición (Hito 5, S-04 y S-05).
@@ -258,6 +259,7 @@ function Assistant({ onFill }: { onFill: (data: Partial<ServiceFormValues>) => v
                     <input
                         id="service-ai-idea"
                         type="text"
+                        maxLength={TEXT_LIMITS.aiIdea}
                         value={idea}
                         onChange={(e) => setIdea(e.target.value)}
                         placeholder="Ej. Puedo ayudar a preparar el examen de cálculo o arreglar bicis..."

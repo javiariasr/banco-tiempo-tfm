@@ -510,3 +510,14 @@ model CompetencyCertificate {
 
   @@index([userId, issuedAt])
 }
+
+/// Usos recientes de las acciones con límite (Hito 11.5): una fila por uso.
+/// Solo se guardan mientras cuentan; las antiguas se borran al registrar otra.
+model RateLimitEvent {
+  id        String   @id @default(uuid())
+  userId    String
+  action    String
+  createdAt DateTime @default(now())
+
+  @@index([userId, action, createdAt])
+}

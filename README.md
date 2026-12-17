@@ -36,7 +36,7 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Insignias verificables:** *Mentor Estrella*, *Polivalente* y *Embajador de Campus*. Se calculan en cada consulta a partir de la actividad real (nunca se guardan) y se muestran con sus pruebas en los perfiles. Cómo conseguirlas se explica en `/impact#insignias`.
 * **Talleres grupales y Fondo Comunitario:** Sesiones 1-a-N con fecha y plazas (pestaña «👥 Talleres»). Cada asistente paga la duración; el ponente cobra como máximo 2,5 veces esa duración y el resto va al **Fondo Comunitario**, una bolsa común de horas con saldo público en `/impact#fondo-comunitario`. Reserva de plazas sin sobreventa ante peticiones simultáneas.
 * **Denuncias de contenido y auditoría:** Cualquier usuario puede denunciar un servicio o una petición; moderación los retira sin borrarlos (`/admin/reports`). La consola `/admin/audit` reconcilia el saldo de cada usuario con su libro de movimientos.
-* **Row Level Security:** RLS activado en todas las tablas; la API pública de Supabase no tiene acceso a los datos (`prisma/sql/enable-rls.sql`).
+* **Row Level Security:** RLS activado en todas las tablas; la API pública de Supabase no tiene acceso a los datos (`prisma/sql/enable-rls.sql`). La única excepción es leer los avisos propios, que usa la campana en tiempo real (Hito 11).
 * **Control de concurrencia:** Las operaciones con horas usan transiciones de estado condicionadas (*compare-and-set*) que impiden dobles pagos o saldos negativos ante peticiones simultáneas.
 
 ### Hito 4 — Revisión Móvil Completa
@@ -92,12 +92,17 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Seguro por defecto:** la respuesta es igual exista o no la cuenta, el enlace caduca en una hora y solo sirve una vez, y las cuentas borradas no reciben nada.
 * **10 pruebas nuevas** (240 en total). Configuración paso a paso en [`docs/HITO10.md`](./docs/HITO10.md).
 
+### Hito 11 — Revisión de Seguridad
+* **Tres fallos corregidos:** la campana no recibía los avisos en tiempo real, el resumen de opiniones con IA se podía pedir sin sesión y la disputa de una plaza de taller pagaba al ponente sin el reparto con el Fondo Comunitario.
+* **Protecciones nuevas:** cabeceras de seguridad, longitud máxima de los textos en el servidor, tiempos máximos para Gemini y límites de uso por persona (IA, chat, denuncias y publicaciones).
+* **Permisos revisados** en las 49 acciones y las 10 rutas, ningún secreto en el navegador y `npm audit` sin avisos.
+* **34 pruebas nuevas** (274 en total). Ver [`docs/HITO11.md`](./docs/HITO11.md).
+
 ---
 
 ## 🗺️ Hoja de Ruta (hitos futuros)
 
-* **Revisión de seguridad en profundidad:** uno de los últimos hitos, antes de la versión final.
-* **Despliegue:** solo cuando se decida que es la versión final del TFM. Al desplegar, hay que añadir la dirección de producción a las *Redirect URLs* de Supabase para que funcione el enlace de recuperación de la contraseña.
+* **Despliegue:** solo cuando se decida que es la versión final del TFM. Al desplegar, hay que añadir la dirección de producción a las *Redirect URLs* de Supabase para que funcione el enlace de recuperación de la contraseña, y configurar `CRON_SECRET` y `TELEGRAM_WEBHOOK_SECRET` en el servidor ([`docs/HITO11.md`](./docs/HITO11.md#10-pendiente-para-el-despliegue-hito-12)).
 
 ---
 
@@ -138,6 +143,7 @@ El correo se ha resuelto de la forma más sencilla posible: solo se envía el en
 │   ├── HITO8.md                  # Memoria técnica del Hito 8 (rediseño visual y nueva identidad)
 │   ├── HITO9.md                  # Memoria técnica del Hito 9 (pruebas automáticas)
 │   ├── HITO10.md                 # Memoria técnica del Hito 10 (recuperar la contraseña por correo)
+│   ├── HITO11.md                 # Memoria técnica del Hito 11 (revisión de seguridad)
 │   ├── UX_UI_AUDIT.md            # Auditoría UX/UI v1 (estado inicial, congelada)
 │   ├── UX_UI_AUDIT_v2.md         # Auditoría UX/UI v2 (tras el Hito 5, mismo método)
 │   ├── UX_UI_AUDIT_v3.md         # Mediciones v3 (tras el rediseño del Hito 8)
@@ -165,7 +171,7 @@ El correo se ha resuelto de la forma más sencilla posible: solo se envía el en
 │   ├── telegram-simulate.ts      # Simulador de Telegram sin bot (npm run telegram:simulate)
 │   ├── audit-ux.mjs              # Medición de accesibilidad de 24 vistas (npm run audit:ux)
 │   └── lighthouse.mjs            # Lighthouse de 8 páginas, móvil y escritorio (npm run lighthouse)
-├── tests/                        # Pruebas automáticas (npm test): lógica, intercambios, comunidad, moderación y Telegram
+├── tests/                        # Pruebas automáticas (npm test): lógica, intercambios, comunidad, moderación, Telegram y seguridad
 │   ├── global-setup.ts           # Crea y borra la base de datos PostgreSQL 17 de pruebas en Docker
 │   └── helpers/                  # Sesión simulada, datos de prueba y comprobación del libro mayor
 ├── .github/workflows/pruebas.yml # Tipos, lint y pruebas en GitHub Actions al subir a dev
@@ -255,7 +261,7 @@ El correo se ha resuelto de la forma más sencilla posible: solo se envía el en
 
 7. **Pruebas automáticas** (necesitan Docker en marcha; no tocan la base de datos de `.env`):
    ```bash
-   npm test                 # 240 pruebas, menos de un minuto
+   npm test                 # 274 pruebas, alrededor de un minuto
    npm run test:coverage    # con informe de cobertura en coverage/index.html
    ```
 
@@ -290,4 +296,5 @@ La cuenta de administrador da acceso a la consola de moderación `/admin/dispute
 * [Detalle técnico del Hito 8 (`docs/HITO8.md`)](./docs/HITO8.md): rediseño visual, piezas comunes y mediciones
 * [Detalle técnico del Hito 9 (`docs/HITO9.md`)](./docs/HITO9.md): pruebas automáticas, fallos corregidos y cobertura
 * [Detalle técnico del Hito 10 (`docs/HITO10.md`)](./docs/HITO10.md): recuperar la contraseña por correo, configuración de Supabase y Gmail, y mejoras posibles
+* [Detalle técnico del Hito 11 (`docs/HITO11.md`)](./docs/HITO11.md): revisión de seguridad, límites de uso, permisos de cada acción y pendiente para el despliegue
 * [Auditoría UX/UI v1 (`docs/UX_UI_AUDIT.md`)](./docs/UX_UI_AUDIT.md), [v2 (`docs/UX_UI_AUDIT_v2.md`)](./docs/UX_UI_AUDIT_v2.md) y [v3 (`docs/UX_UI_AUDIT_v3.md`)](./docs/UX_UI_AUDIT_v3.md)

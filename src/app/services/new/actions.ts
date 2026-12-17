@@ -5,6 +5,7 @@ import { redirect } from 'next/navigation';
 import { createClient } from '@/utils/supabase/server';
 import { prisma } from '@/lib/prisma';
 import { parseServiceForm, type ServiceFormState } from '@/lib/service-form';
+import { RATE_LIMIT_MESSAGES, consumeRateLimit } from '@/lib/rate-limit';
 
 /**
  * Alta de servicio. Con useActionState: si algo no es válido devuelve los
@@ -23,6 +24,9 @@ export async function createService(_prev: ServiceFormState, formData: FormData)
     const { data, errors } = parseServiceForm(formData);
     if (!data) {
         return { errors, message: 'Revisa los campos marcados.' };
+    }
+    if (!(await consumeRateLimit(user.id, 'publish'))) {
+        return { errors: {}, message: RATE_LIMIT_MESSAGES.publish };
     }
 
     const service = await prisma.service.create({

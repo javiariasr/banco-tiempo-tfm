@@ -7,6 +7,7 @@ import SubmitButton from '@/components/SubmitButton';
 import Alert from '@/components/Alert';
 import { PROPOSAL_MAX_SLOTS, PROPOSAL_MIN_LEAD_MINUTES } from '@/lib/schedule-proposal-shared';
 import { proposeSchedule } from './actions';
+import { TEXT_LIMITS } from '@/lib/text-limits';
 
 /** Fecha en el formato de <input type="datetime-local">, en la zona del navegador */
 function toLocalValue(date: Date): string {
@@ -188,6 +189,7 @@ export default function ChatComposer({
                     name="content"
                     type="text"
                     required
+                    maxLength={TEXT_LIMITS.chatMessage}
                     placeholder="Escribe un mensaje…"
                     className="flex-1 min-w-0 rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-500"
                 />
