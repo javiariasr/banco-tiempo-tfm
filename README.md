@@ -6,6 +6,8 @@
 
 Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **TypeScript**, **Prisma ORM**, **PostgreSQL (Supabase)** y **Tailwind CSS**.
 
+**Versión publicada:** https://banco-tiempo-tfm.vercel.app
+
 ---
 
 ## 🚀 Funcionalidades Principales
@@ -98,11 +100,17 @@ Desarrollado como Trabajo Fin de Máster (TFM) con **Next.js (App Router)**, **T
 * **Permisos revisados** en las 49 acciones y las 10 rutas, ningún secreto en el navegador y `npm audit` sin avisos.
 * **34 pruebas nuevas** (274 en total). Ver [`docs/HITO11.md`](./docs/HITO11.md).
 
+### Hito 12 — Despliegue y Versión Final
+* **Publicada en Vercel** desde la rama `main`: https://banco-tiempo-tfm.vercel.app
+* **Tareas programadas** con Vercel Cron: recordatorio diario de solicitudes pendientes y resumen semanal por Telegram.
+* **Bot de Telegram por webhook** en producción, con `npm run telegram:webhook` para registrarlo o quitarlo.
+* **Comprobado en producción:** acceso con correo y con Google, recuperación de la contraseña, campana en tiempo real, bot, cabeceras de seguridad y rutas protegidas. Ver [`docs/HITO12.md`](./docs/HITO12.md).
+
 ---
 
-## 🗺️ Hoja de Ruta (hitos futuros)
+## 🌐 Despliegue
 
-* **Despliegue:** solo cuando se decida que es la versión final del TFM. Al desplegar, hay que añadir la dirección de producción a las *Redirect URLs* de Supabase para que funcione el enlace de recuperación de la contraseña, y configurar `CRON_SECRET` y `TELEGRAM_WEBHOOK_SECRET` en el servidor ([`docs/HITO11.md`](./docs/HITO11.md#10-pendiente-para-el-despliegue-hito-12)).
+La aplicación se publica en **Vercel**, que despliega automáticamente cada cambio en la rama `main`. La base de datos, la autenticación y el tiempo real están en **Supabase**. Las variables de entorno de producción, las *Redirect URLs* de Supabase, las tareas programadas y el webhook de Telegram se explican paso a paso en [`docs/HITO12.md`](./docs/HITO12.md).
 
 ---
 
@@ -127,6 +135,7 @@ El correo se ha resuelto de la forma más sencilla posible: solo se envía el en
 * **Autenticación:** Supabase Auth (Email/Password + Google OAuth 2.0 con PKCE), con recuperación de la contraseña por correo (SMTP de Gmail)
 * **Tiempo real:** Supabase Realtime (notificaciones in-app)
 * **Pruebas:** Vitest con una base de datos PostgreSQL 17 en Docker, y GitHub Actions
+* **Despliegue:** Vercel (con Vercel Cron) y Supabase
 
 ---
 
@@ -144,6 +153,7 @@ El correo se ha resuelto de la forma más sencilla posible: solo se envía el en
 │   ├── HITO9.md                  # Memoria técnica del Hito 9 (pruebas automáticas)
 │   ├── HITO10.md                 # Memoria técnica del Hito 10 (recuperar la contraseña por correo)
 │   ├── HITO11.md                 # Memoria técnica del Hito 11 (revisión de seguridad)
+│   ├── HITO12.md                 # Memoria técnica del Hito 12 (despliegue y versión final)
 │   ├── UX_UI_AUDIT.md            # Auditoría UX/UI v1 (estado inicial, congelada)
 │   ├── UX_UI_AUDIT_v2.md         # Auditoría UX/UI v2 (tras el Hito 5, mismo método)
 │   ├── UX_UI_AUDIT_v3.md         # Mediciones v3 (tras el rediseño del Hito 8)
@@ -169,6 +179,7 @@ El correo se ha resuelto de la forma más sencilla posible: solo se envía el en
 │   ├── check-mobile.mjs          # Comprobación automática de la interfaz en móvil (npm run check:mobile)
 │   ├── telegram-poll.ts          # Bot de Telegram en local, sin webhook (npm run telegram:poll)
 │   ├── telegram-simulate.ts      # Simulador de Telegram sin bot (npm run telegram:simulate)
+│   ├── telegram-webhook.ts       # Registrar, consultar o quitar el webhook del bot (npm run telegram:webhook)
 │   ├── audit-ux.mjs              # Medición de accesibilidad de 24 vistas (npm run audit:ux)
 │   └── lighthouse.mjs            # Lighthouse de 8 páginas, móvil y escritorio (npm run lighthouse)
 ├── tests/                        # Pruebas automáticas (npm test): lógica, intercambios, comunidad, moderación, Telegram y seguridad
@@ -252,7 +263,7 @@ El correo se ha resuelto de la forma más sencilla posible: solo se envía el en
 
    **Probar desde el móvil:** con el móvil en la misma red wifi, abre `http://<IP-del-ordenador>:3000`. `next.config.ts` permite los orígenes `192.168.*.*` (`allowedDevOrigins`); si tu red usa otro rango, añádelo ahí.
 
-   **Bot de Telegram en local** (opcional, en otra terminal): `npm run telegram:poll`.
+   **Bot de Telegram en local** (opcional, en otra terminal): `npm run telegram:poll`. Telegram no entrega los mensajes por consulta mientras haya un webhook registrado: si el bot de producción usa el mismo token, quítalo antes con `npm run telegram:webhook -- delete` y vuelve a registrarlo al terminar.
 
 6. **Comprobación móvil automática** (con la aplicación arrancada):
    ```bash
@@ -261,7 +272,7 @@ El correo se ha resuelto de la forma más sencilla posible: solo se envía el en
 
 7. **Pruebas automáticas** (necesitan Docker en marcha; no tocan la base de datos de `.env`):
    ```bash
-   npm test                 # 274 pruebas, alrededor de un minuto
+   npm test                 # 280 pruebas, alrededor de un minuto
    npm run test:coverage    # con informe de cobertura en coverage/index.html
    ```
 
@@ -297,4 +308,5 @@ La cuenta de administrador da acceso a la consola de moderación `/admin/dispute
 * [Detalle técnico del Hito 9 (`docs/HITO9.md`)](./docs/HITO9.md): pruebas automáticas, fallos corregidos y cobertura
 * [Detalle técnico del Hito 10 (`docs/HITO10.md`)](./docs/HITO10.md): recuperar la contraseña por correo, configuración de Supabase y Gmail, y mejoras posibles
 * [Detalle técnico del Hito 11 (`docs/HITO11.md`)](./docs/HITO11.md): revisión de seguridad, límites de uso, permisos de cada acción y pendiente para el despliegue
+* [Detalle técnico del Hito 12 (`docs/HITO12.md`)](./docs/HITO12.md): despliegue en Vercel, variables de producción, tareas programadas, webhook de Telegram y comprobaciones
 * [Auditoría UX/UI v1 (`docs/UX_UI_AUDIT.md`)](./docs/UX_UI_AUDIT.md), [v2 (`docs/UX_UI_AUDIT_v2.md`)](./docs/UX_UI_AUDIT_v2.md) y [v3 (`docs/UX_UI_AUDIT_v3.md`)](./docs/UX_UI_AUDIT_v3.md)

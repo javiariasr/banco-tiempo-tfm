@@ -2,8 +2,9 @@
 
 **Proyecto:** ChronoShare — Plataforma Web de Banco de Tiempo Universitario  
 **Producción:** https://banco-tiempo-tfm.vercel.app  
-**Rama de trabajo:** `feat/hito12-despliegue`  
-**Estado:** 🚧 En curso.
+**Ramas de trabajo:** `feat/hito12-despliegue` y `feat/hito12-version-final`  
+**Etiqueta de versión:** `v1.0.0` (en `main`)  
+**Estado:** ✅ Completado.
 
 ---
 
@@ -11,14 +12,14 @@
 
 ChronoShare se publica en **Vercel**, que despliega automáticamente la rama `main` (sin vistas previas de otras ramas). La base de datos, la autenticación y el tiempo real siguen en **Supabase**.
 
-Al empezar el hito, `main` contenía la primera versión de la aplicación, anterior al Hito 2, y estaba 114 commits por detrás de `dev`. Este hito prepara lo que falta para publicar la versión completa y la lleva a `main`.
+Al empezar el hito, `main` contenía la primera versión de la aplicación, anterior al Hito 2, y estaba 114 commits por detrás de `dev`, aunque compartía la misma base de datos. Este hito preparó lo que faltaba, publicó la versión completa el 17 de diciembre de 2026 y la comprobó en producción.
 
 | Bloque | Contenido | Estado |
 | :--- | :--- | :---: |
 | **12.1** | `vercel.json` con las tareas programadas, script del webhook de Telegram y esta guía | ✅ |
-| **12.2** | Configuración en los paneles de Vercel y Supabase | ⏳ |
-| **12.3** | Publicar: `dev` → `main`, webhook de Telegram y comprobaciones | ⏳ |
-| **12.4** | Versión final `v1.0.0` | ⏳ |
+| **12.2** | Configuración en los paneles de Vercel y Supabase | ✅ |
+| **12.3** | Publicar: `dev` → `main`, webhook de Telegram y comprobaciones | ✅ |
+| **12.4** | Documentación final y versión `v1.0.0` | ✅ |
 
 ---
 
@@ -57,6 +58,7 @@ Las 8:00 UTC son las 9:00 en invierno y las 10:00 en verano en España. En el pl
 - `CRON_SECRET` solo hace falta en Vercel.
 - Los secretos se pegan solo en el panel de Vercel y en el `.env` (que no se sube a GitHub). Nunca en el código, en la documentación ni en mensajes.
 - Las variables `NEXT_PUBLIC_` se incluyen al construir la aplicación: si se cambian después, hay que volver a desplegar.
+- En Vercel, las variables `NEXT_PUBLIC_` tienen que ser de tipo **Config**: no admite el tipo *Secret* para variables que llegan al navegador. Una variable guardada como *Secret* no se puede pasar a *Config*: hay que borrarla y crearla de nuevo. Las otras siete son de tipo *Secret*.
 - Sin `CRON_SECRET` ni `TELEGRAM_WEBHOOK_SECRET`, las tareas programadas y el webhook responden `500` y no hacen nada.
 
 ---
@@ -92,4 +94,33 @@ En Google Cloud no hay que cambiar nada: Google devuelve a Supabase, y Supabase 
 
 ## 6. Comprobaciones en Producción
 
-*Se completará al publicar.*
+Después de publicar (`main` en `a6f190a`, desplegado por Vercel en unos dos minutos):
+
+| Comprobación | Resultado |
+| :--- | :---: |
+| Páginas públicas (portada, acceso, recuperar contraseña, privacidad, términos, cookies, impacto, verificación) | ✅ `200` |
+| Diseño nuevo y enlace «¿Has olvidado tu contraseña?», revisados a 390 px | ✅ |
+| Siete cabeceras de seguridad, incluida HSTS | ✅ |
+| Páginas con sesión o de moderación sin sesión: llevan al acceso sin mostrar datos | ✅ |
+| `/api/notifications` sin sesión | ✅ `401` |
+| Tareas programadas y webhook sin el secreto: `401` (con el secreto sin configurar serían `500`) | ✅ |
+| Webhook de Telegram registrado; un mensaje al bot recibe respuesta y Telegram no anota errores | ✅ |
+| Acceso con correo y contraseña, y con Google | ✅ |
+| Recuperación de la contraseña: el enlace del correo lleva a producción | ✅ |
+| Campana en tiempo real | ✅ |
+
+Las comprobaciones con sesión las hizo la persona autora con su propia cuenta.
+
+---
+
+## 7. Estado Final
+
+| | |
+| :--- | :--- |
+| Hitos | 1 a 12 completados |
+| Pruebas automáticas | 280, en GitHub Actions a cada subida a `dev` |
+| `npm audit` | Sin avisos |
+| Producción | https://banco-tiempo-tfm.vercel.app, desde `main` |
+| Versión | `v1.0.0` |
+
+Mejoras posibles que quedan descritas para quien quiera continuar el proyecto: las del correo ([`HITO10.md`](./HITO10.md#7-mejoras-posibles-del-correo)) y las pruebas que aún faltan ([`HITO9.md`](./HITO9.md#9-pendiente)).
