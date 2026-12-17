@@ -194,8 +194,10 @@ Además: `tsc`, ESLint y `npm run build` sin errores, `check:mobile` sin errores
 
 ## 10. Pendiente para el Despliegue (Hito 12)
 
-1. Configurar `CRON_SECRET` y `TELEGRAM_WEBHOOK_SECRET` en el servidor: sin ellos, los procesos programados y el webhook responden `500`.
-2. Añadir la dirección de producción a las *Redirect URLs* de Supabase.
-3. HTTPS y dominio (HSTS ya se envía en producción).
-4. Retirar las credenciales de demostración del README.
-5. Comprobar la campana en tiempo real con dos cuentas en la versión desplegada.
+*Todo resuelto en el Hito 12 ([`HITO12.md`](./HITO12.md)).*
+
+1. Configurar `CRON_SECRET` y `TELEGRAM_WEBHOOK_SECRET` en el servidor: sin ellos, los procesos programados y el webhook responden `500`. ✅
+2. Añadir la dirección de producción a las *Redirect URLs* de Supabase. ✅
+3. HTTPS y dominio (HSTS ya se envía en producción). ✅ Vercel sirve la aplicación por HTTPS en `banco-tiempo-tfm.vercel.app`.
+4. Credenciales de demostración del README: se mantienen, porque son de usuarios ficticios.
+5. Comprobar la campana en tiempo real con dos cuentas en la versión desplegada. ✅
